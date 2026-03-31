@@ -95,5 +95,23 @@ services:
       retries: 5
       start_period: 10s
 
+  # ── Prisma Studio ──────────────────────────────────────
+  prisma-studio:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "5555:5555"
+    env_file:
+      - .env
+    volumes:
+      - ./backend/prisma:/app/prisma
+    entrypoint: []
+    command: npx prisma studio --hostname 0.0.0.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   pgdata:
