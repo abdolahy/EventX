@@ -16,6 +16,7 @@ export class UsersService {
     password: string;
     firstName: string;
     lastName: string;
+    isOrganizer?: boolean;
   }) {
     return this.prisma.user.create({
       data: {
@@ -23,6 +24,7 @@ export class UsersService {
         password: data.password,
         firstName: data.firstName,
         lastName: data.lastName,
+        isOrganizer: data.isOrganizer ?? false,
       },
     });
   }

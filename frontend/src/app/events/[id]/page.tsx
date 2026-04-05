@@ -55,7 +55,7 @@ export default function EventDetailsPage() {
           event_type: data.type,
           max_attendees: data.capacity,
           tags: data.tags?.map((t) => t.tag) || null,
-          is_private: data.locationType === "VIRTUAL",
+          is_private: data.type === "PRIVATE",
           organizer_name: data.organizer ? `${data.organizer.firstName} ${data.organizer.lastName}` : null,
         });
         setRsvpCount(data.capacity - data.remainingCapacity);
@@ -113,11 +113,8 @@ export default function EventDetailsPage() {
 
   const getEventColor = (type: string) => {
     const colors: Record<string, string> = {
-      concert: "hsl(340 40% 92%)",
-      conference: "hsl(220 40% 92%)",
-      workshop: "hsl(160 40% 92%)",
-      networking: "hsl(30 40% 92%)",
-      festival: "hsl(280 40% 92%)",
+      PUBLIC: "hsl(160 45% 92%)",
+      PRIVATE: "hsl(12 65% 92%)",
       general: "hsl(0 0% 93%)",
     };
     return colors[type] || colors.general;
@@ -125,7 +122,9 @@ export default function EventDetailsPage() {
 
   const getEventEmoji = (type: string) => {
     const emojis: Record<string, string> = {
-      concert: "🎵", conference: "🎤", workshop: "🛠", networking: "🤝", festival: "🎉", general: "📅",
+      PUBLIC: "🌐",
+      PRIVATE: "🔒",
+      general: "📅",
     };
     return emojis[type] || emojis.general;
   };

@@ -1,104 +1,72 @@
-# UniClubs Frontend
+# Ubook Frontend
 
-A Next.js 16 application for discovering and managing university club events.
+Next.js 16 application for browsing campus events, booking spots, and joining event chat.
+
+## Architecture
+
+- Frontend: Next.js App Router
+- Backend API: NestJS at `NEXT_PUBLIC_API_URL`
+- Auth: Backend JWT access/refresh tokens (stored in localStorage)
+- Data source: Backend Prisma/PostgreSQL API (no Supabase runtime client)
 
 ## Tech Stack
 
-- **Framework**: Next.js 16 (App Router)
-- **Styling**: Tailwind CSS
-- **UI Components**: shadcn/ui (Radix primitives)
-- **Database**: Supabase
-- **State Management**: React Query (TanStack Query)
-- **Animations**: Framer Motion
-- **Icons**: Lucide React
+- Next.js 16
+- React 19
+- Tailwind CSS
+- shadcn/ui
+- Framer Motion
+- TanStack Query
 
 ## Prerequisites
 
-- Node.js 18+ or Bun
-- npm, yarn, pnpm, or bun
+- Node.js 18+
+- npm
+- Running backend service on port 4000
 
 ## Getting Started
 
-### 1. Install dependencies
+1. Install dependencies
 
 ```bash
-cd front
+cd frontend
 npm install
-# or
-bun install
 ```
 
-### 2. Set up environment variables
-
-Create a `.env.local` file in the `front` directory:
+2. Set up environment variables
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=your-supabase-project-url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+cp .env.example .env.local
 ```
 
-### 3. Run the development server
+Required variables:
+
+```bash
+NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+NEXT_PUBLIC_WS_URL=http://localhost:4000
+```
+
+3. Run development server
 
 ```bash
 npm run dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## Project Structure
-
-```
-front/
-├── src/
-│   ├── app/                    # Next.js App Router pages
-│   │   ├── page.tsx            # Landing page
-│   │   ├── login/              # Login page
-│   │   ├── signup/             # Signup pages (user & org)
-│   │   ├── events/             # Events listing & details
-│   │   └── dashboard/          # User & Org dashboards
-│   ├── components/
-│   │   ├── landing/            # Landing page components
-│   │   └── ui/                 # shadcn/ui components
-│   ├── contexts/               # React contexts (Auth)
-│   ├── providers/              # App providers wrapper
-│   └── lib/
-│       └── supabase/           # Supabase client & types
-├── public/                     # Static assets
-└── package.json
-```
+Open http://localhost:3000.
 
 ## Available Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server on port 3000 |
-| `npm run build` | Build for production |
-| `npm run start` | Start production server |
-| `npm run lint` | Run ESLint |
+- npm run dev: Start development server
+- npm run build: Build for production
+- npm run start: Start production server
+- npm run lint: Run ESLint
 
-## Pages
+## Key Routes
 
-| Route | Description |
-|-------|-------------|
-| `/` | Landing page with hero, featured events, categories |
-| `/login` | User login with test accounts |
-| `/signup` | Choose signup type (user or organization) |
-| `/signup/user` | User registration |
-| `/signup/organization` | Organization registration |
-| `/events` | Browse all public events |
-| `/events/[id]` | Event details and RSVP |
-| `/dashboard` | User dashboard (events, orgs) |
-| `/dashboard/org` | Organization dashboard (manage events, members) |
-
-## Contributing
-
-1. Create a feature branch from `front`
-2. Make your changes
-3. Test locally with `npm run dev`
-4. Submit a pull request
-
-## License
-
-MIT
+- /: Landing page
+- /login: Login
+- /signup, /signup/user, /signup/organization: Registration flow
+- /events, /events/[id]: Events list and details
+- /dashboard: User dashboard
+- /dashboard/org: Organizer dashboard
+- /admin: Admin login panel

@@ -1,6 +1,6 @@
 # Project Status & Integration Report
 
-**Generated**: March 31, 2026  
+**Generated**: April 5, 2026  
 **Project**: ft_transcendence (Ubook - University Club Event Platform)
 
 ---
@@ -23,9 +23,9 @@ This project has **TWO SEPARATE SYSTEMS** that need to be merged:
   - Uploads
   - Admin module (new)
 
-### System B: Frontend (Next.js + Supabase)
+### System B: Frontend (Next.js + Backend API)
 - **Location**: `/frontend`
-- **Database**: Supabase (PostgreSQL + Auth)
+- **Database**: Backend Prisma API (JWT auth)
 - **Port**: 3000
 - **Features**:
   - Landing page
@@ -63,15 +63,14 @@ This project has **TWO SEPARATE SYSTEMS** that need to be merged:
 - event_rsvps
 - chat_messages (for organizations)
 
-### 2. **Authentication Mismatch** 🔴
+### 2. **Authentication Mismatch** 🟡
 - Backend: Custom JWT auth with bcrypt passwords
-- Frontend: Supabase Auth
-- **NO INTEGRATION between the two**
+- Frontend: Now using backend JWT auth flow
+- **Remaining work**: tighten organizer onboarding/admin approval flow
 
 ### 3. **API Communication** 🟡
-- Frontend has `.env.local` with `NEXT_PUBLIC_API_URL=http://localhost:4000`
-- But frontend primarily uses Supabase client, NOT backend API
-- Backend API endpoints exist but frontend doesn't call them
+- Frontend now uses backend API client for auth/events/bookings/users
+- Remaining work: finish enum/schema alignment and remove Supabase leftovers from docs/workflow
 
 ### 4. **Moderation Service** 🟡
 - Service running on port 5000
@@ -96,13 +95,13 @@ This project has **TWO SEPARATE SYSTEMS** that need to be merged:
 - File uploads
 - Admin API (new)
 
-### ✅ Frontend (Independent with Supabase)
+### ✅ Frontend (Migrating to Backend API/JWT)
 - Landing page
 - User/Org signup
 - Login
 - Events display
 - Admin panel with login form
-- Uses Supabase for all data
+- Uses backend API for auth/events/bookings
 
 ### ⚠️ Partial Integration
 - Docker Compose runs all services
@@ -119,6 +118,13 @@ This project has **TWO SEPARATE SYSTEMS** that need to be merged:
 2. Update frontend to call backend API
 3. Implement frontend auth using backend JWT
 4. Migrate Supabase-specific tables to Prisma schema
+
+**Status (started April 5, 2026)**
+- ✅ Frontend API client and JWT auth flow are active
+- ✅ Organization signup now creates organizer accounts through backend registration
+- ✅ Frontend event type mapping aligned to Prisma enums (`PUBLIC`/`PRIVATE`)
+- 🟡 Supabase runtime dependencies removed from frontend package, docs/env updated
+- 🟡 Remaining: complete data-model migration for legacy Supabase-only concepts
 
 **Option B: Use Supabase everywhere**
 1. Remove Prisma from backend
@@ -166,7 +172,7 @@ ft_transcendence/
 │   │   └── uploads/
 │   ├── prisma/schema.prisma   # Database schema
 │   └── recommendation_system/ # Django (not integrated)
-├── frontend/                  # Next.js + Supabase
+├── frontend/                  # Next.js + backend API/JWT client
 │   └── src/
 │       ├── app/               # Pages
 │       │   ├── admin/         # Admin panel
@@ -175,7 +181,7 @@ ft_transcendence/
 │       │   ├── events/
 │       │   └── dashboard/
 │       ├── components/
-│       └── lib/supabase/      # Supabase client
+│       └── lib/api.ts         # Backend API client
 ├── moderation/                # Flask (not integrated)
 │   └── app.py
 └── docker-compose.yml         # Orchestration
@@ -184,7 +190,7 @@ ft_transcendence/
 
 ---
 
-## 🚀 Recent Changes (March 31, 2026)
+## 🚀 Recent Changes
 
 1. ✅ Renamed site from UniClubs → Ubook
 2. ✅ Added username field to signup forms
@@ -194,6 +200,9 @@ ft_transcendence/
 6. ✅ Org approval/rejection shows admin name in notifications
 7. ✅ Added 3 super admins: Mr. Bit, prizmo, jotaro
 8. ✅ Created frontend `.env.example` with Supabase placeholders
+9. ✅ Started Phase 1 Option A migration (Prisma-only direction)
+10. ✅ Removed Supabase frontend runtime dependencies and updated env/docs
+11. ✅ Added organizer-aware registration flag in backend auth flow
 
 ---
 
@@ -206,19 +215,18 @@ JWT_SECRET=...
 SUPER_ADMINS=Mr. Bit:pass,prizmo:pass,jotaro:pass
 ```
 
-### Frontend (.env.local) - REQUIRED TO FIX SIGNUP ERROR
+### Frontend (.env.local)
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-NEXT_PUBLIC_API_URL=http://localhost:4000
+NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+NEXT_PUBLIC_WS_URL=http://localhost:4000
 ```
 
 ---
 
 ## ⚡ Next Steps Recommendation
 
-1. **Immediate**: Configure Supabase credentials in frontend/.env.local
-2. **Short-term**: Decide on database strategy (Prisma vs Supabase)
+1. **Immediate**: Run frontend install + lint/build after dependency changes
+2. **Short-term**: Finish remaining Prisma schema migration for legacy Supabase concepts
 3. **Mid-term**: Integrate moderation service into chat
 4. **Long-term**: Add recommendation system to Docker
 
@@ -229,4 +237,4 @@ NEXT_PUBLIC_API_URL=http://localhost:4000
 - Project appears to be 42 school curriculum project
 - Team structure not yet documented in README
 - Two different development approaches merged together
-- Needs architecture decision before proceeding further
+- Architecture decision made: continue with Prisma as the single source of truth

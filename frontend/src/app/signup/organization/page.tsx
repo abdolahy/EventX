@@ -41,12 +41,13 @@ export default function SignupOrganizationPage() {
         password,
         firstName: orgName.trim(),
         lastName: "(Organization)",
+        isOrganizer: true,
       });
 
       setTokens(data.accessToken, data.refreshToken);
       await refreshUser();
       toast.success("Organization registered!");
-      router.push("/dashboard");
+      router.push("/dashboard/org");
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : "Something went wrong";
       toast.error(errorMessage);

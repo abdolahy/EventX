@@ -22,7 +22,7 @@ interface EventItem {
   organizer_name: string | null;
 }
 
-const CATEGORIES = ["all", "CONCERT", "CONFERENCE", "WORKSHOP", "NETWORKING", "FESTIVAL", "GENERAL"];
+const CATEGORIES = ["all", "PUBLIC", "PRIVATE"];
 
 export default function EventsPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -51,7 +51,7 @@ export default function EventsPage() {
           event_type: e.type,
           max_attendees: e.capacity,
           tags: e.tags?.map((t) => t.tag) || null,
-          is_private: e.locationType === "VIRTUAL",
+          is_private: e.type === "PRIVATE",
           organizer_name: e.organizer ? `${e.organizer.firstName} ${e.organizer.lastName}` : null,
         }));
       setEvents(mapped);
@@ -95,11 +95,8 @@ export default function EventsPage() {
 
   const getEventColor = (type: string) => {
     const colors: Record<string, string> = {
-      concert: "hsl(340 40% 92%)",
-      conference: "hsl(220 40% 92%)",
-      workshop: "hsl(160 40% 92%)",
-      networking: "hsl(30 40% 92%)",
-      festival: "hsl(280 40% 92%)",
+      PUBLIC: "hsl(160 45% 92%)",
+      PRIVATE: "hsl(12 65% 92%)",
       general: "hsl(0 0% 93%)",
     };
     return colors[type] || colors.general;
@@ -107,11 +104,8 @@ export default function EventsPage() {
 
   const getEventEmoji = (type: string) => {
     const emojis: Record<string, string> = {
-      concert: "🎵",
-      conference: "🎤",
-      workshop: "🛠",
-      networking: "🤝",
-      festival: "🎉",
+      PUBLIC: "🌐",
+      PRIVATE: "🔒",
       general: "📅",
     };
     return emojis[type] || emojis.general;
@@ -151,7 +145,7 @@ export default function EventsPage() {
               <SelectContent>
                 {CATEGORIES.map((c) => (
                   <SelectItem key={c} value={c} className="capitalize">
-                    {c === "all" ? "All Categories" : c}
+                    {c === "all" ? "All Events" : c === "PUBLIC" ? "Public" : "Private"}
                   </SelectItem>
                 ))}
               </SelectContent>

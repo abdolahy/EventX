@@ -88,6 +88,7 @@ describe('AuthService', () => {
         password: '$2b$12$hashedpassword',
         firstName: 'John',
         lastName: 'Doe',
+        isOrganizer: false,
       });
       expect(result).toEqual({
         accessToken: 'access-token',
@@ -121,6 +122,27 @@ describe('AuthService', () => {
       await service.register(registerDto);
 
       expect(bcrypt.hash).toHaveBeenCalledWith('SecurePass123!', 12);
+    });
+
+    it('should register organizer account when isOrganizer is true', async () => {
+      usersService.findByEmail.mockResolvedValue(null);
+      (bcrypt.hash as jest.Mock).mockResolvedValue('$2b$12$hashedpassword');
+      usersService.create.mockResolvedValue({ ...mockUser, isOrganizer: true } as any);
+      jwtService.sign.mockReturnValueOnce('access-token').mockReturnValueOnce('refresh-token');
+      configService.get.mockReturnValue('7d');
+
+      await service.register({
+        ...registerDto,
+        isOrganizer: true,
+      });
+
+      expect(usersService.create).toHaveBeenCalledWith({
+        email: 'john@example.com',
+        password: '$2b$12$hashedpassword',
+        firstName: 'John',
+        lastName: 'Doe',
+        isOrganizer: true,
+      });
     });
   });
 

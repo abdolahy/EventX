@@ -104,13 +104,20 @@ export interface BackendUser {
   lastName: string;
   role: string;
   isOrganizer: boolean;
-  isBanned: boolean;
+  isBanned?: boolean;
   avatarUrl: string | null;
-  createdAt: string;
+  onboardingCompleted?: boolean;
+  createdAt?: string;
 }
 
 export const authApi = {
-  register(data: { email: string; password: string; firstName: string; lastName: string }) {
+  register(data: {
+    email: string;
+    password: string;
+    firstName: string;
+    lastName: string;
+    isOrganizer?: boolean;
+  }) {
     return apiFetch<AuthResponse>("/auth/register", {
       method: "POST",
       body: JSON.stringify(data),
@@ -142,14 +149,14 @@ export interface BackendEvent {
   id: string;
   title: string;
   description: string | null;
-  type: string;
-  status: string;
+  type: "PUBLIC" | "PRIVATE";
+  status: "DRAFT" | "PUBLISHED" | "CANCELLED" | "COMPLETED";
   startTime: string;
   endTime: string | null;
-  locationType: string;
+  locationType: "ONLINE" | "PHYSICAL";
   location: string | null;
-  capacity: number;
-  remainingCapacity: number;
+  capacity: number | null;
+  remainingCapacity: number | null;
   organizerId: string;
   organizer?: { firstName: string; lastName: string };
   tags?: { tag: string }[];
