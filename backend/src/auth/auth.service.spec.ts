@@ -1,0 +1,259 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+import {
+  UnauthorizedException,
+  ConflictException,
+} from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+import { AuthService } from './auth.service';
+import { UsersService } from '../users/users.service';
+
+jest.mock('bcrypt');
+
+describe('AuthService', () => {
+  let service: AuthService;
+  let usersService: Record<string, jest.Mock>;
+  let jwtService: Record<string, jest.Mock>;
+  let configService: Record<string, jest.Mock>;
+
+  const mockUser = {
+    id: 'user-uuid-1',
+    email: 'john@example.com',
+    password: '$2b$12$hashedpassword',
+    firstName: 'John',
+    lastName: 'Doe',
+    role: 'USER',
+    isOrganizer: false,
+    avatarUrl: null,
+    onboardingCompleted: false,
+    isBanned: false,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
+  beforeEach(async () => {
+    usersService = {
+      findByEmail: jest.fn(),
+      create: jest.fn(),
+      findById: jest.fn(),
+    };
+
+    jwtService = {
+      sign: jest.fn(),
+      verify: jest.fn(),
+    };
+
+    configService = {
+      get: jest.fn(),
+    } as any;
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        AuthService,
+        { provide: UsersService, useValue: usersService },
+        { provide: JwtService, useValue: jwtService },
+        { provide: ConfigService, useValue: configService },
+      ],
+    }).compile();
+
+    service = module.get<AuthService>(AuthService);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('register', () => {
+    const registerDto = {
+      email: 'john@example.com',
+      password: 'SecurePass123!',
+      firstName: 'John',
+      lastName: 'Doe',
+    };
+
+    it('should register a new user and return tokens', async () => {
+      usersService.findByEmail.mockResolvedValue(null);
+      (bcrypt.hash as jest.Mock).mockResolvedValue('$2b$12$hashedpassword');
+      usersService.create.mockResolvedValue(mockUser as any);
+      jwtService.sign.mockReturnValueOnce('access-token').mockReturnValueOnce('refresh-token');
+      configService.get.mockReturnValue('7d');
+
+      const result = await service.register(registerDto);
+
+      expect(usersService.findByEmail).toHaveBeenCalledWith('john@example.com');
+      expect(bcrypt.hash).toHaveBeenCalledWith('SecurePass123!', 12);
+      expect(usersService.create).toHaveBeenCalledWith({
+        email: 'john@example.com',
+        password: '$2b$12$hashedpassword',
+        firstName: 'John',
+        lastName: 'Doe',
+      });
+      expect(result).toEqual({
+        accessToken: 'access-token',
+        refreshToken: 'refresh-token',
+        user: {
+          id: mockUser.id,
+          email: mockUser.email,
+          firstName: mockUser.firstName,
+          lastName: mockUser.lastName,
+          role: mockUser.role,
+          isOrganizer: mockUser.isOrganizer,
+          avatarUrl: mockUser.avatarUrl,
+          onboardingCompleted: mockUser.onboardingCompleted,
+        },
+      });
+    });
+
+    it('should throw ConflictException if email already registered', async () => {
+      usersService.findByEmail.mockResolvedValue(mockUser as any);
+
+      await expect(service.register(registerDto)).rejects.toThrow(ConflictException);
+      expect(usersService.create).not.toHaveBeenCalled();
+    });
+
+    it('should hash the password with salt rounds 12', async () => {
+      usersService.findByEmail.mockResolvedValue(null);
+      (bcrypt.hash as jest.Mock).mockResolvedValue('hashed');
+      usersService.create.mockResolvedValue(mockUser as any);
+      jwtService.sign.mockReturnValue('token');
+
+      await service.register(registerDto);
+
+      expect(bcrypt.hash).toHaveBeenCalledWith('SecurePass123!', 12);
+    });
+  });
+
+  describe('login', () => {
+    const loginDto = {
+      email: 'john@example.com',
+      password: 'SecurePass123!',
+    };
+
+    it('should login successfully with valid credentials', async () => {
+      usersService.findByEmail.mockResolvedValue(mockUser as any);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+      jwtService.sign.mockReturnValueOnce('access-token').mockReturnValueOnce('refresh-token');
+      configService.get.mockReturnValue('7d');
+
+      const result = await service.login(loginDto);
+
+      expect(result.accessToken).toBe('access-token');
+      expect(result.refreshToken).toBe('refresh-token');
+      expect(result.user.email).toBe('john@example.com');
+    });
+
+    it('should throw UnauthorizedException if user not found', async () => {
+      usersService.findByEmail.mockResolvedValue(null);
+
+      await expect(service.login(loginDto)).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('should throw UnauthorizedException if password is wrong', async () => {
+      usersService.findByEmail.mockResolvedValue(mockUser as any);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+
+      await expect(service.login(loginDto)).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('should throw UnauthorizedException if user is banned', async () => {
+      const bannedUser = { ...mockUser, isBanned: true };
+      usersService.findByEmail.mockResolvedValue(bannedUser as any);
+
+      await expect(service.login(loginDto)).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('should throw "Your account has been banned" for banned users', async () => {
+      const bannedUser = { ...mockUser, isBanned: true };
+      usersService.findByEmail.mockResolvedValue(bannedUser as any);
+
+      await expect(service.login(loginDto)).rejects.toThrow('Your account has been banned');
+    });
+  });
+
+  describe('refreshTokens', () => {
+    it('should refresh tokens with valid refresh token', async () => {
+      const payload = { sub: 'user-uuid-1', email: 'john@example.com', role: 'USER', isOrganizer: false };
+      jwtService.verify.mockReturnValue(payload);
+      usersService.findById.mockResolvedValue(mockUser as any);
+      jwtService.sign.mockReturnValueOnce('new-access').mockReturnValueOnce('new-refresh');
+      configService.get.mockReturnValue('secret');
+
+      const result = await service.refreshTokens('valid-refresh-token');
+
+      expect(result.accessToken).toBe('new-access');
+      expect(result.refreshToken).toBe('new-refresh');
+    });
+
+    it('should throw UnauthorizedException if refresh token is invalid', async () => {
+      jwtService.verify.mockImplementation(() => {
+        throw new Error('invalid token');
+      });
+
+      await expect(service.refreshTokens('bad-token')).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('should throw UnauthorizedException if user not found after token verify', async () => {
+      jwtService.verify.mockReturnValue({ sub: 'nonexistent' });
+      usersService.findById.mockResolvedValue(null);
+
+      await expect(service.refreshTokens('valid-token')).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('should throw UnauthorizedException if user is banned during refresh', async () => {
+      const payload = { sub: 'user-uuid-1' };
+      jwtService.verify.mockReturnValue(payload);
+      usersService.findById.mockResolvedValue({ ...mockUser, isBanned: true } as any);
+
+      await expect(service.refreshTokens('valid-token')).rejects.toThrow(UnauthorizedException);
+    });
+  });
+
+  describe('validateUser', () => {
+    const payload = { sub: 'user-uuid-1', email: 'john@example.com', role: 'USER', isOrganizer: false };
+
+    it('should return user for valid payload', async () => {
+      usersService.findById.mockResolvedValue(mockUser as any);
+
+      const result = await service.validateUser(payload);
+
+      expect(result).toEqual(mockUser);
+    });
+
+    it('should throw UnauthorizedException if user not found', async () => {
+      usersService.findById.mockResolvedValue(null);
+
+      await expect(service.validateUser(payload)).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('should throw UnauthorizedException if user is banned', async () => {
+      usersService.findById.mockResolvedValue({ ...mockUser, isBanned: true } as any);
+
+      await expect(service.validateUser(payload)).rejects.toThrow(UnauthorizedException);
+    });
+  });
+
+  describe('generateTokens (via register/login)', () => {
+    it('should include correct payload in JWT sign calls', async () => {
+      usersService.findByEmail.mockResolvedValue(null);
+      (bcrypt.hash as jest.Mock).mockResolvedValue('hashed');
+      usersService.create.mockResolvedValue(mockUser as any);
+      jwtService.sign.mockReturnValue('token');
+      configService.get.mockReturnValue('secret');
+
+      await service.register({
+        email: 'john@example.com',
+        password: 'Pass1234!',
+        firstName: 'John',
+        lastName: 'Doe',
+      });
+
+      expect(jwtService.sign).toHaveBeenCalledWith({
+        sub: mockUser.id,
+        email: mockUser.email,
+        role: mockUser.role,
+        isOrganizer: mockUser.isOrganizer,
+      });
+    });
+  });
+});

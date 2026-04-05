@@ -1,0 +1,207 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { eventsApi, bookingsApi, type BackendEvent, type BackendBooking } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import {
+  CalendarDays, MapPin, Clock, UserPlus, UserMinus,
+} from "lucide-react";
+import { Navbar } from "@/components/landing";
+import { motion } from "framer-motion";
+
+interface DashEvent {
+  id: string;
+  title: string;
+  description: string | null;
+  location: string | null;
+  event_date: string;
+  event_type: string;
+  tags: string[];
+  max_attendees: number | null;
+  remaining: number;
+  organizer_name: string;
+}
+
+export default function UserDashboard() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+  const [events, setEvents] = useState<DashEvent[]>([]);
+  const [myBookings, setMyBookings] = useState<Record<string, { status: string; bookingId: string }>>({});
+  const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) { router.push("/login"); return; }
+    fetchData();
+  }, [user, authLoading, router]);
+
+  const fetchData = async () => {
+    if (!user) return;
+    try {
+      const [eventsData, bookingsData] = await Promise.all([
+        eventsApi.list(),
+        bookingsApi.listByUser(user.id).catch(() => [] as BackendBooking[]),
+      ]);
+
+      const mapped: DashEvent[] = (eventsData || [])
+        .filter((e: BackendEvent) => e.status === "PUBLISHED")
+        .map((e: BackendEvent) => ({
+          id: e.id,
+          title: e.title,
+          description: e.description,
+          location: e.location,
+          event_date: e.startTime,
+          event_type: e.type,
+          tags: e.tags?.map((t) => t.tag) || [],
+          max_attendees: e.capacity,
+          remaining: e.remainingCapacity,
+          organizer_name: e.organizer ? `${e.organizer.firstName} ${e.organizer.lastName}` : "Unknown",
+        }));
+      setEvents(mapped);
+
+      const bMap: Record<string, { status: string; bookingId: string }> = {};
+      (bookingsData || []).forEach((b: BackendBooking) => {
+        bMap[b.eventId] = { status: b.status, bookingId: b.id };
+      });
+      setMyBookings(bMap);
+    } catch {
+      setEvents([]);
+    }
+    setLoading(false);
+  };
+
+  const handleApply = async (eventId: string) => {
+    if (!user) return;
+    setActionLoading(eventId);
+    try {
+      const booking = await bookingsApi.book(eventId, user.id);
+      toast.success("Booking confirmed!");
+      setMyBookings((prev) => ({ ...prev, [eventId]: { status: booking.status, bookingId: booking.id } }));
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Booking failed");
+    }
+    setActionLoading(null);
+  };
+
+  const handleWithdraw = async (eventId: string) => {
+    if (!user) return;
+    const booking = myBookings[eventId];
+    if (!booking) return;
+    setActionLoading(eventId);
+    try {
+      await bookingsApi.cancel(booking.bookingId);
+      toast.success("Booking cancelled");
+      setMyBookings((prev) => {
+        const next = { ...prev };
+        delete next[eventId];
+        return next;
+      });
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Cancel failed");
+    }
+    setActionLoading(null);
+  };
+
+  const upcomingEvents = events.filter((e) => new Date(e.event_date) >= new Date());
+
+  if (loading || authLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <div className="pt-24 text-center text-muted-foreground">Loading...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <main className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold">Your Dashboard</h1>
+          <p className="text-muted-foreground text-sm">
+            Welcome back, {user?.firstName}! Browse upcoming events below.
+          </p>
+        </div>
+
+        {upcomingEvents.length === 0 ? (
+          <div className="text-center py-16 text-muted-foreground">
+            <CalendarDays className="w-10 h-10 mx-auto mb-3 opacity-40" />
+            <p>No upcoming events available</p>
+            <Button variant="outline" className="mt-4" onClick={() => router.push("/events")}>
+              Browse Events
+            </Button>
+          </div>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2">
+            {upcomingEvents.map((event, i) => {
+              const booking = myBookings[event.id];
+              const booked = (event.max_attendees ?? 0) - event.remaining;
+              const isFull = event.remaining <= 0;
+
+              return (
+                <motion.div
+                  key={event.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.04 }}
+                  className="bg-card rounded-xl border border-border p-5 flex flex-col shadow-sm"
+                >
+                  <div className="flex items-start justify-between mb-2">
+                    <h3 className="font-semibold cursor-pointer hover:text-primary transition-colors" onClick={() => router.push(`/events/${event.id}`)}>
+                      {event.title}
+                    </h3>
+                    <Badge variant="secondary" className="text-[10px] shrink-0">{event.event_type}</Badge>
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+                    {event.description || "No description"}
+                  </p>
+                  <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      {new Date(event.event_date).toLocaleDateString(undefined, {
+                        month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+                      })}
+                    </span>
+                    {event.location && (
+                      <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{event.location}</span>
+                    )}
+                    <span className="flex items-center gap-1">
+                      <UserPlus className="w-3 h-3" />
+                      {booked}/{event.max_attendees} joined
+                    </span>
+                  </div>
+                  {event.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-3">
+                      {event.tags.map((tag) => (
+                        <Badge key={tag} variant="outline" className="text-[10px]">{tag}</Badge>
+                      ))}
+                    </div>
+                  )}
+                  <div className="mt-auto pt-4">
+                    {booking ? (
+                      <Button variant="outline" size="sm" className="w-full" disabled={actionLoading === event.id} onClick={() => handleWithdraw(event.id)}>
+                        <UserMinus className="w-3.5 h-3.5 mr-1" />
+                        {actionLoading === event.id ? "..." : `${booking.status === "CONFIRMED" ? "Booked ✓ — Cancel" : "Pending — Withdraw"}`}
+                      </Button>
+                    ) : (
+                      <Button variant="default" size="sm" className="w-full" disabled={actionLoading === event.id || isFull} onClick={() => handleApply(event.id)}>
+                        <UserPlus className="w-3.5 h-3.5 mr-1" />
+                        {isFull ? "Full" : actionLoading === event.id ? "..." : "Book Event"}
+                      </Button>
+                    )}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
