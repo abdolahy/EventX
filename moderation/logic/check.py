@@ -86,13 +86,14 @@ def check_text(text: str) -> bool:
 		return one_word(text)
 	else:
 		return sentence(text)
-	return True
 
 
 def normalize_lookalikes(text: str) -> str:
 	return "".join(LOOKALIKE_TO_CANON.get(char.lower(), char.lower()) for char in text)
 
 def one_word(text: str) -> bool:
+	if not os.path.exists(SINGLE_WORD):
+		return True
 	with open(SINGLE_WORD, "r") as f:
 		reader = csv.reader(f, delimiter=",")
 		for i, line in enumerate(reader):
@@ -103,7 +104,7 @@ def one_word(text: str) -> bool:
 			score = line[0].strip()
 			# print("Score: ", score)
 			if (word == text):
-				if (int(scoring(word, score)) >= 5):
+				if (scoring(word, score) >= 5):
 					return False
 	return True
 
@@ -155,15 +156,16 @@ def sentence(text) -> bool:
 				write_toFeedback(cleaned, "1", FEEDBACK)
 				return False
 
-	with open(FEEDBACK, "r") as f:
-		feedback_lines = f.readlines()
-		if len(feedback_lines) > 6:  # Header + 5 feedback entries
-			new_prediction = retrain(text)
-			append_file_contents(FEEDBACK, DATA_PATH)
-			# Clear feedback except header
-			with open(FEEDBACK, "w") as f_clear:
-				f_clear.write(feedback_lines[0])  # Keep header only
-			return new_prediction == 0
+	if os.path.exists(FEEDBACK):
+		with open(FEEDBACK, "r") as f:
+			feedback_lines = f.readlines()
+			if len(feedback_lines) > 6:  # Header + 5 feedback entries
+				new_prediction = retrain(text)
+				append_file_contents(FEEDBACK, DATA_PATH)
+				# Clear feedback except header
+				with open(FEEDBACK, "w") as f_clear:
+					f_clear.write(feedback_lines[0])  # Keep header only
+				return new_prediction == 0
 	return prediction == 0
 
 def preprocessing(text):
@@ -271,8 +273,8 @@ def retrain(text):
 	return prediction
 
 
-def scoring(text: str, score: int) -> int:
-	return score
+def scoring(text: str, score: str) -> int:
+	return int(score)
 
 #Input text
 # ↓

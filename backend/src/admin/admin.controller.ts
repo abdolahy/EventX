@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Body, Param, Headers, ParseUUIDPipe, UnauthorizedException } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Param, Headers, ParseUUIDPipe, UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AdminService } from './admin.service';
 import { OrganizationsService } from '../organizations/organizations.service';
@@ -92,6 +92,9 @@ export class AdminController {
     @Body() body: { status: 'APPROVED' | 'REJECTED' },
   ) {
     const reviewer = this.requireAdmin(adminUsername);
+    if (!body.status || !['APPROVED', 'REJECTED'].includes(body.status)) {
+      throw new BadRequestException('status must be APPROVED or REJECTED');
+    }
     return this.organizationsService.review(id, body.status, reviewer);
   }
 }

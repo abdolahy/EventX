@@ -176,6 +176,17 @@ export class OrganizationsService {
           reviewedBy: reviewer,
           reviewedAt: new Date(),
         },
+        include: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              username: true,
+              firstName: true,
+              lastName: true,
+            },
+          },
+        },
       });
 
       await tx.user.update({

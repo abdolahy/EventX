@@ -6,16 +6,18 @@ import {
   ConnectedSocket,
   OnGatewayDisconnect,
 } from '@nestjs/websockets';
+import { Logger } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { ChatService } from './chat.service';
 
 @WebSocketGateway({ cors: true })
 export class ChatGateway implements OnGatewayDisconnect {
+  private readonly logger = new Logger(ChatGateway.name);
 
   @WebSocketServer()
-  server: Server;                        // the Socket.IO server instance
+  server: Server;
 
-  constructor(private chatService: ChatService) {} // inject the chat service to access DB
+  constructor(private chatService: ChatService) {}
   // ─── user joins a room ───────────────────────────────────────────
   @SubscribeMessage('join_event')
   handleJoin(
@@ -34,7 +36,7 @@ export class ChatGateway implements OnGatewayDisconnect {
 
     client.join(room);                         // socket joins the room
     client.emit('joined', { room });           // confirm to the user
-    console.log(`User ${payload.userId} joined ${room}`);
+    this.logger.log(`User ${payload.userId} joined ${room}`);
   }
 
   // ─── user sends a message ────────────────────────────────────────
@@ -58,7 +60,7 @@ async handleMessage(
 
   // ─── user leaves or disconnects ──────────────────────────────────
   handleDisconnect(client: Socket) {
-    console.log(`Client disconnected: ${client.id}`);
+    this.logger.log(`Client disconnected: ${client.id}`);
     // Socket.IO removes them from all rooms automatically
   }
 }
