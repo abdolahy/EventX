@@ -43,3 +43,4 @@ Runs on port `4001` by default (configurable via `CHAT_PORT`).
 ```bash
 npm test
 ```
+> Note: This service runs on port 4001.
