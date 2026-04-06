@@ -51,6 +51,14 @@ export class EventsController {
     return this.eventsService.findAllDebug();
   }
 
+  @Get('organizer/:organizerId')
+  @ApiOperation({ summary: 'List published events by organizer' })
+  findByOrganizer(
+    @Param('organizerId', ParseUUIDPipe) organizerId: string,
+  ) {
+    return this.eventsService.findPublishedByOrganizer(organizerId);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get event details by ID' })
   findOne(@Param('id', ParseUUIDPipe) id: string) {

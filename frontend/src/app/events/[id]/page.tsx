@@ -43,6 +43,7 @@ interface EventDetail {
   max_attendees: number | null;
   tags: string[] | null;
   is_private: boolean;
+  organizer_id: string | null;
   organizer_name: string | null;
 }
 
@@ -71,6 +72,9 @@ export default function EventDetailsPage() {
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
   const [editSubmitting, setEditSubmitting] = useState(false);
+  const [expandedThreads, setExpandedThreads] = useState<Record<string, boolean>>(
+    {}
+  );
 
   const COMMENTS_PAGE_SIZE = 6;
 
@@ -95,6 +99,7 @@ export default function EventDetailsPage() {
           max_attendees: data.capacity,
           tags: data.tags?.map((t) => t.tag) || null,
           is_private: data.type === "PRIVATE",
+          organizer_id: data.organizer?.id ?? null,
           organizer_name: data.organizer ? `${data.organizer.firstName} ${data.organizer.lastName}` : null,
         });
 
@@ -130,12 +135,14 @@ export default function EventDetailsPage() {
             setComments(commentsResponse.data);
             setCommentsPage(commentsResponse.meta.page);
             setCommentsHasNextPage(commentsResponse.meta.hasNextPage);
+            setExpandedThreads({});
           }
         } catch {
           if (!cancelled) {
             setComments([]);
             setCommentsPage(1);
             setCommentsHasNextPage(false);
+            setExpandedThreads({});
           }
         } finally {
           if (!cancelled) {
@@ -148,6 +155,7 @@ export default function EventDetailsPage() {
           setComments([]);
           setCommentsPage(1);
           setCommentsHasNextPage(false);
+          setExpandedThreads({});
           setCommentsLoading(false);
         }
       } finally {
@@ -198,7 +206,7 @@ export default function EventDetailsPage() {
     commentId: string,
     updater: (comment: BackendComment) => BackendComment
   ): BackendComment[] => {
-    return list.map((comment) => {
+    return list.map((comment): BackendComment => {
       if (comment.id === commentId) {
         return updater(comment);
       }
@@ -206,9 +214,7 @@ export default function EventDetailsPage() {
       if (comment.replies?.length) {
         return {
           ...comment,
-          replies: comment.replies.map((reply) =>
-            reply.id === commentId ? updater(reply) : reply
-          ),
+          replies: patchCommentTree(comment.replies, commentId, updater),
         };
       }
 
@@ -222,10 +228,40 @@ export default function EventDetailsPage() {
   ): BackendComment[] => {
     return list
       .filter((comment) => comment.id !== commentId)
-      .map((comment) => ({
-        ...comment,
-        replies: comment.replies?.filter((reply) => reply.id !== commentId) ?? [],
-      }));
+      .map((comment): BackendComment => {
+        if (comment.replies?.length) {
+          return {
+            ...comment,
+            replies: removeCommentFromTree(comment.replies, commentId),
+          };
+        }
+
+        return comment;
+      });
+  };
+
+  const addReplyToTree = (
+    list: BackendComment[],
+    parentId: string,
+    reply: BackendComment
+  ): BackendComment[] => {
+    return list.map((comment): BackendComment => {
+      if (comment.id === parentId) {
+        return {
+          ...comment,
+          replies: [...(comment.replies ?? []), { ...reply, replies: reply.replies ?? [] }],
+        };
+      }
+
+      if (comment.replies?.length) {
+        return {
+          ...comment,
+          replies: addReplyToTree(comment.replies, parentId, reply),
+        };
+      }
+
+      return comment;
+    });
   };
 
   const handleCommentSubmit = async () => {
@@ -281,16 +317,8 @@ export default function EventDetailsPage() {
         parentId,
       });
 
-      setComments((prev) =>
-        prev.map((comment) =>
-          comment.id === parentId
-            ? {
-                ...comment,
-                replies: [...(comment.replies ?? []), created],
-              }
-            : comment
-        )
-      );
+      setComments((prev) => addReplyToTree(prev, parentId, created));
+      setExpandedThreads((prev) => ({ ...prev, [parentId]: true }));
       setReplyText("");
       setReplyingToId(null);
       toast.success("Reply posted");
@@ -400,6 +428,183 @@ export default function EventDetailsPage() {
       minute: "2-digit",
     });
 
+  const goToUserProfile = (userId: string | null) => {
+    if (!userId) return;
+    router.push(`/users/${userId}`);
+  };
+
+  const toggleThread = (commentId: string) => {
+    setExpandedThreads((prev) => ({
+      ...prev,
+      [commentId]: !prev[commentId],
+    }));
+  };
+
+  const openReplyEditor = (commentId: string) => {
+    setReplyingToId((prev) => (prev === commentId ? null : commentId));
+    setReplyText("");
+    setExpandedThreads((prev) => ({ ...prev, [commentId]: true }));
+  };
+
+  const renderComment = (comment: BackendComment, depth = 0) => {
+    const canManage = Boolean(user && comment.userId === user.id);
+    const isEditing = editingCommentId === comment.id;
+    const replies = comment.replies ?? [];
+    const hasReplies = replies.length > 0;
+    const threadExpanded = Boolean(expandedThreads[comment.id]);
+
+    return (
+      <div
+        key={comment.id}
+        className={`${depth > 0 ? "mt-3" : ""} rounded-lg border border-border bg-card p-3`}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            {comment.userId ? (
+              <button
+                type="button"
+                className="text-sm font-medium hover:underline"
+                onClick={() => goToUserProfile(comment.userId)}
+              >
+                {comment.username}
+              </button>
+            ) : (
+              <p className="text-sm font-medium">{comment.username}</p>
+            )}
+            <p className="text-xs text-muted-foreground">
+              {formatCommentDate(comment.createdAt)}
+            </p>
+          </div>
+          <div className="flex items-center gap-1">
+            <Button size="sm" variant="ghost" onClick={() => openReplyEditor(comment.id)}>
+              <Reply className="w-4 h-4" /> Reply
+            </Button>
+            {canManage && !isEditing && (
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                onClick={() => startEdit(comment)}
+                aria-label="Edit comment"
+              >
+                <Pencil className="w-4 h-4" />
+              </Button>
+            )}
+            {canManage && (
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                onClick={() => handleCommentDelete(comment.id)}
+                disabled={deletingCommentId === comment.id}
+                aria-label="Delete comment"
+              >
+                {deletingCommentId === comment.id ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Trash2 className="w-4 h-4" />
+                )}
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {isEditing ? (
+          <div className="mt-2 space-y-2">
+            <textarea
+              value={editText}
+              onChange={(e) => setEditText(e.target.value)}
+              className="w-full min-h-20 rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring/40"
+              maxLength={1000}
+              disabled={editSubmitting}
+            />
+            <div className="flex justify-end gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={cancelEdit}
+                disabled={editSubmitting}
+              >
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => handleCommentEdit(comment.id)}
+                disabled={editSubmitting || editText.trim().length === 0}
+              >
+                {editSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save"}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <p className="mt-2 text-sm text-foreground whitespace-pre-wrap break-words">
+            {comment.content}
+          </p>
+        )}
+
+        <div className="mt-2 flex items-center gap-2">
+          {hasReplies && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-7 px-2 text-xs"
+              onClick={() => toggleThread(comment.id)}
+            >
+              {threadExpanded
+                ? "Hide replies"
+                : `Show ${replies.length} repl${replies.length === 1 ? "y" : "ies"}`}
+            </Button>
+          )}
+        </div>
+
+        {replyingToId === comment.id && (
+          <div className="mt-3 space-y-2">
+            <textarea
+              value={replyText}
+              onChange={(e) => setReplyText(e.target.value)}
+              placeholder={`Reply to ${comment.username}...`}
+              className="w-full min-h-16 rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring/40"
+              maxLength={1000}
+              disabled={replySubmitting}
+            />
+            <div className="flex justify-between items-center">
+              <p className="text-xs text-muted-foreground">{replyText.length}/1000</p>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setReplyingToId(null);
+                    setReplyText("");
+                  }}
+                  disabled={replySubmitting}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => handleReplySubmit(comment.id)}
+                  disabled={replySubmitting || replyText.trim().length === 0}
+                >
+                  {replySubmitting ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    "Post Reply"
+                  )}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {hasReplies && threadExpanded && (
+          <div className="mt-3 pl-4 border-l border-border">
+            {replies.map((reply) => renderComment(reply, depth + 1))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const getEventColor = (type: string) => {
     const colors: Record<string, string> = {
       PUBLIC: "hsl(160 45% 92%)",
@@ -477,7 +682,18 @@ export default function EventDetailsPage() {
             </h1>
 
             <p className="text-sm text-muted-foreground mb-6">
-              Hosted by <span className="font-medium text-foreground">{event.organizer_name || "Unknown"}</span>
+              Hosted by{" "}
+              {event.organizer_id ? (
+                <button
+                  type="button"
+                  className="font-medium text-foreground hover:underline"
+                  onClick={() => goToUserProfile(event.organizer_id)}
+                >
+                  {event.organizer_name || "Unknown"}
+                </button>
+              ) : (
+                <span className="font-medium text-foreground">{event.organizer_name || "Unknown"}</span>
+              )}
             </p>
 
             <div className="space-y-4 mb-8 py-6 border-y border-border">
@@ -624,227 +840,7 @@ export default function EventDetailsPage() {
                 <p className="text-sm text-muted-foreground">No comments yet. Be the first to comment.</p>
               ) : (
                 <>
-                  <div className="space-y-3">
-                    {comments.map((comment) => {
-                      const canManage = Boolean(user && comment.userId === user.id);
-                      const isEditing = editingCommentId === comment.id;
-
-                      return (
-                        <div key={comment.id} className="rounded-lg border border-border bg-card p-3">
-                          <div className="flex items-start justify-between gap-3">
-                            <div>
-                              <p className="text-sm font-medium">{comment.username}</p>
-                              <p className="text-xs text-muted-foreground">{formatCommentDate(comment.createdAt)}</p>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => {
-                                  setReplyingToId((prev) =>
-                                    prev === comment.id ? null : comment.id
-                                  );
-                                  setReplyText("");
-                                }}
-                              >
-                                <Reply className="w-4 h-4" /> Reply
-                              </Button>
-                              {canManage && !isEditing && (
-                                <Button
-                                  size="icon-sm"
-                                  variant="ghost"
-                                  onClick={() => startEdit(comment)}
-                                  aria-label="Edit comment"
-                                >
-                                  <Pencil className="w-4 h-4" />
-                                </Button>
-                              )}
-                              {canManage && (
-                                <Button
-                                  size="icon-sm"
-                                  variant="ghost"
-                                  onClick={() => handleCommentDelete(comment.id)}
-                                  disabled={deletingCommentId === comment.id}
-                                  aria-label="Delete comment"
-                                >
-                                  {deletingCommentId === comment.id ? (
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                  ) : (
-                                    <Trash2 className="w-4 h-4" />
-                                  )}
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-
-                          {isEditing ? (
-                            <div className="mt-2 space-y-2">
-                              <textarea
-                                value={editText}
-                                onChange={(e) => setEditText(e.target.value)}
-                                className="w-full min-h-20 rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring/40"
-                                maxLength={1000}
-                                disabled={editSubmitting}
-                              />
-                              <div className="flex justify-end gap-2">
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={cancelEdit}
-                                  disabled={editSubmitting}
-                                >
-                                  Cancel
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  onClick={() => handleCommentEdit(comment.id)}
-                                  disabled={editSubmitting || editText.trim().length === 0}
-                                >
-                                  {editSubmitting ? (
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                  ) : (
-                                    "Save"
-                                  )}
-                                </Button>
-                              </div>
-                            </div>
-                          ) : (
-                            <p className="mt-2 text-sm text-foreground whitespace-pre-wrap break-words">
-                              {comment.content}
-                            </p>
-                          )}
-
-                          {comment.replies && comment.replies.length > 0 && (
-                            <div className="mt-3 pl-4 border-l border-border space-y-3">
-                              {comment.replies.map((reply) => {
-                                const canManageReply = Boolean(
-                                  user && reply.userId === user.id
-                                );
-                                const isEditingReply = editingCommentId === reply.id;
-
-                                return (
-                                  <div key={reply.id} className="rounded-md bg-muted/30 p-2">
-                                    <div className="flex items-start justify-between gap-3">
-                                      <div>
-                                        <p className="text-xs font-medium">{reply.username}</p>
-                                        <p className="text-xs text-muted-foreground">
-                                          {formatCommentDate(reply.createdAt)}
-                                        </p>
-                                      </div>
-                                      <div className="flex items-center gap-1">
-                                        {canManageReply && !isEditingReply && (
-                                          <Button
-                                            size="icon-sm"
-                                            variant="ghost"
-                                            onClick={() => startEdit(reply)}
-                                            aria-label="Edit reply"
-                                          >
-                                            <Pencil className="w-4 h-4" />
-                                          </Button>
-                                        )}
-                                        {canManageReply && (
-                                          <Button
-                                            size="icon-sm"
-                                            variant="ghost"
-                                            onClick={() => handleCommentDelete(reply.id)}
-                                            disabled={deletingCommentId === reply.id}
-                                            aria-label="Delete reply"
-                                          >
-                                            {deletingCommentId === reply.id ? (
-                                              <Loader2 className="w-4 h-4 animate-spin" />
-                                            ) : (
-                                              <Trash2 className="w-4 h-4" />
-                                            )}
-                                          </Button>
-                                        )}
-                                      </div>
-                                    </div>
-
-                                    {isEditingReply ? (
-                                      <div className="mt-2 space-y-2">
-                                        <textarea
-                                          value={editText}
-                                          onChange={(e) => setEditText(e.target.value)}
-                                          className="w-full min-h-16 rounded-md border border-border bg-background px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-ring/40"
-                                          maxLength={1000}
-                                          disabled={editSubmitting}
-                                        />
-                                        <div className="flex justify-end gap-2">
-                                          <Button
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={cancelEdit}
-                                            disabled={editSubmitting}
-                                          >
-                                            Cancel
-                                          </Button>
-                                          <Button
-                                            size="sm"
-                                            onClick={() => handleCommentEdit(reply.id)}
-                                            disabled={editSubmitting || editText.trim().length === 0}
-                                          >
-                                            {editSubmitting ? (
-                                              <Loader2 className="w-4 h-4 animate-spin" />
-                                            ) : (
-                                              "Save"
-                                            )}
-                                          </Button>
-                                        </div>
-                                      </div>
-                                    ) : (
-                                      <p className="mt-1 text-sm text-foreground whitespace-pre-wrap break-words">
-                                        {reply.content}
-                                      </p>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-
-                          {replyingToId === comment.id && (
-                            <div className="mt-3 space-y-2">
-                              <textarea
-                                value={replyText}
-                                onChange={(e) => setReplyText(e.target.value)}
-                                placeholder={`Reply to ${comment.username}...`}
-                                className="w-full min-h-16 rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring/40"
-                                maxLength={1000}
-                                disabled={replySubmitting}
-                              />
-                              <div className="flex justify-between items-center">
-                                <p className="text-xs text-muted-foreground">{replyText.length}/1000</p>
-                                <div className="flex items-center gap-2">
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => {
-                                      setReplyingToId(null);
-                                      setReplyText("");
-                                    }}
-                                    disabled={replySubmitting}
-                                  >
-                                    Cancel
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    onClick={() => handleReplySubmit(comment.id)}
-                                    disabled={replySubmitting || replyText.trim().length === 0}
-                                  >
-                                    {replySubmitting ? (
-                                      <Loader2 className="w-4 h-4 animate-spin" />
-                                    ) : (
-                                      "Post Reply"
-                                    )}
-                                  </Button>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
+                  <div className="space-y-3">{comments.map((comment) => renderComment(comment))}</div>
 
                   {commentsHasNextPage && (
                     <div className="mt-4 flex justify-center">

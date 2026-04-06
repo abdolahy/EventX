@@ -224,7 +224,7 @@ export interface BackendEvent {
   capacity: number | null;
   remainingCapacity: number | null;
   organizerId: string;
-  organizer?: { firstName: string; lastName: string };
+  organizer?: { id: string; firstName: string; lastName: string };
   tags?: { tag: string }[];
   createdAt: string;
 }
@@ -232,6 +232,13 @@ export interface BackendEvent {
 export const eventsApi = {
   async list() {
     const res = await apiFetch<{ data: BackendEvent[] }>("/events");
+    return res.data;
+  },
+
+  async listByOrganizer(organizerId: string) {
+    const res = await apiFetch<{ data: BackendEvent[] }>(
+      `/events/organizer/${organizerId}`
+    );
     return res.data;
   },
 
@@ -282,6 +289,10 @@ export const usersApi = {
     return apiFetch<BackendUser>("/users/me");
   },
 
+  getPublic(userId: string) {
+    return apiFetch<PublicUserProfile>(`/users/${userId}`);
+  },
+
   updateProfile(data: { username?: string; firstName?: string; lastName?: string; avatarUrl?: string }) {
     return apiFetch<BackendUser>("/users/me", {
       method: "PATCH",
@@ -299,6 +310,23 @@ export interface OrganizationProfile {
   reviewedBy: string | null;
   reviewedAt: string | null;
   createdAt: string;
+}
+
+export interface PublicUserProfile {
+  id: string;
+  username: string | null;
+  firstName: string;
+  lastName: string;
+  avatarUrl: string | null;
+  isOrganizer: boolean;
+  createdAt: string;
+  interests: Array<{
+    id: string;
+    interest: {
+      id: string;
+      name: string;
+    };
+  }>;
 }
 
 export const organizationsApi = {

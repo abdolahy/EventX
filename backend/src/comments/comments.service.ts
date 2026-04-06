@@ -20,6 +20,21 @@ const commentSelect = {
   updatedAt: true,
 } as const;
 
+export interface SelectedComment {
+  id: string;
+  eventId: string;
+  userId: string | null;
+  username: string;
+  content: string;
+  parentId: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type CommentTreeNode = SelectedComment & {
+  replies: CommentTreeNode[];
+};
+
 @Injectable()
 export class CommentsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -73,7 +88,11 @@ export class CommentsService {
     const limit = query.limit ?? 10;
     const skip = (page - 1) * limit;
 
-    const [comments, total] = await this.prisma.$transaction([
+    const [rootComments, total, allReplies]: [
+      SelectedComment[],
+      number,
+      SelectedComment[],
+    ] = await this.prisma.$transaction([
       this.prisma.eventComment.findMany({
         where: {
           eventId,
@@ -83,14 +102,7 @@ export class CommentsService {
         orderBy: { createdAt: 'desc' },
         skip,
         take: limit,
-        select: {
-          ...commentSelect,
-          replies: {
-            where: { isDeleted: false },
-            orderBy: { createdAt: 'asc' },
-            select: commentSelect,
-          },
-        },
+        select: commentSelect,
       }),
       this.prisma.eventComment.count({
         where: {
@@ -99,7 +111,37 @@ export class CommentsService {
           parentId: null,
         },
       }),
+      this.prisma.eventComment.findMany({
+        where: {
+          eventId,
+          isDeleted: false,
+          parentId: { not: null },
+        },
+        orderBy: { createdAt: 'asc' },
+        select: commentSelect,
+      }),
     ]);
+
+    const repliesByParent = new Map<string, SelectedComment[]>();
+    for (const reply of allReplies) {
+      if (!reply.parentId) continue;
+      const siblings = repliesByParent.get(reply.parentId) ?? [];
+      siblings.push(reply);
+      repliesByParent.set(reply.parentId, siblings);
+    }
+
+    const buildTree = (comment: SelectedComment): CommentTreeNode => {
+      const replies = (repliesByParent.get(comment.id) ?? []).map((child) =>
+        buildTree(child),
+      );
+
+      return {
+        ...comment,
+        replies,
+      };
+    };
+
+    const comments = rootComments.map((comment) => buildTree(comment));
 
     const totalPages = Math.max(1, Math.ceil(total / limit));
 

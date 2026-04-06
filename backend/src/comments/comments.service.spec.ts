@@ -173,10 +173,16 @@ describe('CommentsService', () => {
           {
             id: 'comment-1',
             content: 'First',
-            replies: [{ id: 'reply-1', content: 'Reply' }],
           },
         ],
         1,
+          [
+            {
+              id: 'reply-1',
+              parentId: 'comment-1',
+              content: 'Reply',
+            },
+          ],
       ]);
 
       const result = await service.findByEvent('event-1', { page: 1, limit: 10 });

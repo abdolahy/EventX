@@ -121,6 +121,37 @@ export class EventsService {
     return { data: events, meta: { total: events.length } };
   }
 
+  async findPublishedByOrganizer(organizerId: string) {
+    const organizer = await this.prisma.user.findUnique({
+      where: { id: organizerId },
+      select: { id: true },
+    });
+
+    if (!organizer) {
+      throw new NotFoundException('Organizer not found');
+    }
+
+    const events = await this.prisma.event.findMany({
+      where: {
+        organizerId,
+        status: 'PUBLISHED',
+      },
+      orderBy: { startTime: 'asc' },
+      include: {
+        tags: true,
+        organizer: { select: { id: true, firstName: true, lastName: true } },
+      },
+    });
+
+    return {
+      data: events,
+      meta: {
+        total: events.length,
+        organizerId,
+      },
+    };
+  }
+
   async findOne(id: string) {
     return this.findEventOrThrow(id);
   }
