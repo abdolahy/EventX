@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsUUID, Max, Min } from 'class-validator';
+import { IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 
 export class ListConversationQueryDto {
   @ApiProperty({ example: '2fb6f8d2-4ba9-4b95-a14f-57e8a03f5d4f' })
@@ -12,6 +12,7 @@ export class ListConversationQueryDto {
   otherUserId: string;
 
   @ApiPropertyOptional({ example: 100, minimum: 1, maximum: 200 })
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
