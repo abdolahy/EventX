@@ -6,6 +6,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { execFile } from 'node:child_process';
+import { constants as fsConstants } from 'node:fs';
+import { access } from 'node:fs/promises';
+import * as path from 'node:path';
+import { promisify } from 'node:util';
 import { Prisma } from '@prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -15,11 +20,16 @@ import { UpdateCommentDto } from './dto/update-comment.dto';
 import { VoteCommentDto } from './dto/vote-comment.dto';
 
 const DELETED_COMMENT_PLACEHOLDER = 'Delete comment';
-const MODERATION_BASE_URL_DEFAULT = 'http://moderation:5000';
+const MODERATION_SCRIPT_PATH_DEFAULT = 'moderation/main.py';
+const MODERATION_PYTHON_BIN_DEFAULT = 'python3';
 const MODERATION_TIMEOUT_MS_DEFAULT = 2500;
 const MODERATION_SCORE_PENALTY = 20;
-const SITE_BAN_OFFENSE_THRESHOLD = 5;
-const COMMENT_BAN_DURATION_DAYS = 30;
+const THIRD_OFFENSE_TIMEOUT_MINUTES = 2.5;
+const FOURTH_OFFENSE_TIMEOUT_MINUTES = 60;
+const FIFTH_OFFENSE_TIMEOUT_MINUTES = 2 * 24 * 60;
+const PERMANENT_COMMENT_BAN_YEARS = 100;
+
+const execFileAsync = promisify(execFile);
 
 const commentSelect = {
   id: true,
@@ -62,6 +72,7 @@ type ModerationAction = 'WARNING' | 'TIMEOUT' | 'COMMENT_BAN' | 'SITE_BAN';
 type ModerationDecision = {
   action: ModerationAction;
   reason: string;
+  offenseCount: number;
   timeoutUntil?: Date;
   commentBanUntil?: Date;
 };
@@ -75,6 +86,7 @@ export type CommentTreeNode = SelectedComment & {
 @Injectable()
 export class CommentsService {
   private readonly logger = new Logger(CommentsService.name);
+  private moderationScriptPathCache: string | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -148,7 +160,7 @@ export class CommentsService {
         voteScore: 0,
         userVote: 0,
         moderationAction: flaggedResult.decision.action,
-        moderationReason: moderation.reason,
+        moderationReason: flaggedResult.decision.reason,
       };
     }
 
@@ -378,12 +390,26 @@ export class CommentsService {
       throw new ForbiddenException('You can only delete your own comments');
     }
 
-    await this.prisma.eventComment.update({
-      where: { id: commentId },
-      data: {
-        isDeleted: true,
-        content: DELETED_COMMENT_PLACEHOLDER,
-      },
+    await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+      await tx.eventComment.update({
+        where: { id: commentId },
+        data: {
+          isDeleted: true,
+          content: DELETED_COMMENT_PLACEHOLDER,
+        },
+      });
+
+      await tx.deletedComment.upsert({
+        where: { commentId },
+        update: {
+          userId: requesterUserId,
+          deletedAt: new Date(),
+        },
+        create: {
+          commentId,
+          userId: requesterUserId,
+        },
+      });
     });
 
     return { message: 'Comment deleted' };
@@ -424,10 +450,9 @@ export class CommentsService {
     flagged: boolean;
     reason: string | null;
   }> {
-    const configuredBaseUrl =
-      this.configService.get<string>('MODERATION_API_URL')?.trim() ||
-      MODERATION_BASE_URL_DEFAULT;
-    const baseUrl = configuredBaseUrl.replace(/\/$/, '');
+    const pythonExecutable =
+      this.configService.get<string>('MODERATION_PYTHON_BIN')?.trim() ||
+      MODERATION_PYTHON_BIN_DEFAULT;
 
     const timeoutCandidate = Number(
       this.configService.get<string>('MODERATION_TIMEOUT_MS') ??
@@ -438,90 +463,145 @@ export class CommentsService {
         ? timeoutCandidate
         : MODERATION_TIMEOUT_MS_DEFAULT;
 
-    const endpoints = ['/api/moderate', '/moderate'];
-    for (const endpoint of endpoints) {
-      const moderated = await this.tryModerationEndpoint(
-        `${baseUrl}${endpoint}`,
-        content,
-        timeoutMs,
-      );
-
-      if (moderated) {
-        return moderated;
-      }
+    let scriptPath: string;
+    try {
+      scriptPath = await this.resolveModerationScriptPath();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.warn(`Moderation script is unavailable: ${message}`);
+      return {
+        flagged: false,
+        reason: null,
+      };
     }
 
-    return {
-      flagged: false,
-      reason: null,
-    };
-  }
-
-  private async tryModerationEndpoint(
-    url: string,
-    content: string,
-    timeoutMs: number,
-  ): Promise<{ flagged: boolean; reason: string | null } | null> {
-    const abortController = new AbortController();
-    const timeout = setTimeout(() => abortController.abort(), timeoutMs);
-
     try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+      const { stdout, stderr } = await execFileAsync(
+        pythonExecutable,
+        [scriptPath, '--text', content],
+        {
+          timeout: timeoutMs,
+          maxBuffer: 128 * 1024,
         },
-        body: JSON.stringify({ text: content }),
-        signal: abortController.signal,
-      });
+      );
 
-      if (!response.ok) {
-        return null;
+      const stderrOutput = String(stderr ?? '').trim();
+      if (stderrOutput) {
+        this.logger.warn(
+          `Moderation CLI produced stderr output: ${stderrOutput}`,
+        );
       }
 
-      const payload = (await response.json().catch(() => null)) as
-        | Record<string, unknown>
-        | null;
-      if (!payload) {
-        return null;
-      }
-
-      if (typeof payload.flagged === 'boolean') {
+      const parsed = this.parseModerationCliOutput(stdout);
+      if (!parsed) {
+        const outputPreview = String(stdout ?? '')
+          .trim()
+          .split('\n')
+          .slice(-3)
+          .join(' | ');
+        this.logger.warn(
+          `Moderation CLI returned an invalid payload: ${outputPreview}`,
+        );
         return {
-          flagged: payload.flagged,
-          reason: typeof payload.reason === 'string' ? payload.reason : null,
+          flagged: false,
+          reason: null,
         };
       }
 
-      if (typeof payload.result === 'string') {
-        const normalized = payload.result.toLowerCase();
-        if (normalized === 'ok' || normalized === 'ko') {
-          const reasonCandidate =
-            typeof payload.reason === 'string'
-              ? payload.reason
-              : typeof payload.explanation === 'string'
-                ? payload.explanation
-                : null;
+      this.logger.log(
+        `Moderation verdict: flagged=${parsed.flagged}, reason=${parsed.reason ?? 'none'}`,
+      );
 
-          return {
-            flagged: normalized === 'ko',
-            reason: reasonCandidate,
-          };
-        }
-      }
-
-      return null;
+      return parsed;
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
-        this.logger.warn(`Moderation timeout at ${url}`);
-      } else {
-        const message = error instanceof Error ? error.message : String(error);
-        this.logger.warn(`Moderation call failed at ${url}: ${message}`);
-      }
-      return null;
-    } finally {
-      clearTimeout(timeout);
+      const message = error instanceof Error ? error.message : String(error);
+      const stdoutOutput = String(
+        (error as { stdout?: string | Buffer }).stdout ?? '',
+      ).trim();
+      const stderrOutput = String(
+        (error as { stderr?: string | Buffer }).stderr ?? '',
+      ).trim();
+      const outputContext = [
+        stdoutOutput ? `stdout=${stdoutOutput}` : '',
+        stderrOutput ? `stderr=${stderrOutput}` : '',
+      ]
+        .filter(Boolean)
+        .join(' | ');
+
+      this.logger.warn(
+        `Moderation CLI invocation failed: ${message}${outputContext ? ` (${outputContext})` : ''}`,
+      );
+      return {
+        flagged: false,
+        reason: null,
+      };
     }
+  }
+
+  private parseModerationCliOutput(
+    stdout: string | Buffer,
+  ): { flagged: boolean; reason: string | null } | null {
+    const output = String(stdout ?? '').trim();
+    if (!output) {
+      return null;
+    }
+
+    const line = output
+      .split('\n')
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .at(-1);
+    if (!line) {
+      return null;
+    }
+
+    const payload = JSON.parse(line) as Record<string, unknown>;
+    if (typeof payload.flagged !== 'boolean') {
+      return null;
+    }
+
+    return {
+      flagged: payload.flagged,
+      reason: typeof payload.reason === 'string' ? payload.reason : null,
+    };
+  }
+
+  private async resolveModerationScriptPath() {
+    if (this.moderationScriptPathCache) {
+      return this.moderationScriptPathCache;
+    }
+
+    const configuredPathRaw = this.configService
+      .get<string>('MODERATION_SCRIPT_PATH')
+      ?.trim();
+
+    const configuredPath = configuredPathRaw
+      ? path.isAbsolute(configuredPathRaw)
+        ? configuredPathRaw
+        : path.resolve(process.cwd(), configuredPathRaw)
+      : null;
+
+    const candidates = [
+      configuredPath,
+      // Local dev (`cwd` at repo root)
+      path.resolve(process.cwd(), MODERATION_SCRIPT_PATH_DEFAULT),
+      // Local dev (`cwd` at backend/)
+      path.resolve(process.cwd(), '..', MODERATION_SCRIPT_PATH_DEFAULT),
+      // Docker backend container mount path
+      path.resolve('/app', MODERATION_SCRIPT_PATH_DEFAULT),
+    ].filter((value): value is string => Boolean(value));
+
+    for (const candidate of candidates) {
+      try {
+        await access(candidate, fsConstants.R_OK);
+        this.moderationScriptPathCache = candidate;
+        return candidate;
+      } catch {
+        continue;
+      }
+    }
+
+    throw new Error(`No moderation script found in: ${candidates.join(', ')}`);
   }
 
   private async handleFlaggedComment(
@@ -553,7 +633,6 @@ export class CommentsService {
         const nextScore = Math.max(0, user.moderationScore - MODERATION_SCORE_PENALTY);
         const decision = this.resolveModerationDecision(
           nextOffenseCount,
-          nextScore,
           normalizedReason,
         );
 
@@ -592,6 +671,18 @@ export class CommentsService {
           select: commentSelect,
         });
 
+        await tx.deletedComment.upsert({
+          where: { commentId },
+          update: {
+            userId,
+            deletedAt: new Date(),
+          },
+          create: {
+            commentId,
+            userId,
+          },
+        });
+
         return {
           updatedUser,
           deletedComment,
@@ -607,38 +698,60 @@ export class CommentsService {
 
   private resolveModerationDecision(
     offenseCount: number,
-    score: number,
     reason: string,
   ): ModerationDecision {
+    // User-requested ladder: 1-2 warning, 3 timeout(2.5m), 4 timeout(1h),
+    // 5 timeout(2d), 6 comment-ban, 7 site-ban.
     const now = new Date();
 
-    if (score <= 0 || offenseCount >= SITE_BAN_OFFENSE_THRESHOLD) {
+    if (offenseCount >= 7) {
       return {
         action: 'SITE_BAN',
         reason,
+        offenseCount,
       };
     }
 
-    if (offenseCount >= 4) {
+    if (offenseCount === 6) {
       return {
         action: 'COMMENT_BAN',
         reason,
-        commentBanUntil: this.addDays(now, COMMENT_BAN_DURATION_DAYS),
+        offenseCount,
+        commentBanUntil: this.addYears(now, PERMANENT_COMMENT_BAN_YEARS),
       };
     }
 
-    if (offenseCount >= 2) {
-      const timeoutMinutes = offenseCount === 2 ? 30 : 24 * 60;
+    if (offenseCount === 5) {
       return {
         action: 'TIMEOUT',
         reason,
-        timeoutUntil: this.addMinutes(now, timeoutMinutes),
+        offenseCount,
+        timeoutUntil: this.addMinutes(now, FIFTH_OFFENSE_TIMEOUT_MINUTES),
+      };
+    }
+
+    if (offenseCount === 4) {
+      return {
+        action: 'TIMEOUT',
+        reason,
+        offenseCount,
+        timeoutUntil: this.addMinutes(now, FOURTH_OFFENSE_TIMEOUT_MINUTES),
+      };
+    }
+
+    if (offenseCount === 3) {
+      return {
+        action: 'TIMEOUT',
+        reason,
+        offenseCount,
+        timeoutUntil: this.addMinutes(now, THIRD_OFFENSE_TIMEOUT_MINUTES),
       };
     }
 
     return {
       action: 'WARNING',
       reason,
+      offenseCount,
     };
   }
 
@@ -656,10 +769,11 @@ export class CommentsService {
           userId,
           type: 'GENERAL',
           title: 'Warning issued for your comment',
-          message: `Your comment was removed by moderation.${messageSuffix}`,
+          message: `Your comment was removed by moderation (offense #${decision.offenseCount}).${messageSuffix}`,
           metadata: {
             kind: 'COMMENT_MODERATION',
             action: decision.action,
+            offenseCount: decision.offenseCount,
           },
         });
         break;
@@ -668,10 +782,11 @@ export class CommentsService {
           userId,
           type: 'GENERAL',
           title: 'Comment timeout applied',
-          message: `You are temporarily blocked from commenting until ${decision.timeoutUntil?.toISOString()}.${messageSuffix}`,
+          message: `You are temporarily blocked from commenting until ${decision.timeoutUntil?.toISOString()} (offense #${decision.offenseCount}).${messageSuffix}`,
           metadata: {
             kind: 'COMMENT_MODERATION',
             action: decision.action,
+            offenseCount: decision.offenseCount,
             timeoutUntil: decision.timeoutUntil?.toISOString(),
           },
         });
@@ -681,10 +796,11 @@ export class CommentsService {
           userId,
           type: 'GENERAL',
           title: 'Commenting access suspended',
-          message: `You are banned from commenting until ${decision.commentBanUntil?.toISOString()}.${messageSuffix}`,
+          message: `You are banned from commenting after offense #${decision.offenseCount}.${messageSuffix}`,
           metadata: {
             kind: 'COMMENT_MODERATION',
             action: decision.action,
+            offenseCount: decision.offenseCount,
             commentBanUntil: decision.commentBanUntil?.toISOString(),
           },
         });
@@ -694,10 +810,11 @@ export class CommentsService {
           userId,
           type: 'GENERAL',
           title: 'Account banned',
-          message: `Your account has been banned due to repeated moderation violations.${messageSuffix}`,
+          message: `Your account has been banned due to repeated moderation violations (offense #${decision.offenseCount}).${messageSuffix}`,
           metadata: {
             kind: 'COMMENT_MODERATION',
             action: decision.action,
+            offenseCount: decision.offenseCount,
           },
         });
         break;
@@ -710,7 +827,9 @@ export class CommentsService {
     return new Date(date.getTime() + minutes * 60 * 1000);
   }
 
-  private addDays(date: Date, days: number) {
-    return new Date(date.getTime() + days * 24 * 60 * 60 * 1000);
+  private addYears(date: Date, years: number) {
+    const copied = new Date(date);
+    copied.setFullYear(copied.getFullYear() + years);
+    return copied;
   }
 }

@@ -1,38 +1,60 @@
-from flask import Flask, jsonify, render_template, request
-from explain import explain_decision
-from logic.check import check_text, save_feedback
+import argparse
+import json
+import sys
 
-app = Flask(__name__, template_folder="www")
-
-@app.route("/", methods=["GET", "POST"])
-def home():
-    text = request.form.get("text")
-    message = f"You entered: {text}" if text else "Please enter some text to moderate."
-    return render_template("index.html", message=message)
+from logic.check import check_text
 
 
-@app.route("/moderate", methods=["POST"])
-def moderate():
-    data = request.get_json(silent=True) or {}
-    text = (data.get("text") or "").strip()
-    if (check_text(text)):
-        result = "ok"
-    else:
-        result = "ko"
-    explanation = explain_decision(text) if text else None
-    return jsonify({"result": result, "explanation": explanation})
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Moderate a single piece of text and print a JSON verdict.",
+    )
+    parser.add_argument(
+        "--text",
+        type=str,
+        default=None,
+        help="Text to moderate. If omitted, stdin is used.",
+    )
+    parser.add_argument(
+        "--stdin-json",
+        action="store_true",
+        help="Read JSON payload from stdin in the shape {\"text\": \"...\"}.",
+    )
+    return parser.parse_args()
 
-@app.route("/feedback", methods=["POST"])
-def feedback():
-    data = request.get_json(silent=True) or {}
-    text = (data.get("text") or "").strip()
-    original_result = (data.get("original_result") or "").lower()
-    
-    if text and original_result in ["ok", "ko"]:
-        save_feedback(text, original_result)
-        return jsonify({"status": "success"})
-    
-    return jsonify({"status": "error", "message": "Invalid input"}), 400
+
+def read_text_from_stdin(as_json: bool) -> str:
+    raw = sys.stdin.read()
+    if not raw:
+        return ""
+
+    if not as_json:
+        return raw.strip()
+
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        return ""
+
+    text = payload.get("text") if isinstance(payload, dict) else ""
+    return str(text or "").strip()
+
+
+def main() -> int:
+    args = parse_args()
+    text = args.text.strip() if isinstance(args.text, str) else ""
+
+    if not text:
+        text = read_text_from_stdin(as_json=args.stdin_json)
+
+    allowed = check_text(text) if text else True
+    verdict = {
+        "flagged": not allowed,
+        "reason": "Flagged by moderation model" if not allowed else None,
+    }
+    print(json.dumps(verdict, ensure_ascii=True))
+    return 0
+
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    raise SystemExit(main())

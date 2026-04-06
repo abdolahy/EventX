@@ -1,50 +1,53 @@
-# Automated Content Moderation System
+# Moderation CLI
 
-Welcome to my Automated Content Moderation System! This is a personal project I built to explore Natural Language Processing (NLP) and how machine learning can be used to automatically detect and filter out inappropriate, hateful, or offensive text.
+This moderation package is invoked by backend comment creation through `main.py`.
 
-## How It Works Under the Hood
+## Core Logic
 
-### 1. Data Cleaning
-Real-world text is messy. Before the model can learn anything, I have to clean the raw data. This pipeline involves:
-* Stripping out URLs, special characters, and punctuation.
-* Converting all text to lowercase to ensure uniformity.
-* Removing "stop words" (common, uninformative words like "the", "a", "is").
-* Applying stemming or lemmatization to reduce words to their root or base forms (e.g., converting "running", "runs" -> "run").
-This critical step removes noise and distills the text down to its most meaningful components.
+The moderation decision path is implemented in `logic/check.py` and preserved as model-driven logic:
 
-### 2. Vectorization (The Math)
-Machine learning models require numbers, not strings. To bridge this gap, I map the cleaned text into a multidimensional mathematical space using vectorization techniques (like TF-IDF or Word Embeddings). 
+- lookalike character normalization,
+- single-word moderation path using `data/single_word.csv`,
+- sentence-level classification with vectorizer/model loading,
+- retraining trigger based on feedback volume,
+- feedback merge through `logic/append_file.py`.
 
-In this high-dimensional vector space $\mathbb{R}^n$, every document or word is represented as a mathematical vector $\mathbf{v}$. This allows the system to analyze the semantic meaning of text by measuring the angles and distances between vectors. For example, the system can determine how closely related two sentences are by calculating their cosine similarity:
+`logic/append_file.py` is part of the retraining flow and remains in use.
 
-$$ \cos(\theta) = \frac{\mathbf{A} \cdot \mathbf{B}}{\|\mathbf{A}\| \|\mathbf{B}\|} $$
+## Data Files
 
-Through this vector mapping, text relationships become quantifiable, algebraic properties.
+The script reads data from `moderation/data/`:
 
-### 3. Model Training
-Once the text is vectorized, I use the data to train the classification models. The algorithm's objective is to find an optimal decision boundary (a hyperplane) in that $n$-dimensional space that distinctly separates "safe" text vectors from "offensive" text vectors. During training, the model iteratively adjusts its internal weights to minimize a loss function (such as Cross-Entropy Loss), continually improving its predictive accuracy against the labeled dataset.
+- `labeled_data.csv`
+- `single_word.csv`
+- `feedback.csv`
+- `preprocessed_data.csv`
 
-### 4. Web Interface
-To make the project interactive and easy to showcase, I wrapped the moderation logic in a Flask web application. When text is submitted through the UI, it goes through the exact same data cleaning and vectorization pipeline in real-time before the trained model outputs a safety prediction.
+Model files are stored in the moderation root:
 
-## How to Run It
+- `model.pkl`
+- `vectorizer.pkl`
 
-### 1. Prerequisites
-Make sure you have Python installed. It is highly recommended to set up and use a virtual environment.
+## CLI Usage
 
-### 2. Install Dependencies
-Install all the required packages to run the system:
 ```bash
-pip install -r requirements.txt
+python main.py --text "some comment text"
 ```
 
-### 3. Run the Application
-You can start the main program by running:
+Or stdin:
+
 ```bash
-python main.py
+echo "some comment text" | python main.py
 ```
 
-### 4. Head to the Web Interface
-Open your web browser and navigate to `http://localhost:5000`. You will see a simple interface where you can input text and get an instant prediction on whether it is safe or offensive.
+Or JSON stdin:
 
-*The model learns from your feedback! If you click on the "Incorrect" button for any text, it will be added to the training dataset, allowing the system to improve over time.*
+```bash
+echo '{"text":"some comment text"}' | python main.py --stdin-json
+```
+
+Output format:
+
+```json
+{"flagged": false, "reason": null}
+```

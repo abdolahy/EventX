@@ -5,13 +5,9 @@ import pickle
 import re
 import os
 from sklearn.model_selection import train_test_split
-# from sklearn.linear_model import LogisticRegression
-from sklearn.linear_model import SGDClassifier
-# from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.feature_extraction.text import HashingVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.feature_extraction.text import TfidfVectorizer
 from .append_file import append_file_contents
-
-# SGDClassifier and HashingVectorizer
 
 i_la = ["|", "1", "!", "í", "ì", "î", "ï"]
 a_la = ["4", "@", "á", "à", "â", "ä"]
@@ -35,15 +31,14 @@ LOOKALIKE_GROUPS = {
 	"z": z_la,
 }
 
-# DATA_PATH = "data/labeled_data.csv"
-DATA_PATH = "/goinfre/zelbassa/data"
-DATA_PATH_1 = "{DATA_PATH}/train-1.csv"
-DATA_PATH_2 = "{DATA_PATH}/train-2.csv"
-TEST_PATH = "{DATA_PATH}/test.csv"
-VALIDATION_PATH = "{DATA_PATH}/validation.csv"
-SINGLE_WORD = "data/single_word.csv"
-PREPROCESSED = "data/preprocessed_data.csv"
-FEEDBACK = "data/feedback.csv"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(BASE_DIR, "data")
+DATA_PATH = os.path.join(DATA_DIR, "labeled_data.csv")
+SINGLE_WORD = os.path.join(DATA_DIR, "single_word.csv")
+PREPROCESSED = os.path.join(DATA_DIR, "preprocessed_data.csv")
+FEEDBACK = os.path.join(DATA_DIR, "feedback.csv")
+VECTOR_PATH = os.path.join(BASE_DIR, "vectorizer.pkl")
+MODEL_PATH = os.path.join(BASE_DIR, "model.pkl")
 
 LOOKALIKE_TO_CANON = {}
 for canonical, variations in LOOKALIKE_GROUPS.items():
@@ -118,14 +113,10 @@ loaded_model = None
 def get_model():
 	global loaded_vectorizer, loaded_model
 	if loaded_vectorizer is None or loaded_model is None:
-		base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-		vec_path = os.path.join(base_dir, 'vectorizer.pkl')
-		model_path = os.path.join(base_dir, 'model.pkl')
-
-		if os.path.exists(vec_path) and os.path.exists(model_path):
-			with open(vec_path, 'rb') as file:
+		if os.path.exists(VECTOR_PATH) and os.path.exists(MODEL_PATH):
+			with open(VECTOR_PATH, 'rb') as file:
 				loaded_vectorizer = pickle.load(file)
-			with open(model_path, 'rb') as file:
+			with open(MODEL_PATH, 'rb') as file:
 				loaded_model = pickle.load(file)
 	return loaded_vectorizer, loaded_model
 
@@ -207,7 +198,7 @@ def tokenize(words: list):
 
 
 def logistic_regression(X_train, y_train, X_test, y_test):
-	vectorizer = TfidfVectorizer(ngram_range=(1,2), max_features=6000)
+	vectorizer = TfidfVectorizer(ngram_range=(1,2), max_features=10000)
 	X_train_vectorized = vectorizer.fit_transform(X_train)
 	X_test_vectorized = vectorizer.transform(X_test)
 
@@ -216,11 +207,11 @@ def logistic_regression(X_train, y_train, X_test, y_test):
 	model.predict(X_test_vectorized)
 	accuracy = model.score(X_test_vectorized, y_test) * 100
 
-	with open('vectorizer.pkl', 'wb') as file:
+	with open(VECTOR_PATH, 'wb') as file:
 		pickle.dump(vectorizer, file)
 		print("Vectorizer saved successfully!")
 
-	with open('model.pkl', 'wb') as file:
+	with open(MODEL_PATH, 'wb') as file:
 		pickle.dump(model, file)
 		print("Model saved successfully!")
 
@@ -266,8 +257,10 @@ shutil.move("path/to/current/file.foo", "path/to/new/destination/for/file.foo")
 
 def retrain(text):
 	print("Retraining")
-	os.rename("model.pkl", "model-v2.pkl")
-	os.rename("vectorizer.pkl", "vectorizer-v2.pkl")
+	if os.path.exists(MODEL_PATH):
+		os.rename(MODEL_PATH, os.path.join(BASE_DIR, "model-v2.pkl"))
+	if os.path.exists(VECTOR_PATH):
+		os.rename(VECTOR_PATH, os.path.join(BASE_DIR, "vectorizer-v2.pkl"))
 
 	preprocessing(text)
 	vec, mod = get_model()
@@ -280,9 +273,6 @@ def retrain(text):
 
 def scoring(text: str, score: int) -> int:
 	return score
-
-def Decision():
-	return True
 
 #Input text
 # ↓

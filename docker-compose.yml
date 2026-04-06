@@ -33,10 +33,15 @@ services:
       - "4000:4000"
     env_file:
       - .env
+    environment:
+      - MODERATION_SCRIPT_PATH=/app/moderation/main.py
+      - MODERATION_PYTHON_BIN=python3
+      - MODERATION_TIMEOUT_MS=20000
     volumes:
       - ./backend/src:/app/src
       - ./backend/prisma:/app/prisma
       - ./backend/public:/app/public
+      - ./moderation:/app/moderation
       - ./backend/nest-cli.json:/app/nest-cli.json
       - ./backend/tsconfig.json:/app/tsconfig.json
       - ./backend/tsconfig.build.json:/app/tsconfig.build.json
@@ -74,26 +79,6 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-
-  # ── Moderation (Flask) ─────────────────────────────────
-  moderation:
-    build:
-      context: ./moderation
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    ports:
-      - "5000:5000"
-    environment:
-      - PORT=5000
-    volumes:
-      - ./moderation/app.py:/app/app.py
-      - ./moderation/requirements.txt:/app/requirements.txt
-    healthcheck:
-      test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:5000/health')\" || exit 1" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
 
   # ── Prisma Studio ──────────────────────────────────────
   prisma-studio:

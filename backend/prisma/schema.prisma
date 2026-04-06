@@ -102,6 +102,7 @@ model User {
   directMessagesSent     DirectMessage[] @relation("DirectMessageSender")
   directMessagesReceived DirectMessage[] @relation("DirectMessageReceiver")
   commentVotes           CommentVote[]
+  deletedComments        DeletedComment[]
   reportsFiled           Report[]        @relation("ReportReporter")
   organizationProfile OrganizationProfile?
 
@@ -283,11 +284,26 @@ model EventComment {
   parent  EventComment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: SetNull)
   replies EventComment[] @relation("CommentReplies")
   votes   CommentVote[]
+  deletedComment DeletedComment?
 
   @@index([eventId, createdAt])
   @@index([userId])
   @@index([parentId])
   @@map("event_comments")
+}
+
+model DeletedComment {
+  id        String   @id @default(uuid())
+  commentId String   @unique @map("comment_id")
+  userId    String   @map("user_id")
+  deletedAt DateTime @default(now()) @map("deleted_at")
+
+  comment EventComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([deletedAt])
+  @@map("deleted_comments")
 }
 
 model DirectMessage {

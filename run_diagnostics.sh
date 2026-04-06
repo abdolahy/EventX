@@ -72,7 +72,7 @@ if [ -f "$ROOT_DIR/backend/recommendation_system/requirements.txt" ]; then
   pip install --quiet -r "$ROOT_DIR/backend/recommendation_system/requirements.txt"
 fi
 
-step "Running flake8 in moderation service"
+step "Running flake8 in moderation package"
 flake8 "$ROOT_DIR/moderation" || true
 
 step "Running flake8 in recommendation system"

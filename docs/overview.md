@@ -1,61 +1,55 @@
-# Project Overview
+# System Overview
 
-This repository implements a full-stack event-management platform comprising several micro-services. The stack is container-ready via **docker-compose** and can also be developed locally with individual service commands.
+## Repository Purpose
 
-## Services
+ft_transcendence (Ubook) is a full-stack event platform centered on:
 
-| # | Name | Path | Tech | Port | Status |
-|---|------|------|------|------|--------|
-| 1 | **Backend API** | `backend/` | NestJS + Prisma (PostgreSQL) | 4000 | ✅ Integrated |
-| 2 | **Frontend** | `frontend/` | Next.js 16 (React 19) | 3000 | ✅ Integrated |
-| 3 | **Moderation Service** | `moderation/` | Python 3 + FastAPI | 5000 | 🟡 TODO integrate |
-| 4 | **Recommendation System** | `backend/recommendation_system/` | Django 4 | 8000 | 🔴 Not wired |
-| 5 | **Database** | external | PostgreSQL 15 (via Docker) | 5432 | ✅ |
+- account onboarding,
+- event publishing and booking,
+- event comments and voting,
+- direct messaging,
+- moderation and reporting,
+- admin and organizer workflows.
 
-## Data Flow
+## Service Topology
+
+| Service | Path | Tech | Port | State |
+|---|---|---|---:|---|
+| Frontend | `frontend/` | Next.js 16 + React 19 | 3000 | Active |
+| Backend API | `backend/` | NestJS + Prisma | 4000 | Active |
+| PostgreSQL | Docker | Postgres 16 | 5432 | Active |
+| Redis | Docker | Redis 7 | 6379 | Active |
+| Prisma Studio | backend image | Prisma Studio | 5555 | Active |
+| Moderation Program | `moderation/` | Python CLI | n/a | Active (invoked by backend) |
+| Recommendation System | `backend/recommendation_system/` | Django | 8000 | Standalone / not compose-wired |
+
+## Request Flow
 
 ```mermaid
 flowchart LR
-  FE[Next.js Frontend] -- REST/WS --> BE[NestJS Backend]
-  BE -- Prisma --> DB[(PostgreSQL)]
-  BE -- REST --> MOD[Moderation Service]
-  BE -- REST --> REC[Recommendation System]
+  FE[Frontend Next.js] -->|REST| BE[Backend NestJS]
+  FE -->|Socket.IO| CHAT[Chat Gateway]
+  BE -->|Prisma| DB[(PostgreSQL)]
+  BE -->|Subprocess call| MOD[Python Moderation CLI]
+  BE -->|Read/write| REDIS[(Redis)]
 ```
 
-* **Authentication**: JWT, handled in backend `src/auth`.
-* **Real-time Chat**: Socket.IO gateway in backend `src/chat`.
-* **File Uploads**: Multer middleware, stored in `backend/public/`.
+## Important Current Behavior
 
-## Development
+- Direct messages are encrypted at rest.
+- Reporting a direct message or user creates admin notifications.
+- Comment creation triggers moderation via Python CLI.
+- Flagged comments are soft-deleted and recorded in `deleted_comments`.
+- Comment moderation penalties follow the requested seven-step offense ladder.
 
-```bash
-# Run everything (needs Docker)
-docker compose up --build
+## Documentation Map
 
-# Or run individually
-cd backend   && npm run dev     # http://localhost:4000
-cd frontend  && npm run dev     # http://localhost:3000
-cd moderation && uvicorn moderation.main:app --reload  # http://localhost:5000
-```
+For deep details, continue with:
 
-### Useful NPM Scripts (`backend/package.json`)
-
-- `npm run dev` — watch mode
-- `npm run db:migrate` — apply Prisma migrations
-- `npm run lint` — ESLint with auto-fix
-
-### Diagnostics
-
-Run comprehensive static checks:
-
-```bash
-./run_diagnostics.sh
-```
-
-Outputs include TypeScript, ESLint, Flake8 and dependency errors.
-
-## Open Issues
-
-See `docs/diagnostics_report.md` for the latest scan results.
-
-*Moderation & Recommendation services still need to be wired into the main API.*
+- `docs/backend.md`
+- `docs/frontend.md`
+- `docs/database.md`
+- `docs/moderation.md`
+- `docs/api-reference.md`
+- `docs/operations.md`
+- `docs/diagnostics_report.md`
