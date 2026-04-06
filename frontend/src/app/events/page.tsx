@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { eventsApi, type BackendEvent } from "@/lib/api";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, ArrowRight } from "lucide-react";
@@ -24,7 +24,29 @@ interface EventItem {
 
 const CATEGORIES = ["all", "PUBLIC", "PRIVATE"];
 
-export default function EventsPage() {
+function EventsPageFallback() {
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <Navbar />
+      <main className="flex-1 pt-20 pb-16">
+        <div className="container mx-auto px-4 max-w-3xl">
+          <div className="space-y-2 mt-2">
+            <div className="h-7 w-56 bg-muted animate-pulse rounded" />
+            <div className="h-4 w-72 bg-muted animate-pulse rounded" />
+          </div>
+          <div className="space-y-2 mt-8">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="h-16 bg-muted/70 animate-pulse rounded-xl" />
+            ))}
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function EventsPageContent() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const searchParams = useSearchParams();
@@ -34,32 +56,39 @@ export default function EventsPage() {
   const router = useRouter();
 
   useEffect(() => {
-    fetchEvents();
-  }, []);
+    let cancelled = false;
 
-  const fetchEvents = async () => {
-    try {
-      const data = await eventsApi.list();
-      const mapped: EventItem[] = (data || [])
-        .filter((e: BackendEvent) => e.status === "PUBLISHED")
-        .map((e: BackendEvent) => ({
-          id: e.id,
-          title: e.title,
-          description: e.description,
-          location: e.location,
-          event_date: e.startTime,
-          event_type: e.type,
-          max_attendees: e.capacity,
-          tags: e.tags?.map((t) => t.tag) || null,
-          is_private: e.type === "PRIVATE",
-          organizer_name: e.organizer ? `${e.organizer.firstName} ${e.organizer.lastName}` : null,
-        }));
-      setEvents(mapped);
-    } catch {
-      setEvents([]);
-    }
-    setLoading(false);
-  };
+    const loadEvents = async () => {
+      try {
+        const data = await eventsApi.list();
+        const mapped: EventItem[] = (data || [])
+          .filter((e: BackendEvent) => e.status === "PUBLISHED")
+          .map((e: BackendEvent) => ({
+            id: e.id,
+            title: e.title,
+            description: e.description,
+            location: e.location,
+            event_date: e.startTime,
+            event_type: e.type,
+            max_attendees: e.capacity,
+            tags: e.tags?.map((t) => t.tag) || null,
+            is_private: e.type === "PRIVATE",
+            organizer_name: e.organizer ? `${e.organizer.firstName} ${e.organizer.lastName}` : null,
+          }));
+        if (!cancelled) setEvents(mapped);
+      } catch {
+        if (!cancelled) setEvents([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    void loadEvents();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const filtered = events
     .filter((e) => {
@@ -221,5 +250,13 @@ export default function EventsPage() {
       </main>
       <Footer />
     </div>
+  );
+}
+
+export default function EventsPage() {
+  return (
+    <Suspense fallback={<EventsPageFallback />}>
+      <EventsPageContent />
+    </Suspense>
   );
 }

@@ -123,7 +123,8 @@ This project has **TWO SEPARATE SYSTEMS** that need to be merged:
 - ✅ Frontend API client and JWT auth flow are active
 - ✅ Organization signup now creates organizer accounts through backend registration
 - ✅ Frontend event type mapping aligned to Prisma enums (`PUBLIC`/`PRIVATE`)
-- 🟡 Supabase runtime dependencies removed from frontend package, docs/env updated
+- ✅ Supabase runtime dependencies and legacy frontend Supabase scaffold removed
+- ✅ Containerized verification passed (`frontend` lint + build, `backend` auth tests)
 - 🟡 Remaining: complete data-model migration for legacy Supabase-only concepts
 
 **Option B: Use Supabase everywhere**
@@ -203,6 +204,8 @@ ft_transcendence/
 9. ✅ Started Phase 1 Option A migration (Prisma-only direction)
 10. ✅ Removed Supabase frontend runtime dependencies and updated env/docs
 11. ✅ Added organizer-aware registration flag in backend auth flow
+12. ✅ Removed `frontend/supabase` legacy files
+13. ✅ Verified Phase 1 changes in Docker containers (lint/build/tests)
 
 ---
 
@@ -225,8 +228,8 @@ NEXT_PUBLIC_WS_URL=http://localhost:4000
 
 ## ⚡ Next Steps Recommendation
 
-1. **Immediate**: Run frontend install + lint/build after dependency changes
-2. **Short-term**: Finish remaining Prisma schema migration for legacy Supabase concepts
+1. **Immediate**: Define and implement migration mapping for legacy Supabase tables to Prisma models
+2. **Short-term**: Add/adjust Prisma migrations for any missing concepts (roles/org metadata) and update affected APIs
 3. **Mid-term**: Integrate moderation service into chat
 4. **Long-term**: Add recommendation system to Docker
 

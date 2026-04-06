@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { eventsApi, bookingsApi, type BackendEvent, type BackendBooking } from "@/lib/api";
+import { eventsApi, bookingsApi, type BackendBooking } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -38,13 +38,13 @@ export default function EventDetailsPage() {
   const [actionLoading, setActionLoading] = useState(false);
 
   useEffect(() => {
-    if (id) fetchEvent();
-  }, [id]);
+    let cancelled = false;
 
-  const fetchEvent = async () => {
-    try {
-      const data = await eventsApi.get(id);
-      if (data) {
+    const loadEvent = async () => {
+      try {
+        const data = await eventsApi.get(id);
+        if (!data || cancelled) return;
+
         setEvent({
           id: data.id,
           title: data.title,
@@ -58,24 +58,43 @@ export default function EventDetailsPage() {
           is_private: data.type === "PRIVATE",
           organizer_name: data.organizer ? `${data.organizer.firstName} ${data.organizer.lastName}` : null,
         });
-        setRsvpCount(data.capacity - data.remainingCapacity);
+
+        const bookedCount =
+          data.capacity !== null && data.remainingCapacity !== null
+            ? Math.max(data.capacity - data.remainingCapacity, 0)
+            : 0;
+        setRsvpCount(bookedCount);
 
         if (user) {
           try {
             const bookings = await bookingsApi.listByEvent(id);
             const myBooking = bookings.find((b: BackendBooking) => b.userId === user.id);
-            if (myBooking) {
+            if (myBooking && !cancelled) {
               setRsvpStatus(myBooking.status === "CONFIRMED" ? "approved" : "pending");
               setBookingId(myBooking.id);
             }
-          } catch { /* no bookings */ }
+          } catch {
+            if (!cancelled) {
+              setRsvpStatus(null);
+              setBookingId(null);
+            }
+          }
         }
+      } catch {
+        if (!cancelled) setEvent(null);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-    } catch {
-      setEvent(null);
+    };
+
+    if (id) {
+      void loadEvent();
     }
-    setLoading(false);
-  };
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, user]);
 
   const handleBook = async () => {
     if (!user) { router.push("/login"); return; }

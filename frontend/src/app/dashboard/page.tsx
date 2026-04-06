@@ -35,45 +35,55 @@ export default function UserDashboard() {
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+
     if (authLoading) return;
     if (!user) { router.push("/login"); return; }
-    fetchData();
+
+    const loadData = async () => {
+      try {
+        const [eventsData, bookingsData] = await Promise.all([
+          eventsApi.list(),
+          bookingsApi.listByUser(user.id).catch(() => [] as BackendBooking[]),
+        ]);
+
+        const mapped: DashEvent[] = (eventsData || [])
+          .filter((e: BackendEvent) => e.status === "PUBLISHED")
+          .map((e: BackendEvent) => ({
+            id: e.id,
+            title: e.title,
+            description: e.description,
+            location: e.location,
+            event_date: e.startTime,
+            event_type: e.type,
+            tags: e.tags?.map((t) => t.tag) || [],
+            max_attendees: e.capacity,
+            remaining: e.remainingCapacity ?? 0,
+            organizer_name: e.organizer ? `${e.organizer.firstName} ${e.organizer.lastName}` : "Unknown",
+          }));
+
+        const bMap: Record<string, { status: string; bookingId: string }> = {};
+        (bookingsData || []).forEach((b: BackendBooking) => {
+          bMap[b.eventId] = { status: b.status, bookingId: b.id };
+        });
+
+        if (!cancelled) {
+          setEvents(mapped);
+          setMyBookings(bMap);
+        }
+      } catch {
+        if (!cancelled) setEvents([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    void loadData();
+
+    return () => {
+      cancelled = true;
+    };
   }, [user, authLoading, router]);
-
-  const fetchData = async () => {
-    if (!user) return;
-    try {
-      const [eventsData, bookingsData] = await Promise.all([
-        eventsApi.list(),
-        bookingsApi.listByUser(user.id).catch(() => [] as BackendBooking[]),
-      ]);
-
-      const mapped: DashEvent[] = (eventsData || [])
-        .filter((e: BackendEvent) => e.status === "PUBLISHED")
-        .map((e: BackendEvent) => ({
-          id: e.id,
-          title: e.title,
-          description: e.description,
-          location: e.location,
-          event_date: e.startTime,
-          event_type: e.type,
-          tags: e.tags?.map((t) => t.tag) || [],
-          max_attendees: e.capacity,
-          remaining: e.remainingCapacity,
-          organizer_name: e.organizer ? `${e.organizer.firstName} ${e.organizer.lastName}` : "Unknown",
-        }));
-      setEvents(mapped);
-
-      const bMap: Record<string, { status: string; bookingId: string }> = {};
-      (bookingsData || []).forEach((b: BackendBooking) => {
-        bMap[b.eventId] = { status: b.status, bookingId: b.id };
-      });
-      setMyBookings(bMap);
-    } catch {
-      setEvents([]);
-    }
-    setLoading(false);
-  };
 
   const handleApply = async (eventId: string) => {
     if (!user) return;

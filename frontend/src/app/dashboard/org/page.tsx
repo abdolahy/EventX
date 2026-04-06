@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import {
   CalendarDays, MapPin, Users, Check, X, Clock,
-  Building2, UserPlus,
+  UserPlus,
 } from "lucide-react";
 import { Navbar } from "@/components/landing";
 import { motion } from "framer-motion";
@@ -43,50 +43,62 @@ export default function OrgDashboard() {
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+
     if (authLoading) return;
     if (!user) { router.push("/login"); return; }
-    fetchOrgData();
-  }, [user, authLoading, router]);
 
-  const fetchOrgData = async () => {
-    if (!user) return;
-    try {
-      const allEvents = await eventsApi.list();
-      const myEvents = (allEvents || []).filter((e: BackendEvent) => e.organizerId === user.id);
+    const loadOrgData = async () => {
+      try {
+        const allEvents = await eventsApi.list();
+        const myEvents = (allEvents || []).filter((e: BackendEvent) => e.organizerId === user.id);
 
-      const mapped: OrgEvent[] = myEvents.map((e: BackendEvent) => ({
-        id: e.id,
-        title: e.title,
-        description: e.description,
-        location: e.location,
-        event_date: e.startTime,
-        event_type: e.type,
-        max_attendees: e.capacity,
-        remaining: e.remainingCapacity,
-      }));
-      setEvents(mapped);
+        const mapped: OrgEvent[] = myEvents.map((e: BackendEvent) => ({
+          id: e.id,
+          title: e.title,
+          description: e.description,
+          location: e.location,
+          event_date: e.startTime,
+          event_type: e.type,
+          max_attendees: e.capacity,
+          remaining: e.remainingCapacity ?? 0,
+        }));
 
-      const allPending: PendingBooking[] = [];
-      for (const evt of myEvents) {
-        try {
-          const bookings = await bookingsApi.listByEvent(evt.id);
-          bookings.filter((b: BackendBooking) => b.status === "PENDING").forEach((b: BackendBooking) => {
-            allPending.push({
-              bookingId: b.id,
-              eventId: b.eventId,
-              eventTitle: evt.title,
-              userId: b.userId,
-              status: b.status,
+        const allPending: PendingBooking[] = [];
+        for (const evt of myEvents) {
+          try {
+            const bookings = await bookingsApi.listByEvent(evt.id);
+            bookings.filter((b: BackendBooking) => b.status === "PENDING").forEach((b: BackendBooking) => {
+              allPending.push({
+                bookingId: b.id,
+                eventId: b.eventId,
+                eventTitle: evt.title,
+                userId: b.userId,
+                status: b.status,
+              });
             });
-          });
-        } catch { /* skip */ }
+          } catch {
+            // skip events where bookings fail
+          }
+        }
+
+        if (!cancelled) {
+          setEvents(mapped);
+          setPendingBookings(allPending);
+        }
+      } catch {
+        if (!cancelled) setEvents([]);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-      setPendingBookings(allPending);
-    } catch {
-      setEvents([]);
-    }
-    setLoading(false);
-  };
+    };
+
+    void loadOrgData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, authLoading, router]);
 
   const handleBookingAction = async (bookingId: string, action: "confirm" | "cancel") => {
     setActionLoading(bookingId);
