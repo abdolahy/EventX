@@ -90,6 +90,34 @@ export default function MessagesPage() {
   }, [user, loading, router, requestedPeerId]);
 
   useEffect(() => {
+    if (!user) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const refreshInbox = async () => {
+      try {
+        const inbox = await messagesApi.listInbox(user.id);
+        if (!cancelled) {
+          setConversations(inbox.data);
+        }
+      } catch {
+        // no-op: keep existing inbox list when periodic refresh fails
+      }
+    };
+
+    const intervalId = window.setInterval(() => {
+      void refreshInbox();
+    }, 6000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, [user]);
+
+  useEffect(() => {
     if (!activePeerId) {
       setFallbackPeer(null);
       return;
@@ -140,8 +168,11 @@ export default function MessagesPage() {
 
     let cancelled = false;
 
-    const loadConversation = async () => {
-      setLoadingConversation(true);
+    const loadConversation = async (silent = false) => {
+      if (!silent) {
+        setLoadingConversation(true);
+      }
+
       try {
         const response = await messagesApi.listConversation({
           userId: user.id,
@@ -154,22 +185,28 @@ export default function MessagesPage() {
         }
       } catch (err: unknown) {
         if (!cancelled) {
-          setMessages([]);
-          toast.error(
-            err instanceof Error ? err.message : "Failed to load conversation"
-          );
+          if (!silent) {
+            setMessages([]);
+            toast.error(
+              err instanceof Error ? err.message : "Failed to load conversation"
+            );
+          }
         }
       } finally {
-        if (!cancelled) {
+        if (!cancelled && !silent) {
           setLoadingConversation(false);
         }
       }
     };
 
     void loadConversation();
+    const intervalId = window.setInterval(() => {
+      void loadConversation(true);
+    }, 2500);
 
     return () => {
       cancelled = true;
+      window.clearInterval(intervalId);
     };
   }, [activePeerId, user]);
 

@@ -4,12 +4,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { CreateDirectMessageDto } from './dto/create-direct-message.dto';
 import { ListConversationQueryDto } from './dto/list-conversation-query.dto';
 
 @Injectable()
 export class MessagesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificationsService: NotificationsService,
+  ) {}
 
   async create(dto: CreateDirectMessageDto) {
     const content = dto.content.trim();
@@ -40,7 +44,7 @@ export class MessagesService {
       throw new NotFoundException('Receiver user not found');
     }
 
-    return this.prisma.directMessage.create({
+    const created = await this.prisma.directMessage.create({
       data: {
         senderId: dto.senderId,
         receiverId: dto.receiverId,
@@ -67,6 +71,24 @@ export class MessagesService {
         },
       },
     });
+
+    const senderDisplay =
+      created.sender.username ??
+      `${created.sender.firstName} ${created.sender.lastName}`.trim();
+
+    await this.notificationsService.create({
+      userId: created.receiverId,
+      type: 'GENERAL',
+      title: `New message from ${senderDisplay}`,
+      message: content.length > 120 ? `${content.slice(0, 117)}...` : content,
+      metadata: {
+        kind: 'DIRECT_MESSAGE',
+        fromUserId: created.senderId,
+        messageId: created.id,
+      },
+    });
+
+    return created;
   }
 
   async listConversation(query: ListConversationQueryDto) {

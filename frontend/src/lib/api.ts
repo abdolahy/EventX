@@ -359,6 +359,22 @@ export interface DirectConversationSummary {
   };
 }
 
+export interface BackendNotification {
+  id: string;
+  userId: string;
+  type: string;
+  title: string;
+  message: string;
+  metadata?: {
+    kind?: string;
+    fromUserId?: string;
+    messageId?: string;
+    [key: string]: unknown;
+  } | null;
+  isRead: boolean;
+  createdAt: string;
+}
+
 export const messagesApi = {
   send(data: { senderId: string; receiverId: string; content: string }) {
     return apiFetch<DirectMessage>('/messages', {
@@ -412,6 +428,55 @@ export const reportsApi = {
       method: 'POST',
       body: JSON.stringify(data),
     });
+  },
+};
+
+export const notificationsApi = {
+  list(data: { userId: string; page?: number; limit?: number }) {
+    const params = new URLSearchParams({
+      userId: data.userId,
+      page: String(data.page ?? 1),
+      limit: String(data.limit ?? 20),
+    });
+
+    return apiFetch<{
+      data: BackendNotification[];
+      meta: {
+        userId: string;
+        total: number;
+        unreadCount: number;
+        page: number;
+        limit: number;
+        totalPages: number;
+      };
+    }>(`/notifications?${params.toString()}`);
+  },
+
+  unreadCount(userId: string) {
+    const params = new URLSearchParams({ userId });
+    return apiFetch<{ userId: string; unreadCount: number }>(
+      `/notifications/unread-count?${params.toString()}`,
+    );
+  },
+
+  markRead(notificationId: string, userId: string) {
+    const params = new URLSearchParams({ userId });
+    return apiFetch<BackendNotification>(
+      `/notifications/${notificationId}/read?${params.toString()}`,
+      {
+        method: 'PATCH',
+      },
+    );
+  },
+
+  markAllRead(userId: string) {
+    const params = new URLSearchParams({ userId });
+    return apiFetch<{ userId: string; updated: number }>(
+      `/notifications/read-all?${params.toString()}`,
+      {
+        method: 'PATCH',
+      },
+    );
   },
 };
 
