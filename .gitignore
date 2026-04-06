@@ -1,46 +1,49 @@
+# Dependencies
 node_modules/
+
+# Environment
 .env
+
+# Build output
 coverage/
 .next/
+dist/
+build/
+
+# Docker
 docker-data/
 
+# Python
 *.pyc
 __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
-
-.venv*
-.venv/
+.venv*/
 venv/
 env/
-
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 
+# Jupyter
 .ipynb_checkpoints/
 
+# Logs & temp
 *.log
 *.tmp
 
-dist/
-build/
+# Python packaging
 *.egg-info/
 
+# Moderation data (large CSVs + retrained models)
 data/
-
-Automated-Content-Moderation
-test*
-
 *v2.pkl
-*.ini
 *.csv
 
-.vscode
+# IDE
+.vscode/
 .idea/
-promethious.py
 
-comments.md
-install_windsurf.sh
-run_diagnostics.sh
+# Misc
+*.ini
