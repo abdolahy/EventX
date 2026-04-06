@@ -6,6 +6,69 @@ import { UpdateOrganizationDto } from './dto/update-organization.dto';
 export class OrganizationsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async listAll() {
+    return this.prisma.organizationProfile.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            username: true,
+            firstName: true,
+            lastName: true,
+            avatarUrl: true,
+            isBanned: true,
+            createdAt: true,
+          },
+        },
+      },
+    });
+  }
+
+  async ban(profileId: string, reviewer: string) {
+    const profile = await this.prisma.organizationProfile.findUnique({
+      where: { id: profileId },
+      select: { id: true, userId: true },
+    });
+
+    if (!profile) {
+      throw new NotFoundException('Organization profile not found');
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const updatedProfile = await tx.organizationProfile.update({
+        where: { id: profileId },
+        data: {
+          approvalStatus: 'REJECTED',
+          reviewedBy: reviewer,
+          reviewedAt: new Date(),
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              username: true,
+              firstName: true,
+              lastName: true,
+            },
+          },
+        },
+      });
+
+      await tx.user.update({
+        where: { id: profile.userId },
+        data: {
+          isOrganizer: false,
+          isBanned: true,
+        },
+      });
+
+      return updatedProfile;
+    });
+  }
+
   async listApproved() {
     return this.prisma.organizationProfile.findMany({
       where: { approvalStatus: 'APPROVED' },

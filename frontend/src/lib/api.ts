@@ -480,6 +480,19 @@ export const notificationsApi = {
   },
 };
 
+export interface AdminOrganization extends OrganizationProfile {
+  user?: {
+    id: string;
+    email: string;
+    username: string | null;
+    firstName: string;
+    lastName: string;
+    avatarUrl: string | null;
+    isBanned: boolean;
+    createdAt: string;
+  };
+}
+
 export const organizationsApi = {
   listApproved() {
     return apiFetch<OrganizationProfile[]>("/organizations");
@@ -503,6 +516,29 @@ export const organizationsApi = {
   review(id: string, status: "APPROVED" | "REJECTED") {
     return apiFetch<OrganizationProfile>(`/organizations/${id}/review`, {
       method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
+  },
+};
+
+export const adminApi = {
+  listOrganizations(adminUsername: string) {
+    return apiFetch<AdminOrganization[]>("/admin/organizations", {
+      headers: { "x-admin-username": adminUsername },
+    });
+  },
+
+  banOrganization(id: string, adminUsername: string) {
+    return apiFetch<AdminOrganization>(`/admin/organizations/${id}/ban`, {
+      method: "PATCH",
+      headers: { "x-admin-username": adminUsername },
+    });
+  },
+
+  reviewOrganization(id: string, status: "APPROVED" | "REJECTED", adminUsername: string) {
+    return apiFetch<AdminOrganization>(`/admin/organizations/${id}/review`, {
+      method: "PATCH",
+      headers: { "x-admin-username": adminUsername },
       body: JSON.stringify({ status }),
     });
   },

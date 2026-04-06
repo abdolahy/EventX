@@ -1,12 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Shield, Building2, RefreshCw, LogIn } from "lucide-react";
+import {
+  Shield,
+  Building2,
+  RefreshCw,
+  LogIn,
+  Ban,
+  CheckCircle,
+  XCircle,
+  Users,
+} from "lucide-react";
+import { adminApi, type AdminOrganization } from "@/lib/api";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
 
@@ -17,10 +27,15 @@ export default function AdminPage() {
   const [adminUsername, setAdminUsername] = useState<string>("");
   const [availableAdmins, setAvailableAdmins] = useState<string[]>([]);
   const [apiReachable, setApiReachable] = useState<boolean | null>(null);
-  
+
   // Login form state
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+
+  // Organizations state
+  const [organizations, setOrganizations] = useState<AdminOrganization[]>([]);
+  const [orgsLoading, setOrgsLoading] = useState(false);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   useEffect(() => {
     let isCancelled = false;
@@ -28,7 +43,6 @@ export default function AdminPage() {
     const loadAdmins = async () => {
       try {
         const response = await fetch(`${API_URL}/admin/list`);
-        console.log("Admin list response:", response);
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
@@ -50,6 +64,19 @@ export default function AdminPage() {
     return () => {
       isCancelled = true;
     };
+  }, []);
+
+  const loadOrganizations = useCallback(async (admin: string) => {
+    setOrgsLoading(true);
+    try {
+      const data = await adminApi.listOrganizations(admin);
+      setOrganizations(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Failed to load organizations:", error);
+      toast.error("Failed to load organizations");
+    } finally {
+      setOrgsLoading(false);
+    }
   }, []);
 
   const handleAdminLogin = async (e: React.FormEvent) => {
@@ -88,15 +115,13 @@ export default function AdminPage() {
           setAdminUsername(data.username);
           setIsAdmin(true);
           toast.success(`Welcome, ${data.username}!`);
-          await loadOrganizations();
+          await loadOrganizations(data.username);
           return;
         } catch (error) {
           const normalizedError =
             error instanceof Error ? error : new Error("Login failed");
           lastError = normalizedError;
 
-          // Retry only for network-level failures. If server replied with an auth error,
-          // stop immediately so the user sees the real credential issue.
           if (!(error instanceof TypeError)) {
             break;
           }
@@ -112,9 +137,49 @@ export default function AdminPage() {
     }
   };
 
-  const loadOrganizations = async () => {
-    // Organizations are managed through the backend in future iterations
-    toast.info("Admin panel loaded");
+  const handleBan = async (orgId: string, orgName: string) => {
+    if (!confirm(`Are you sure you want to ban "${orgName}"? This will also ban the user account.`)) {
+      return;
+    }
+    setActionLoading(orgId);
+    try {
+      await adminApi.banOrganization(orgId, adminUsername);
+      toast.success(`"${orgName}" has been banned`);
+      await loadOrganizations(adminUsername);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to ban organization");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleReview = async (orgId: string, orgName: string, status: "APPROVED" | "REJECTED") => {
+    setActionLoading(orgId);
+    try {
+      await adminApi.reviewOrganization(orgId, status, adminUsername);
+      toast.success(`"${orgName}" has been ${status.toLowerCase()}`);
+      await loadOrganizations(adminUsername);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to update organization");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const getStatusBadge = (status: string, isBanned?: boolean) => {
+    if (isBanned) {
+      return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"><Ban className="w-3 h-3" /> Banned</span>;
+    }
+    switch (status) {
+      case "APPROVED":
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"><CheckCircle className="w-3 h-3" /> Approved</span>;
+      case "PENDING":
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"><RefreshCw className="w-3 h-3" /> Pending</span>;
+      case "REJECTED":
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"><XCircle className="w-3 h-3" /> Rejected</span>;
+      default:
+        return <span className="text-xs text-muted-foreground">{status}</span>;
+    }
   };
 
   if (loading) {
@@ -141,11 +206,11 @@ export default function AdminPage() {
           <form onSubmit={handleAdminLogin} className="space-y-4 bg-card p-6 rounded-xl border shadow-sm">
             <div className="space-y-2">
               <Label htmlFor="username">Username</Label>
-              <Input 
-                id="username" 
-                placeholder="Admin username" 
-                value={username} 
-                onChange={(e) => setUsername(e.target.value)} 
+              <Input
+                id="username"
+                placeholder="Admin username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
               />
               {availableAdmins.length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-1">
@@ -164,12 +229,12 @@ export default function AdminPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input 
-                id="password" 
-                type="password" 
-                placeholder="••••••••" 
-                value={password} 
-                onChange={(e) => setPassword(e.target.value)} 
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
@@ -199,6 +264,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Header */}
       <div className="border-b bg-card">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
@@ -212,10 +278,14 @@ export default function AdminPage() {
               </div>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setIsAdmin(false)}>
+              <Button variant="outline" size="sm" onClick={() => loadOrganizations(adminUsername)} disabled={orgsLoading}>
+                <RefreshCw className={`w-4 h-4 mr-1 ${orgsLoading ? "animate-spin" : ""}`} />
+                Refresh
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => { setIsAdmin(false); setOrganizations([]); }}>
                 Logout
               </Button>
-              <Button variant="outline" onClick={() => router.push("/")}>
+              <Button variant="outline" size="sm" onClick={() => router.push("/")}>
                 Back to Home
               </Button>
             </div>
@@ -223,13 +293,134 @@ export default function AdminPage() {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-6 max-w-4xl">
-        <div className="bg-card border rounded-lg p-12 text-center">
-          <Building2 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="text-lg font-medium mb-1">Admin Dashboard</h3>
-          <p className="text-sm text-muted-foreground">
-            You are logged in as admin. Use the backend API to manage users and events.
-          </p>
+      {/* Content */}
+      <div className="container mx-auto px-4 py-6 max-w-5xl">
+        {/* Organizations Section */}
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-4">
+            <Building2 className="w-5 h-5 text-muted-foreground" />
+            <h2 className="text-lg font-semibold">Organizations</h2>
+            <span className="text-sm text-muted-foreground">({organizations.length})</span>
+          </div>
+
+          {orgsLoading ? (
+            <div className="bg-card border rounded-lg p-12 text-center">
+              <RefreshCw className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-2" />
+              <p className="text-sm text-muted-foreground">Loading organizations...</p>
+            </div>
+          ) : organizations.length === 0 ? (
+            <div className="bg-card border rounded-lg p-12 text-center">
+              <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-medium mb-1">No Organizations</h3>
+              <p className="text-sm text-muted-foreground">No organization profiles have been created yet.</p>
+            </div>
+          ) : (
+            <div className="bg-card border rounded-lg overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b bg-muted/50">
+                      <th className="text-left py-3 px-4 font-medium">Organization</th>
+                      <th className="text-left py-3 px-4 font-medium">Owner</th>
+                      <th className="text-left py-3 px-4 font-medium">Email</th>
+                      <th className="text-left py-3 px-4 font-medium">Status</th>
+                      <th className="text-left py-3 px-4 font-medium">Created</th>
+                      <th className="text-right py-3 px-4 font-medium">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {organizations.map((org) => (
+                      <tr key={org.id} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
+                        <td className="py-3 px-4">
+                          <div>
+                            <p className="font-medium">{org.name}</p>
+                            {org.description && (
+                              <p className="text-xs text-muted-foreground line-clamp-1">{org.description}</p>
+                            )}
+                          </div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <p className="text-sm">
+                            {org.user?.firstName} {org.user?.lastName}
+                          </p>
+                          {org.user?.username && (
+                            <p className="text-xs text-muted-foreground">@{org.user.username}</p>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 text-muted-foreground">
+                          {org.user?.email}
+                        </td>
+                        <td className="py-3 px-4">
+                          {getStatusBadge(org.approvalStatus, org.user?.isBanned)}
+                        </td>
+                        <td className="py-3 px-4 text-muted-foreground">
+                          {new Date(org.createdAt).toLocaleDateString()}
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="flex items-center justify-end gap-2">
+                            {org.approvalStatus === "PENDING" && (
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950/20"
+                                  onClick={() => handleReview(org.id, org.name, "APPROVED")}
+                                  disabled={actionLoading === org.id}
+                                >
+                                  <CheckCircle className="w-3.5 h-3.5 mr-1" />
+                                  Approve
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-orange-600 hover:text-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/20"
+                                  onClick={() => handleReview(org.id, org.name, "REJECTED")}
+                                  disabled={actionLoading === org.id}
+                                >
+                                  <XCircle className="w-3.5 h-3.5 mr-1" />
+                                  Reject
+                                </Button>
+                              </>
+                            )}
+                            {org.approvalStatus === "APPROVED" && !org.user?.isBanned && (
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                onClick={() => handleBan(org.id, org.name)}
+                                disabled={actionLoading === org.id}
+                              >
+                                {actionLoading === org.id ? (
+                                  <RefreshCw className="w-3.5 h-3.5 mr-1 animate-spin" />
+                                ) : (
+                                  <Ban className="w-3.5 h-3.5 mr-1" />
+                                )}
+                                Ban
+                              </Button>
+                            )}
+                            {org.user?.isBanned && (
+                              <span className="text-xs text-muted-foreground italic">Banned</span>
+                            )}
+                            {org.approvalStatus === "REJECTED" && !org.user?.isBanned && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950/20"
+                                onClick={() => handleReview(org.id, org.name, "APPROVED")}
+                                disabled={actionLoading === org.id}
+                              >
+                                <CheckCircle className="w-3.5 h-3.5 mr-1" />
+                                Approve
+                              </Button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
