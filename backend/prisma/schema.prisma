@@ -57,6 +57,18 @@ enum NotificationType {
   GENERAL
 }
 
+enum ReportTargetType {
+  COMMENT
+  MESSAGE
+  USER
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  RESOLVED
+}
+
 // ═══════════════════════════════════════════════════════════
 // USERS
 // ═══════════════════════════════════════════════════════════
@@ -83,6 +95,10 @@ model User {
   notifications Notification[]
   chatMessages  EventChatMessage[]
   comments      EventComment[]
+  directMessagesSent     DirectMessage[] @relation("DirectMessageSender")
+  directMessagesReceived DirectMessage[] @relation("DirectMessageReceiver")
+  commentVotes           CommentVote[]
+  reportsFiled           Report[]        @relation("ReportReporter")
   organizationProfile OrganizationProfile?
 
   @@index([email])
@@ -260,9 +276,62 @@ model EventComment {
   user    User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
   parent  EventComment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: SetNull)
   replies EventComment[] @relation("CommentReplies")
+  votes   CommentVote[]
 
   @@index([eventId, createdAt])
   @@index([userId])
   @@index([parentId])
   @@map("event_comments")
+}
+
+model DirectMessage {
+  id         String   @id @default(uuid())
+  senderId   String   @map("sender_id")
+  receiverId String   @map("receiver_id")
+  content    String
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  sender   User @relation("DirectMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("DirectMessageReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([senderId, createdAt])
+  @@index([receiverId, createdAt])
+  @@index([senderId, receiverId, createdAt])
+  @@map("direct_messages")
+}
+
+model CommentVote {
+  id        String   @id @default(uuid())
+  commentId String   @map("comment_id")
+  userId    String   @map("user_id")
+  value     Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  comment EventComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+  @@index([commentId])
+  @@index([userId])
+  @@map("comment_votes")
+}
+
+model Report {
+  id             String           @id @default(uuid())
+  reporterUserId String           @map("reporter_user_id")
+  targetType     ReportTargetType @map("target_type")
+  targetId       String           @map("target_id")
+  reason         String
+  status         ReportStatus     @default(OPEN)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  reporter User @relation("ReportReporter", fields: [reporterUserId], references: [id], onDelete: Cascade)
+
+  @@index([reporterUserId])
+  @@index([targetType, targetId])
+  @@unique([reporterUserId, targetType, targetId])
+  @@map("reports")
 }

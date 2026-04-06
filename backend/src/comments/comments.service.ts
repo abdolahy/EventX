@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { ListCommentsQueryDto } from './dto/list-comments-query.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
+import { VoteCommentDto } from './dto/vote-comment.dto';
 
 const commentSelect = {
   id: true,
@@ -32,6 +33,8 @@ export interface SelectedComment {
 }
 
 export type CommentTreeNode = SelectedComment & {
+  voteScore: number;
+  userVote: number;
   replies: CommentTreeNode[];
 };
 
@@ -69,7 +72,7 @@ export class CommentsService {
 
     const username = user.username?.trim() || `${user.firstName} ${user.lastName}`.trim();
 
-    return this.prisma.eventComment.create({
+    const created = await this.prisma.eventComment.create({
       data: {
         eventId: dto.eventId,
         userId: user.id,
@@ -79,6 +82,12 @@ export class CommentsService {
       },
       select: commentSelect,
     });
+
+    return {
+      ...created,
+      voteScore: 0,
+      userVote: 0,
+    };
   }
 
   async findByEvent(eventId: string, query: ListCommentsQueryDto) {
@@ -130,6 +139,45 @@ export class CommentsService {
       repliesByParent.set(reply.parentId, siblings);
     }
 
+    const allCommentIds = [...rootComments, ...allReplies].map(
+      (comment) => comment.id,
+    );
+
+    const voteScoreByComment = new Map<string, number>();
+    if (allCommentIds.length > 0) {
+      const voteSums = await this.prisma.commentVote.groupBy({
+        by: ['commentId'],
+        where: {
+          commentId: { in: allCommentIds },
+        },
+        _sum: {
+          value: true,
+        },
+      });
+
+      for (const voteSum of voteSums) {
+        voteScoreByComment.set(voteSum.commentId, voteSum._sum.value ?? 0);
+      }
+    }
+
+    const userVoteByComment = new Map<string, number>();
+    if (query.userId && allCommentIds.length > 0) {
+      const viewerVotes = await this.prisma.commentVote.findMany({
+        where: {
+          commentId: { in: allCommentIds },
+          userId: query.userId,
+        },
+        select: {
+          commentId: true,
+          value: true,
+        },
+      });
+
+      for (const vote of viewerVotes) {
+        userVoteByComment.set(vote.commentId, vote.value);
+      }
+    }
+
     const buildTree = (comment: SelectedComment): CommentTreeNode => {
       const replies = (repliesByParent.get(comment.id) ?? []).map((child) =>
         buildTree(child),
@@ -137,6 +185,8 @@ export class CommentsService {
 
       return {
         ...comment,
+        voteScore: voteScoreByComment.get(comment.id) ?? 0,
+        userVote: userVoteByComment.get(comment.id) ?? 0,
         replies,
       };
     };
@@ -182,6 +232,66 @@ export class CommentsService {
       data: { content },
       select: commentSelect,
     });
+  }
+
+  async vote(commentId: string, dto: VoteCommentDto) {
+    const comment = await this.prisma.eventComment.findUnique({
+      where: { id: commentId },
+      select: { id: true, isDeleted: true },
+    });
+
+    if (!comment || comment.isDeleted) {
+      throw new NotFoundException('Comment not found');
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: dto.userId },
+      select: { id: true },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (dto.value === 0) {
+      await this.prisma.commentVote.deleteMany({
+        where: {
+          commentId,
+          userId: dto.userId,
+        },
+      });
+    } else {
+      await this.prisma.commentVote.upsert({
+        where: {
+          commentId_userId: {
+            commentId,
+            userId: dto.userId,
+          },
+        },
+        create: {
+          commentId,
+          userId: dto.userId,
+          value: dto.value,
+        },
+        update: {
+          value: dto.value,
+        },
+      });
+    }
+
+    const aggregate = await this.prisma.commentVote.aggregate({
+      where: { commentId },
+      _sum: {
+        value: true,
+      },
+    });
+
+    return {
+      commentId,
+      userId: dto.userId,
+      userVote: dto.value,
+      voteScore: aggregate._sum.value ?? 0,
+    };
   }
 
   async remove(commentId: string, requesterUserId?: string) {

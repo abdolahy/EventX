@@ -329,6 +329,92 @@ export interface PublicUserProfile {
   }>;
 }
 
+export interface DirectMessageUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  username: string | null;
+  avatarUrl: string | null;
+}
+
+export interface DirectMessage {
+  id: string;
+  senderId: string;
+  receiverId: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+  sender: DirectMessageUser;
+  receiver: DirectMessageUser;
+}
+
+export interface DirectConversationSummary {
+  peer: DirectMessageUser;
+  lastMessage: {
+    id: string;
+    senderId: string;
+    receiverId: string;
+    content: string;
+    createdAt: string;
+  };
+}
+
+export const messagesApi = {
+  send(data: { senderId: string; receiverId: string; content: string }) {
+    return apiFetch<DirectMessage>('/messages', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  listConversation(data: { userId: string; otherUserId: string; limit?: number }) {
+    const params = new URLSearchParams({
+      userId: data.userId,
+      otherUserId: data.otherUserId,
+    });
+    if (data.limit) {
+      params.set('limit', String(data.limit));
+    }
+
+    return apiFetch<{ data: DirectMessage[] }>(
+      `/messages/conversation?${params.toString()}`,
+    );
+  },
+
+  listInbox(userId: string) {
+    return apiFetch<{ data: DirectConversationSummary[] }>(`/messages/inbox/${userId}`);
+  },
+};
+
+export const reportsApi = {
+  reportComment(commentId: string, data: { reporterUserId: string; reason: string }) {
+    return apiFetch<{ id: string; alreadyReported: boolean }>(
+      `/reports/comments/${commentId}`,
+      {
+        method: 'POST',
+        body: JSON.stringify(data),
+      },
+    );
+  },
+
+  reportMessage(messageId: string, data: { reporterUserId: string; reason: string }) {
+    return apiFetch<{ id: string; alreadyReported: boolean }>(
+      `/reports/messages/${messageId}`,
+      {
+        method: 'POST',
+        body: JSON.stringify(data),
+      },
+    );
+  },
+
+  reportUser(userId: string, data: { reporterUserId: string; reason: string }) {
+    return apiFetch<{ id: string; alreadyReported: boolean }>(`/reports/users/${userId}`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+};
+
 export const organizationsApi = {
   listApproved() {
     return apiFetch<OrganizationProfile[]>("/organizations");
@@ -366,6 +452,8 @@ export interface BackendComment {
   parentId: string | null;
   createdAt: string;
   updatedAt: string;
+  voteScore?: number;
+  userVote?: number;
   replies?: BackendComment[];
 }
 
@@ -382,9 +470,18 @@ export interface CommentsListResponse {
 }
 
 export const commentsApi = {
-  listByEvent(eventId: string, page = 1, limit = 10) {
+  listByEvent(eventId: string, page = 1, limit = 10, userId?: string) {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+
+    if (userId) {
+      params.set('userId', userId);
+    }
+
     return apiFetch<CommentsListResponse>(
-      `/events/${eventId}/comments?page=${page}&limit=${limit}`
+      `/events/${eventId}/comments?${params.toString()}`
     );
   },
 
@@ -412,5 +509,15 @@ export const commentsApi = {
       method: "PATCH",
       body: JSON.stringify(data),
     });
+  },
+
+  vote(commentId: string, data: { userId: string; value: -1 | 0 | 1 }) {
+    return apiFetch<{ commentId: string; userId: string; userVote: number; voteScore: number }>(
+      `/comments/${commentId}/vote`,
+      {
+        method: 'POST',
+        body: JSON.stringify(data),
+      },
+    );
   },
 };

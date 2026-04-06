@@ -15,6 +15,7 @@ import { CreateCommentDto } from './dto/create-comment.dto';
 import { DeleteCommentQueryDto } from './dto/delete-comment-query.dto';
 import { ListCommentsQueryDto } from './dto/list-comments-query.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
+import { VoteCommentDto } from './dto/vote-comment.dto';
 
 @ApiTags('Comments')
 @Controller()
@@ -43,6 +44,15 @@ export class CommentsController {
     @Body() dto: UpdateCommentDto,
   ) {
     return this.commentsService.update(id, dto);
+  }
+
+  @Post('comments/:id/vote')
+  @ApiOperation({ summary: 'Upvote or downvote a comment' })
+  vote(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: VoteCommentDto,
+  ) {
+    return this.commentsService.vote(id, dto);
   }
 
   @Delete('comments/:id')

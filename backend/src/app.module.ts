@@ -9,10 +9,11 @@ import { AdminModule } from './admin/admin.module';
 import { EventsModule } from './events/events.module';
 import { BookingsModule } from './bookings/bookings.module';
 import { NotificationsModule } from './notifications/notifications.module';
-import { ChatModule } from './chat/chat.module'; // i add this import (youssef)
 import { UploadsModule } from './uploads/uploads.module';
 import { OrganizationsModule } from './organizations/organizations.module';
 import { CommentsModule } from './comments/comments.module';
+import { MessagesModule } from './messages/messages.module';
+import { ReportsModule } from './reports/reports.module';
 
 @Module({
   imports: [
@@ -38,7 +39,8 @@ import { CommentsModule } from './comments/comments.module';
     BookingsModule,
     CommentsModule,
     NotificationsModule,
-    ChatModule, // i add this model (youssef)
+    MessagesModule,
+    ReportsModule,
     UploadsModule,
   ],
 })

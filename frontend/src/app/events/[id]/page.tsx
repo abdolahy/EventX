@@ -6,6 +6,7 @@ import {
   eventsApi,
   bookingsApi,
   commentsApi,
+  reportsApi,
   type BackendBooking,
   type BackendComment,
 } from "@/lib/api";
@@ -27,10 +28,12 @@ import {
   MessageSquare,
   Reply,
   Pencil,
+  ThumbsUp,
+  ThumbsDown,
+  Flag,
 } from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
-import EventChat from "@/components/EventChat";
 
 interface EventDetail {
   id: string;
@@ -75,6 +78,12 @@ export default function EventDetailsPage() {
   const [expandedThreads, setExpandedThreads] = useState<Record<string, boolean>>(
     {}
   );
+  const [votingCommentIds, setVotingCommentIds] = useState<Record<string, boolean>>(
+    {}
+  );
+  const [reportingCommentIds, setReportingCommentIds] = useState<
+    Record<string, boolean>
+  >({});
 
   const COMMENTS_PAGE_SIZE = 6;
 
@@ -129,7 +138,8 @@ export default function EventDetailsPage() {
           const commentsResponse = await commentsApi.listByEvent(
             id,
             1,
-            COMMENTS_PAGE_SIZE
+            COMMENTS_PAGE_SIZE,
+            user?.id
           );
           if (!cancelled) {
             setComments(commentsResponse.data);
@@ -404,7 +414,12 @@ export default function EventDetailsPage() {
     setCommentsLoadingMore(true);
     try {
       const nextPage = commentsPage + 1;
-      const response = await commentsApi.listByEvent(id, nextPage, COMMENTS_PAGE_SIZE);
+      const response = await commentsApi.listByEvent(
+        id,
+        nextPage,
+        COMMENTS_PAGE_SIZE,
+        user?.id,
+      );
       setComments((prev) => [...prev, ...response.data]);
       setCommentsPage(response.meta.page);
       setCommentsHasNextPage(response.meta.hasNextPage);
@@ -412,6 +427,89 @@ export default function EventDetailsPage() {
       toast.error(err instanceof Error ? err.message : "Failed to load more comments");
     } finally {
       setCommentsLoadingMore(false);
+    }
+  };
+
+  const findCommentById = (
+    list: BackendComment[],
+    commentId: string
+  ): BackendComment | null => {
+    for (const comment of list) {
+      if (comment.id === commentId) {
+        return comment;
+      }
+
+      const nested = comment.replies?.length
+        ? findCommentById(comment.replies, commentId)
+        : null;
+      if (nested) {
+        return nested;
+      }
+    }
+
+    return null;
+  };
+
+  const handleCommentVote = async (commentId: string, direction: -1 | 1) => {
+    if (!user) {
+      toast.error("Please log in to vote");
+      router.push("/login");
+      return;
+    }
+
+    const target = findCommentById(comments, commentId);
+    const currentVote = target?.userVote ?? 0;
+    const nextVote = currentVote === direction ? 0 : direction;
+
+    setVotingCommentIds((prev) => ({ ...prev, [commentId]: true }));
+    try {
+      const result = await commentsApi.vote(commentId, {
+        userId: user.id,
+        value: nextVote as -1 | 0 | 1,
+      });
+
+      setComments((prev) =>
+        patchCommentTree(prev, commentId, (comment) => ({
+          ...comment,
+          voteScore: result.voteScore,
+          userVote: result.userVote,
+        }))
+      );
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to vote on comment");
+    } finally {
+      setVotingCommentIds((prev) => ({ ...prev, [commentId]: false }));
+    }
+  };
+
+  const handleCommentReport = async (commentId: string) => {
+    if (!user) {
+      toast.error("Please log in to report comments");
+      router.push("/login");
+      return;
+    }
+
+    const reason = window.prompt("Why are you reporting this comment?");
+    if (!reason || !reason.trim()) {
+      return;
+    }
+
+    setReportingCommentIds((prev) => ({ ...prev, [commentId]: true }));
+    try {
+      const report = await reportsApi.reportComment(commentId, {
+        reporterUserId: user.id,
+        reason: reason.trim(),
+      });
+
+      if (report.alreadyReported) {
+        toast.info("You already reported this comment");
+      } else {
+        toast.success("Comment reported");
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to report comment");
+    } finally {
+      setReportingCommentIds((prev) => ({ ...prev, [commentId]: false }));
     }
   };
 
@@ -452,6 +550,10 @@ export default function EventDetailsPage() {
     const replies = comment.replies ?? [];
     const hasReplies = replies.length > 0;
     const threadExpanded = Boolean(expandedThreads[comment.id]);
+    const voteScore = comment.voteScore ?? 0;
+    const userVote = comment.userVote ?? 0;
+    const voteLoading = Boolean(votingCommentIds[comment.id]);
+    const reportLoading = Boolean(reportingCommentIds[comment.id]);
 
     return (
       <div
@@ -540,7 +642,43 @@ export default function EventDetailsPage() {
           </p>
         )}
 
-        <div className="mt-2 flex items-center gap-2">
+        <div className="mt-2 flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-1">
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className={`h-7 px-2 text-xs ${userVote === 1 ? "text-emerald-600" : ""}`}
+              onClick={() => handleCommentVote(comment.id, 1)}
+              disabled={voteLoading}
+            >
+              {voteLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ThumbsUp className="w-3.5 h-3.5" />} 
+            </Button>
+            <span className="text-xs font-medium text-muted-foreground min-w-6 text-center">
+              {voteScore}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className={`h-7 px-2 text-xs ${userVote === -1 ? "text-rose-600" : ""}`}
+              onClick={() => handleCommentVote(comment.id, -1)}
+              disabled={voteLoading}
+            >
+              {voteLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ThumbsDown className="w-3.5 h-3.5" />}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-7 px-2 text-xs"
+              onClick={() => handleCommentReport(comment.id)}
+              disabled={reportLoading}
+            >
+              {reportLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Flag className="w-3.5 h-3.5" />} Report
+            </Button>
+          </div>
+
           {hasReplies && (
             <Button
               type="button"
@@ -868,7 +1006,6 @@ export default function EventDetailsPage() {
         </div>
       </main>
       <Footer />
-      <EventChat eventId={id} />
     </div>
   );
 }

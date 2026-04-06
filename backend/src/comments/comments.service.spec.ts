@@ -34,6 +34,13 @@ describe('CommentsService', () => {
         create: jest.fn(),
         update: jest.fn(),
       },
+      commentVote: {
+        groupBy: jest.fn(),
+        findMany: jest.fn(),
+        deleteMany: jest.fn(),
+        upsert: jest.fn(),
+        aggregate: jest.fn(),
+      },
       $transaction: jest.fn(),
     };
 
@@ -168,6 +175,7 @@ describe('CommentsService', () => {
   describe('findByEvent', () => {
     it('returns paginated comments with replies', async () => {
       prisma.event.findUnique.mockResolvedValue(mockEvent);
+      prisma.commentVote.groupBy.mockResolvedValue([]);
       prisma.$transaction.mockResolvedValue([
         [
           {
@@ -193,6 +201,61 @@ describe('CommentsService', () => {
       expect(result.meta.limit).toBe(10);
       expect(result.meta.hasNextPage).toBe(false);
       expect(result.data[0].replies).toHaveLength(1);
+      expect(result.data[0].voteScore).toBe(0);
+      expect(result.data[0].userVote).toBe(0);
+    });
+  });
+
+  describe('vote', () => {
+    it('upserts an upvote and returns updated score', async () => {
+      prisma.eventComment.findUnique.mockResolvedValue({
+        id: 'comment-1',
+        isDeleted: false,
+      });
+      prisma.user.findUnique.mockResolvedValue({ id: 'user-1' });
+      prisma.commentVote.upsert.mockResolvedValue({});
+      prisma.commentVote.aggregate.mockResolvedValue({
+        _sum: { value: 4 },
+      });
+
+      const result = await service.vote('comment-1', {
+        userId: 'user-1',
+        value: 1,
+      });
+
+      expect(prisma.commentVote.upsert).toHaveBeenCalled();
+      expect(result).toEqual({
+        commentId: 'comment-1',
+        userId: 'user-1',
+        userVote: 1,
+        voteScore: 4,
+      });
+    });
+
+    it('clears vote when value is 0', async () => {
+      prisma.eventComment.findUnique.mockResolvedValue({
+        id: 'comment-1',
+        isDeleted: false,
+      });
+      prisma.user.findUnique.mockResolvedValue({ id: 'user-1' });
+      prisma.commentVote.deleteMany.mockResolvedValue({ count: 1 });
+      prisma.commentVote.aggregate.mockResolvedValue({
+        _sum: { value: 0 },
+      });
+
+      const result = await service.vote('comment-1', {
+        userId: 'user-1',
+        value: 0,
+      });
+
+      expect(prisma.commentVote.deleteMany).toHaveBeenCalledWith({
+        where: {
+          commentId: 'comment-1',
+          userId: 'user-1',
+        },
+      });
+      expect(result.voteScore).toBe(0);
+      expect(result.userVote).toBe(0);
     });
   });
 

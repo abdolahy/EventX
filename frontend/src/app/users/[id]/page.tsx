@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   eventsApi,
+  reportsApi,
   usersApi,
   type BackendEvent,
   type PublicUserProfile,
@@ -11,11 +12,15 @@ import {
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
 import {
   ArrowLeft,
   BadgeCheck,
   CalendarDays,
+  Flag,
   Loader2,
+  MessageSquare,
   UserRound,
 } from "lucide-react";
 
@@ -30,11 +35,13 @@ interface ProfileEvent {
 export default function UserProfilePage() {
   const params = useParams();
   const router = useRouter();
+  const { user } = useAuth();
   const userId = params.id as string;
 
   const [profile, setProfile] = useState<PublicUserProfile | null>(null);
   const [events, setEvents] = useState<ProfileEvent[]>([]);
   const [loading, setLoading] = useState(true);
+  const [reportingUser, setReportingUser] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -109,6 +116,40 @@ export default function UserProfilePage() {
     });
   };
 
+  const handleReportUser = async () => {
+    if (!user || !profile) {
+      router.push("/login");
+      return;
+    }
+
+    if (user.id === profile.id) {
+      return;
+    }
+
+    const reason = window.prompt("Why are you reporting this user?");
+    if (!reason || !reason.trim()) {
+      return;
+    }
+
+    setReportingUser(true);
+    try {
+      const report = await reportsApi.reportUser(profile.id, {
+        reporterUserId: user.id,
+        reason: reason.trim(),
+      });
+
+      if (report.alreadyReported) {
+        toast.info("You already reported this user");
+      } else {
+        toast.success("User reported");
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to report user");
+    } finally {
+      setReportingUser(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
@@ -171,6 +212,30 @@ export default function UserProfilePage() {
                   </div>
                 </div>
               </div>
+
+              {user && user.id !== profile.id && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    onClick={() => router.push(`/messages?userId=${profile.id}`)}
+                  >
+                    <MessageSquare className="w-4 h-4" /> Message
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={handleReportUser}
+                    disabled={reportingUser}
+                  >
+                    {reportingUser ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Flag className="w-4 h-4" />
+                    )}
+                    Report User
+                  </Button>
+                </div>
+              )}
 
               <div className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
                 <CalendarDays className="w-4 h-4" />

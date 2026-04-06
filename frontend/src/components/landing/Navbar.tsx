@@ -18,6 +18,7 @@ const Navbar = () => {
     ...(user
       ? [
           { label: "My Events", path: "/dashboard" },
+          { label: "Messages", path: "/messages" },
           { label: "Organisations", path: "/dashboard/org" },
         ]
       : []),
