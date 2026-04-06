@@ -28,10 +28,10 @@ async function main() {
   // ── 2) SUPER_ADMIN user ───────────────────────────────
   const adminPassword = await bcrypt.hash('Admin@1234', 12);
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@uniclubs.com' },
+    where: { email: 'admin@ubook.com' },
     update: {},
     create: {
-      email: 'admin@uniclubs.com',
+      email: 'admin@ubook.com',
       password: adminPassword,
       firstName: 'Super',
       lastName: 'Admin',
@@ -45,10 +45,10 @@ async function main() {
   // ── 3) Normal user 1 (organizer) ──────────────────────
   const user1Password = await bcrypt.hash('User@1234', 12);
   const user1 = await prisma.user.upsert({
-    where: { email: 'alice@uniclubs.com' },
+    where: { email: 'alice@ubook.com' },
     update: {},
     create: {
-      email: 'alice@uniclubs.com',
+      email: 'alice@ubook.com',
       password: user1Password,
       firstName: 'Alice',
       lastName: 'Johnson',
@@ -72,10 +72,10 @@ async function main() {
   // ── 4) Normal user 2 ─────────────────────────────────
   const user2Password = await bcrypt.hash('User@1234', 12);
   const user2 = await prisma.user.upsert({
-    where: { email: 'bob@uniclubs.com' },
+    where: { email: 'bob@ubook.com' },
     update: {},
     create: {
-      email: 'bob@uniclubs.com',
+      email: 'bob@ubook.com',
       password: user2Password,
       firstName: 'Bob',
       lastName: 'Smith',

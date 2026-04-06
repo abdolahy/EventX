@@ -47,7 +47,7 @@ No local Node.js, npm, or Python installation is required — everything runs in
    - **`POSTGRES_PASSWORD`** — choose a strong password (e.g. `openssl rand -hex 16`)
    - **`DATABASE_URL`** — replace `<your-strong-password-here>` with the same password:
      ```
-     DATABASE_URL=postgresql://uniclubs:<password>@postgres:5432/uniclubs?schema=public
+     DATABASE_URL=postgresql://ubook:<password>@postgres:5432/ubook?schema=public
      ```
    - **`JWT_SECRET`** — generate a 64-char random string (e.g. `openssl rand -hex 32`)
    - **`JWT_REFRESH_SECRET`** — generate another 64-char random string

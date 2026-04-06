@@ -14,10 +14,10 @@
 Create `.env` in repo root:
 
 ```env
-POSTGRES_DB=uniclubs
-POSTGRES_USER=uniclubs
+POSTGRES_DB=ubook
+POSTGRES_USER=ubook
 POSTGRES_PASSWORD=strong-password
-DATABASE_URL=postgresql://uniclubs:strong-password@postgres:5432/uniclubs?schema=public
+DATABASE_URL=postgresql://ubook:strong-password@postgres:5432/ubook?schema=public
 
 JWT_SECRET=replace-with-long-random-secret
 JWT_REFRESH_SECRET=replace-with-long-random-refresh-secret

@@ -29,8 +29,8 @@ async function bootstrap() {
 
   // Swagger
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('UniClubs API')
-    .setDescription('UniClubs — Multi-user event platform')
+    .setTitle('UBook API')
+    .setDescription('UBook — Multi-user event platform')
     .setVersion('0.1.0')
     .addBearerAuth()
     .build();
