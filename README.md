@@ -31,39 +31,70 @@ member must contribute.
 ## Instructions
 
 ### Prerequisites
-- Operating System: [To be completed]
-- Docker: [version]
-- Docker Compose: [version]
-- Node.js: [version]
-- npm/yarn/pnpm: [version]
-- Python (if needed): [version]
-- Other tools: [To be completed]
+- **Docker** >= 20.x
+- **Docker Compose** >= 2.x (the `docker compose` plugin)
+- **Git**
+
+No local Node.js, npm, or Python installation is required — everything runs inside Docker containers.
 
 ### Environment Configuration
-1. Copy/create environment files:
-	- [example: backend/.env]
-	- [example: frontend/.env.local]
-2. Fill required variables:
-	- [VAR_NAME_1]
-	- [VAR_NAME_2]
-	- [VAR_NAME_3]
 
-### Installation
-1. [To be completed]
-2. [To be completed]
-3. [To be completed]
+1. Copy the example environment file to create your `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+2. Edit `.env` and fill in the placeholder values:
+   - **`POSTGRES_PASSWORD`** — choose a strong password (e.g. `openssl rand -hex 16`)
+   - **`DATABASE_URL`** — replace `<your-strong-password-here>` with the same password:
+     ```
+     DATABASE_URL=postgresql://uniclubs:<password>@postgres:5432/uniclubs?schema=public
+     ```
+   - **`JWT_SECRET`** — generate a 64-char random string (e.g. `openssl rand -hex 32`)
+   - **`JWT_REFRESH_SECRET`** — generate another 64-char random string
+
+   All other values can be left at their defaults for development.
 
 ### Run the Project
-1. [To be completed]
-2. [To be completed]
-3. [To be completed]
+
+1. **Clone the repository** (if not already done):
+   ```bash
+   git clone <repo-url> ft_transcendence
+   cd ft_transcendence
+   ```
+
+2. **Create the `.env` file** as described above.
+
+3. **Build and start all services**:
+   ```bash
+   docker compose build
+   docker compose up -d
+   ```
+   On first start, the backend container will automatically:
+   - Generate the Prisma client
+   - Run database migrations (`prisma migrate deploy`)
+   - Seed the database (if `RUN_SEED=true` in `.env`)
+
+4. **Open the application**:
+   - **Frontend**: http://localhost:3000
+   - **Backend API**: http://localhost:4000/api/v1
+   - **Prisma Studio** (DB browser): http://localhost:5555
 
 ### Useful Commands
-- Start: [To be completed]
-- Stop: [To be completed]
-- Rebuild: [To be completed]
-- Tests: [To be completed]
-- Lint/Format: [To be completed]
+
+| Command | Description |
+|---|---|
+| `make up` | Start all containers in the background |
+| `make down` | Stop and remove all containers |
+| `make restart` | Restart all containers |
+| `make docker-build` | Rebuild all Docker images |
+| `make up-web` | Start only the web stack (postgres, redis, backend, frontend, prisma-studio) |
+| `make down-web` | Stop the web stack |
+| `make restart-web` | Restart the web stack |
+| `make logs-web` | Tail backend and frontend logs |
+| `make studio` | Open Prisma Studio in the browser |
+| `make clean` | Remove build artifacts (dist, .next, __pycache__) |
+| `docker compose logs -f <service>` | Tail logs for a specific service (e.g. `backend`, `frontend`) |
+| `docker compose down -v` | Stop containers **and delete database volume** (full reset) |
 
 ---
 
