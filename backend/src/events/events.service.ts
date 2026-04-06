@@ -31,9 +31,22 @@ export class EventsService {
     // Verify the organizer exists
     const organizer = await this.prisma.user.findUnique({
       where: { id: dto.organizerId },
+      include: {
+        organizationProfile: true,
+      },
     });
     if (!organizer || !organizer.isOrganizer) {
       throw new NotFoundException('Organizer not found or user is not an organizer');
+    }
+
+    if (
+      organizer.organizationProfile &&
+      organizer.organizationProfile.approvalStatus !== 'APPROVED' &&
+      organizer.role !== 'SUPER_ADMIN'
+    ) {
+      throw new BadRequestException(
+        'Organization profile is not approved yet',
+      );
     }
 
     const { tags, ...eventData } = dto;

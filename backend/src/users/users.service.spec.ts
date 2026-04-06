@@ -10,6 +10,7 @@ describe('UsersService', () => {
   const mockUser = {
     id: 'user-uuid-1',
     email: 'john@example.com',
+    username: null,
     password: 'hashed',
     firstName: 'John',
     lastName: 'Doe',
@@ -72,6 +73,10 @@ describe('UsersService', () => {
           password: 'hashed',
           firstName: 'John',
           lastName: 'Doe',
+          isOrganizer: false,
+        },
+        include: {
+          organizationProfile: true,
         },
       });
       expect(result).toEqual(mockUser);
@@ -100,6 +105,19 @@ describe('UsersService', () => {
     });
   });
 
+  describe('findByUsername', () => {
+    it('should find user by username', async () => {
+      prisma.user.findUnique.mockResolvedValue(mockUser);
+
+      const result = await service.findByUsername('john_doe');
+
+      expect(prisma.user.findUnique).toHaveBeenCalledWith({
+        where: { username: 'john_doe' },
+      });
+      expect(result).toEqual(mockUser);
+    });
+  });
+
   // ─── findById ───────────────────────────────────────────────
   describe('findById', () => {
     it('should find user by id with interests included', async () => {
@@ -109,7 +127,10 @@ describe('UsersService', () => {
 
       expect(prisma.user.findUnique).toHaveBeenCalledWith({
         where: { id: 'user-uuid-1' },
-        include: { interests: { include: { interest: true } } },
+        include: {
+          interests: { include: { interest: true } },
+          organizationProfile: true,
+        },
       });
       expect(result).toEqual(mockUser);
     });
@@ -160,6 +181,7 @@ describe('UsersService', () => {
       expect(prisma.user.update).toHaveBeenCalledWith({
         where: { id: 'user-uuid-1' },
         data: {
+          username: undefined,
           firstName: 'Jane',
           lastName: undefined,
           avatarUrl: undefined,
@@ -167,6 +189,7 @@ describe('UsersService', () => {
         select: expect.objectContaining({
           id: true,
           email: true,
+          username: true,
           firstName: true,
           lastName: true,
         }),

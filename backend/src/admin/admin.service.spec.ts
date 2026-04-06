@@ -55,6 +55,10 @@ describe('AdminService', () => {
         expect(service.validateAdminCredentials('admin1', 'pass1')).toBe(true);
       });
 
+      it('should allow leading/trailing spaces around username', () => {
+        expect(service.validateAdminCredentials('  admin1  ', 'pass1')).toBe(true);
+      });
+
       it('should return false for wrong password', () => {
         expect(service.validateAdminCredentials('admin1', 'wrongpass')).toBe(false);
       });
@@ -136,6 +140,33 @@ describe('AdminService', () => {
       // badentry has no password, should be filtered out
       const usernames = service.getAdminUsernames();
       expect(usernames).toEqual(['admin1', 'admin2']);
+    });
+  });
+
+  // ─── Quoted env values ───────────────────────────────────
+  describe('with quoted SUPER_ADMINS env', () => {
+    beforeEach(async () => {
+      const module: TestingModule = await Test.createTestingModule({
+        providers: [
+          AdminService,
+          {
+            provide: ConfigService,
+            useValue: {
+              get: jest
+                .fn()
+                .mockReturnValue('"Mr. Bit:Ub00k@Adm1n 2024!,prizmo:Pr1zm0@Ub00k#2024!"'),
+            },
+          },
+        ],
+      }).compile();
+
+      service = module.get<AdminService>(AdminService);
+    });
+
+    it('should parse quoted SUPER_ADMINS and validate credentials', () => {
+      expect(service.getAdminUsernames()).toEqual(['Mr. Bit', 'prizmo']);
+      expect(service.validateAdminCredentials('Mr. Bit', 'Ub00k@Adm1n 2024!')).toBe(true);
+      expect(service.validateAdminCredentials('prizmo', 'Pr1zm0@Ub00k#2024!')).toBe(true);
     });
   });
 });

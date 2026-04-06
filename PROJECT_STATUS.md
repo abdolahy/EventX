@@ -1,6 +1,6 @@
 # Project Status & Integration Report
 
-**Generated**: April 5, 2026  
+**Generated**: April 6, 2026  
 **Project**: ft_transcendence (Ubook - University Club Event Platform)
 
 ---
@@ -18,6 +18,7 @@ This project has **TWO SEPARATE SYSTEMS** that need to be merged:
   - Users management
   - Events CRUD
   - Bookings (event RSVPs)
+  - Event comments (Phase 3 MVP)
   - Notifications
   - Chat (WebSocket gateway)
   - Uploads
@@ -91,6 +92,7 @@ This project has **TWO SEPARATE SYSTEMS** that need to be merged:
 - Auth endpoints working
 - Event CRUD working
 - Bookings working
+- Comments create/list/delete endpoints working
 - WebSocket chat gateway
 - File uploads
 - Admin API (new)
@@ -125,7 +127,7 @@ This project has **TWO SEPARATE SYSTEMS** that need to be merged:
 - ✅ Frontend event type mapping aligned to Prisma enums (`PUBLIC`/`PRIVATE`)
 - ✅ Supabase runtime dependencies and legacy frontend Supabase scaffold removed
 - ✅ Containerized verification passed (`frontend` lint + build, `backend` auth tests)
-- 🟡 Remaining: complete data-model migration for legacy Supabase-only concepts
+- ✅ Legacy Supabase-only data concepts migrated into Prisma-aligned models (`username`, `organization_profiles`, approval status)
 
 **Option B: Use Supabase everywhere**
 1. Remove Prisma from backend
@@ -145,12 +147,35 @@ This project has **TWO SEPARATE SYSTEMS** that need to be merged:
 3. Update TypeScript types
 4. Test all CRUD operations
 
-### Phase 3: Moderation Integration
+**Status (started April 6, 2026)**
+- ✅ Final structure selected for migrated concepts: `users.username` + `organization_profiles`
+- ✅ Prisma migration added: `20260406091500_add_organization_profile_and_username`
+- ✅ Migration applied in containerized backend (`prisma migrate deploy`)
+- ✅ Registration DTO/service aligned to schema (`username`, organization metadata)
+- ✅ Backend organizations API added (`/organizations`, `/organizations/me`, `/organizations/pending`, review endpoint)
+- ✅ Event creation now enforces approved organization profile when applicable
+- ✅ Frontend signup forms and API types aligned with new schema fields
+- ✅ Containerized validation passed (`backend` build/tests, `frontend` lint/build)
+
+### Phase 3: Comments System
+1. Add comments table/model with event and user relation
+2. Create API endpoints (create/list/delete)
+3. Display comments and comment form on event details page
+4. Keep moderation integration out of scope for this phase
+
+**Status (started April 6, 2026)**
+- ✅ Prisma model + migration added for `event_comments`
+- ✅ Backend comments module added (`POST /comments`, `GET /events/:eventId/comments`, `DELETE /comments/:id`)
+- ✅ Auth rule chosen: logged-in users only for create/delete comment
+- ✅ Frontend event details page now supports posting, listing, and deleting own comments
+- ✅ Containerized validation passed (backend build + frontend lint/build + API smoke test)
+
+### Phase 4: Moderation Integration
 1. Update backend chat gateway to call moderation service
 2. Add moderation flags to messages
 3. Test with profanity filters
 
-### Phase 4: Recommendation System
+### Phase 5: Recommendation System
 1. Add to docker-compose.yml
 2. Create API endpoint in backend
 3. Integrate with events listing
@@ -206,6 +231,11 @@ ft_transcendence/
 11. ✅ Added organizer-aware registration flag in backend auth flow
 12. ✅ Removed `frontend/supabase` legacy files
 13. ✅ Verified Phase 1 changes in Docker containers (lint/build/tests)
+14. ✅ Migrated legacy Supabase profile/org concepts into Prisma schema
+15. ✅ Started Phase 2 with schema-aligned API + frontend type/form updates
+16. ✅ Applied new Prisma migration to running PostgreSQL container
+17. ✅ Added Phase 3 comments MVP (schema + backend endpoints + frontend event comments UI)
+18. ✅ Added comments migration `20260406103000_add_event_comments` and applied in container
 
 ---
 
@@ -228,9 +258,9 @@ NEXT_PUBLIC_WS_URL=http://localhost:4000
 
 ## ⚡ Next Steps Recommendation
 
-1. **Immediate**: Define and implement migration mapping for legacy Supabase tables to Prisma models
-2. **Short-term**: Add/adjust Prisma migrations for any missing concepts (roles/org metadata) and update affected APIs
-3. **Mid-term**: Integrate moderation service into chat
+1. **Immediate**: Add comments pagination and optional reply threading (already schema-ready)
+2. **Short-term**: Add dedicated tests for comments service/controller and UI interactions
+3. **Mid-term**: Integrate moderation service into comments + chat
 4. **Long-term**: Add recommendation system to Docker
 
 ---

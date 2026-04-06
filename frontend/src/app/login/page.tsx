@@ -18,9 +18,15 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const isValidEmail = (value: string) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  };
 
   const handleLogin = async (loginEmail: string, loginPassword: string) => {
     setLoading(true);
+    setFormError(null);
     try {
       const data = await authApi.login({
         email: loginEmail.trim(),
@@ -38,6 +44,7 @@ export default function LoginPage() {
       toast.success("Welcome back!");
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : "Invalid credentials";
+      setFormError(errorMessage);
       toast.error(errorMessage);
     } finally {
       setLoading(false);
@@ -46,11 +53,23 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password.trim()) {
-      toast.error("Please fill in all fields");
+    const normalizedEmail = email.trim();
+
+    if (!normalizedEmail || !password.trim()) {
+      const error = "Please fill in all fields";
+      setFormError(error);
+      toast.error(error);
       return;
     }
-    await handleLogin(email, password);
+
+    if (!isValidEmail(normalizedEmail)) {
+      const error = "Please enter a valid email address. Admins should use /admin.";
+      setFormError(error);
+      toast.error(error);
+      return;
+    }
+
+    await handleLogin(normalizedEmail, password);
   };
 
   return (
@@ -70,7 +89,7 @@ export default function LoginPage() {
             <p className="text-muted-foreground text-sm mt-1">Log in to your Ubook account</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4 bg-card p-6 rounded-xl border border-border shadow-sm">
+          <form noValidate onSubmit={handleSubmit} className="space-y-4 bg-card p-6 rounded-xl border border-border shadow-sm">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" placeholder="you@university.edu" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} />
@@ -82,6 +101,7 @@ export default function LoginPage() {
             <Button type="submit" variant="default" className="w-full" disabled={loading}>
               {loading ? "Logging in..." : "Log In"}
             </Button>
+            {formError && <p className="text-xs text-destructive">{formError}</p>}
           </form>
 
           <div className="text-center mt-6 space-y-2">
@@ -94,6 +114,18 @@ export default function LoginPage() {
                 Sign up as Org
               </Button>
             </div>
+            <p className="text-xs text-muted-foreground pt-1">
+              Admin account? Use
+              {" "}
+              <button
+                type="button"
+                className="underline underline-offset-2 hover:text-foreground"
+                onClick={() => router.push("/admin")}
+              >
+                Admin Login
+              </button>
+              .
+            </p>
           </div>
         </motion.div>
       </div>

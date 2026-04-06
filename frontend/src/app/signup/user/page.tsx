@@ -17,14 +17,19 @@ export default function SignupUserPage() {
   const router = useRouter();
   const { refreshUser } = useAuth();
   const [fullName, setFullName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !email.trim() || !password.trim()) {
+    if (!fullName.trim() || !username.trim() || !email.trim() || !password.trim()) {
       toast.error("Please fill in all fields");
+      return;
+    }
+    if (username.trim().length < 3) {
+      toast.error("Username must be at least 3 characters");
       return;
     }
     if (password.length < 8) {
@@ -43,6 +48,7 @@ export default function SignupUserPage() {
         password,
         firstName,
         lastName,
+        username: username.trim(),
       });
 
       setTokens(data.accessToken, data.refreshToken);
@@ -78,6 +84,10 @@ export default function SignupUserPage() {
             <div className="space-y-2">
               <Label htmlFor="fullName">Full Name</Label>
               <Input id="fullName" placeholder="John Doe" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="username">Username</Label>
+              <Input id="username" placeholder="john_doe" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={30} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>

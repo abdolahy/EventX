@@ -1,8 +1,14 @@
 #!/bin/sh
 set -e
 
+echo "Generating Prisma client..."
+npx prisma generate
+
 echo "Running Prisma migrations..."
 npx prisma migrate deploy
+
+echo "Resetting TypeScript incremental cache..."
+rm -f ./*.tsbuildinfo
 
 # Only seed if explicitly requested via environment variable
 if [ "$RUN_SEED" = "true" ]; then

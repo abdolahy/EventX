@@ -39,3 +39,7 @@ test*
 
 .vscode
 promethious.py
+
+comments.md
+install_windsurf.sh
+run_diagnostics.sh

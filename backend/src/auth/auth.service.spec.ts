@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import {
+  BadRequestException,
   UnauthorizedException,
   ConflictException,
 } from '@nestjs/common';
@@ -23,6 +24,7 @@ describe('AuthService', () => {
     password: '$2b$12$hashedpassword',
     firstName: 'John',
     lastName: 'Doe',
+    username: null,
     role: 'USER',
     isOrganizer: false,
     avatarUrl: null,
@@ -35,6 +37,7 @@ describe('AuthService', () => {
   beforeEach(async () => {
     usersService = {
       findByEmail: jest.fn(),
+      findByUsername: jest.fn(),
       create: jest.fn(),
       findById: jest.fn(),
     };
@@ -98,6 +101,7 @@ describe('AuthService', () => {
           email: mockUser.email,
           firstName: mockUser.firstName,
           lastName: mockUser.lastName,
+          username: mockUser.username,
           role: mockUser.role,
           isOrganizer: mockUser.isOrganizer,
           avatarUrl: mockUser.avatarUrl,
@@ -134,6 +138,8 @@ describe('AuthService', () => {
       await service.register({
         ...registerDto,
         isOrganizer: true,
+        organizationName: 'Chess Club',
+        organizationDescription: 'Campus chess organization',
       });
 
       expect(usersService.create).toHaveBeenCalledWith({
@@ -142,7 +148,34 @@ describe('AuthService', () => {
         firstName: 'John',
         lastName: 'Doe',
         isOrganizer: true,
+        organizationName: 'Chess Club',
+        organizationDescription: 'Campus chess organization',
       });
+    });
+
+    it('should throw ConflictException if username already exists', async () => {
+      usersService.findByEmail.mockResolvedValue(null);
+      usersService.findByUsername.mockResolvedValue({ ...mockUser, username: 'johnny' } as any);
+
+      await expect(
+        service.register({
+          ...registerDto,
+          username: 'johnny',
+        }),
+      ).rejects.toThrow(ConflictException);
+      expect(usersService.create).not.toHaveBeenCalled();
+    });
+
+    it('should throw BadRequestException when organizer signup misses organization name', async () => {
+      usersService.findByEmail.mockResolvedValue(null);
+
+      await expect(
+        service.register({
+          ...registerDto,
+          isOrganizer: true,
+        }),
+      ).rejects.toThrow(BadRequestException);
+      expect(usersService.create).not.toHaveBeenCalled();
     });
   });
 

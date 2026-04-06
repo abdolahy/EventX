@@ -1,8 +1,6 @@
-import { Controller, Get, Post, Body, UseGuards, UnauthorizedException } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
+import { Controller, Get, Post, Body, UnauthorizedException } from '@nestjs/common';
+import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AdminService } from './admin.service';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Public } from '../auth/decorators/public.decorator';
 
 @ApiTags('Admin')
@@ -14,7 +12,8 @@ export class AdminController {
   @Post('login')
   @ApiOperation({ summary: 'Admin login with username and password' })
   async adminLogin(@Body() body: { username: string; password: string }) {
-    const { username, password } = body;
+    const username = body.username?.trim() ?? '';
+    const password = body.password;
     
     if (!username || !password) {
       throw new UnauthorizedException('Username and password are required');
@@ -46,7 +45,7 @@ export class AdminController {
   @Post('verify')
   @ApiOperation({ summary: 'Check if a username is an admin' })
   verifyAdmin(@Body() body: { username: string }) {
-    const { username } = body;
+    const username = body.username?.trim() ?? '';
     return {
       isAdmin: this.adminService.isAdmin(username),
       username,

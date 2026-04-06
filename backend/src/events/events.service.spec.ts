@@ -11,7 +11,12 @@ describe('EventsService', () => {
     id: 'org-uuid-1',
     firstName: 'Alice',
     lastName: 'Org',
+    role: 'USER',
     isOrganizer: true,
+    organizationProfile: {
+      id: 'org-profile-1',
+      approvalStatus: 'APPROVED',
+    },
   };
 
   const mockEvent = {
@@ -84,6 +89,9 @@ describe('EventsService', () => {
 
       expect(prisma.user.findUnique).toHaveBeenCalledWith({
         where: { id: 'org-uuid-1' },
+        include: {
+          organizationProfile: true,
+        },
       });
       expect(prisma.event.create).toHaveBeenCalled();
       expect(result).toEqual(mockEvent);
@@ -150,6 +158,26 @@ describe('EventsService', () => {
         locationType: 'ONLINE' as any,
         organizerId: 'org-uuid-1',
       });
+    });
+
+    it('should throw BadRequestException when organization profile is not approved', async () => {
+      prisma.user.findUnique.mockResolvedValue({
+        ...mockOrganizer,
+        organizationProfile: {
+          id: 'org-profile-1',
+          approvalStatus: 'PENDING',
+        },
+      });
+
+      await expect(
+        service.create({
+          title: 'Pending org event',
+          type: 'PUBLIC' as any,
+          startTime: '2026-06-01T18:00:00Z',
+          locationType: 'ONLINE' as any,
+          organizerId: 'org-uuid-1',
+        }),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 

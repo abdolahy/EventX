@@ -19,14 +19,19 @@ export default function SignupOrganizationPage() {
   const { refreshUser } = useAuth();
   const [orgName, setOrgName] = useState("");
   const [description, setDescription] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!orgName.trim() || !email.trim() || !password.trim()) {
+    if (!orgName.trim() || !username.trim() || !email.trim() || !password.trim()) {
       toast.error("Please fill in all required fields");
+      return;
+    }
+    if (username.trim().length < 3) {
+      toast.error("Username must be at least 3 characters");
       return;
     }
     if (password.length < 8) {
@@ -41,7 +46,10 @@ export default function SignupOrganizationPage() {
         password,
         firstName: orgName.trim(),
         lastName: "(Organization)",
+        username: username.trim(),
         isOrganizer: true,
+        organizationName: orgName.trim(),
+        organizationDescription: description.trim() || undefined,
       });
 
       setTokens(data.accessToken, data.refreshToken);
@@ -77,6 +85,10 @@ export default function SignupOrganizationPage() {
             <div className="space-y-2">
               <Label htmlFor="orgName">Organization Name *</Label>
               <Input id="orgName" placeholder="Chess Club" value={orgName} onChange={(e) => setOrgName(e.target.value)} maxLength={100} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="username">Username *</Label>
+              <Input id="username" placeholder="chess_club" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={30} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="description">Description</Label>

@@ -6,12 +6,19 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class RegisterDto {
   @ApiProperty({ example: 'john@example.com' })
   @IsEmail()
   email: string;
+
+  @ApiPropertyOptional({ example: 'john_doe' })
+  @IsOptional()
+  @IsString()
+  @MinLength(3)
+  @MaxLength(30)
+  username?: string;
 
   @ApiProperty({ example: 'SecurePass123!' })
   @IsString()
@@ -39,4 +46,16 @@ export class RegisterDto {
   @IsOptional()
   @IsBoolean()
   isOrganizer?: boolean;
+
+  @ApiPropertyOptional({ example: 'Chess Club' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  organizationName?: string;
+
+  @ApiPropertyOptional({ example: 'Club for chess lovers on campus' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  organizationDescription?: string;
 }

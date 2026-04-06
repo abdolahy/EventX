@@ -1,7 +1,6 @@
 import {
   Injectable,
   NotFoundException,
-  BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
@@ -17,14 +16,38 @@ export class UsersService {
     firstName: string;
     lastName: string;
     isOrganizer?: boolean;
+    username?: string;
+    organizationName?: string;
+    organizationDescription?: string;
   }) {
+    const userData: any = {
+      email: data.email,
+      password: data.password,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      isOrganizer: data.isOrganizer ?? false,
+    };
+
+    if (data.username) {
+      userData.username = data.username;
+    }
+
+    if (data.isOrganizer) {
+      userData.organizationProfile = {
+        create: {
+          name:
+            data.organizationName ??
+            `${data.firstName} ${data.lastName}`.trim(),
+          description: data.organizationDescription,
+          approvalStatus: 'PENDING',
+        },
+      };
+    }
+
     return this.prisma.user.create({
-      data: {
-        email: data.email,
-        password: data.password,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        isOrganizer: data.isOrganizer ?? false,
+      data: userData,
+      include: {
+        organizationProfile: true,
       },
     });
   }
@@ -32,6 +55,12 @@ export class UsersService {
   async findByEmail(email: string) {
     return this.prisma.user.findUnique({
       where: { email },
+    });
+  }
+
+  async findByUsername(username: string) {
+    return this.prisma.user.findUnique({
+      where: { username },
     });
   }
 
@@ -44,6 +73,7 @@ export class UsersService {
             interest: true,
           },
         },
+        organizationProfile: true,
       },
     });
   }
@@ -65,10 +95,12 @@ export class UsersService {
         firstName: dto.firstName,
         lastName: dto.lastName,
         avatarUrl: dto.avatarUrl,
+        username: dto.username,
       },
       select: {
         id: true,
         email: true,
+        username: true,
         firstName: true,
         lastName: true,
         avatarUrl: true,
@@ -118,6 +150,7 @@ export class UsersService {
       where: { id: userId },
       select: {
         id: true,
+        username: true,
         firstName: true,
         lastName: true,
         avatarUrl: true,
@@ -178,6 +211,7 @@ export class UsersService {
     const where: any = {};
     if (query.search) {
       where.OR = [
+        { username: { contains: query.search, mode: 'insensitive' } },
         { firstName: { contains: query.search, mode: 'insensitive' } },
         { lastName: { contains: query.search, mode: 'insensitive' } },
         { email: { contains: query.search, mode: 'insensitive' } },
@@ -193,6 +227,7 @@ export class UsersService {
         select: {
           id: true,
           email: true,
+          username: true,
           firstName: true,
           lastName: true,
           avatarUrl: true,

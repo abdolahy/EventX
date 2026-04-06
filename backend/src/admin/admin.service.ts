@@ -14,6 +14,17 @@ export class AdminService {
     this.loadAdmins();
   }
 
+  private stripWrappingQuotes(value: string): string {
+    const trimmed = value.trim();
+    if (
+      (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'"))
+    ) {
+      return trimmed.slice(1, -1);
+    }
+    return trimmed;
+  }
+
   private loadAdmins() {
     const adminsEnv = this.configService.get<string>('SUPER_ADMINS', '');
     
@@ -22,10 +33,28 @@ export class AdminService {
       return;
     }
 
-    this.admins = adminsEnv.split(',').map((entry) => {
-      const [username, password] = entry.trim().split(':');
-      return { username, password };
-    }).filter((admin) => admin.username && admin.password);
+    const normalizedEnv = this.stripWrappingQuotes(adminsEnv);
+
+    this.admins = normalizedEnv
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter((entry) => entry.length > 0)
+      .map((entry) => {
+        const separator = entry.indexOf(':');
+        if (separator <= 0) {
+          return null;
+        }
+
+        const username = this.stripWrappingQuotes(entry.slice(0, separator));
+        const password = this.stripWrappingQuotes(entry.slice(separator + 1));
+
+        if (!username || !password) {
+          return null;
+        }
+
+        return { username, password };
+      })
+      .filter((admin): admin is AdminCredentials => Boolean(admin));
 
     console.log(`Loaded ${this.admins.length} super admin(s)`);
   }
@@ -35,16 +64,17 @@ export class AdminService {
   }
 
   isAdmin(username: string): boolean {
-    return this.admins.some((admin) => admin.username === username);
+    return this.admins.some((admin) => admin.username === username.trim());
   }
 
   validateAdminCredentials(username: string, password: string): boolean {
+    const normalizedUsername = username.trim();
     return this.admins.some(
-      (admin) => admin.username === username && admin.password === password,
+      (admin) => admin.username === normalizedUsername && admin.password === password,
     );
   }
 
   getAdminByUsername(username: string): AdminCredentials | undefined {
-    return this.admins.find((admin) => admin.username === username);
+    return this.admins.find((admin) => admin.username === username.trim());
   }
 }

@@ -1,0 +1,135 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateCommentDto } from './dto/create-comment.dto';
+
+@Injectable()
+export class CommentsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(dto: CreateCommentDto) {
+    await this.ensureEventExists(dto.eventId);
+
+    const content = dto.content.trim();
+    if (!content) {
+      throw new BadRequestException('Comment content cannot be empty');
+    }
+
+    if (dto.parentId) {
+      const parent = await this.prisma.eventComment.findUnique({
+        where: { id: dto.parentId },
+        select: { id: true, eventId: true, isDeleted: true },
+      });
+
+      if (!parent || parent.isDeleted || parent.eventId !== dto.eventId) {
+        throw new BadRequestException('Parent comment is invalid');
+      }
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: dto.userId },
+      select: { id: true, username: true, firstName: true, lastName: true },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const username = user.username?.trim() || `${user.firstName} ${user.lastName}`.trim();
+
+    return this.prisma.eventComment.create({
+      data: {
+        eventId: dto.eventId,
+        userId: user.id,
+        username,
+        content,
+        parentId: dto.parentId ?? null,
+      },
+      select: {
+        id: true,
+        eventId: true,
+        userId: true,
+        username: true,
+        content: true,
+        parentId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  }
+
+  async findByEvent(eventId: string) {
+    await this.ensureEventExists(eventId);
+
+    const comments = await this.prisma.eventComment.findMany({
+      where: {
+        eventId,
+        isDeleted: false,
+        parentId: null,
+      },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        eventId: true,
+        userId: true,
+        username: true,
+        content: true,
+        parentId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    return {
+      data: comments,
+      meta: {
+        total: comments.length,
+        eventId,
+      },
+    };
+  }
+
+  async remove(commentId: string, requesterUserId?: string) {
+    if (!requesterUserId) {
+      throw new BadRequestException('userId query parameter is required');
+    }
+
+    const comment = await this.prisma.eventComment.findUnique({
+      where: { id: commentId },
+      select: { id: true, userId: true, isDeleted: true },
+    });
+
+    if (!comment || comment.isDeleted) {
+      throw new NotFoundException('Comment not found');
+    }
+
+    if (comment.userId !== requesterUserId) {
+      throw new ForbiddenException('You can only delete your own comments');
+    }
+
+    await this.prisma.eventComment.update({
+      where: { id: commentId },
+      data: {
+        isDeleted: true,
+        content: '[deleted]',
+      },
+    });
+
+    return { message: 'Comment deleted' };
+  }
+
+  private async ensureEventExists(eventId: string) {
+    const event = await this.prisma.event.findUnique({
+      where: { id: eventId },
+      select: { id: true },
+    });
+
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+  }
+}

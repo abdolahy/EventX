@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,10 +15,42 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminUsername, setAdminUsername] = useState<string>("");
+  const [availableAdmins, setAvailableAdmins] = useState<string[]>([]);
+  const [apiReachable, setApiReachable] = useState<boolean | null>(null);
   
   // Login form state
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    const loadAdmins = async () => {
+      try {
+        const response = await fetch(`${API_URL}/admin/list`);
+        console.log("Admin list response:", response);
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(data.message || "Could not load admins");
+        }
+
+        if (!isCancelled) {
+          setAvailableAdmins(Array.isArray(data.admins) ? data.admins : []);
+          setApiReachable(true);
+        }
+      } catch {
+        if (!isCancelled) {
+          setApiReachable(false);
+        }
+      }
+    };
+
+    void loadAdmins();
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,22 +61,49 @@ export default function AdminPage() {
 
     setLoading(true);
     try {
-      const response = await fetch(`${API_URL}/admin/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: username.trim(), password }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Invalid credentials");
+      const apiBases = [API_URL];
+      if (typeof window !== "undefined") {
+        const fallbackApiBase = `${window.location.protocol}//${window.location.hostname}:4000/api/v1`;
+        if (!apiBases.includes(fallbackApiBase)) {
+          apiBases.push(fallbackApiBase);
+        }
       }
 
-      setAdminUsername(data.username);
-      setIsAdmin(true);
-      toast.success(`Welcome, ${data.username}!`);
-      await loadOrganizations();
+      let lastError: Error | null = null;
+
+      for (const apiBase of apiBases) {
+        try {
+          const response = await fetch(`${apiBase}/admin/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: username.trim(), password }),
+          });
+
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            throw new Error(data.message || "Invalid credentials");
+          }
+
+          setAdminUsername(data.username);
+          setIsAdmin(true);
+          toast.success(`Welcome, ${data.username}!`);
+          await loadOrganizations();
+          return;
+        } catch (error) {
+          const normalizedError =
+            error instanceof Error ? error : new Error("Login failed");
+          lastError = normalizedError;
+
+          // Retry only for network-level failures. If server replied with an auth error,
+          // stop immediately so the user sees the real credential issue.
+          if (!(error instanceof TypeError)) {
+            break;
+          }
+        }
+      }
+
+      throw lastError ?? new Error("Login failed");
     } catch (error) {
       console.error("Admin login failed:", error);
       toast.error(error instanceof Error ? error.message : "Login failed");
@@ -88,6 +147,20 @@ export default function AdminPage() {
                 value={username} 
                 onChange={(e) => setUsername(e.target.value)} 
               />
+              {availableAdmins.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {availableAdmins.map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      className="text-xs rounded-full border px-2 py-0.5 hover:bg-muted"
+                      onClick={() => setUsername(name)}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
@@ -107,6 +180,11 @@ export default function AdminPage() {
               )}
               {loading ? "Logging in..." : "Login as Admin"}
             </Button>
+            {apiReachable === false && (
+              <p className="text-xs text-destructive">
+                Cannot reach API at {API_URL}. Make sure backend is running on port 4000.
+              </p>
+            )}
           </form>
 
           <p className="text-center text-sm text-muted-foreground mt-6">

@@ -2,11 +2,30 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { eventsApi, bookingsApi, type BackendBooking } from "@/lib/api";
+import {
+  eventsApi,
+  bookingsApi,
+  commentsApi,
+  type BackendBooking,
+  type BackendComment,
+} from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { CalendarDays, MapPin, Users, ArrowLeft, Lock, Globe, UserPlus, Check, Loader2, Clock } from "lucide-react";
+import {
+  CalendarDays,
+  MapPin,
+  Users,
+  ArrowLeft,
+  Lock,
+  Globe,
+  UserPlus,
+  Check,
+  Loader2,
+  Clock,
+  Trash2,
+  MessageSquare,
+} from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
 import EventChat from "@/components/EventChat";
@@ -36,12 +55,19 @@ export default function EventDetailsPage() {
   const [rsvpCount, setRsvpCount] = useState(0);
   const [bookingId, setBookingId] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [comments, setComments] = useState<BackendComment[]>([]);
+  const [commentsLoading, setCommentsLoading] = useState(true);
+  const [commentText, setCommentText] = useState("");
+  const [commentSubmitting, setCommentSubmitting] = useState(false);
+  const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
     const loadEvent = async () => {
       try {
+        setCommentsLoading(true);
+
         const data = await eventsApi.get(id);
         if (!data || cancelled) return;
 
@@ -80,8 +106,27 @@ export default function EventDetailsPage() {
             }
           }
         }
+
+        try {
+          const commentData = await commentsApi.listByEvent(id);
+          if (!cancelled) {
+            setComments(commentData);
+          }
+        } catch {
+          if (!cancelled) {
+            setComments([]);
+          }
+        } finally {
+          if (!cancelled) {
+            setCommentsLoading(false);
+          }
+        }
       } catch {
-        if (!cancelled) setEvent(null);
+        if (!cancelled) {
+          setEvent(null);
+          setComments([]);
+          setCommentsLoading(false);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -125,10 +170,64 @@ export default function EventDetailsPage() {
     setActionLoading(false);
   };
 
+  const handleCommentSubmit = async () => {
+    const content = commentText.trim();
+    if (!content) {
+      toast.error("Comment cannot be empty");
+      return;
+    }
+
+    if (!user) {
+      toast.error("Please log in to comment");
+      router.push("/login");
+      return;
+    }
+
+    setCommentSubmitting(true);
+    try {
+      const created = await commentsApi.create({
+        eventId: id,
+        userId: user.id,
+        content,
+      });
+
+      setComments((prev) => [created, ...prev]);
+      setCommentText("");
+      toast.success("Comment posted");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to post comment");
+    } finally {
+      setCommentSubmitting(false);
+    }
+  };
+
+  const handleCommentDelete = async (commentId: string) => {
+    if (!user) return;
+
+    setDeletingCommentId(commentId);
+    try {
+      await commentsApi.remove(commentId, user.id);
+      setComments((prev) => prev.filter((comment) => comment.id !== commentId));
+      toast.success("Comment deleted");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete comment");
+    } finally {
+      setDeletingCommentId(null);
+    }
+  };
+
   const formatDate = (s: string) =>
     new Date(s).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
   const formatTime = (s: string) =>
     new Date(s).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const formatCommentDate = (s: string) =>
+    new Date(s).toLocaleString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
 
   const getEventColor = (type: string) => {
     const colors: Record<string, string> = {
@@ -316,6 +415,77 @@ export default function EventDetailsPage() {
                     <><UserPlus className="w-4 h-4" /> Register</>
                   )}
                 </Button>
+              )}
+            </div>
+
+            <div className="mt-10 pt-8 border-t border-border">
+              <h3 className="text-base font-semibold mb-4 flex items-center gap-2">
+                <MessageSquare className="w-4 h-4" />
+                Comments
+              </h3>
+
+              <div className="mb-6 space-y-3">
+                <textarea
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  placeholder={user ? "Write a comment..." : "Log in to write a comment"}
+                  className="w-full min-h-24 rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring/40"
+                  maxLength={1000}
+                  disabled={commentSubmitting}
+                />
+                <div className="flex items-center justify-between">
+                  <p className="text-xs text-muted-foreground">{commentText.length}/1000</p>
+                  <Button
+                    size="sm"
+                    onClick={handleCommentSubmit}
+                    disabled={commentSubmitting || commentText.trim().length === 0}
+                  >
+                    {commentSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Post Comment"}
+                  </Button>
+                </div>
+              </div>
+
+              {commentsLoading ? (
+                <div className="py-6 flex items-center justify-center text-muted-foreground">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                </div>
+              ) : comments.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No comments yet. Be the first to comment.</p>
+              ) : (
+                <div className="space-y-3">
+                  {comments.map((comment) => {
+                    const canDelete = Boolean(user && comment.userId === user.id);
+
+                    return (
+                      <div key={comment.id} className="rounded-lg border border-border bg-card p-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="text-sm font-medium">{comment.username}</p>
+                            <p className="text-xs text-muted-foreground">{formatCommentDate(comment.createdAt)}</p>
+                          </div>
+                          {canDelete && (
+                            <Button
+                              size="icon-sm"
+                              variant="ghost"
+                              onClick={() => handleCommentDelete(comment.id)}
+                              disabled={deletingCommentId === comment.id}
+                              aria-label="Delete comment"
+                            >
+                              {deletingCommentId === comment.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <Trash2 className="w-4 h-4" />
+                              )}
+                            </Button>
+                          )}
+                        </div>
+                        <p className="mt-2 text-sm text-foreground whitespace-pre-wrap break-words">
+                          {comment.content}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
             </div>
           </motion.div>

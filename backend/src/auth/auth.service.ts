@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   UnauthorizedException,
   ConflictException,
@@ -25,6 +26,7 @@ export interface TokenResponse {
     email: string;
     firstName: string;
     lastName: string;
+    username: string | null;
     role: string;
     isOrganizer: boolean;
     avatarUrl: string | null;
@@ -47,16 +49,54 @@ export class AuthService {
       throw new ConflictException('Email already registered');
     }
 
+    const normalizedUsername = dto.username?.trim();
+    if (normalizedUsername) {
+      const existingByUsername = await this.usersService.findByUsername(
+        normalizedUsername,
+      );
+      if (existingByUsername) {
+        throw new ConflictException('Username already taken');
+      }
+    }
+
+    if (dto.isOrganizer && !dto.organizationName?.trim()) {
+      throw new BadRequestException(
+        'Organization name is required for organizer signup',
+      );
+    }
+
     // Hash password
     const hashedPassword = await bcrypt.hash(dto.password, 12);
 
     // Create user
-    const user = await this.usersService.create({
+    const createPayload: {
+      email: string;
+      password: string;
+      firstName: string;
+      lastName: string;
+      isOrganizer: boolean;
+      username?: string;
+      organizationName?: string;
+      organizationDescription?: string;
+    } = {
       email: dto.email,
       password: hashedPassword,
       firstName: dto.firstName,
       lastName: dto.lastName,
       isOrganizer: dto.isOrganizer ?? false,
+    };
+
+    if (normalizedUsername) {
+      createPayload.username = normalizedUsername;
+    }
+
+    if (dto.isOrganizer) {
+      createPayload.organizationName = dto.organizationName?.trim();
+      createPayload.organizationDescription = dto.organizationDescription?.trim();
+    }
+
+    const user = await this.usersService.create({
+      ...createPayload,
     });
 
     // Generate tokens
@@ -133,6 +173,7 @@ export class AuthService {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
+        username: user.username,
         role: user.role,
         isOrganizer: user.isOrganizer,
         avatarUrl: user.avatarUrl,

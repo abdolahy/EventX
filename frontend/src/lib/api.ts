@@ -1,5 +1,33 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
 
+function getApiBaseCandidates(): string[] {
+  const bases = [API_URL];
+
+  if (typeof window !== "undefined") {
+    const fallback = `${window.location.protocol}//${window.location.hostname}:4000/api/v1`;
+    if (!bases.includes(fallback)) {
+      bases.push(fallback);
+    }
+  }
+
+  return bases;
+}
+
+async function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit,
+  timeoutMs = 12000
+) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 // ── Token helpers ──────────────────────────────────────────────────
 function getAccessToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -36,41 +64,75 @@ async function apiFetch<T = unknown>(
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  const bases = getApiBaseCandidates();
+  let lastNetworkError: Error | null = null;
 
-  // Try to refresh token on 401
-  if (res.status === 401 && getRefreshToken()) {
-    const refreshed = await tryRefresh();
-    if (refreshed) {
-      headers["Authorization"] = `Bearer ${getAccessToken()}`;
-      const retry = await fetch(`${API_URL}${path}`, { ...options, headers });
-      if (!retry.ok) {
-        const err = await retry.json().catch(() => ({}));
-        throw new Error(err.message || `Request failed: ${retry.status}`);
+  for (const base of bases) {
+    try {
+      const res = await fetchWithTimeout(`${base}${path}`, {
+        ...options,
+        headers,
+      });
+
+      // Try to refresh token on 401
+      if (res.status === 401 && getRefreshToken()) {
+        const refreshed = await tryRefresh(base);
+        if (refreshed) {
+          headers["Authorization"] = `Bearer ${getAccessToken()}`;
+          const retry = await fetchWithTimeout(`${base}${path}`, {
+            ...options,
+            headers,
+          });
+          if (!retry.ok) {
+            const err = await retry.json().catch(() => ({}));
+            throw new Error(err.message || `Request failed: ${retry.status}`);
+          }
+
+          if (retry.status === 204) return {} as T;
+          return retry.json();
+        }
       }
-      return retry.json();
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `Request failed: ${res.status}`);
+      }
+
+      // Handle 204 No Content
+      if (res.status === 204) return {} as T;
+      return res.json();
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") {
+        lastNetworkError = new Error(
+          "Request timed out. Please check if backend is reachable on port 4000."
+        );
+        continue;
+      }
+
+      if (error instanceof TypeError) {
+        lastNetworkError = new Error(
+          "Cannot reach backend API. Please ensure backend is running and accessible."
+        );
+        continue;
+      }
+
+      throw error;
     }
   }
 
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || `Request failed: ${res.status}`);
+  if (lastNetworkError) {
+    throw lastNetworkError;
   }
 
-  // Handle 204 No Content
-  if (res.status === 204) return {} as T;
-  return res.json();
+  throw new Error("Request failed");
 }
 
-async function tryRefresh(): Promise<boolean> {
+async function tryRefresh(baseUrl = API_URL): Promise<boolean> {
   const refreshToken = getRefreshToken();
   if (!refreshToken) return false;
 
   try {
-    const res = await fetch(`${API_URL}/auth/refresh`, {
+    const res = await fetchWithTimeout(`${baseUrl}/auth/refresh`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refreshToken }),
@@ -100,6 +162,7 @@ export interface AuthResponse {
 export interface BackendUser {
   id: string;
   email: string;
+  username?: string | null;
   firstName: string;
   lastName: string;
   role: string;
@@ -116,7 +179,10 @@ export const authApi = {
     password: string;
     firstName: string;
     lastName: string;
+    username?: string;
     isOrganizer?: boolean;
+    organizationName?: string;
+    organizationDescription?: string;
   }) {
     return apiFetch<AuthResponse>("/auth/register", {
       method: "POST",
@@ -216,10 +282,86 @@ export const usersApi = {
     return apiFetch<BackendUser>("/users/me");
   },
 
-  updateProfile(data: { firstName?: string; lastName?: string; avatarUrl?: string }) {
+  updateProfile(data: { username?: string; firstName?: string; lastName?: string; avatarUrl?: string }) {
     return apiFetch<BackendUser>("/users/me", {
       method: "PATCH",
       body: JSON.stringify(data),
+    });
+  },
+};
+
+export interface OrganizationProfile {
+  id: string;
+  userId: string;
+  name: string;
+  description: string | null;
+  approvalStatus: "PENDING" | "APPROVED" | "REJECTED";
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+}
+
+export const organizationsApi = {
+  listApproved() {
+    return apiFetch<OrganizationProfile[]>("/organizations");
+  },
+
+  me() {
+    return apiFetch<OrganizationProfile>("/organizations/me");
+  },
+
+  updateMine(data: { name?: string; description?: string }) {
+    return apiFetch<OrganizationProfile>("/organizations/me", {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
+  },
+
+  listPending() {
+    return apiFetch<OrganizationProfile[]>("/organizations/pending");
+  },
+
+  review(id: string, status: "APPROVED" | "REJECTED") {
+    return apiFetch<OrganizationProfile>(`/organizations/${id}/review`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
+  },
+};
+
+export interface BackendComment {
+  id: string;
+  eventId: string;
+  userId: string | null;
+  username: string;
+  content: string;
+  parentId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const commentsApi = {
+  async listByEvent(eventId: string) {
+    const res = await apiFetch<{ data: BackendComment[] }>(`/events/${eventId}/comments`);
+    return res.data;
+  },
+
+  create(data: {
+    eventId: string;
+    userId: string;
+    content: string;
+    parentId?: string;
+  }) {
+    return apiFetch<BackendComment>("/comments", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  remove(commentId: string, userId: string) {
+    const suffix = `?userId=${encodeURIComponent(userId)}`;
+    return apiFetch<{ message: string }>(`/comments/${commentId}${suffix}`, {
+      method: "DELETE",
     });
   },
 };
