@@ -1,255 +1,203 @@
-*This project has been created as part of the 42 curriculum by <login1>[, <login2>[, <login3>[...]]].*
+# UBook
 
-# Ft_transcendence
-
-## Description
-Transcendence is a group project (4-5 people), which is intended to boost your
-creativity, self-confidence, adaptability to new technologies, and teamwork skills.
-You’ll create a real-world web application as a team that can move in many directions,
-depending on the modules you choose and the choices you make. Make sure to think
-things through together as a team before you start.
-The project is divided into two parts:
-
-• The mandatory part, which is the fixed core of the project to which every team
-member must contribute.
-
-• A set of modules, which you can choose and which count toward the final grade.
-
-### Goal
-- [To be completed]
-
-### Brief Overview
-- [To be completed]
-
-### Key Features (High-Level)
-- [Feature 1]
-- [Feature 2]
-- [Feature 3]
+A full-stack event management platform built as part of the 42 **ft_transcendence** project. UBook lets university students discover, book, and discuss campus events while giving organizers tools to create, manage, and moderate their content.
 
 ---
 
-## Instructions
+## Features
+
+### Authentication & Users
+- **JWT-based auth** with access + refresh tokens
+- **User registration** (student) and **organizer registration** (with admin approval)
+- **User profiles** with avatar uploads and editable interests
+- **Role system** — `USER`, `SUPER_ADMIN`, and organizer flag
+
+### Events
+- **Create, edit, publish, and cancel** events (organizers)
+- **Public / Private** event types with **Physical / Online** location support
+- **Tagging system** for categorization and filtering
+- **Capacity management** with remaining-seat tracking
+- **Event detail pages** with full info, comments, and booking
+
+### Bookings
+- **Book events** with a pending → confirmed → cancelled workflow
+- **Organizer dashboard** to manage and review booking requests
+
+### Comments & Replies
+- **Threaded comments** on events with nested replies
+- **Edit and delete** own comments
+- **Upvote / downvote** system
+- **AI-powered moderation** — offensive comments are flagged automatically
+
+### Real-Time Chat
+- **WebSocket-based event chat** (Socket.IO) for live discussion during events
+- Messages are stored and moderated
+
+### Direct Messages
+- **Encrypted DMs** between users (AES encryption with IV + MAC)
+- **Conversation view** with message history
+
+### Notifications
+- **In-app notifications** for booking confirmations, cancellations, and event updates
+
+### Moderation & Reporting
+- **Content moderation** via a Python ML model (scikit-learn)
+- **Moderation score + offense tracking** per user with automatic timeouts and bans
+- **Report system** — users can report comments, messages, or other users
+- **Admin panel** for reviewing reports and managing the platform
+
+### Admin Panel
+- **Super admin login** (`/admin`) with separate credentials
+- **Organization approval** workflow (approve / reject organizer requests)
+- **User management** and moderation oversight
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | Next.js 16, React 19, TypeScript, TailwindCSS 4, shadcn/ui, Radix UI, Framer Motion |
+| **Backend** | NestJS 10, TypeScript, Prisma ORM, Passport JWT, Socket.IO |
+| **Database** | PostgreSQL 16 |
+| **Cache** | Redis 7 |
+| **Moderation** | Python 3, Flask, scikit-learn |
+| **Infrastructure** | Docker, Docker Compose |
+
+---
+
+## Project Structure
+
+```
+ft_transcendence/
+├── frontend/            Next.js app (port 3000)
+│   └── src/
+│       ├── app/         Pages (login, signup, events, dashboard, messages, admin, profile)
+│       ├── components/  UI components (shadcn/ui + landing sections)
+│       ├── contexts/    Auth context (React Context)
+│       ├── lib/         API client, utilities
+│       └── providers/   App-wide providers
+├── backend/             NestJS app (port 4000)
+│   └── src/
+│       ├── auth/        JWT auth, guards, strategies
+│       ├── users/       User CRUD, profile, interests
+│       ├── events/      Event CRUD, filtering, pagination
+│       ├── bookings/    Booking lifecycle
+│       ├── comments/    Threaded comments, votes, moderation
+│       ├── chat/        WebSocket event chat
+│       ├── messages/    Encrypted direct messages
+│       ├── notifications/ In-app notification system
+│       ├── organizations/ Organizer registration + admin approval
+│       ├── reports/     User reporting system
+│       ├── uploads/     File upload (avatars, images)
+│       ├── admin/       Super admin auth + management
+│       └── prisma/      Database client module
+├── moderation/          Python ML moderation service
+├── docker-compose.yml   Service orchestration
+├── Makefile             Build & run shortcuts
+└── .env.example         Environment template
+```
+
+---
+
+## Getting Started
 
 ### Prerequisites
+
 - **Docker** >= 20.x
 - **Docker Compose** >= 2.x (the `docker compose` plugin)
 - **Git**
 
 No local Node.js, npm, or Python installation is required — everything runs inside Docker containers.
 
-### Environment Configuration
+### 1. Clone
 
-1. Copy the example environment file to create your `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-2. Edit `.env` and fill in the placeholder values:
-   - **`POSTGRES_PASSWORD`** — choose a strong password (e.g. `openssl rand -hex 16`)
-   - **`DATABASE_URL`** — replace `<your-strong-password-here>` with the same password:
-     ```
-     DATABASE_URL=postgresql://ubook:<password>@postgres:5432/ubook?schema=public
-     ```
-   - **`JWT_SECRET`** — generate a 64-char random string (e.g. `openssl rand -hex 32`)
-   - **`JWT_REFRESH_SECRET`** — generate another 64-char random string
+```bash
+git clone https://github.com/0MrBit1/ft_transcendence.git
+cd ft_transcendence
+```
 
-   All other values can be left at their defaults for development.
+### 2. Configure Environment
 
-### Run the Project
+```bash
+cp .env.example .env
+```
 
-1. **Clone the repository** (if not already done):
-   ```bash
-   git clone <repo-url> ft_transcendence
-   cd ft_transcendence
-   ```
+Edit `.env` and fill in the placeholder values:
 
-2. **Create the `.env` file** as described above.
+| Variable | How to generate |
+|---|---|
+| `POSTGRES_PASSWORD` | `openssl rand -hex 16` |
+| `DATABASE_URL` | `postgresql://ubook:<password>@postgres:5432/ubook?schema=public` |
+| `JWT_SECRET` | `openssl rand -hex 32` |
+| `JWT_REFRESH_SECRET` | `openssl rand -hex 32` |
+| `SUPER_ADMINS` | `username:password` (comma-separated for multiple) |
 
-3. **Build and start all services**:
-   ```bash
-   docker compose build
-   docker compose up -d
-   ```
-   On first start, the backend container will automatically:
-   - Generate the Prisma client
-   - Run database migrations (`prisma migrate deploy`)
-   - Seed the database (if `RUN_SEED=true` in `.env`)
+All other values can be left at their defaults for development.
 
-4. **Open the application**:
-   - **Frontend**: http://localhost:3000
-   - **Backend API**: http://localhost:4000/api/v1
-   - **Prisma Studio** (DB browser): http://localhost:5555
+### 3. Build & Run
 
-### Useful Commands
+```bash
+docker compose build
+docker compose up -d
+```
+
+On first start the backend container will automatically:
+- Generate the Prisma client
+- Run database migrations
+- Seed the database with sample data (if `RUN_SEED=true`)
+
+### 4. Open the App
+
+| Service | URL |
+|---|---|
+| **Frontend** | http://localhost:3000 |
+| **Backend API** | http://localhost:4000/api/v1 |
+| **Swagger Docs** | http://localhost:4000/api/docs |
+| **Prisma Studio** | http://localhost:5555 |
+
+### Default Seed Accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Super Admin | `admin@ubook.com` | `Admin@1234` |
+| Organizer | `alice@ubook.com` | `User@1234` |
+| User | `bob@ubook.com` | `User@1234` |
+
+---
+
+## Useful Commands
 
 | Command | Description |
 |---|---|
-| `make up` | Start all containers in the background |
+| `make up` | Start all containers |
 | `make down` | Stop and remove all containers |
 | `make restart` | Restart all containers |
 | `make docker-build` | Rebuild all Docker images |
-| `make up-web` | Start only the web stack (postgres, redis, backend, frontend, prisma-studio) |
-| `make down-web` | Stop the web stack |
-| `make restart-web` | Restart the web stack |
-| `make logs-web` | Tail backend and frontend logs |
-| `make studio` | Open Prisma Studio in the browser |
-| `make clean` | Remove build artifacts (dist, .next, __pycache__) |
-| `docker compose logs -f <service>` | Tail logs for a specific service (e.g. `backend`, `frontend`) |
-| `docker compose down -v` | Stop containers **and delete database volume** (full reset) |
-
----
-
-## Team Information
-
-### <login1>
-- Role(s): [PO/PM/Tech Lead/Developer/...]
-- Responsibilities: [To be completed]
-
-### <login2>
-- Role(s): [PO/PM/Tech Lead/Developer/...]
-- Responsibilities: [To be completed]
-
-### <login3>
-- Role(s): [PO/PM/Tech Lead/Developer/...]
-- Responsibilities: [To be completed]
-
----
-
-## Project Management
-
-### Work Organization
-- Task distribution: [To be completed]
-- Meeting rhythm: [To be completed]
-- Planning/review process: [To be completed]
-
-### Project Management Tools
-- [GitHub Issues / Projects / Trello / Jira / ...]
-
-### Communication Channels
-- [Discord / Slack / Mattermost / ...]
-
----
-
-## Technical Stack
-
-### Frontend
-- Technologies/frameworks: [To be completed]
-- Major libraries: [To be completed]
-
-### Backend
-- Technologies/frameworks: [To be completed]
-- Major libraries: [To be completed]
-
-### Database
-- System: [PostgreSQL/MySQL/MongoDB/...]
-- Why it was chosen: [To be completed]
-
-### Other Significant Technologies
-- [To be completed]
-
-### Technical Choices Justification
-- Choice 1: [To be completed]
-- Choice 2: [To be completed]
-- Choice 3: [To be completed]
+| `make up-web` | Start web stack only (postgres, redis, backend, frontend, prisma-studio) |
+| `make logs-web` | Tail backend + frontend logs |
+| `make studio` | Open Prisma Studio in browser |
+| `make clean` | Remove build artifacts |
+| `docker compose down -v` | Full reset (stop containers + delete DB volume) |
 
 ---
 
 ## Database Schema
 
-### Structure Overview
-- [Short description of overall schema]
+The database contains 14 models organized around users, events, and communication:
 
-### Tables/Collections and Relationships
-- [Entity A] -> [Relation] -> [Entity B]
-- [Entity C] -> [Relation] -> [Entity D]
-
-### Key Fields and Data Types
-- [Table/Collection Name]
-  - [field_name]: [data_type]
-  - [field_name]: [data_type]
-  - [field_name]: [data_type]
-
-### Visual Representation
-- [Link or embedded image to schema diagram]
+- **User** → has interests, events, bookings, comments, messages, notifications
+- **OrganizationProfile** → one-to-one with User (organizer details + approval status)
+- **Event** → belongs to organizer, has tags, bookings, comments, chat messages
+- **Booking** → links User ↔ Event with status workflow (PENDING → CONFIRMED / CANCELLED)
+- **EventComment** → threaded (self-referencing parentId), with votes and moderation
+- **EventChatMessage** → real-time chat messages per event
+- **DirectMessage** → encrypted DMs between users
+- **Notification** → per-user notifications with type and read status
+- **Report** → user-filed reports targeting comments, messages, or users
 
 ---
 
-## Features List
+## License
 
-| Feature | Description | Team Member(s) |
-|---|---|---|
-| [Feature name] | [Brief functionality] | [login(s)] |
-| [Feature name] | [Brief functionality] | [login(s)] |
-| [Feature name] | [Brief functionality] | [login(s)] |
-
----
-
-## Modules
-
-### Selected Modules
-
-| Module Name | Type (Major/Minor) | Points | Justification | Implementation Summary | Team Member(s) |
-|---|---|---:|---|---|---|
-| [Module name] | [Major/Minor] | [2/1] | [Why selected] | [How implemented] | [login(s)] |
-| [Module name] | [Major/Minor] | [2/1] | [Why selected] | [How implemented] | [login(s)] |
-| [Module name] | [Major/Minor] | [2/1] | [Why selected] | [How implemented] | [login(s)] |
-
-### Points Calculation
-- Total Major modules: [N] x 2 = [X] points
-- Total Minor modules: [N] x 1 = [Y] points
-- Total module points: [X + Y]
-
----
-
-## Individual Contributions
-
-### <login1>
-- Features/components implemented: [To be completed]
-- Modules implemented/contributed to: [To be completed]
-- Challenges faced: [To be completed]
-- How challenges were overcome: [To be completed]
-
-### <login2>
-- Features/components implemented: [To be completed]
-- Modules implemented/contributed to: [To be completed]
-- Challenges faced: [To be completed]
-- How challenges were overcome: [To be completed]
-
-### <login3>
-- Features/components implemented: [To be completed]
-- Modules implemented/contributed to: [To be completed]
-- Challenges faced: [To be completed]
-- How challenges were overcome: [To be completed]
-
----
-
-## Resources
-
-### Classic References
-- [Official documentation]
-- [Article/tutorial/book]
-- [Video/course]
-
-### AI Usage Disclosure
-- Tools used: [To be completed]
-- Tasks where AI was used: [To be completed]
-- Project parts affected: [To be completed]
-- Validation/review process applied by team: [To be completed]
-
----
-
-## Additional Information
-
-### Usage Examples
-- [To be completed]
-
-### Known Limitations
-- [To be completed]
-
-### Future Improvements
-- [To be completed]
-
-### License
-- [To be completed]
-
-### Credits
-- [To be completed]
+This project was created as part of the [42 school](https://42.fr) curriculum.
