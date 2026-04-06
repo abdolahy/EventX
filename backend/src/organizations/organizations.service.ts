@@ -1,10 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 
 @Injectable()
 export class OrganizationsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificationsService: NotificationsService,
+  ) {}
 
   async listAll() {
     return this.prisma.organizationProfile.findMany({
@@ -195,6 +199,23 @@ export class OrganizationsService {
           isOrganizer: status === 'APPROVED',
         },
       });
+
+      // Send notification if approved
+      if (status === 'APPROVED') {
+        await this.notificationsService.create({
+          userId: profile.userId,
+          type: 'GENERAL',
+          title: 'Organization Approved',
+          message: `Your organization "${updatedProfile.name}" was approved by ${reviewer}`,
+          metadata: {
+            kind: 'ORGANIZATION_APPROVAL',
+            organizationId: profileId,
+            organizationName: updatedProfile.name,
+            approvedBy: reviewer,
+            approvedAt: new Date().toISOString(),
+          },
+        });
+      }
 
       return updatedProfile;
     });

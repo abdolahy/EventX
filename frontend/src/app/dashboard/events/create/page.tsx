@@ -1,0 +1,312 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useAuth } from "@/contexts/AuthContext";
+import { eventsApi } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import { Calendar, Clock, MapPin, Users, Tag, ArrowLeft } from "lucide-react";
+import Link from "next/link";
+
+const eventSchema = z.object({
+  title: z.string().min(3, "Title must be at least 3 characters"),
+  description: z.string().optional(),
+  type: z.enum(["PUBLIC", "PRIVATE"]),
+  startTime: z.string().min(1, "Start time is required"),
+  endTime: z.string().optional(),
+  locationType: z.enum(["ONLINE", "PHYSICAL"]),
+  location: z.string().optional(),
+  capacity: z.coerce.number().min(1).optional(),
+  tags: z.array(z.string()).default([]),
+});
+
+type EventFormData = z.infer<typeof eventSchema>;
+
+export default function CreateEventPage() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [tagInput, setTagInput] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<EventFormData>({
+    resolver: zodResolver(eventSchema),
+    defaultValues: {
+      type: "PUBLIC",
+      locationType: "PHYSICAL",
+      tags: [],
+    },
+  });
+
+  const locationType = watch("locationType");
+
+  const addTag = () => {
+    if (tagInput.trim() && !tags.includes(tagInput.trim())) {
+      const newTags = [...tags, tagInput.trim()];
+      setTags(newTags);
+      setValue("tags", newTags);
+      setTagInput("");
+    }
+  };
+
+  const removeTag = (tagToRemove: string) => {
+    const newTags = tags.filter((tag) => tag !== tagToRemove);
+    setTags(newTags);
+    setValue("tags", newTags);
+  };
+
+  const onSubmit = async (data: EventFormData) => {
+    if (!user) {
+      toast.error("You must be logged in to create an event");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const event = await eventsApi.create({
+        ...data,
+        organizerId: user.id,
+        tags,
+      });
+
+      toast.success("Event created successfully!");
+      router.push(`/dashboard/events/${event.id}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to create event");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="container mx-auto px-4 py-8 max-w-4xl">
+      <div className="mb-6">
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4 mr-1" />
+          Back to Dashboard
+        </Link>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl">Create New Event</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            {/* Title */}
+            <div className="space-y-2">
+              <Label htmlFor="title">
+                Event Title <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="title"
+                placeholder="Enter event title"
+                {...register("title")}
+              />
+              {errors.title && (
+                <p className="text-sm text-red-500">{errors.title.message}</p>
+              )}
+            </div>
+
+            {/* Description */}
+            <div className="space-y-2">
+              <Label htmlFor="description">Description</Label>
+              <Textarea
+                id="description"
+                placeholder="Describe your event..."
+                rows={4}
+                {...register("description")}
+              />
+            </div>
+
+            {/* Event Type */}
+            <div className="space-y-2">
+              <Label htmlFor="type">
+                Event Type <span className="text-red-500">*</span>
+              </Label>
+              <Select
+                onValueChange={(value) => setValue("type", value as "PUBLIC" | "PRIVATE")}
+                defaultValue="PUBLIC"
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select event type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="PUBLIC">Public (Visible to everyone)</SelectItem>
+                  <SelectItem value="PRIVATE">Private (Invite only)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Date & Time */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="startTime">
+                  <Calendar className="w-4 h-4 inline mr-1" />
+                  Start Time <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="startTime"
+                  type="datetime-local"
+                  {...register("startTime")}
+                />
+                {errors.startTime && (
+                  <p className="text-sm text-red-500">{errors.startTime.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="endTime">
+                  <Clock className="w-4 h-4 inline mr-1" />
+                  End Time (Optional)
+                </Label>
+                <Input
+                  id="endTime"
+                  type="datetime-local"
+                  {...register("endTime")}
+                />
+              </div>
+            </div>
+
+            {/* Location */}
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="locationType">
+                  <MapPin className="w-4 h-4 inline mr-1" />
+                  Location Type <span className="text-red-500">*</span>
+                </Label>
+                <Select
+                  onValueChange={(value) =>
+                    setValue("locationType", value as "ONLINE" | "PHYSICAL")
+                  }
+                  defaultValue="PHYSICAL"
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select location type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="PHYSICAL">Physical Location</SelectItem>
+                    <SelectItem value="ONLINE">Online / Virtual</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="location">
+                  {locationType === "ONLINE" ? "Meeting Link / Platform" : "Venue / Address"}
+                </Label>
+                <Input
+                  id="location"
+                  placeholder={
+                    locationType === "ONLINE"
+                      ? "e.g., Zoom link or Google Meet"
+                      : "e.g., Room 101, Main Building"
+                  }
+                  {...register("location")}
+                />
+              </div>
+            </div>
+
+            {/* Capacity */}
+            <div className="space-y-2">
+              <Label htmlFor="capacity">
+                <Users className="w-4 h-4 inline mr-1" />
+                Capacity (Optional - leave empty for unlimited)
+              </Label>
+              <Input
+                id="capacity"
+                type="number"
+                min={1}
+                placeholder="Number of attendees"
+                {...register("capacity")}
+              />
+            </div>
+
+            {/* Tags */}
+            <div className="space-y-2">
+              <Label htmlFor="tags">
+                <Tag className="w-4 h-4 inline mr-1" />
+                Tags
+              </Label>
+              <div className="flex gap-2">
+                <Input
+                  id="tagInput"
+                  placeholder="Add a tag (e.g., tech, networking)"
+                  value={tagInput}
+                  onChange={(e) => setTagInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addTag();
+                    }
+                  }}
+                />
+                <Button type="button" variant="outline" onClick={addTag}>
+                  Add
+                </Button>
+              </div>
+              {tags.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {tags.map((tag) => (
+                    <Badge
+                      key={tag}
+                      variant="secondary"
+                      className="cursor-pointer"
+                      onClick={() => removeTag(tag)}
+                    >
+                      {tag} ×
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Submit */}
+            <div className="flex gap-4 pt-4">
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex-1"
+              >
+                {isSubmitting ? "Creating..." : "Create Event"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push("/dashboard")}
+                disabled={isSubmitting}
+              >
+                Cancel
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

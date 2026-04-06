@@ -245,6 +245,49 @@ export const eventsApi = {
   get(id: string) {
     return apiFetch<BackendEvent>(`/events/${id}`);
   },
+
+  create(data: {
+    title: string;
+    description?: string;
+    type: "PUBLIC" | "PRIVATE";
+    startTime: string;
+    endTime?: string;
+    locationType: "ONLINE" | "PHYSICAL";
+    location?: string;
+    capacity?: number;
+    organizerId: string;
+    tags?: string[];
+  }) {
+    return apiFetch<BackendEvent>("/events", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  publish(id: string) {
+    return apiFetch<BackendEvent>(`/events/${id}/publish`, {
+      method: "PATCH",
+    });
+  },
+
+  cancel(id: string) {
+    return apiFetch<BackendEvent>(`/events/${id}/cancel`, {
+      method: "PATCH",
+    });
+  },
+
+  update(id: string, data: Partial<BackendEvent>) {
+    return apiFetch<BackendEvent>(`/events/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
+  },
+
+  remove(id: string) {
+    return apiFetch<{ message: string }>(`/events/${id}`, {
+      method: "DELETE",
+    });
+  },
 };
 
 // ── Bookings API ───────────────────────────────────────────────────

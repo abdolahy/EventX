@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import {
-  CalendarDays, MapPin, Clock, UserPlus, UserMinus,
+  CalendarDays, MapPin, Clock, UserPlus, UserMinus, PlusCircle,
 } from "lucide-react";
 import { Navbar } from "@/components/landing";
 import { motion } from "framer-motion";
@@ -132,11 +132,19 @@ export default function UserDashboard() {
     <div className="min-h-screen bg-background">
       <Navbar />
       <main className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold">Your Dashboard</h1>
-          <p className="text-muted-foreground text-sm">
-            Welcome back, {user?.firstName}! Browse upcoming events below.
-          </p>
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold">Your Dashboard</h1>
+            <p className="text-muted-foreground text-sm">
+              Welcome back, {user?.firstName}! Browse upcoming events below.
+            </p>
+          </div>
+          {user?.isOrganizer && (
+            <Button onClick={() => router.push("/dashboard/events/create")}>
+              <PlusCircle className="w-4 h-4 mr-2" />
+              Create Event
+            </Button>
+          )}
         </div>
 
         {upcomingEvents.length === 0 ? (
