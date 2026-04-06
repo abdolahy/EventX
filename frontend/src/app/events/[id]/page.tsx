@@ -232,24 +232,6 @@ export default function EventDetailsPage() {
     });
   };
 
-  const removeCommentFromTree = (
-    list: BackendComment[],
-    commentId: string
-  ): BackendComment[] => {
-    return list
-      .filter((comment) => comment.id !== commentId)
-      .map((comment): BackendComment => {
-        if (comment.replies?.length) {
-          return {
-            ...comment,
-            replies: removeCommentFromTree(comment.replies, commentId),
-          };
-        }
-
-        return comment;
-      });
-  };
-
   const addReplyToTree = (
     list: BackendComment[],
     parentId: string,
@@ -297,7 +279,15 @@ export default function EventDetailsPage() {
 
       setComments((prev) => [{ ...created, replies: [] }, ...prev]);
       setCommentText("");
-      toast.success("Comment posted");
+      if (created.isDeleted || created.content === "Delete comment") {
+        toast.info(
+          created.moderationReason
+            ? `Comment removed by moderation: ${created.moderationReason}`
+            : "Comment removed by moderation"
+        );
+      } else {
+        toast.success("Comment posted");
+      }
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to post comment");
     } finally {
@@ -331,7 +321,15 @@ export default function EventDetailsPage() {
       setExpandedThreads((prev) => ({ ...prev, [parentId]: true }));
       setReplyText("");
       setReplyingToId(null);
-      toast.success("Reply posted");
+      if (created.isDeleted || created.content === "Delete comment") {
+        toast.info(
+          created.moderationReason
+            ? `Reply removed by moderation: ${created.moderationReason}`
+            : "Reply removed by moderation"
+        );
+      } else {
+        toast.success("Reply posted");
+      }
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to post reply");
     } finally {
@@ -390,7 +388,13 @@ export default function EventDetailsPage() {
     setDeletingCommentId(commentId);
     try {
       await commentsApi.remove(commentId, user.id);
-      setComments((prev) => removeCommentFromTree(prev, commentId));
+      setComments((prev) =>
+        patchCommentTree(prev, commentId, (comment) => ({
+          ...comment,
+          isDeleted: true,
+          content: "Delete comment",
+        }))
+      );
       if (editingCommentId === commentId) {
         cancelEdit();
       }
@@ -545,7 +549,8 @@ export default function EventDetailsPage() {
   };
 
   const renderComment = (comment: BackendComment, depth = 0) => {
-    const canManage = Boolean(user && comment.userId === user.id);
+    const isDeleted = Boolean(comment.isDeleted) || comment.content === "Delete comment";
+    const canManage = Boolean(user && comment.userId === user.id && !isDeleted);
     const isEditing = editingCommentId === comment.id;
     const replies = comment.replies ?? [];
     const hasReplies = replies.length > 0;
@@ -578,9 +583,11 @@ export default function EventDetailsPage() {
             </p>
           </div>
           <div className="flex items-center gap-1">
-            <Button size="sm" variant="ghost" onClick={() => openReplyEditor(comment.id)}>
-              <Reply className="w-4 h-4" /> Reply
-            </Button>
+            {!isDeleted && (
+              <Button size="sm" variant="ghost" onClick={() => openReplyEditor(comment.id)}>
+                <Reply className="w-4 h-4" /> Reply
+              </Button>
+            )}
             {canManage && !isEditing && (
               <Button
                 size="icon-sm"
@@ -637,46 +644,54 @@ export default function EventDetailsPage() {
             </div>
           </div>
         ) : (
-          <p className="mt-2 text-sm text-foreground whitespace-pre-wrap break-words">
+          <p
+            className={`mt-2 text-sm whitespace-pre-wrap break-words ${
+              isDeleted ? "text-muted-foreground italic" : "text-foreground"
+            }`}
+          >
             {comment.content}
           </p>
         )}
 
         <div className="mt-2 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-1">
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className={`h-7 px-2 text-xs ${userVote === 1 ? "text-emerald-600" : ""}`}
-              onClick={() => handleCommentVote(comment.id, 1)}
-              disabled={voteLoading}
-            >
-              {voteLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ThumbsUp className="w-3.5 h-3.5" />} 
-            </Button>
-            <span className="text-xs font-medium text-muted-foreground min-w-6 text-center">
-              {voteScore}
-            </span>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className={`h-7 px-2 text-xs ${userVote === -1 ? "text-rose-600" : ""}`}
-              onClick={() => handleCommentVote(comment.id, -1)}
-              disabled={voteLoading}
-            >
-              {voteLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ThumbsDown className="w-3.5 h-3.5" />}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className="h-7 px-2 text-xs"
-              onClick={() => handleCommentReport(comment.id)}
-              disabled={reportLoading}
-            >
-              {reportLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Flag className="w-3.5 h-3.5" />} Report
-            </Button>
+            {!isDeleted && (
+              <>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className={`h-7 px-2 text-xs ${userVote === 1 ? "text-emerald-600" : ""}`}
+                  onClick={() => handleCommentVote(comment.id, 1)}
+                  disabled={voteLoading}
+                >
+                  {voteLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ThumbsUp className="w-3.5 h-3.5" />} 
+                </Button>
+                <span className="text-xs font-medium text-muted-foreground min-w-6 text-center">
+                  {voteScore}
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className={`h-7 px-2 text-xs ${userVote === -1 ? "text-rose-600" : ""}`}
+                  onClick={() => handleCommentVote(comment.id, -1)}
+                  disabled={voteLoading}
+                >
+                  {voteLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ThumbsDown className="w-3.5 h-3.5" />}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => handleCommentReport(comment.id)}
+                  disabled={reportLoading}
+                >
+                  {reportLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Flag className="w-3.5 h-3.5" />} Report
+                </Button>
+              </>
+            )}
           </div>
 
           {hasReplies && (
@@ -694,7 +709,7 @@ export default function EventDetailsPage() {
           )}
         </div>
 
-        {replyingToId === comment.id && (
+        {!isDeleted && replyingToId === comment.id && (
           <div className="mt-3 space-y-2">
             <textarea
               value={replyText}

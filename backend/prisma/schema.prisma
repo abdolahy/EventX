@@ -85,6 +85,10 @@ model User {
   isOrganizer         Boolean   @default(false) @map("is_organizer") // can create events and manage join requests
   onboardingCompleted Boolean   @default(false) @map("onboarding_completed")
   isBanned            Boolean   @default(false) @map("is_banned")
+  moderationScore        Int       @default(100) @map("moderation_score")
+  moderationOffenseCount Int       @default(0) @map("moderation_offense_count")
+  commentTimeoutUntil    DateTime? @map("comment_timeout_until")
+  commentBanUntil        DateTime? @map("comment_ban_until")
   createdAt           DateTime  @default(now()) @map("created_at")
   updatedAt           DateTime  @updatedAt @map("updated_at")
 
@@ -104,6 +108,8 @@ model User {
   @@index([email])
   @@index([username])
   @@index([role])
+  @@index([commentTimeoutUntil])
+  @@index([commentBanUntil])
   @@map("users")
 }
 

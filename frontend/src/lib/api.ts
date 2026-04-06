@@ -514,9 +514,12 @@ export interface BackendComment {
   userId: string | null;
   username: string;
   content: string;
+  isDeleted?: boolean;
   parentId: string | null;
   createdAt: string;
   updatedAt: string;
+  moderationAction?: string;
+  moderationReason?: string | null;
   voteScore?: number;
   userVote?: number;
   replies?: BackendComment[];
