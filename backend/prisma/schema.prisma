@@ -288,7 +288,9 @@ model DirectMessage {
   id         String   @id @default(uuid())
   senderId   String   @map("sender_id")
   receiverId String   @map("receiver_id")
-  content    String
+  contentEncrypted String @map("content_encrypted")
+  encryptionIv     String @map("encryption_iv")
+  encryptionMac    String @map("encryption_mac")
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
 
