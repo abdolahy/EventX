@@ -159,15 +159,15 @@ This project has **TWO SEPARATE SYSTEMS** that need to be merged:
 
 ### Phase 3: Comments System
 1. Add comments table/model with event and user relation
-2. Create API endpoints (create/list/delete)
-3. Display comments and comment form on event details page
+2. Create API endpoints (create/list/edit/delete)
+3. Display comments and comment form on event details page (with pagination + replies)
 4. Keep moderation integration out of scope for this phase
 
 **Status (started April 6, 2026)**
 - ✅ Prisma model + migration added for `event_comments`
-- ✅ Backend comments module added (`POST /comments`, `GET /events/:eventId/comments`, `DELETE /comments/:id`)
-- ✅ Auth rule chosen: logged-in users only for create/delete comment
-- ✅ Frontend event details page now supports posting, listing, and deleting own comments
+- ✅ Backend comments module added (`POST /comments`, `GET /events/:eventId/comments`, `PATCH /comments/:id`, `DELETE /comments/:id`)
+- ✅ Auth rule chosen: logged-in users only for create/edit/delete comment
+- ✅ Frontend event details page now supports posting, replying, editing own comments, deleting own comments, and loading paginated comments
 - ✅ Containerized validation passed (backend build + frontend lint/build + API smoke test)
 
 ### Phase 4: Moderation Integration

@@ -28,11 +28,13 @@ describe('CommentsService', () => {
         findUnique: jest.fn(),
       },
       eventComment: {
+        count: jest.fn(),
         findUnique: jest.fn(),
         findMany: jest.fn(),
         create: jest.fn(),
         update: jest.fn(),
       },
+      $transaction: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -164,25 +166,72 @@ describe('CommentsService', () => {
   });
 
   describe('findByEvent', () => {
-    it('returns comments for event ordered by newest first', async () => {
+    it('returns paginated comments with replies', async () => {
       prisma.event.findUnique.mockResolvedValue(mockEvent);
-      prisma.eventComment.findMany.mockResolvedValue([
-        { id: 'comment-1', content: 'First' },
+      prisma.$transaction.mockResolvedValue([
+        [
+          {
+            id: 'comment-1',
+            content: 'First',
+            replies: [{ id: 'reply-1', content: 'Reply' }],
+          },
+        ],
+        1,
       ]);
 
-      const result = await service.findByEvent('event-1');
+      const result = await service.findByEvent('event-1', { page: 1, limit: 10 });
 
-      expect(prisma.eventComment.findMany).toHaveBeenCalledWith(
+      expect(prisma.$transaction).toHaveBeenCalled();
+      expect(result.meta.total).toBe(1);
+      expect(result.meta.page).toBe(1);
+      expect(result.meta.limit).toBe(10);
+      expect(result.meta.hasNextPage).toBe(false);
+      expect(result.data[0].replies).toHaveLength(1);
+    });
+  });
+
+  describe('update', () => {
+    it('edits comment content for owner', async () => {
+      prisma.eventComment.findUnique.mockResolvedValue({
+        id: 'comment-1',
+        userId: 'user-1',
+        isDeleted: false,
+      });
+      prisma.eventComment.update.mockResolvedValue({
+        id: 'comment-1',
+        content: 'Updated content',
+      });
+
+      const result = await service.update('comment-1', {
+        userId: 'user-1',
+        content: '  Updated content  ',
+      });
+
+      expect(prisma.eventComment.update).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: {
-            eventId: 'event-1',
-            isDeleted: false,
-            parentId: null,
-          },
-          orderBy: { createdAt: 'desc' },
+          where: { id: 'comment-1' },
+          data: { content: 'Updated content' },
         }),
       );
-      expect(result.meta.total).toBe(1);
+      expect(result.content).toBe('Updated content');
+    });
+
+    it('throws when content is empty', async () => {
+      await expect(
+        service.update('comment-1', { userId: 'user-1', content: '   ' }),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('throws when user does not own comment', async () => {
+      prisma.eventComment.findUnique.mockResolvedValue({
+        id: 'comment-1',
+        userId: 'another-user',
+        isDeleted: false,
+      });
+
+      await expect(
+        service.update('comment-1', { userId: 'user-1', content: 'Nope' }),
+      ).rejects.toThrow(ForbiddenException);
     });
   });
 

@@ -6,6 +6,19 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCommentDto } from './dto/create-comment.dto';
+import { ListCommentsQueryDto } from './dto/list-comments-query.dto';
+import { UpdateCommentDto } from './dto/update-comment.dto';
+
+const commentSelect = {
+  id: true,
+  eventId: true,
+  userId: true,
+  username: true,
+  content: true,
+  parentId: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
 
 @Injectable()
 export class CommentsService {
@@ -49,48 +62,84 @@ export class CommentsService {
         content,
         parentId: dto.parentId ?? null,
       },
-      select: {
-        id: true,
-        eventId: true,
-        userId: true,
-        username: true,
-        content: true,
-        parentId: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+      select: commentSelect,
     });
   }
 
-  async findByEvent(eventId: string) {
+  async findByEvent(eventId: string, query: ListCommentsQueryDto) {
     await this.ensureEventExists(eventId);
 
-    const comments = await this.prisma.eventComment.findMany({
-      where: {
-        eventId,
-        isDeleted: false,
-        parentId: null,
-      },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        eventId: true,
-        userId: true,
-        username: true,
-        content: true,
-        parentId: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const skip = (page - 1) * limit;
+
+    const [comments, total] = await this.prisma.$transaction([
+      this.prisma.eventComment.findMany({
+        where: {
+          eventId,
+          isDeleted: false,
+          parentId: null,
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+        select: {
+          ...commentSelect,
+          replies: {
+            where: { isDeleted: false },
+            orderBy: { createdAt: 'asc' },
+            select: commentSelect,
+          },
+        },
+      }),
+      this.prisma.eventComment.count({
+        where: {
+          eventId,
+          isDeleted: false,
+          parentId: null,
+        },
+      }),
+    ]);
+
+    const totalPages = Math.max(1, Math.ceil(total / limit));
 
     return {
       data: comments,
       meta: {
-        total: comments.length,
+        total,
         eventId,
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page < totalPages,
       },
     };
+  }
+
+  async update(commentId: string, dto: UpdateCommentDto) {
+    const content = dto.content.trim();
+    if (!content) {
+      throw new BadRequestException('Comment content cannot be empty');
+    }
+
+    const comment = await this.prisma.eventComment.findUnique({
+      where: { id: commentId },
+      select: { id: true, userId: true, isDeleted: true },
+    });
+
+    if (!comment || comment.isDeleted) {
+      throw new NotFoundException('Comment not found');
+    }
+
+    if (comment.userId !== dto.userId) {
+      throw new ForbiddenException('You can only edit your own comments');
+    }
+
+    return this.prisma.eventComment.update({
+      where: { id: commentId },
+      data: { content },
+      select: commentSelect,
+    });
   }
 
   async remove(commentId: string, requesterUserId?: string) {

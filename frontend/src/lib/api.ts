@@ -338,12 +338,26 @@ export interface BackendComment {
   parentId: string | null;
   createdAt: string;
   updatedAt: string;
+  replies?: BackendComment[];
+}
+
+export interface CommentsListResponse {
+  data: BackendComment[];
+  meta: {
+    total: number;
+    eventId: string;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNextPage: boolean;
+  };
 }
 
 export const commentsApi = {
-  async listByEvent(eventId: string) {
-    const res = await apiFetch<{ data: BackendComment[] }>(`/events/${eventId}/comments`);
-    return res.data;
+  listByEvent(eventId: string, page = 1, limit = 10) {
+    return apiFetch<CommentsListResponse>(
+      `/events/${eventId}/comments?page=${page}&limit=${limit}`
+    );
   },
 
   create(data: {
@@ -362,6 +376,13 @@ export const commentsApi = {
     const suffix = `?userId=${encodeURIComponent(userId)}`;
     return apiFetch<{ message: string }>(`/comments/${commentId}${suffix}`, {
       method: "DELETE",
+    });
+  },
+
+  update(commentId: string, data: { userId: string; content: string }) {
+    return apiFetch<BackendComment>(`/comments/${commentId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
     });
   },
 };
