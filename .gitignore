@@ -45,5 +45,9 @@ data/
 .vscode/
 .idea/
 
+# Build artifacts
+*.tsbuildinfo
+*.db
+
 # Misc
 *.ini
