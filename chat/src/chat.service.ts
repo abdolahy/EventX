@@ -1,12 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from './prisma/prisma.service';
 
 @Injectable()
 export class ChatService {
-
   constructor(private prisma: PrismaService) {}
 
-  // save message to DB
   async saveMessage(data: {
     eventId: string;
     userId: string;
@@ -18,7 +16,6 @@ export class ChatService {
     });
   }
 
-  // get paginated history
   async getHistory(eventId: string, cursor?: string) {
     return this.prisma.eventChatMessage.findMany({
       where: { eventId },

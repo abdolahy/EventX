@@ -80,6 +80,26 @@ services:
       backend:
         condition: service_healthy
 
+  # ── Chat (WebSocket) ─────────────────────────────────
+  chat:
+    build:
+      context: ./chat
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "4001:4001"
+    env_file:
+      - .env
+    environment:
+      - CHAT_PORT=4001
+      - MODERATION_URL=http://backend:4000
+    volumes:
+      - ./chat/src:/app/src
+      - ./chat/prisma:/app/prisma
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   # ── Prisma Studio ──────────────────────────────────────
   prisma-studio:
     build:
