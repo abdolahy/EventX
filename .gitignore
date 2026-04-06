@@ -38,6 +38,7 @@ test*
 *.csv
 
 .vscode
+.idea/
 promethious.py
 
 comments.md
