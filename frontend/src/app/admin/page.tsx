@@ -37,6 +37,20 @@ export default function AdminPage() {
   const [orgsLoading, setOrgsLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
+  // Define loadOrganizations before useEffect that uses it
+  const loadOrganizations = useCallback(async (admin: string) => {
+    setOrgsLoading(true);
+    try {
+      const data = await adminApi.listOrganizations(admin);
+      setOrganizations(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Failed to load organizations:", error);
+      toast.error("Failed to load organizations");
+    } finally {
+      setOrgsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     let isCancelled = false;
 
@@ -74,19 +88,6 @@ export default function AdminPage() {
       isCancelled = true;
     };
   }, [loadOrganizations]);
-
-  const loadOrganizations = useCallback(async (admin: string) => {
-    setOrgsLoading(true);
-    try {
-      const data = await adminApi.listOrganizations(admin);
-      setOrganizations(Array.isArray(data) ? data : []);
-    } catch (error) {
-      console.error("Failed to load organizations:", error);
-      toast.error("Failed to load organizations");
-    } finally {
-      setOrgsLoading(false);
-    }
-  }, []);
 
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
