@@ -35,6 +35,7 @@ export default function UserDashboard() {
   const [events, setEvents] = useState<DashEvent[]>([]);
   const [myBookings, setMyBookings] = useState<Record<string, { status: string; bookingId: string }>>({});
   const [myOrgId, setMyOrgId] = useState<string | null>(null);
+  const [pendingMemberships, setPendingMemberships] = useState<Array<{ id: string; organizationId: string; organizationName: string; requestedAt: string }>>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
@@ -47,8 +48,9 @@ export default function UserDashboard() {
 
     const loadData = async () => {
       try {
-        // Load my memberships to get org ID
+        // Load my memberships
         let orgId: string | null = null;
+        const pendingOrgs: Array<{ id: string; organizationId: string; organizationName: string; requestedAt: string }> = [];
         try {
           const memberships = await organizationsApi.getMyMemberships();
           const approvedMembership = memberships.find(m => m.status === 'APPROVED');
@@ -56,6 +58,22 @@ export default function UserDashboard() {
             orgId = approvedMembership.organizationId;
             setMyOrgId(orgId);
           }
+          // Get pending memberships with org names
+          const pending = memberships.filter(m => m.status === 'PENDING');
+          for (const m of pending) {
+            try {
+              const org = await organizationsApi.getById(m.organizationId);
+              pendingOrgs.push({
+                id: m.id,
+                organizationId: m.organizationId,
+                organizationName: org.name,
+                requestedAt: m.createdAt,
+              });
+            } catch {
+              // Skip if org fetch fails
+            }
+          }
+          setPendingMemberships(pendingOrgs);
         } catch {
           // Not a member of any org
         }
@@ -196,6 +214,38 @@ export default function UserDashboard() {
             )}
           </div>
         </div>
+
+        {/* Pending Memberships Section */}
+        {pendingMemberships.length > 0 && (
+          <div className="mb-6">
+            <h3 className="text-sm font-medium text-muted-foreground mb-3 uppercase tracking-wide">
+              Pending Organization Requests
+            </h3>
+            <div className="bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+              <div className="space-y-3">
+                {pendingMemberships.map((membership) => (
+                  <div key={membership.id} className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                        <Clock className="w-4 h-4 text-amber-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-sm">{membership.organizationName}</p>
+                        <p className="text-xs text-muted-foreground">
+                          Requested {new Date(membership.requestedAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                    <Badge variant="outline" className="text-amber-600 text-[10px]">
+                      <Clock className="w-3 h-3 mr-1" />
+                      Pending Approval
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         {upcomingEvents.length === 0 ? (
           <div className="text-center py-16 text-muted-foreground">
