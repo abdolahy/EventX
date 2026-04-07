@@ -15,10 +15,19 @@ import {
   CheckCircle,
   XCircle,
   Users,
+  LayoutDashboard,
+  Trash2,
+  Calendar,
+  MessageSquare,
+  Eye,
+  ArrowLeft,
 } from "lucide-react";
-import { adminApi, type AdminOrganization } from "@/lib/api";
+import { adminApi, type AdminOrganization, type BackendUser, type BackendEvent, type BackendComment } from "@/lib/api";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
+
+type Tab = "overview" | "users" | "organizations";
+type View = "list" | "org-detail" | "user-detail";
 
 export default function AdminPage() {
   const router = useRouter();
