@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/landing";
 import { motion } from "framer-motion";
+import { BannedScreen } from "@/components/BannedScreen";
 
 interface DashEvent {
   id: string;
@@ -27,7 +28,7 @@ interface DashEvent {
 }
 
 export default function UserDashboard() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, isBanned, signOut } = useAuth();
   const router = useRouter();
   const [events, setEvents] = useState<DashEvent[]>([]);
   const [myBookings, setMyBookings] = useState<Record<string, { status: string; bookingId: string }>>({});
@@ -39,6 +40,7 @@ export default function UserDashboard() {
 
     if (authLoading) return;
     if (!user) { router.push("/login"); return; }
+    if (isBanned) { setLoading(false); return; } // Skip loading for banned users
 
     const loadData = async () => {
       try {
@@ -126,6 +128,11 @@ export default function UserDashboard() {
         <div className="pt-24 text-center text-muted-foreground">Loading...</div>
       </div>
     );
+  }
+
+  // Show banned screen if user is banned
+  if (isBanned) {
+    return <BannedScreen onSignOut={signOut} userName={user?.firstName} />;
   }
 
   return (
