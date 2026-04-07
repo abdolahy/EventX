@@ -54,6 +54,9 @@ enum NotificationType {
   BOOKING_CANCELLED
   EVENT_PUBLISHED
   EVENT_CANCELLED
+  EVENT_REMINDER
+  MEMBERSHIP_APPROVED
+  COMMENT_DELETED
   GENERAL
 }
 
@@ -105,6 +108,7 @@ model User {
   deletedComments        DeletedComment[]
   reportsFiled           Report[]        @relation("ReportReporter")
   organizationProfile OrganizationProfile?
+  organizationMemberships OrganizationMembership[]
 
   @@index([email])
   @@index([username])
@@ -126,10 +130,30 @@ model OrganizationProfile {
   updatedAt      DateTime                   @updatedAt @map("updated_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  members OrganizationMembership[]
 
   @@index([approvalStatus])
   @@index([name])
   @@map("organization_profiles")
+}
+
+model OrganizationMembership {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  userId         String   @map("user_id")
+  status         String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  role           String   @default("MEMBER")  // MEMBER, ADMIN
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization OrganizationProfile @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([organizationId])
+  @@index([userId])
+  @@index([status])
+  @@map("organization_memberships")
 }
 
 // ═══════════════════════════════════════════════════════════

@@ -31,6 +31,7 @@ export interface TokenResponse {
     isOrganizer: boolean;
     avatarUrl: string | null;
     onboardingCompleted: boolean;
+    isBanned?: boolean;
   };
 }
 
@@ -100,7 +101,7 @@ export class AuthService {
     });
 
     // Generate tokens
-    return this.generateTokens(user);
+    return this.generateTokens(user, user.isBanned);
   }
 
   async login(dto: LoginDto): Promise<TokenResponse> {
@@ -109,16 +110,13 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    if (user.isBanned) {
-      throw new UnauthorizedException('Your account has been banned');
-    }
-
     const isPasswordValid = await bcrypt.compare(dto.password, user.password);
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    return this.generateTokens(user);
+    // Allow banned users to login but flag them
+    return this.generateTokens(user, user.isBanned);
   }
 
   async refreshTokens(refreshToken: string): Promise<TokenResponse> {
@@ -132,11 +130,7 @@ export class AuthService {
         throw new UnauthorizedException('User not found');
       }
 
-      if (user.isBanned) {
-        throw new UnauthorizedException('Your account has been banned');
-      }
-
-      return this.generateTokens(user);
+      return this.generateTokens(user, user.isBanned);
     } catch {
       throw new UnauthorizedException('Invalid refresh token');
     }
@@ -150,7 +144,7 @@ export class AuthService {
     return user;
   }
 
-  private generateTokens(user: any): TokenResponse {
+  private generateTokens(user: any, isBanned: boolean = false): TokenResponse {
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
@@ -178,6 +172,7 @@ export class AuthService {
         isOrganizer: user.isOrganizer,
         avatarUrl: user.avatarUrl,
         onboardingCompleted: user.onboardingCompleted,
+        isBanned,
       },
     };
   }

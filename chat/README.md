@@ -38,8 +38,3 @@ Runs on port `4001` by default (configurable via `CHAT_PORT`).
 | `CHAT_PORT` | Port to listen on (default: 4001) |
 | `MODERATION_URL` | URL of the moderation HTTP service |
 
-## Tests
-
-```bash
-npm test
-```

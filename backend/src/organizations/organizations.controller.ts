@@ -1,11 +1,15 @@
 import {
   Controller,
   Get,
+  Post,
   Patch,
+  Delete,
   Body,
   UseGuards,
   Param,
   ParseUUIDPipe,
+  ConflictException,
+  NotFoundException,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { OrganizationsService } from './organizations.service';
@@ -16,16 +20,273 @@ import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { ReviewOrganizationDto } from './dto/review-organization.dto';
+import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @ApiTags('Organizations')
 @Controller('organizations')
 export class OrganizationsController {
-  constructor(private readonly organizationsService: OrganizationsService) {}
+  constructor(
+    private readonly organizationsService: OrganizationsService,
+    private readonly prisma: PrismaService,
+    private readonly notificationsService: NotificationsService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'List approved organizations' })
   listApproved() {
     return this.organizationsService.listApproved();
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get organization by ID' })
+  getById(@Param('id', ParseUUIDPipe) id: string) {
+    return this.organizationsService.findById(id);
+  }
+
+  @Get(':id/members')
+  @ApiOperation({ summary: 'Get organization members' })
+  async getMembers(@Param('id', ParseUUIDPipe) id: string) {
+    const members = await this.prisma.organizationMembership.findMany({
+      where: { organizationId: id, status: 'APPROVED' },
+      include: {
+        user: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            username: true,
+            avatarUrl: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    return members.map((m) => ({
+      id: m.id,
+      role: m.role,
+      joinedAt: m.createdAt,
+      user: m.user,
+    }));
+  }
+
+  @Post(':id/join')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Request to join an organization' })
+  async requestJoin(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: any,
+  ) {
+    const org = await this.prisma.organizationProfile.findUnique({
+      where: { id, approvalStatus: 'APPROVED' },
+    });
+
+    if (!org) {
+      throw new NotFoundException('Organization not found');
+    }
+
+    // Check if user owns this org
+    if (org.userId === user.id) {
+      throw new ConflictException('You are the owner of this organization');
+    }
+
+    const existing = await this.prisma.organizationMembership.findUnique({
+      where: { organizationId_userId: { organizationId: id, userId: user.id } },
+    });
+
+    if (existing) {
+      if (existing.status === 'APPROVED') {
+        throw new ConflictException('You are already a member');
+      }
+      if (existing.status === 'PENDING') {
+        throw new ConflictException('Request already pending');
+      }
+    }
+
+    const membership = await this.prisma.organizationMembership.create({
+      data: {
+        organizationId: id,
+        userId: user.id,
+        status: 'PENDING',
+        role: 'MEMBER',
+      },
+    });
+
+    return { id: membership.id, status: membership.status, message: 'Request sent' };
+  }
+
+  @Post(':id/leave')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Leave an organization' })
+  async leave(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: any,
+  ) {
+    const membership = await this.prisma.organizationMembership.findUnique({
+      where: { organizationId_userId: { organizationId: id, userId: user.id } },
+    });
+
+    if (!membership || membership.status !== 'APPROVED') {
+      throw new NotFoundException('You are not a member');
+    }
+
+    await this.prisma.organizationMembership.delete({
+      where: { id: membership.id },
+    });
+
+    return { message: 'You have left the organization' };
+  }
+
+  @Get('my/memberships')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get my organization memberships' })
+  async getMyMemberships(@CurrentUser() user: any) {
+    const memberships = await this.prisma.organizationMembership.findMany({
+      where: { userId: user.id },
+      include: {
+        organization: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                username: true,
+                avatarUrl: true,
+              },
+            },
+            _count: {
+              select: { members: { where: { status: 'APPROVED' } } },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return memberships.map((m) => ({
+      id: m.id,
+      status: m.status,
+      role: m.role,
+      joinedAt: m.createdAt,
+      memberCount: m.organization._count.members,
+      organization: {
+        ...m.organization,
+        memberCount: m.organization._count.members,
+      },
+    }));
+  }
+
+  @Get('my/organization/requests')
+  @UseGuards(JwtAuthGuard, OrganizerGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get pending join requests for my organization' })
+  async getOrgRequests(@CurrentUser() user: any) {
+    const org = await this.prisma.organizationProfile.findUnique({
+      where: { userId: user.id },
+    });
+
+    if (!org) {
+      throw new NotFoundException('You do not own an organization');
+    }
+
+    const requests = await this.prisma.organizationMembership.findMany({
+      where: { organizationId: org.id, status: 'PENDING' },
+      include: {
+        user: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            username: true,
+            avatarUrl: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return requests.map((r) => ({
+      id: r.id,
+      user: r.user,
+      requestedAt: r.createdAt,
+    }));
+  }
+
+  @Patch('memberships/:id/approve')
+  @UseGuards(JwtAuthGuard, OrganizerGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Approve a join request' })
+  async approveRequest(
+    @Param('id', ParseUUIDPipe) membershipId: string,
+    @CurrentUser() user: any,
+  ) {
+    const membership = await this.prisma.organizationMembership.findUnique({
+      where: { id: membershipId },
+      include: { organization: true },
+    });
+
+    if (!membership) {
+      throw new NotFoundException('Request not found');
+    }
+
+    if (membership.organization.userId !== user.id) {
+      throw new NotFoundException('Request not found');
+    }
+
+    const updated = await this.prisma.organizationMembership.update({
+      where: { id: membershipId },
+      data: { status: 'APPROVED' },
+    });
+
+    // Send notification to the user
+    await this.notificationsService.create({
+      userId: membership.userId,
+      type: 'MEMBERSHIP_APPROVED',
+      title: 'Organization Membership Approved',
+      message: `Your request to join "${membership.organization.name}" has been approved!`,
+      metadata: {
+        kind: 'MEMBERSHIP_APPROVED',
+        organizationId: membership.organization.id,
+        organizationName: membership.organization.name,
+        membershipId: updated.id,
+        approvedAt: new Date().toISOString(),
+      },
+    });
+
+    return { id: updated.id, status: updated.status, message: 'Request approved' };
+  }
+
+  @Patch('memberships/:id/reject')
+  @UseGuards(JwtAuthGuard, OrganizerGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Reject a join request' })
+  async rejectRequest(
+    @Param('id', ParseUUIDPipe) membershipId: string,
+    @CurrentUser() user: any,
+  ) {
+    const membership = await this.prisma.organizationMembership.findUnique({
+      where: { id: membershipId },
+      include: { organization: true },
+    });
+
+    if (!membership) {
+      throw new NotFoundException('Request not found');
+    }
+
+    if (membership.organization.userId !== user.id) {
+      throw new NotFoundException('Request not found');
+    }
+
+    await this.prisma.organizationMembership.delete({
+      where: { id: membershipId },
+    });
+
+    return { message: 'Request rejected' };
   }
 
   @Get('me')

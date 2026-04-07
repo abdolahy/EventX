@@ -74,40 +74,63 @@ describe('RolesGuard', () => {
 // ═══════════════════════════════════════════════════════════════
 describe('OrganizerGuard', () => {
   let guard: OrganizerGuard;
+  let prisma: { organizationProfile: { findUnique: jest.Mock } };
 
   beforeEach(() => {
-    guard = new OrganizerGuard();
+    prisma = {
+      organizationProfile: {
+        findUnique: jest.fn(),
+      },
+    };
+    guard = new OrganizerGuard(prisma as any);
   });
 
-  it('should allow access for organizer users', () => {
-    const context = createMockContext({ isOrganizer: true, role: 'USER' });
-    expect(guard.canActivate(context)).toBe(true);
+  it('should allow access for approved organizer users', async () => {
+    prisma.organizationProfile.findUnique.mockResolvedValue({ approvalStatus: 'APPROVED' });
+    const context = createMockContext({ isOrganizer: true, role: 'USER', id: 'user-1' });
+    expect(await guard.canActivate(context)).toBe(true);
   });
 
-  it('should allow access for SUPER_ADMIN even if not organizer', () => {
+  it('should allow access for SUPER_ADMIN even if not organizer', async () => {
     const context = createMockContext({ isOrganizer: false, role: 'SUPER_ADMIN' });
-    expect(guard.canActivate(context)).toBe(true);
+    expect(await guard.canActivate(context)).toBe(true);
   });
 
-  it('should throw ForbiddenException for non-organizer regular user', () => {
+  it('should throw ForbiddenException for non-organizer regular user', async () => {
     const context = createMockContext({ isOrganizer: false, role: 'USER' });
-    expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+    await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
   });
 
-  it('should throw ForbiddenException with correct message for non-organizer', () => {
+  it('should throw ForbiddenException with correct message for non-organizer', async () => {
     const context = createMockContext({ isOrganizer: false, role: 'USER' });
-    expect(() => guard.canActivate(context)).toThrow(
+    await expect(guard.canActivate(context)).rejects.toThrow(
       'Only organizers can perform this action',
     );
   });
 
-  it('should throw ForbiddenException when user is null', () => {
-    const context = createMockContext(null);
-    expect(() => guard.canActivate(context)).toThrow('Authentication required');
+  it('should throw ForbiddenException when organization is pending approval', async () => {
+    prisma.organizationProfile.findUnique.mockResolvedValue({ approvalStatus: 'PENDING' });
+    const context = createMockContext({ isOrganizer: true, role: 'USER', id: 'user-1' });
+    await expect(guard.canActivate(context)).rejects.toThrow(
+      'Your organization is pending approval. Please wait for admin approval.',
+    );
   });
 
-  it('should throw ForbiddenException when user is undefined', () => {
+  it('should throw ForbiddenException when organization is rejected', async () => {
+    prisma.organizationProfile.findUnique.mockResolvedValue({ approvalStatus: 'REJECTED' });
+    const context = createMockContext({ isOrganizer: true, role: 'USER', id: 'user-1' });
+    await expect(guard.canActivate(context)).rejects.toThrow(
+      'Your organization is pending approval. Please wait for admin approval.',
+    );
+  });
+
+  it('should throw ForbiddenException when user is null', async () => {
+    const context = createMockContext(null);
+    await expect(guard.canActivate(context)).rejects.toThrow('Authentication required');
+  });
+
+  it('should throw ForbiddenException when user is undefined', async () => {
     const context = createMockContext(undefined);
-    expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+    await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
   });
 });

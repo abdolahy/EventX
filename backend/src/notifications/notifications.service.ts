@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
 import { ListNotificationsQueryDto } from './dto/list-notifications-query.dto';
 
@@ -15,11 +16,13 @@ import { ListNotificationsQueryDto } from './dto/list-notifications-query.dto';
  */
 @Injectable()
 export class NotificationsService {
+  private readonly logger = new Logger(NotificationsService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: {
     userId: string;
-    type: 'BOOKING_CONFIRMED' | 'BOOKING_CANCELLED' | 'EVENT_PUBLISHED' | 'EVENT_CANCELLED' | 'GENERAL';
+    type: 'BOOKING_CONFIRMED' | 'BOOKING_CANCELLED' | 'EVENT_PUBLISHED' | 'EVENT_CANCELLED' | 'EVENT_REMINDER' | 'MEMBERSHIP_APPROVED' | 'COMMENT_DELETED' | 'GENERAL';
     title: string;
     message: string;
     metadata?: unknown;
@@ -118,5 +121,84 @@ export class NotificationsService {
       userId,
       updated: result.count,
     };
+  }
+
+  /**
+   * Send event reminders to users with confirmed bookings
+   * Runs every hour to check for events starting within 24 hours
+   */
+  @Cron(CronExpression.EVERY_HOUR)
+  async sendEventReminders() {
+    const now = new Date();
+    const reminderWindowStart = new Date(now.getTime() + 23 * 60 * 60 * 1000); // 23 hours from now
+    const reminderWindowEnd = new Date(now.getTime() + 24 * 60 * 60 * 1000);   // 24 hours from now
+
+    try {
+      // Find events starting within the next 24 hours
+      const upcomingEvents = await this.prisma.event.findMany({
+        where: {
+          startTime: {
+            gte: reminderWindowStart,
+            lte: reminderWindowEnd,
+          },
+          status: 'PUBLISHED',
+        },
+        include: {
+          bookings: {
+            where: {
+              status: 'CONFIRMED',
+            },
+            include: {
+              user: {
+                select: {
+                  id: true,
+                },
+              },
+            },
+          },
+        },
+      });
+
+      let notificationsSent = 0;
+
+      for (const event of upcomingEvents) {
+        for (const booking of event.bookings) {
+          // Check if we already sent a reminder for this event to this user
+          const existingReminder = await this.prisma.notification.findFirst({
+            where: {
+              userId: booking.userId,
+              type: 'EVENT_REMINDER',
+              metadata: {
+                path: ['eventId'],
+                equals: event.id,
+              },
+            },
+          });
+
+          if (!existingReminder) {
+            await this.create({
+              userId: booking.userId,
+              type: 'EVENT_REMINDER',
+              title: 'Event Starting Soon',
+              message: `"${event.title}" is starting in less than 24 hours (${new Date(event.startTime).toLocaleString()}). Don't forget to attend!`,
+              metadata: {
+                kind: 'EVENT_REMINDER',
+                eventId: event.id,
+                eventTitle: event.title,
+                eventStartTime: event.startTime,
+                bookingId: booking.id,
+              },
+            });
+            notificationsSent++;
+          }
+        }
+      }
+
+      if (notificationsSent > 0) {
+        this.logger.log(`Sent ${notificationsSent} event reminder notifications`);
+      }
+    } catch (error) {
+      this.logger.error('Failed to send event reminders', error instanceof Error ? error.stack : undefined);
+    }
   }
 }
