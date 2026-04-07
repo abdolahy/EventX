@@ -15,6 +15,7 @@ import { OrganizationsModule } from './organizations/organizations.module';
 import { CommentsModule } from './comments/comments.module';
 import { MessagesModule } from './messages/messages.module';
 import { ReportsModule } from './reports/reports.module';
+import { RecommendationsModule } from './recommendations/recommendations.module';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { ReportsModule } from './reports/reports.module';
     NotificationsModule,
     MessagesModule,
     ReportsModule,
+    RecommendationsModule,
     UploadsModule,
   ],
 })
