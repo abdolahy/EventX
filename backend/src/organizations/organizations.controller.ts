@@ -21,6 +21,7 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { ReviewOrganizationDto } from './dto/review-organization.dto';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @ApiTags('Organizations')
 @Controller('organizations')
@@ -28,6 +29,7 @@ export class OrganizationsController {
   constructor(
     private readonly organizationsService: OrganizationsService,
     private readonly prisma: PrismaService,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   @Get()
@@ -239,6 +241,21 @@ export class OrganizationsController {
     const updated = await this.prisma.organizationMembership.update({
       where: { id: membershipId },
       data: { status: 'APPROVED' },
+    });
+
+    // Send notification to the user
+    await this.notificationsService.create({
+      userId: membership.userId,
+      type: 'MEMBERSHIP_APPROVED',
+      title: 'Organization Membership Approved',
+      message: `Your request to join "${membership.organization.name}" has been approved!`,
+      metadata: {
+        kind: 'MEMBERSHIP_APPROVED',
+        organizationId: membership.organization.id,
+        organizationName: membership.organization.name,
+        membershipId: updated.id,
+        approvedAt: new Date().toISOString(),
+      },
     });
 
     return { id: updated.id, status: updated.status, message: 'Request approved' };

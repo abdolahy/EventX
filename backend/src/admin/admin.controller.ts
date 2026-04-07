@@ -6,6 +6,7 @@ import { UsersService } from '../users/users.service';
 import { EventsService } from '../events/events.service';
 import { CommentsService } from '../comments/comments.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { Public } from '../auth/decorators/public.decorator';
 
 @ApiTags('Admin')
@@ -18,6 +19,7 @@ export class AdminController {
     private readonly eventsService: EventsService,
     private readonly commentsService: CommentsService,
     private readonly prisma: PrismaService,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   private requireAdmin(adminUsername: string | undefined): string {
@@ -293,13 +295,36 @@ export class AdminController {
     
     const comment = await this.prisma.eventComment.findUnique({
       where: { id },
+      include: { event: { select: { id: true, title: true } } },
     });
 
     if (!comment) {
       throw new UnauthorizedException('Comment not found');
     }
 
+    const commentUserId = comment.userId;
+    const commentContent = comment.content.slice(0, 100);
+    const eventTitle = comment.event?.title || 'Unknown Event';
+
     await this.prisma.eventComment.delete({ where: { id } });
+
+    // Notify the user whose comment was deleted
+    if (commentUserId) {
+      await this.notificationsService.create({
+        userId: commentUserId,
+        type: 'COMMENT_DELETED',
+        title: 'Comment Deleted by Admin',
+        message: `Your comment on "${eventTitle}" has been removed by an administrator.`,
+        metadata: {
+          kind: 'COMMENT_DELETED',
+          commentId: id,
+          eventId: comment.event?.id,
+          eventTitle,
+          deletedBy: 'admin',
+          deletedAt: new Date().toISOString(),
+        },
+      });
+    }
 
     return { success: true, message: 'Comment deleted by admin' };
   }

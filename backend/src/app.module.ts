@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ServeStaticModule } from '@nestjs/serve-static';
+import { ScheduleModule } from '@nestjs/schedule';
 import { join } from 'path';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
@@ -19,6 +20,9 @@ import { ReportsModule } from './reports/reports.module';
   imports: [
     // Global config — reads .env
     ConfigModule.forRoot({ isGlobal: true }),
+
+    // Scheduler for cron jobs
+    ScheduleModule.forRoot(),
 
     // Serve static files from /public
     ServeStaticModule.forRoot({
