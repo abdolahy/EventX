@@ -183,24 +183,6 @@ docker compose down
 docker compose up -d
 ```
 
-### Testing Admin Login
-
-```bash
-# Check available admins
-curl http://localhost:4000/api/v1/admin/list
-
-# Login as admin
-curl -X POST http://localhost:4000/api/v1/admin/login \
-  -H "Content-Type: application/json" \
-  -d '{"username": "Mr.Bit", "password": "password123"}'
-
-# Verify admin status
-curl -X POST http://localhost:4000/api/v1/admin/verify \
-  -H "Content-Type: application/json" \
-  -d '{"username": "Mr.Bit"}'
-```
-
-### Troubleshooting
 
 **"Invalid admin credentials" error**
 
@@ -399,7 +381,7 @@ docker compose ps
 
 You should see all 5 services with `(healthy)` status.
 
-### Step 4 — Open the App
+### Step 4 — Access the Application
 
 | Service | URL | Description |
 |---|---|---|
@@ -408,21 +390,6 @@ You should see all 5 services with `(healthy)` status.
 | **Swagger Docs** | http://localhost:4000/api/docs | Interactive API documentation |
 | **Prisma Studio** | http://localhost:5555 | Visual database browser |
 | **Admin Panel** | http://localhost:3000/admin | Super admin dashboard |
-
-### Step 5 — Login
-
-**As a regular user** — Go to http://localhost:3000/login and use a seed account:
-| Email | Password | Role |
-|---|---|---|
-| `admin@ubook.com` | `Admin@1234` | Super Admin |
-| `alice@ubook.com` | `User@1234` | Organizer |
-| `bob@ubook.com` | `User@1234` | User (onboarding pending) |
-
-**As an admin** — Go to http://localhost:3000/admin and use:
-| Username | Password |
-|---|---|
-| `Mr.Bit` | `password123` |
-| `Prizmo` | `password123` |
 
 ### Stopping & Resetting
 
