@@ -36,6 +36,7 @@ export default function AdminPage() {
   const [adminUsername, setAdminUsername] = useState<string>("");
   const [availableAdmins, setAvailableAdmins] = useState<string[]>([]);
   const [apiReachable, setApiReachable] = useState<boolean | null>(null);
+  const [checkingSession, setCheckingSession] = useState(true); // New state to prevent flash
 
   // Login form state
   const [username, setUsername] = useState("");
@@ -92,6 +93,7 @@ export default function AdminPage() {
       setIsAdmin(true);
       void loadOrganizations(storedAdmin);
     }
+    setCheckingSession(false);
 
     return () => {
       isCancelled = true;
@@ -202,7 +204,8 @@ export default function AdminPage() {
     }
   };
 
-  if (loading) {
+  // Show loading spinner while checking session or loading
+  if (loading || checkingSession) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <RefreshCw className="w-8 h-8 animate-spin text-primary" />
@@ -210,7 +213,7 @@ export default function AdminPage() {
     );
   }
 
-  // Show login form if not authenticated
+  // Show login form if not authenticated (and not checking)
   if (!isAdmin) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
