@@ -138,11 +138,12 @@ The admin panel is a separate authentication system from the regular user auth. 
    SUPER_ADMINS=Mr.Bit:password123
    ```
 
-### Current Super Admin
+### Current Super Admins
 
 | Username | Password | Status |
 |----------|----------|--------|
 | **Mr.Bit** | `password123` | ✅ Active |
+| **Prizmo** | `password123` | ✅ Active |
 
 ### Admin Capabilities
 
@@ -171,7 +172,8 @@ All admin endpoints require the `x-admin-username` header with a valid admin use
 Set admin credentials in your `.env` file:
 
 ```env
-SUPER_ADMINS=Mr.Bit:password123
+# Format: username:password (comma-separated for multiple admins)
+SUPER_ADMINS=Mr.Bit:password123,Prizmo:password123
 ```
 
 **Important**: After changing `SUPER_ADMINS`, you must restart the Docker containers:
@@ -378,7 +380,7 @@ REDIS_PORT=6379
 
 RUN_SEED=true
 
-SUPER_ADMINS=Mr.Bit:password123
+SUPER_ADMINS=Mr.Bit:password123,Prizmo:password123
 EOF
 ```
 
@@ -420,6 +422,7 @@ You should see all 5 services with `(healthy)` status.
 | Username | Password |
 |---|---|
 | `Mr.Bit` | `password123` |
+| `Prizmo` | `password123` |
 
 ### Stopping & Resetting
 
