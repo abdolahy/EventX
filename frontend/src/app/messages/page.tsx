@@ -416,20 +416,22 @@ export default function MessagesPage() {
                                     minute: "2-digit",
                                   })}
                                 </span>
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  className="h-6 px-1.5 text-[10px]"
-                                  onClick={() => reportMessage(message.id)}
-                                  disabled={reporting}
-                                >
-                                  {reporting ? (
-                                    <Loader2 className="w-3 h-3 animate-spin" />
-                                  ) : (
-                                    <Flag className="w-3 h-3" />
-                                  )}
-                                  Report
-                                </Button>
+                                {!isMine && (
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="h-6 px-1.5 text-[10px]"
+                                    onClick={() => reportMessage(message.id)}
+                                    disabled={reporting}
+                                  >
+                                    {reporting ? (
+                                      <Loader2 className="w-3 h-3 animate-spin" />
+                                    ) : (
+                                      <Flag className="w-3 h-3" />
+                                    )}
+                                    Report
+                                  </Button>
+                                )}
                               </div>
                             </div>
                           </div>

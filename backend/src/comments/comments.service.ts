@@ -4,6 +4,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  OnModuleDestroy,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { execFile } from 'node:child_process';
@@ -24,6 +25,8 @@ const MODERATION_SCRIPT_PATH_DEFAULT = 'moderation/main.py';
 const MODERATION_PYTHON_BIN_DEFAULT = 'python3';
 const MODERATION_TIMEOUT_MS_DEFAULT = 2500;
 const MODERATION_SCORE_PENALTY = 20;
+const MODERATION_REVIEW_WINDOW_MINUTES = 15;
+const MODERATION_REVIEW_SWEEP_INTERVAL_MS = 60 * 1000;
 const THIRD_OFFENSE_TIMEOUT_MINUTES = 2.5;
 const FOURTH_OFFENSE_TIMEOUT_MINUTES = 60;
 const FIFTH_OFFENSE_TIMEOUT_MINUTES = 2 * 24 * 60;
@@ -77,6 +80,13 @@ type ModerationDecision = {
   commentBanUntil?: Date;
 };
 
+type DeletedCommentReviewStatus =
+  | 'FINALIZED'
+  | 'PENDING'
+  | 'APPROVED'
+  | 'REVERTED'
+  | 'AUTO_APPROVED';
+
 export type CommentTreeNode = SelectedComment & {
   voteScore: number;
   userVote: number;
@@ -84,18 +94,33 @@ export type CommentTreeNode = SelectedComment & {
 };
 
 @Injectable()
-export class CommentsService {
+export class CommentsService implements OnModuleDestroy {
   private readonly logger = new Logger(CommentsService.name);
   private moderationScriptPathCache: string | null = null;
+  private readonly reviewSweepInterval: NodeJS.Timeout;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
     private readonly notificationsService: NotificationsService,
-  ) {}
+  ) {
+    this.reviewSweepInterval = setInterval(() => {
+      void this.applyOverdueModerationActions().catch((error: unknown) => {
+        const message = error instanceof Error ? error.message : String(error);
+        this.logger.warn(`Moderation review auto-apply sweep failed: ${message}`);
+      });
+    }, MODERATION_REVIEW_SWEEP_INTERVAL_MS);
+
+    this.reviewSweepInterval.unref();
+  }
+
+  onModuleDestroy() {
+    clearInterval(this.reviewSweepInterval);
+  }
 
   async create(dto: CreateCommentDto) {
     await this.ensureEventExists(dto.eventId);
+    await this.applyOverdueModerationActions(dto.userId);
 
     const content = dto.content.trim();
     if (!content) {
@@ -149,9 +174,10 @@ export class CommentsService {
 
     const moderation = await this.moderateCommentContent(content);
     if (moderation.flagged) {
-      const flaggedResult = await this.handleFlaggedComment(
+      const flaggedResult = await this.queueFlaggedCommentForReview(
         created.id,
         user.id,
+        content,
         moderation.reason,
       );
 
@@ -159,8 +185,9 @@ export class CommentsService {
         ...flaggedResult.deletedComment,
         voteScore: 0,
         userVote: 0,
-        moderationAction: flaggedResult.decision.action,
-        moderationReason: flaggedResult.decision.reason,
+        moderationAction: 'PENDING_REVIEW',
+        moderationReason: flaggedResult.moderationReason,
+        moderationReviewDeadlineAt: flaggedResult.reviewDeadlineAt.toISOString(),
       };
     }
 
@@ -379,7 +406,7 @@ export class CommentsService {
 
     const comment = await this.prisma.eventComment.findUnique({
       where: { id: commentId },
-      select: { id: true, userId: true, isDeleted: true },
+      select: { id: true, userId: true, isDeleted: true, content: true },
     });
 
     if (!comment || comment.isDeleted) {
@@ -404,15 +431,96 @@ export class CommentsService {
         update: {
           userId: requesterUserId,
           deletedAt: new Date(),
+          originalContent: comment.content,
+          moderationReason: null,
+          moderationAction: null,
+          reviewStatus: 'FINALIZED',
+          reviewDeadlineAt: null,
+          reviewedBy: null,
+          reviewedAt: null,
+          penaltyAppliedAt: null,
         },
         create: {
           commentId,
           userId: requesterUserId,
+          originalContent: comment.content,
+          reviewStatus: 'FINALIZED',
         },
       });
     });
 
     return { message: 'Comment deleted' };
+  }
+
+  async listDeletedCommentsForAdmin(status?: string) {
+    await this.applyOverdueModerationActions();
+
+    const normalizedStatus = this.normalizeReviewStatus(status);
+    const where = normalizedStatus
+      ? ({ reviewStatus: normalizedStatus } as Record<string, unknown>)
+      : {};
+
+    const deletedComments = await (this.prisma.deletedComment as any).findMany({
+      where,
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            firstName: true,
+            lastName: true,
+            username: true,
+          },
+        },
+        comment: {
+          select: {
+            ...commentSelect,
+            event: {
+              select: {
+                id: true,
+                title: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: {
+        deletedAt: 'desc',
+      },
+    } as any);
+
+    const nowMs = Date.now();
+    return deletedComments.map((entry: any) => ({
+      ...entry,
+      reviewTimeRemainingMs:
+        entry.reviewStatus === 'PENDING' && entry.reviewDeadlineAt
+          ? Math.max(0, entry.reviewDeadlineAt.getTime() - nowMs)
+          : 0,
+    }));
+  }
+
+  async reviewDeletedComment(
+    commentId: string,
+    action: 'APPROVE' | 'REVERT',
+    reviewer: string,
+  ) {
+    await this.applyOverdueModerationActions();
+
+    if (action === 'APPROVE') {
+      const approved = await this.approvePendingModeration(
+        commentId,
+        reviewer,
+        false,
+      );
+
+      if (!approved) {
+        throw new BadRequestException('Comment review is no longer pending');
+      }
+
+      return approved;
+    }
+
+    return this.revertPendingModeration(commentId, reviewer);
   }
 
   private async ensureEventExists(eventId: string) {
@@ -604,65 +712,19 @@ export class CommentsService {
     throw new Error(`No moderation script found in: ${candidates.join(', ')}`);
   }
 
-  private async handleFlaggedComment(
+  private async queueFlaggedCommentForReview(
     commentId: string,
     userId: string,
+    originalContent: string,
     reason: string | null,
   ) {
     const normalizedReason = reason?.trim() || 'Comment violated moderation policy';
+    const now = new Date();
+    const reviewDeadlineAt = this.addMinutes(now, MODERATION_REVIEW_WINDOW_MINUTES);
 
-    const result = await this.prisma.$transaction(
+    const deletedComment = await this.prisma.$transaction(
       async (tx: Prisma.TransactionClient) => {
-        const user = await tx.user.findUnique({
-          where: { id: userId },
-          select: {
-            id: true,
-            isBanned: true,
-            moderationScore: true,
-            moderationOffenseCount: true,
-            commentTimeoutUntil: true,
-            commentBanUntil: true,
-          },
-        });
-
-        if (!user) {
-          throw new NotFoundException('User not found');
-        }
-
-        const nextOffenseCount = user.moderationOffenseCount + 1;
-        const nextScore = Math.max(0, user.moderationScore - MODERATION_SCORE_PENALTY);
-        const decision = this.resolveModerationDecision(
-          nextOffenseCount,
-          normalizedReason,
-        );
-
-        const updatedUser = await tx.user.update({
-          where: { id: userId },
-          data: {
-            moderationOffenseCount: nextOffenseCount,
-            moderationScore: nextScore,
-            commentTimeoutUntil:
-              decision.action === 'TIMEOUT'
-                ? decision.timeoutUntil
-                : decision.action === 'COMMENT_BAN' || decision.action === 'SITE_BAN'
-                  ? null
-                  : user.commentTimeoutUntil,
-            commentBanUntil:
-              decision.action === 'COMMENT_BAN'
-                ? decision.commentBanUntil
-                : decision.action === 'SITE_BAN'
-                  ? null
-                  : user.commentBanUntil,
-            isBanned: decision.action === 'SITE_BAN' ? true : user.isBanned,
-          },
-          select: {
-            id: true,
-            moderationScore: true,
-            moderationOffenseCount: true,
-          },
-        });
-
-        const deletedComment = await tx.eventComment.update({
+        const hiddenComment = await tx.eventComment.update({
           where: { id: commentId },
           data: {
             isDeleted: true,
@@ -675,25 +737,294 @@ export class CommentsService {
           where: { commentId },
           update: {
             userId,
-            deletedAt: new Date(),
+            deletedAt: now,
+            originalContent,
+            moderationReason: normalizedReason,
+            moderationAction: null,
+            reviewStatus: 'PENDING',
+            reviewDeadlineAt,
+            reviewedBy: null,
+            reviewedAt: null,
+            penaltyAppliedAt: null,
           },
           create: {
             commentId,
             userId,
+            deletedAt: now,
+            originalContent,
+            moderationReason: normalizedReason,
+            reviewStatus: 'PENDING',
+            reviewDeadlineAt,
           },
         });
 
-        return {
-          updatedUser,
-          deletedComment,
-          decision,
-        };
+        return hiddenComment;
       },
     );
 
-    await this.notifyUserOfModerationAction(userId, result.decision);
+    return {
+      deletedComment,
+      reviewDeadlineAt,
+      moderationReason: normalizedReason,
+    };
+  }
 
-    return result;
+  private normalizeReviewStatus(
+    status?: string,
+  ): DeletedCommentReviewStatus | null {
+    const normalized = status?.trim().toUpperCase();
+
+    if (!normalized) {
+      return null;
+    }
+
+    const allowed: DeletedCommentReviewStatus[] = [
+      'FINALIZED',
+      'PENDING',
+      'APPROVED',
+      'REVERTED',
+      'AUTO_APPROVED',
+    ];
+
+    if (!allowed.includes(normalized as DeletedCommentReviewStatus)) {
+      throw new BadRequestException('Invalid deleted comment status filter');
+    }
+
+    return normalized as DeletedCommentReviewStatus;
+  }
+
+  private async applyOverdueModerationActions(userId?: string) {
+    const overdueReviews = await (this.prisma.deletedComment as any).findMany({
+      where: {
+        reviewStatus: 'PENDING',
+        reviewDeadlineAt: {
+          lte: new Date(),
+        },
+        ...(userId ? { userId } : {}),
+      },
+      select: {
+        commentId: true,
+      },
+      orderBy: {
+        reviewDeadlineAt: 'asc',
+      },
+      take: 100,
+    } as any);
+
+    for (const overdueReview of overdueReviews as Array<{ commentId: string }>) {
+      try {
+        await this.approvePendingModeration(
+          overdueReview.commentId,
+          null,
+          true,
+          true,
+        );
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        this.logger.warn(
+          `Failed to auto-approve moderation for comment ${overdueReview.commentId}: ${message}`,
+        );
+      }
+    }
+  }
+
+  private async approvePendingModeration(
+    commentId: string,
+    reviewer: string | null,
+    autoApproved: boolean,
+    skipIfNotPending = false,
+  ) {
+    const now = new Date();
+    const reviewStatus: DeletedCommentReviewStatus = autoApproved
+      ? 'AUTO_APPROVED'
+      : 'APPROVED';
+
+    const approvedResult = await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+      const deletedComment = (await (tx.deletedComment as any).findUnique({
+        where: { commentId },
+        select: {
+          commentId: true,
+          userId: true,
+          moderationReason: true,
+          reviewStatus: true,
+        },
+      } as any)) as {
+        commentId: string;
+        userId: string;
+        moderationReason: string | null;
+        reviewStatus: DeletedCommentReviewStatus;
+      } | null;
+
+      if (!deletedComment) {
+        throw new NotFoundException('Deleted comment record not found');
+      }
+
+      if (deletedComment.reviewStatus !== 'PENDING') {
+        if (skipIfNotPending) {
+          return null;
+        }
+
+        throw new BadRequestException('Comment review is no longer pending');
+      }
+
+      const user = await tx.user.findUnique({
+        where: { id: deletedComment.userId },
+        select: {
+          id: true,
+          isBanned: true,
+          moderationScore: true,
+          moderationOffenseCount: true,
+          commentTimeoutUntil: true,
+          commentBanUntil: true,
+        },
+      });
+
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+
+      const normalizedReason =
+        deletedComment.moderationReason?.trim() ||
+        'Comment violated moderation policy';
+      const nextOffenseCount = user.moderationOffenseCount + 1;
+      const nextScore = Math.max(0, user.moderationScore - MODERATION_SCORE_PENALTY);
+      const nextDecision = this.resolveModerationDecision(
+        nextOffenseCount,
+        normalizedReason,
+      );
+
+      await tx.user.update({
+        where: { id: deletedComment.userId },
+        data: {
+          moderationOffenseCount: nextOffenseCount,
+          moderationScore: nextScore,
+          commentTimeoutUntil:
+            nextDecision.action === 'TIMEOUT'
+              ? nextDecision.timeoutUntil
+              : nextDecision.action === 'COMMENT_BAN' ||
+                  nextDecision.action === 'SITE_BAN'
+                ? null
+                : user.commentTimeoutUntil,
+          commentBanUntil:
+            nextDecision.action === 'COMMENT_BAN'
+              ? nextDecision.commentBanUntil
+              : nextDecision.action === 'SITE_BAN'
+                ? null
+                : user.commentBanUntil,
+          isBanned: nextDecision.action === 'SITE_BAN' ? true : user.isBanned,
+        },
+      });
+
+      await (tx.deletedComment as any).update({
+        where: { commentId },
+        data: {
+          moderationAction: nextDecision.action,
+          reviewStatus,
+          reviewedBy: reviewer,
+          reviewedAt: now,
+          penaltyAppliedAt: now,
+        },
+      } as any);
+
+      return {
+        decision: nextDecision,
+        affectedUserId: deletedComment.userId,
+      };
+    });
+
+    if (!approvedResult) {
+      return null;
+    }
+
+    await this.notifyUserOfModerationAction(
+      approvedResult.affectedUserId,
+      approvedResult.decision,
+    );
+
+    return {
+      success: true,
+      commentId,
+      reviewStatus,
+      moderationAction: approvedResult.decision.action,
+      offenseCount: approvedResult.decision.offenseCount,
+    };
+  }
+
+  private async revertPendingModeration(commentId: string, reviewer: string) {
+    const now = new Date();
+
+    const revertedResult = await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+      const deletedComment = (await (tx.deletedComment as any).findUnique({
+        where: { commentId },
+        select: {
+          commentId: true,
+          userId: true,
+          originalContent: true,
+          reviewStatus: true,
+        },
+      } as any)) as {
+        commentId: string;
+        userId: string;
+        originalContent: string | null;
+        reviewStatus: DeletedCommentReviewStatus;
+      } | null;
+
+      if (!deletedComment) {
+        throw new NotFoundException('Deleted comment record not found');
+      }
+
+      if (deletedComment.reviewStatus !== 'PENDING') {
+        throw new BadRequestException('Comment review is no longer pending');
+      }
+
+      if (!deletedComment.originalContent?.trim()) {
+        throw new BadRequestException('Original comment content is unavailable');
+      }
+
+      await tx.eventComment.update({
+        where: { id: commentId },
+        data: {
+          isDeleted: false,
+          content: deletedComment.originalContent,
+        },
+      });
+
+      await (tx.deletedComment as any).update({
+        where: { commentId },
+        data: {
+          reviewStatus: 'REVERTED',
+          reviewedBy: reviewer,
+          reviewedAt: now,
+          moderationAction: null,
+          penaltyAppliedAt: null,
+        },
+      } as any);
+
+      return {
+        affectedUserId: deletedComment.userId,
+      };
+    });
+
+    if (revertedResult?.affectedUserId) {
+      await this.notificationsService.create({
+        userId: revertedResult.affectedUserId,
+        type: 'GENERAL',
+        title: 'Comment moderation reverted',
+        message:
+          'An admin restored your comment and no moderation penalty was applied.',
+        metadata: {
+          kind: 'COMMENT_MODERATION',
+          action: 'REVERTED',
+          commentId,
+        },
+      });
+    }
+
+    return {
+      success: true,
+      commentId,
+      reviewStatus: 'REVERTED' as const,
+    };
   }
 
   private resolveModerationDecision(

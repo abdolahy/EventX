@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Headers, ParseUUIDPipe, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Headers, ParseUUIDPipe, UnauthorizedException, BadRequestException, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AdminService } from './admin.service';
 import { OrganizationsService } from '../organizations/organizations.service';
@@ -113,6 +113,37 @@ export class AdminController {
   async listAllUsers(@Headers('x-admin-username') adminUsername: string) {
     this.requireAdmin(adminUsername);
     return this.usersService.findAll({});
+  }
+
+  @Public()
+  @Get('users/deleted-comments')
+  @ApiOperation({ summary: '[Admin] List deleted comments for moderation review' })
+  async listDeletedComments(
+    @Headers('x-admin-username') adminUsername: string,
+    @Query('status') status?: string,
+  ) {
+    this.requireAdmin(adminUsername);
+    return this.commentsService.listDeletedCommentsForAdmin(status);
+  }
+
+  @Public()
+  @Patch('users/deleted-comments/:commentId')
+  @ApiOperation({ summary: '[Admin] Approve or revert a deleted comment moderation decision' })
+  async reviewDeletedComment(
+    @Param('commentId', ParseUUIDPipe) commentId: string,
+    @Headers('x-admin-username') adminUsername: string,
+    @Body() body: { action: 'APPROVE' | 'REVERT' },
+  ) {
+    const reviewer = this.requireAdmin(adminUsername);
+    if (!body.action || !['APPROVE', 'REVERT'].includes(body.action)) {
+      throw new BadRequestException('action must be APPROVE or REVERT');
+    }
+
+    return this.commentsService.reviewDeletedComment(
+      commentId,
+      body.action,
+      reviewer,
+    );
   }
 
   @Public()

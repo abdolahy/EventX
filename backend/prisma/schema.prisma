@@ -72,6 +72,14 @@ enum ReportStatus {
   RESOLVED
 }
 
+enum DeletedCommentReviewStatus {
+  FINALIZED
+  PENDING
+  APPROVED
+  REVERTED
+  AUTO_APPROVED
+}
+
 // ═══════════════════════════════════════════════════════════
 // USERS
 // ═══════════════════════════════════════════════════════════
@@ -321,12 +329,22 @@ model DeletedComment {
   commentId String   @unique @map("comment_id")
   userId    String   @map("user_id")
   deletedAt DateTime @default(now()) @map("deleted_at")
+  originalContent String? @map("original_content")
+  moderationReason String? @map("moderation_reason")
+  moderationAction String? @map("moderation_action")
+  reviewStatus DeletedCommentReviewStatus @default(FINALIZED) @map("review_status")
+  reviewDeadlineAt DateTime? @map("review_deadline_at")
+  reviewedBy String? @map("reviewed_by")
+  reviewedAt DateTime? @map("reviewed_at")
+  penaltyAppliedAt DateTime? @map("penalty_applied_at")
 
   comment EventComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
   user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([deletedAt])
+  @@index([reviewStatus])
+  @@index([reviewDeadlineAt])
   @@map("deleted_comments")
 }
 
