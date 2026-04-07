@@ -135,7 +135,7 @@ The admin panel is a separate authentication system from the regular user auth. 
 1. Go to **http://localhost:3000/admin**
 2. Log in with the username and password set in your `.env` file:
    ```env
-   SUPER_ADMINS=Mr.Bit:Admin@1234,Prizmo:Admin@5678
+   SUPER_ADMINS=MrBit:password123,Prizmo:password123
    ```
    For multiple admins: `SUPER_ADMINS=admin1:pass1,admin2:pass2`
 
@@ -329,7 +329,7 @@ REDIS_PORT=6379
 
 RUN_SEED=true
 
-SUPER_ADMINS=Mr.Bit:Admin@1234,Prizmo:Admin@5678
+SUPER_ADMINS=MrBit:password123,Prizmo:password123
 EOF
 ```
 

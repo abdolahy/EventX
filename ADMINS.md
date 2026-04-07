@@ -12,8 +12,8 @@ Admins use a separate authentication system from regular users. Access the admin
 
 | Username | Password | Status | Notes |
 |----------|----------|--------|-------|
-| **Mr.Bit** | `Admin@1234` | ✅ Active | Primary super admin |
-| **Prizmo** | `Admin@5678` | ✅ Active | Secondary super admin |
+| **MrBit** | `password123` | ✅ Active | Primary super admin |
+| **Prizmo** | `password123` | ✅ Active | Secondary super admin |
 
 ## Admin Capabilities
 
@@ -54,7 +54,8 @@ Set admin credentials in your `.env` file:
 
 ```env
 # Format: username:password (comma-separated for multiple admins)
-SUPER_ADMINS=Mr.Bit:Admin@1234,Prizmo:Admin@5678
+# Examples: MrBit:password123,Prizmo:password123
+SUPER_ADMINS=MrBit:password123,Prizmo:password123
 ```
 
 **Important**: After changing `SUPER_ADMINS`, you must restart the Docker containers:
@@ -73,12 +74,12 @@ curl http://localhost:4000/api/v1/admin/list
 # Login as admin
 curl -X POST http://localhost:4000/api/v1/admin/login \
   -H "Content-Type: application/json" \
-  -d '{"username": "Mr.Bit", "password": "Admin@1234"}'
+  -d '{"username": "MrBit", "password": "password123"}'
 
 # Verify admin status
 curl -X POST http://localhost:4000/api/v1/admin/verify \
   -H "Content-Type: application/json" \
-  -d '{"username": "Mr.Bit"}'
+  -d '{"username": "MrBit"}'
 ```
 
 ## Troubleshooting
@@ -91,9 +92,9 @@ curl -X POST http://localhost:4000/api/v1/admin/verify \
 
 ### Format Requirements
 
-- ✅ Correct: `SUPER_ADMINS=Mr.Bit:Admin@1234,Prizmo:Admin@5678`
-- ❌ Wrong: `SUPER_ADMINS="Mr.Bit:Admin@1234"` (no quotes needed)
-- ❌ Wrong: `SUPER_ADMINS=Mr.Bit: Admin@1234` (no space after colon)
+- ✅ Correct: `SUPER_ADMINS=MrBit:password123,Prizmo:password123`
+- ❌ Wrong: `SUPER_ADMINS="MrBit:password123"` (no quotes needed)
+- ❌ Wrong: `SUPER_ADMINS=MrBit: password123` (no space after colon)
 
 ## Last Updated
 
