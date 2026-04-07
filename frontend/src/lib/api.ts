@@ -571,6 +571,44 @@ export const adminApi = {
     });
   },
 
+  getStats(adminUsername: string) {
+    return apiFetch<{
+      users: { total: number; banned: number };
+      organizations: { total: number; pending: number };
+      events: { total: number };
+      comments: { total: number };
+      bookings: { total: number };
+    }>("/admin/stats", {
+      headers: { "x-admin-username": adminUsername },
+    });
+  },
+
+  listUsers(adminUsername: string) {
+    return apiFetch<BackendUser[]>("/admin/users", {
+      headers: { "x-admin-username": adminUsername },
+    });
+  },
+
+  getUserDetails(id: string, adminUsername: string) {
+    return apiFetch<BackendUser & { 
+      events: BackendEvent[]; 
+      comments: (BackendComment & { event: { id: string; title: string } })[];
+      bookings: BackendBooking[];
+      _count: { events: number; comments: number; bookings: number };
+    }>(`/admin/users/${id}`, {
+      headers: { "x-admin-username": adminUsername },
+    });
+  },
+
+  getOrgDetails(id: string, adminUsername: string) {
+    return apiFetch<AdminOrganization & { 
+      events: (BackendEvent & { _count: { comments: number; bookings: number } })[];
+      comments: (BackendComment & { user: BackendUser; event: { id: string; title: string } })[];
+    }>(`/admin/organizations/${id}`, {
+      headers: { "x-admin-username": adminUsername },
+    });
+  },
+
   banOrganization(id: string, adminUsername: string) {
     return apiFetch<AdminOrganization>(`/admin/organizations/${id}/ban`, {
       method: "PATCH",
@@ -583,6 +621,13 @@ export const adminApi = {
       method: "PATCH",
       headers: { "x-admin-username": adminUsername },
       body: JSON.stringify({ status }),
+    });
+  },
+
+  deleteComment(id: string, adminUsername: string) {
+    return apiFetch<{ success: true; message: string }>(`/admin/comments/${id}`, {
+      method: "DELETE",
+      headers: { "x-admin-username": adminUsername },
     });
   },
 };
