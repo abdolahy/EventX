@@ -71,8 +71,8 @@ describe('CommentsService', () => {
 
     config = {
       get: jest.fn((key: string) => {
-        if (key === 'MODERATION_SCRIPT_PATH') {
-          return '/tmp/moderation/main.py';
+        if (key === 'MODERATION_SERVICE_URL') {
+          return 'http://moderation:5000';
         }
         if (key === 'MODERATION_TIMEOUT_MS') {
           return '100';

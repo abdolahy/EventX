@@ -6,11 +6,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { execFile } from 'node:child_process';
-import { constants as fsConstants } from 'node:fs';
-import { access } from 'node:fs/promises';
-import * as path from 'node:path';
-import { promisify } from 'node:util';
 import { Prisma } from '@prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -20,16 +15,12 @@ import { UpdateCommentDto } from './dto/update-comment.dto';
 import { VoteCommentDto } from './dto/vote-comment.dto';
 
 const DELETED_COMMENT_PLACEHOLDER = 'Delete comment';
-const MODERATION_SCRIPT_PATH_DEFAULT = 'moderation/main.py';
-const MODERATION_PYTHON_BIN_DEFAULT = 'python3';
-const MODERATION_TIMEOUT_MS_DEFAULT = 2500;
+const MODERATION_TIMEOUT_MS_DEFAULT = 5000;
 const MODERATION_SCORE_PENALTY = 20;
 const THIRD_OFFENSE_TIMEOUT_MINUTES = 2.5;
 const FOURTH_OFFENSE_TIMEOUT_MINUTES = 60;
 const FIFTH_OFFENSE_TIMEOUT_MINUTES = 2 * 24 * 60;
 const PERMANENT_COMMENT_BAN_YEARS = 100;
-
-const execFileAsync = promisify(execFile);
 
 const commentSelect = {
   id: true,
@@ -86,7 +77,6 @@ export type CommentTreeNode = SelectedComment & {
 @Injectable()
 export class CommentsService {
   private readonly logger = new Logger(CommentsService.name);
-  private moderationScriptPathCache: string | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -450,9 +440,15 @@ export class CommentsService {
     flagged: boolean;
     reason: string | null;
   }> {
-    const pythonExecutable =
-      this.configService.get<string>('MODERATION_PYTHON_BIN')?.trim() ||
-      MODERATION_PYTHON_BIN_DEFAULT;
+    const serviceUrl =
+      this.configService.get<string>('MODERATION_SERVICE_URL')?.trim();
+
+    if (!serviceUrl) {
+      this.logger.warn(
+        'MODERATION_SERVICE_URL not configured — skipping moderation',
+      );
+      return { flagged: false, reason: null };
+    }
 
     const timeoutCandidate = Number(
       this.configService.get<string>('MODERATION_TIMEOUT_MS') ??
@@ -463,145 +459,46 @@ export class CommentsService {
         ? timeoutCandidate
         : MODERATION_TIMEOUT_MS_DEFAULT;
 
-    let scriptPath: string;
     try {
-      scriptPath = await this.resolveModerationScriptPath();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      this.logger.warn(`Moderation script is unavailable: ${message}`);
-      return {
-        flagged: false,
-        reason: null,
-      };
-    }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-    try {
-      const { stdout, stderr } = await execFileAsync(
-        pythonExecutable,
-        [scriptPath, '--text', content],
-        {
-          timeout: timeoutMs,
-          maxBuffer: 128 * 1024,
-        },
-      );
+      const response = await fetch(`${serviceUrl}/api/moderate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: content }),
+        signal: controller.signal,
+      });
 
-      const stderrOutput = String(stderr ?? '').trim();
-      if (stderrOutput) {
+      clearTimeout(timer);
+
+      if (!response.ok) {
         this.logger.warn(
-          `Moderation CLI produced stderr output: ${stderrOutput}`,
+          `Moderation service returned HTTP ${response.status}`,
         );
+        return { flagged: false, reason: null };
       }
 
-      const parsed = this.parseModerationCliOutput(stdout);
-      if (!parsed) {
-        const outputPreview = String(stdout ?? '')
-          .trim()
-          .split('\n')
-          .slice(-3)
-          .join(' | ');
-        this.logger.warn(
-          `Moderation CLI returned an invalid payload: ${outputPreview}`,
-        );
-        return {
-          flagged: false,
-          reason: null,
-        };
+      const data = (await response.json()) as Record<string, unknown>;
+
+      if (typeof data.flagged !== 'boolean') {
+        this.logger.warn('Moderation service returned invalid payload');
+        return { flagged: false, reason: null };
       }
 
       this.logger.log(
-        `Moderation verdict: flagged=${parsed.flagged}, reason=${parsed.reason ?? 'none'}`,
+        `Moderation verdict: flagged=${data.flagged}, reason=${(data.reason as string) ?? 'none'}`,
       );
 
-      return parsed;
+      return {
+        flagged: data.flagged,
+        reason: typeof data.reason === 'string' ? data.reason : null,
+      };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      const stdoutOutput = String(
-        (error as { stdout?: string | Buffer }).stdout ?? '',
-      ).trim();
-      const stderrOutput = String(
-        (error as { stderr?: string | Buffer }).stderr ?? '',
-      ).trim();
-      const outputContext = [
-        stdoutOutput ? `stdout=${stdoutOutput}` : '',
-        stderrOutput ? `stderr=${stderrOutput}` : '',
-      ]
-        .filter(Boolean)
-        .join(' | ');
-
-      this.logger.warn(
-        `Moderation CLI invocation failed: ${message}${outputContext ? ` (${outputContext})` : ''}`,
-      );
-      return {
-        flagged: false,
-        reason: null,
-      };
+      this.logger.warn(`Moderation service call failed: ${message}`);
+      return { flagged: false, reason: null };
     }
-  }
-
-  private parseModerationCliOutput(
-    stdout: string | Buffer,
-  ): { flagged: boolean; reason: string | null } | null {
-    const output = String(stdout ?? '').trim();
-    if (!output) {
-      return null;
-    }
-
-    const line = output
-      .split('\n')
-      .map((value) => value.trim())
-      .filter(Boolean)
-      .at(-1);
-    if (!line) {
-      return null;
-    }
-
-    const payload = JSON.parse(line) as Record<string, unknown>;
-    if (typeof payload.flagged !== 'boolean') {
-      return null;
-    }
-
-    return {
-      flagged: payload.flagged,
-      reason: typeof payload.reason === 'string' ? payload.reason : null,
-    };
-  }
-
-  private async resolveModerationScriptPath() {
-    if (this.moderationScriptPathCache) {
-      return this.moderationScriptPathCache;
-    }
-
-    const configuredPathRaw = this.configService
-      .get<string>('MODERATION_SCRIPT_PATH')
-      ?.trim();
-
-    const configuredPath = configuredPathRaw
-      ? path.isAbsolute(configuredPathRaw)
-        ? configuredPathRaw
-        : path.resolve(process.cwd(), configuredPathRaw)
-      : null;
-
-    const candidates = [
-      configuredPath,
-      // Local dev (`cwd` at repo root)
-      path.resolve(process.cwd(), MODERATION_SCRIPT_PATH_DEFAULT),
-      // Local dev (`cwd` at backend/)
-      path.resolve(process.cwd(), '..', MODERATION_SCRIPT_PATH_DEFAULT),
-      // Docker backend container mount path
-      path.resolve('/app', MODERATION_SCRIPT_PATH_DEFAULT),
-    ].filter((value): value is string => Boolean(value));
-
-    for (const candidate of candidates) {
-      try {
-        await access(candidate, fsConstants.R_OK);
-        this.moderationScriptPathCache = candidate;
-        return candidate;
-      } catch {
-        continue;
-      }
-    }
-
-    throw new Error(`No moderation script found in: ${candidates.join(', ')}`);
   }
 
   private async handleFlaggedComment(
