@@ -55,9 +55,6 @@ describe('CommentsService', () => {
         aggregate: jest.fn(),
       },
       deletedComment: {
-        findMany: jest.fn().mockResolvedValue([]),
-        findUnique: jest.fn(),
-        update: jest.fn(),
         upsert: jest.fn(),
       },
       $transaction: jest.fn(async (callbackOrQueries: any) => {
@@ -143,7 +140,7 @@ describe('CommentsService', () => {
       expect(result.id).toBe('comment-1');
     });
 
-    it('queues deleted comment for review when moderation flags content', async () => {
+    it('auto deletes comment and penalizes user when moderation flags content', async () => {
       prisma.event.findUnique.mockResolvedValue(mockEvent);
       prisma.user.findUnique.mockResolvedValue(mockUser);
       prisma.eventComment.create.mockResolvedValue({
@@ -160,6 +157,12 @@ describe('CommentsService', () => {
       moderateSpy.mockResolvedValueOnce({
         flagged: true,
         reason: 'abusive language',
+      });
+
+      prisma.user.update.mockResolvedValue({
+        id: 'user-1',
+        moderationScore: 80,
+        moderationOffenseCount: 1,
       });
 
       prisma.eventComment.update.mockResolvedValue({
@@ -182,13 +185,13 @@ describe('CommentsService', () => {
 
       expect(result.content).toBe('Delete comment');
       expect(result.isDeleted).toBe(true);
-      expect((result as any).moderationAction).toBe('PENDING_REVIEW');
-      expect(prisma.user.update).not.toHaveBeenCalled();
+      expect((result as any).moderationAction).toBe('WARNING');
+      expect(prisma.user.update).toHaveBeenCalled();
       expect(prisma.deletedComment.upsert).toHaveBeenCalled();
-      expect(notifications.create).not.toHaveBeenCalled();
+      expect(notifications.create).toHaveBeenCalled();
     });
 
-    it('does not apply penalties immediately even for repeat offenses', async () => {
+    it('applies a 2.5-minute timeout on the third offense', async () => {
       prisma.event.findUnique.mockResolvedValue(mockEvent);
       prisma.user.findUnique.mockResolvedValue({
         ...mockUser,
@@ -210,6 +213,12 @@ describe('CommentsService', () => {
         reason: 'offensive language',
       });
 
+      prisma.user.update.mockResolvedValue({
+        id: 'user-1',
+        moderationScore: 40,
+        moderationOffenseCount: 3,
+      });
+
       prisma.eventComment.update.mockResolvedValue({
         id: 'comment-timeout-3',
         eventId: 'event-1',
@@ -228,11 +237,17 @@ describe('CommentsService', () => {
         content: 'bad words',
       });
 
-      expect((result as any).moderationAction).toBe('PENDING_REVIEW');
-      expect(prisma.user.update).not.toHaveBeenCalled();
+      expect((result as any).moderationAction).toBe('TIMEOUT');
+      const userUpdateInput = prisma.user.update.mock.calls[0][0];
+      expect(userUpdateInput.data.commentTimeoutUntil).toEqual(expect.any(Date));
+
+      const timeoutDate = userUpdateInput.data.commentTimeoutUntil as Date;
+      const deltaMs = timeoutDate.getTime() - Date.now();
+      expect(deltaMs).toBeGreaterThanOrEqual(120000);
+      expect(deltaMs).toBeLessThanOrEqual(180000);
     });
 
-    it('still queues review at high offense counts before any auto approval', async () => {
+    it('bans the account on the seventh offense', async () => {
       prisma.event.findUnique.mockResolvedValue(mockEvent);
       prisma.user.findUnique.mockResolvedValue({
         ...mockUser,
@@ -254,6 +269,12 @@ describe('CommentsService', () => {
         reason: 'threatening language',
       });
 
+      prisma.user.update.mockResolvedValue({
+        id: 'user-1',
+        moderationScore: 20,
+        moderationOffenseCount: 7,
+      });
+
       prisma.eventComment.update.mockResolvedValue({
         id: 'comment-ban-7',
         eventId: 'event-1',
@@ -272,8 +293,9 @@ describe('CommentsService', () => {
         content: 'bad words',
       });
 
-      expect((result as any).moderationAction).toBe('PENDING_REVIEW');
-      expect(prisma.user.update).not.toHaveBeenCalled();
+      expect((result as any).moderationAction).toBe('SITE_BAN');
+      const userUpdateInput = prisma.user.update.mock.calls[0][0];
+      expect(userUpdateInput.data.isBanned).toBe(true);
     });
 
     it('uses first and last name when username is missing', async () => {
@@ -515,7 +537,6 @@ describe('CommentsService', () => {
         id: 'comment-1',
         userId: 'user-1',
         isDeleted: false,
-        content: 'Delete me',
       });
       prisma.eventComment.update.mockResolvedValue({ id: 'comment-1' });
       prisma.deletedComment.upsert.mockResolvedValue({ id: 'deleted-1' });
@@ -533,15 +554,11 @@ describe('CommentsService', () => {
         where: { commentId: 'comment-1' },
         update: expect.objectContaining({
           userId: 'user-1',
-          originalContent: 'Delete me',
-          reviewStatus: 'FINALIZED',
         }),
-        create: expect.objectContaining({
+        create: {
           commentId: 'comment-1',
           userId: 'user-1',
-          originalContent: 'Delete me',
-          reviewStatus: 'FINALIZED',
-        }),
+        },
       });
       expect(result).toEqual({ message: 'Comment deleted' });
     });

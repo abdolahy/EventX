@@ -545,40 +545,6 @@ export interface AdminOrganization extends OrganizationProfile {
   };
 }
 
-export interface AdminDeletedComment {
-  id: string;
-  commentId: string;
-  userId: string;
-  deletedAt: string;
-  originalContent: string | null;
-  moderationReason: string | null;
-  moderationAction: string | null;
-  reviewStatus:
-    | "FINALIZED"
-    | "PENDING"
-    | "APPROVED"
-    | "REVERTED"
-    | "AUTO_APPROVED";
-  reviewDeadlineAt: string | null;
-  reviewedBy: string | null;
-  reviewedAt: string | null;
-  penaltyAppliedAt: string | null;
-  reviewTimeRemainingMs?: number;
-  user: {
-    id: string;
-    email: string;
-    firstName: string;
-    lastName: string;
-    username: string | null;
-  };
-  comment: BackendComment & {
-    event: {
-      id: string;
-      title: string;
-    };
-  };
-}
-
 export interface OrganizationProfile {
   id: string;
   userId: string;
@@ -705,45 +671,6 @@ export const adminApi = {
   listUsers(adminUsername: string) {
     return apiFetch<BackendUser[]>("/admin/users", {
       headers: { "x-admin-username": adminUsername },
-    });
-  },
-
-  listDeletedComments(
-    adminUsername: string,
-    status:
-      | "FINALIZED"
-      | "PENDING"
-      | "APPROVED"
-      | "REVERTED"
-      | "AUTO_APPROVED"
-      | "ALL" = "PENDING"
-  ) {
-    const params = new URLSearchParams();
-    if (status !== "ALL") {
-      params.set("status", status);
-    }
-
-    const suffix = params.toString() ? `?${params.toString()}` : "";
-    return apiFetch<AdminDeletedComment[]>(`/admin/users/deleted-comments${suffix}`, {
-      headers: { "x-admin-username": adminUsername },
-    });
-  },
-
-  reviewDeletedComment(
-    commentId: string,
-    action: "APPROVE" | "REVERT",
-    adminUsername: string
-  ) {
-    return apiFetch<{
-      success: boolean;
-      commentId: string;
-      reviewStatus: string;
-      moderationAction?: string;
-      offenseCount?: number;
-    }>(`/admin/users/deleted-comments/${commentId}`, {
-      method: "PATCH",
-      headers: { "x-admin-username": adminUsername },
-      body: JSON.stringify({ action }),
     });
   },
 
