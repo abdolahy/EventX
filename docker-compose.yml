@@ -29,8 +29,8 @@ services:
       context: ./moderation
       dockerfile: Dockerfile
     restart: unless-stopped
-    ports:
-      - "5000:5000"
+    expose:
+      - "5000"
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO- http://localhost:5000/health || exit 1" ]
       interval: 10s
@@ -44,8 +44,8 @@ services:
       context: ./recommendation
       dockerfile: Dockerfile
     restart: unless-stopped
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     environment:
       - DJANGO_SETTINGS_MODULE=recommendation.settings
     volumes:
@@ -64,8 +64,8 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     restart: unless-stopped
-    ports:
-      - "4000:4000"
+    expose:
+      - "4000"
     env_file:
       - .env
     environment:
@@ -99,10 +99,10 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     restart: unless-stopped
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+      - NEXT_PUBLIC_API_URL=https://localhost:8443/api/v1
     volumes:
       - ./frontend/src:/app/src
       - ./frontend/public:/app/public
@@ -122,8 +122,8 @@ services:
       context: ./chat
       dockerfile: Dockerfile
     restart: unless-stopped
-    ports:
-      - "4001:4001"
+    expose:
+      - "4001"
     env_file:
       - .env
     environment:
@@ -136,6 +136,21 @@ services:
       postgres:
         condition: service_healthy
       moderation:
+        condition: service_healthy
+
+  # ── Nginx reverse proxy (TLS termination) ──────────────
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8443:443"
+      - "8080:80"
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
         condition: service_healthy
 
   # ── Prisma Studio ──────────────────────────────────────
