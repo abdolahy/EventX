@@ -7,6 +7,7 @@ import { UsersModule } from '../users/users.module';
 import { EventsModule } from '../events/events.module';
 import { CommentsModule } from '../comments/comments.module';
 import { PrismaModule } from '../prisma/prisma.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { PrismaModule } from '../prisma/prisma.module';
     EventsModule,
     CommentsModule,
     PrismaModule,
+    NotificationsModule,
   ],
   controllers: [AdminController],
   providers: [AdminService],
