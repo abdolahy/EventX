@@ -61,10 +61,19 @@ export default function AdminPage() {
     };
 
     void loadAdmins();
+
+    // Check for stored admin session
+    const storedAdmin = localStorage.getItem("adminUsername");
+    if (storedAdmin) {
+      setAdminUsername(storedAdmin);
+      setIsAdmin(true);
+      void loadOrganizations(storedAdmin);
+    }
+
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [loadOrganizations]);
 
   const loadOrganizations = useCallback(async (admin: string) => {
     setOrgsLoading(true);
@@ -114,6 +123,7 @@ export default function AdminPage() {
 
           setAdminUsername(data.username);
           setIsAdmin(true);
+          localStorage.setItem("adminUsername", data.username); // Persist session
           toast.success(`Welcome, ${data.username}!`);
           await loadOrganizations(data.username);
           return;
@@ -282,7 +292,7 @@ export default function AdminPage() {
                 <RefreshCw className={`w-4 h-4 mr-1 ${orgsLoading ? "animate-spin" : ""}`} />
                 Refresh
               </Button>
-              <Button variant="outline" size="sm" onClick={() => { setIsAdmin(false); setOrganizations([]); }}>
+              <Button variant="outline" size="sm" onClick={() => { setIsAdmin(false); setOrganizations([]); localStorage.removeItem("adminUsername"); }}>
                 Logout
               </Button>
               <Button variant="outline" size="sm" onClick={() => router.push("/")}>
