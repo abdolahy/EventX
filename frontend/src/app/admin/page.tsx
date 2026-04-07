@@ -21,8 +21,11 @@ import {
   MessageSquare,
   Eye,
   ArrowLeft,
+  User,
+  Clock,
+  MapPin,
 } from "lucide-react";
-import { adminApi, type AdminOrganization, type BackendUser, type BackendEvent, type BackendComment } from "@/lib/api";
+import { adminApi, commentsApi, type AdminOrganization, type BackendUser, type BackendEvent, type BackendComment } from "@/lib/api";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
 
@@ -30,6 +33,7 @@ type Tab = "overview" | "users" | "organizations";
 type View = "list" | "org-detail" | "user-detail";
 
 type OrgFilter = "all" | "pending" | "approved" | "banned";
+type ViewMode = "list" | "org-detail" | "event-detail";
 
 export default function AdminPage() {
   const router = useRouter();
@@ -40,7 +44,15 @@ export default function AdminPage() {
   const [apiReachable, setApiReachable] = useState<boolean | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [orgFilter, setOrgFilter] = useState<OrgFilter>("all");
+  
+  // View state
+  const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [selectedOrg, setSelectedOrg] = useState<AdminOrganization | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<BackendEvent | null>(null);
+  const [orgEvents, setOrgEvents] = useState<BackendEvent[]>([]);
+  const [eventComments, setEventComments] = useState<BackendComment[]>([]);
+  const [orgDetailLoading, setOrgDetailLoading] = useState(false);
+  const [eventDetailLoading, setEventDetailLoading] = useState(false);
 
   // Login form state
   const [username, setUsername] = useState("");
@@ -216,6 +228,73 @@ export default function AdminPage() {
     }
   };
 
+  // View org details
+  const handleViewOrg = async (org: AdminOrganization) => {
+    setSelectedOrg(org);
+    setViewMode("org-detail");
+    setOrgDetailLoading(true);
+    try {
+      const data = await adminApi.getOrgDetails(org.id, adminUsername);
+      setSelectedOrg(data);
+      setOrgEvents(data.events || []);
+    } catch (error) {
+      console.error("Failed to load org details:", error);
+      toast.error("Failed to load organization details");
+    } finally {
+      setOrgDetailLoading(false);
+    }
+  };
+
+  // View event details
+  const handleViewEvent = async (event: BackendEvent) => {
+    setSelectedEvent(event);
+    setViewMode("event-detail");
+    setEventDetailLoading(true);
+    try {
+      const response = await commentsApi.listByEvent(event.id, 1, 50);
+      setEventComments(response.data || []);
+    } catch (error) {
+      console.error("Failed to load event comments:", error);
+      toast.error("Failed to load event comments");
+    } finally {
+      setEventDetailLoading(false);
+    }
+  };
+
+  // Delete comment
+  const handleDeleteComment = async (commentId: string) => {
+    if (!confirm("Are you sure you want to delete this comment?")) {
+      return;
+    }
+    try {
+      await adminApi.deleteComment(commentId, adminUsername);
+      toast.success("Comment deleted");
+      // Refresh comments
+      if (selectedEvent) {
+        const response = await commentsApi.listByEvent(selectedEvent.id, 1, 50);
+        setEventComments(response.data || []);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to delete comment");
+    }
+  };
+
+  // Go back to list
+  const handleBackToList = () => {
+    setViewMode("list");
+    setSelectedOrg(null);
+    setSelectedEvent(null);
+    setOrgEvents([]);
+    setEventComments([]);
+  };
+
+  // Go back from event to org
+  const handleBackToOrg = () => {
+    setViewMode("org-detail");
+    setSelectedEvent(null);
+    setEventComments([]);
+  };
+
   const getStatusBadge = (status: string, isBanned?: boolean) => {
     if (isBanned) {
       return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"><Ban className="w-3 h-3" /> Banned</span>;
@@ -313,6 +392,245 @@ export default function AdminPage() {
     );
   }
 
+  // ORGANIZATION DETAIL VIEW
+  if (viewMode === "org-detail" && selectedOrg) {
+    return (
+      <div className="min-h-screen bg-background">
+        {/* Header */}
+        <div className="border-b bg-card">
+          <div className="container mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Button variant="ghost" size="icon" onClick={handleBackToList}>
+                  <ArrowLeft className="w-5 h-5" />
+                </Button>
+                <div>
+                  <h1 className="text-xl font-bold">{selectedOrg.name}</h1>
+                  <p className="text-sm text-muted-foreground">Organization Details</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => loadOrganizations(adminUsername)}>
+                  <RefreshCw className="w-4 h-4 mr-1" />
+                  Refresh
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => { setIsAdmin(false); localStorage.removeItem("adminUsername"); }}>
+                  Logout
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="container mx-auto px-4 py-6 max-w-5xl">
+          {orgDetailLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <RefreshCw className="w-8 h-8 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {/* Organization Info */}
+              <div className="bg-card border rounded-lg p-6">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h2 className="text-lg font-semibold mb-2">Organization Information</h2>
+                    <p className="text-muted-foreground">{selectedOrg.description || "No description"}</p>
+                    <div className="flex gap-4 mt-4 text-sm">
+                      <span>Status: {getStatusBadge(selectedOrg.approvalStatus, selectedOrg.user?.isBanned)}</span>
+                      <span className="text-muted-foreground">Created: {new Date(selectedOrg.createdAt).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Owner Info */}
+              <div className="bg-card border rounded-lg p-6">
+                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <User className="w-5 h-5" />
+                  Owner
+                </h2>
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <User className="w-6 h-6 text-primary" />
+                  </div>
+                  <div>
+                    <p className="font-medium">{selectedOrg.user?.firstName} {selectedOrg.user?.lastName}</p>
+                    <p className="text-sm text-muted-foreground">@{selectedOrg.user?.username}</p>
+                    <p className="text-sm text-muted-foreground">{selectedOrg.user?.email}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Events List */}
+              <div className="bg-card border rounded-lg p-6">
+                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <Calendar className="w-5 h-5" />
+                  Events ({orgEvents.length})
+                </h2>
+                {orgEvents.length === 0 ? (
+                  <p className="text-muted-foreground">No events created yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {orgEvents.map((event) => (
+                      <div
+                        key={event.id}
+                        className="border rounded-lg p-4 hover:bg-muted/50 cursor-pointer transition-colors"
+                        onClick={() => handleViewEvent(event)}
+                      >
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <h3 className="font-medium">{event.title}</h3>
+                            <p className="text-sm text-muted-foreground line-clamp-1">{event.description}</p>
+                            <div className="flex gap-4 mt-2 text-xs text-muted-foreground">
+                              <span className="flex items-center gap-1">
+                                <Clock className="w-3 h-3" />
+                                {new Date(event.startTime).toLocaleDateString()}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <MapPin className="w-3 h-3" />
+                                {event.locationType}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Users className="w-3 h-3" />
+                                {(event as any)._count?.bookings || 0} bookings
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <MessageSquare className="w-3 h-3" />
+                                {(event as any)._count?.comments || 0} comments
+                              </span>
+                            </div>
+                          </div>
+                          <Button size="sm" variant="ghost">
+                            <Eye className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // EVENT DETAIL VIEW
+  if (viewMode === "event-detail" && selectedEvent) {
+    return (
+      <div className="min-h-screen bg-background">
+        {/* Header */}
+        <div className="border-b bg-card">
+          <div className="container mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Button variant="ghost" size="icon" onClick={selectedOrg ? handleBackToOrg : handleBackToList}>
+                  <ArrowLeft className="w-5 h-5" />
+                </Button>
+                <div>
+                  <h1 className="text-xl font-bold">{selectedEvent.title}</h1>
+                  <p className="text-sm text-muted-foreground">Event Details</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => selectedEvent && handleViewEvent(selectedEvent)}>
+                  <RefreshCw className="w-4 h-4 mr-1" />
+                  Refresh
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => { setIsAdmin(false); localStorage.removeItem("adminUsername"); }}>
+                  Logout
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="container mx-auto px-4 py-6 max-w-5xl">
+          {eventDetailLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <RefreshCw className="w-8 h-8 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {/* Event Info */}
+              <div className="bg-card border rounded-lg p-6">
+                <h2 className="text-lg font-semibold mb-2">Event Information</h2>
+                <p className="text-muted-foreground">{selectedEvent.description || "No description"}</p>
+                <div className="flex flex-wrap gap-4 mt-4 text-sm">
+                  <span className="flex items-center gap-1 text-muted-foreground">
+                    <Clock className="w-4 h-4" />
+                    {new Date(selectedEvent.startTime).toLocaleString()}
+                  </span>
+                  <span className="flex items-center gap-1 text-muted-foreground">
+                    <MapPin className="w-4 h-4" />
+                    {selectedEvent.locationType === "ONLINE" ? "Online" : selectedEvent.location || "Physical Location"}
+                  </span>
+                  <span className="text-muted-foreground">
+                    Type: {selectedEvent.type}
+                  </span>
+                  <span className="text-muted-foreground">
+                    Status: {selectedEvent.status}
+                  </span>
+                  {selectedEvent.capacity && (
+                    <span className="text-muted-foreground">
+                      Capacity: {selectedEvent.remainingCapacity} / {selectedEvent.capacity} remaining
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Comments Section */}
+              <div className="bg-card border rounded-lg p-6">
+                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5" />
+                  Comments ({eventComments.length})
+                </h2>
+                {eventComments.length === 0 ? (
+                  <p className="text-muted-foreground">No comments yet.</p>
+                ) : (
+                  <div className="space-y-4">
+                    {eventComments.map((comment) => (
+                      <div key={comment.id} className="border rounded-lg p-4">
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                              <User className="w-4 h-4 text-primary" />
+                            </div>
+                            <div>
+                              <p className="font-medium text-sm">{comment.username}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {new Date(comment.createdAt).toLocaleString()}
+                              </p>
+                            </div>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => handleDeleteComment(comment.id)}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                        <p className="mt-3 text-sm">{comment.content}</p>
+                        {comment.voteScore !== undefined && (
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            Score: {comment.voteScore} votes
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // LIST VIEW (default)
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -401,8 +719,11 @@ export default function AdminPage() {
                     {filteredOrganizations.map((org) => (
                       <tr key={org.id} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
                         <td className="py-3 px-4">
-                          <div>
-                            <p className="font-medium">{org.name}</p>
+                          <div
+                            className="cursor-pointer"
+                            onClick={() => handleViewOrg(org)}
+                          >
+                            <p className="font-medium hover:text-primary hover:underline">{org.name}</p>
                             {org.description && (
                               <p className="text-xs text-muted-foreground line-clamp-1">{org.description}</p>
                             )}
