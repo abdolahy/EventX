@@ -73,6 +73,49 @@ export class OrganizationsService {
     });
   }
 
+  async unban(profileId: string, reviewer: string) {
+    const profile = await this.prisma.organizationProfile.findUnique({
+      where: { id: profileId },
+      select: { id: true, userId: true },
+    });
+
+    if (!profile) {
+      throw new NotFoundException('Organization profile not found');
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const updatedProfile = await tx.organizationProfile.update({
+        where: { id: profileId },
+        data: {
+          approvalStatus: 'APPROVED',
+          reviewedBy: reviewer,
+          reviewedAt: new Date(),
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              username: true,
+              firstName: true,
+              lastName: true,
+            },
+          },
+        },
+      });
+
+      await tx.user.update({
+        where: { id: profile.userId },
+        data: {
+          isOrganizer: true,
+          isBanned: false,
+        },
+      });
+
+      return updatedProfile;
+    });
+  }
+
   async listApproved() {
     return this.prisma.organizationProfile.findMany({
       where: { approvalStatus: 'APPROVED' },

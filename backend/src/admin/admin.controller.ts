@@ -162,6 +162,14 @@ export class AdminController {
   }
 
   @Public()
+  @Get('organizations/approved')
+  @ApiOperation({ summary: '[Admin] List all approved organizations' })
+  listApprovedOrganizations(@Headers('x-admin-username') adminUsername: string) {
+    this.requireAdmin(adminUsername);
+    return this.organizationsService.listApproved();
+  }
+
+  @Public()
   @Get('organizations/:id')
   @ApiOperation({ summary: '[Admin] Get organization details with events and comments' })
   async getOrgDetails(
@@ -249,6 +257,29 @@ export class AdminController {
       throw new BadRequestException('status must be APPROVED or REJECTED');
     }
     return this.organizationsService.review(id, body.status, reviewer);
+  }
+
+  @Public()
+  @Patch('organizations/:id/unban')
+  @ApiOperation({ summary: '[Admin] Unban an organization and its user' })
+  unbanOrganization(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Headers('x-admin-username') adminUsername: string,
+  ) {
+    const reviewer = this.requireAdmin(adminUsername);
+    return this.organizationsService.unban(id, reviewer);
+  }
+
+  @Public()
+  @Patch('users/:id/unban')
+  @ApiOperation({ summary: '[Admin] Unban a user' })
+  async unbanUser(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Headers('x-admin-username') adminUsername: string,
+  ) {
+    this.requireAdmin(adminUsername);
+    const user = await this.usersService.unbanUser(id);
+    return { success: true, user, message: 'User has been unbanned' };
   }
 
   @Public()

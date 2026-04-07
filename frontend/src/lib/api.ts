@@ -616,6 +616,26 @@ export const adminApi = {
     });
   },
 
+  unbanOrganization(id: string, adminUsername: string) {
+    return apiFetch<AdminOrganization>(`/admin/organizations/${id}/unban`, {
+      method: "PATCH",
+      headers: { "x-admin-username": adminUsername },
+    });
+  },
+
+  unbanUser(id: string, adminUsername: string) {
+    return apiFetch<{ success: true; user: BackendUser; message: string }>(`/admin/users/${id}/unban`, {
+      method: "PATCH",
+      headers: { "x-admin-username": adminUsername },
+    });
+  },
+
+  listApprovedOrganizations(adminUsername: string) {
+    return apiFetch<AdminOrganization[]>("/admin/organizations/approved", {
+      headers: { "x-admin-username": adminUsername },
+    });
+  },
+
   reviewOrganization(id: string, status: "APPROVED" | "REJECTED", adminUsername: string) {
     return apiFetch<AdminOrganization>(`/admin/organizations/${id}/review`, {
       method: "PATCH",

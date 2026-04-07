@@ -29,6 +29,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1
 type Tab = "overview" | "users" | "organizations";
 type View = "list" | "org-detail" | "user-detail";
 
+type OrgFilter = "all" | "pending" | "approved" | "banned";
+
 export default function AdminPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -36,7 +38,9 @@ export default function AdminPage() {
   const [adminUsername, setAdminUsername] = useState<string>("");
   const [availableAdmins, setAvailableAdmins] = useState<string[]>([]);
   const [apiReachable, setApiReachable] = useState<boolean | null>(null);
-  const [checkingSession, setCheckingSession] = useState(true); // New state to prevent flash
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [orgFilter, setOrgFilter] = useState<OrgFilter>("all");
+  const [selectedOrg, setSelectedOrg] = useState<AdminOrganization | null>(null);
 
   // Login form state
   const [username, setUsername] = useState("");
@@ -174,6 +178,30 @@ export default function AdminPage() {
       setActionLoading(null);
     }
   };
+
+  const handleUnban = async (orgId: string, orgName: string) => {
+    if (!confirm(`Are you sure you want to unban "${orgName}"? This will restore the user account.`)) {
+      return;
+    }
+    setActionLoading(orgId);
+    try {
+      await adminApi.unbanOrganization(orgId, adminUsername);
+      toast.success(`"${orgName}" has been unbanned`);
+      await loadOrganizations(adminUsername);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to unban organization");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const filteredOrganizations = organizations.filter((org) => {
+    if (orgFilter === "all") return true;
+    if (orgFilter === "banned") return org.user?.isBanned;
+    if (orgFilter === "pending") return org.approvalStatus === "PENDING";
+    if (orgFilter === "approved") return org.approvalStatus === "APPROVED" && !org.user?.isBanned;
+    return true;
+  });
 
   const handleReview = async (orgId: string, orgName: string, status: "APPROVED" | "REJECTED") => {
     setActionLoading(orgId);
@@ -320,10 +348,28 @@ export default function AdminPage() {
       <div className="container mx-auto px-4 py-6 max-w-5xl">
         {/* Organizations Section */}
         <div className="mb-6">
-          <div className="flex items-center gap-2 mb-4">
-            <Building2 className="w-5 h-5 text-muted-foreground" />
-            <h2 className="text-lg font-semibold">Organizations</h2>
-            <span className="text-sm text-muted-foreground">({organizations.length})</span>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Building2 className="w-5 h-5 text-muted-foreground" />
+              <h2 className="text-lg font-semibold">Organizations</h2>
+              <span className="text-sm text-muted-foreground">({filteredOrganizations.length})</span>
+            </div>
+            {/* Filter Tabs */}
+            <div className="flex gap-1 bg-muted p-1 rounded-lg">
+              {(["all", "pending", "approved", "banned"] as OrgFilter[]).map((filter) => (
+                <button
+                  key={filter}
+                  onClick={() => setOrgFilter(filter)}
+                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                    orgFilter === filter
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {filter.charAt(0).toUpperCase() + filter.slice(1)}
+                </button>
+              ))}
+            </div>
           </div>
 
           {orgsLoading ? (
@@ -331,11 +377,11 @@ export default function AdminPage() {
               <RefreshCw className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-2" />
               <p className="text-sm text-muted-foreground">Loading organizations...</p>
             </div>
-          ) : organizations.length === 0 ? (
+          ) : filteredOrganizations.length === 0 ? (
             <div className="bg-card border rounded-lg p-12 text-center">
               <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
               <h3 className="text-lg font-medium mb-1">No Organizations</h3>
-              <p className="text-sm text-muted-foreground">No organization profiles have been created yet.</p>
+              <p className="text-sm text-muted-foreground">No {orgFilter !== "all" ? orgFilter : ""} organizations found.</p>
             </div>
           ) : (
             <div className="bg-card border rounded-lg overflow-hidden">
@@ -352,7 +398,7 @@ export default function AdminPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {organizations.map((org) => (
+                    {filteredOrganizations.map((org) => (
                       <tr key={org.id} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
                         <td className="py-3 px-4">
                           <div>
@@ -421,7 +467,20 @@ export default function AdminPage() {
                               </Button>
                             )}
                             {org.user?.isBanned && (
-                              <span className="text-xs text-muted-foreground italic">Banned</span>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950/20"
+                                onClick={() => handleUnban(org.id, org.name)}
+                                disabled={actionLoading === org.id}
+                              >
+                                {actionLoading === org.id ? (
+                                  <RefreshCw className="w-3.5 h-3.5 mr-1 animate-spin" />
+                                ) : (
+                                  <CheckCircle className="w-3.5 h-3.5 mr-1" />
+                                )}
+                                Unban
+                              </Button>
                             )}
                             {org.approvalStatus === "REJECTED" && !org.user?.isBanned && (
                               <Button
