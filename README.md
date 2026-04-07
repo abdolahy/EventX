@@ -135,9 +135,8 @@ The admin panel is a separate authentication system from the regular user auth. 
 1. Go to **http://localhost:3000/admin**
 2. Log in with the username and password set in your `.env` file:
    ```env
-   SUPER_ADMINS=MrBit:password123,Prizmo:password123
+   SUPER_ADMINS=Mr.Bit:password123
    ```
-   For multiple admins: `SUPER_ADMINS=admin1:pass1,admin2:pass2`
 
 See [ADMINS.md](./ADMINS.md) for full admin documentation.
 
@@ -329,7 +328,7 @@ REDIS_PORT=6379
 
 RUN_SEED=true
 
-SUPER_ADMINS=MrBit:password123,Prizmo:password123
+SUPER_ADMINS=Mr.Bit:password123
 EOF
 ```
 
@@ -370,8 +369,7 @@ You should see all 5 services with `(healthy)` status.
 **As an admin** — Go to http://localhost:3000/admin and use:
 | Username | Password |
 |---|---|
-| `Mr.Bit` | `Admin@1234` |
-| `Prizmo` | `Admin@5678` |
+| `Mr.Bit` | `password123` |
 
 See [ADMINS.md](./ADMINS.md) for full admin documentation.
 
