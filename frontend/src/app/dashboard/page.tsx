@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { eventsApi, bookingsApi, type BackendEvent, type BackendBooking } from "@/lib/api";
+import { eventsApi, bookingsApi, organizationsApi, type BackendEvent, type BackendBooking } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import {
   CalendarDays, MapPin, Clock, UserPlus, UserMinus, PlusCircle,
+  Building2, Lock, Globe,
 } from "lucide-react";
 import { Navbar } from "@/components/landing";
 import { motion } from "framer-motion";
@@ -25,6 +26,7 @@ interface DashEvent {
   max_attendees: number | null;
   remaining: number;
   organizer_name: string;
+  is_from_my_org?: boolean;
 }
 
 export default function UserDashboard() {
@@ -32,6 +34,7 @@ export default function UserDashboard() {
   const router = useRouter();
   const [events, setEvents] = useState<DashEvent[]>([]);
   const [myBookings, setMyBookings] = useState<Record<string, { status: string; bookingId: string }>>({});
+  const [myOrgId, setMyOrgId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
@@ -44,12 +47,45 @@ export default function UserDashboard() {
 
     const loadData = async () => {
       try {
+        // Load my memberships to get org ID
+        let orgId: string | null = null;
+        try {
+          const memberships = await organizationsApi.getMyMemberships();
+          const approvedMembership = memberships.find(m => m.status === 'APPROVED');
+          if (approvedMembership) {
+            orgId = approvedMembership.organizationId;
+            setMyOrgId(orgId);
+          }
+        } catch {
+          // Not a member of any org
+        }
+
         const [eventsData, bookingsData] = await Promise.all([
           eventsApi.list(),
           bookingsApi.listByUser(user.id).catch(() => [] as BackendBooking[]),
         ]);
 
-        const mapped: DashEvent[] = (eventsData || [])
+        // Get events from user's organization
+        let orgEvents: BackendEvent[] = [];
+        if (orgId) {
+          try {
+            orgEvents = await eventsApi.listByOrganizer(orgId);
+          } catch {
+            // Ignore error
+          }
+        }
+
+        // Combine public events and org private events
+        const allEvents = [...(eventsData || [])];
+        
+        // Add org private events that aren't already in the list
+        orgEvents.forEach((orgEvent) => {
+          if (orgEvent.type === 'PRIVATE' && !allEvents.find(e => e.id === orgEvent.id)) {
+            allEvents.push(orgEvent);
+          }
+        });
+
+        const mapped: DashEvent[] = allEvents
           .filter((e: BackendEvent) => e.status === "PUBLISHED")
           .map((e: BackendEvent) => ({
             id: e.id,
@@ -62,6 +98,7 @@ export default function UserDashboard() {
             max_attendees: e.capacity,
             remaining: e.remainingCapacity ?? 0,
             organizer_name: e.organizer ? `${e.organizer.firstName} ${e.organizer.lastName}` : "Unknown",
+            is_from_my_org: e.organizerId === orgId,
           }));
 
         const bMap: Record<string, { status: string; bookingId: string }> = {};
@@ -146,12 +183,18 @@ export default function UserDashboard() {
               Welcome back, {user?.firstName}! Browse upcoming events below.
             </p>
           </div>
-          {user?.isOrganizer && (
-            <Button onClick={() => router.push("/dashboard/events/create")}>
-              <PlusCircle className="w-4 h-4 mr-2" />
-              Create Event
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => router.push("/organizations")}>
+              <Building2 className="w-4 h-4 mr-2" />
+              Organizations
             </Button>
-          )}
+            {user?.isOrganizer && (
+              <Button onClick={() => router.push("/dashboard/events/create")}>
+                <PlusCircle className="w-4 h-4 mr-2" />
+                Create Event
+              </Button>
+            )}
+          </div>
         </div>
 
         {upcomingEvents.length === 0 ? (
@@ -182,6 +225,12 @@ export default function UserDashboard() {
                       {event.title}
                     </h3>
                     <Badge variant="secondary" className="text-[10px] shrink-0">{event.event_type}</Badge>
+                    {event.is_from_my_org && (
+                      <Badge variant="outline" className="text-[10px] text-emerald-600">
+                        <Building2 className="w-3 h-3 mr-1" />
+                        My Org
+                      </Badge>
+                    )}
                   </div>
                   <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
                     {event.description || "No description"}

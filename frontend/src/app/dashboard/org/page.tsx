@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { eventsApi, bookingsApi, type BackendEvent, type BackendBooking } from "@/lib/api";
+import { eventsApi, bookingsApi, organizationsApi, type BackendEvent, type BackendBooking, type PublicUserProfile } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import {
   CalendarDays, MapPin, Users, Check, X, Clock,
-  UserPlus,
+  UserPlus, Building2, Loader2,
 } from "lucide-react";
 import { Navbar } from "@/components/landing";
 import { motion } from "framer-motion";
@@ -34,11 +34,19 @@ interface PendingBooking {
   status: string;
 }
 
+interface MemberRequest {
+  id: string;
+  user: PublicUserProfile;
+  requestedAt: string;
+}
+
 export default function OrgDashboard() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [events, setEvents] = useState<OrgEvent[]>([]);
   const [pendingBookings, setPendingBookings] = useState<PendingBooking[]>([]);
+  const [memberRequests, setMemberRequests] = useState<MemberRequest[]>([]);
+  const [members, setMembers] = useState<Array<{ id: string; role: string; joinedAt: string; user: PublicUserProfile }>>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
@@ -82,9 +90,18 @@ export default function OrgDashboard() {
           }
         }
 
-        if (!cancelled) {
-          setEvents(mapped);
-          setPendingBookings(allPending);
+        // Load member requests and members
+        try {
+          const [requests, orgMembers] = await Promise.all([
+            organizationsApi.getMyOrgRequests(),
+            organizationsApi.me().then(o => organizationsApi.getMembers(o.id)).catch(() => []),
+          ]);
+          if (!cancelled) {
+            setMemberRequests(requests);
+            setMembers(orgMembers);
+          }
+        } catch {
+          // Ignore errors for member data
         }
       } catch {
         if (!cancelled) setEvents([]);
@@ -111,6 +128,23 @@ export default function OrgDashboard() {
         toast.success("Booking rejected");
       }
       setPendingBookings((prev) => prev.filter((b) => b.bookingId !== bookingId));
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Action failed");
+    }
+    setActionLoading(null);
+  };
+
+  const handleMemberAction = async (membershipId: string, action: "approve" | "reject") => {
+    setActionLoading(membershipId);
+    try {
+      if (action === "approve") {
+        await organizationsApi.approveRequest(membershipId);
+        toast.success("Member approved!");
+      } else {
+        await organizationsApi.rejectRequest(membershipId);
+        toast.success("Request rejected");
+      }
+      setMemberRequests((prev) => prev.filter((r) => r.id !== membershipId));
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Action failed");
     }
@@ -147,6 +181,12 @@ export default function OrgDashboard() {
               <UserPlus className="w-4 h-4" /> Pending Bookings
               {pendingBookings.length > 0 && (
                 <Badge variant="destructive" className="ml-1 text-[10px] px-1.5 py-0">{pendingBookings.length}</Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="members" className="gap-1.5">
+              <Building2 className="w-4 h-4" /> Members
+              {memberRequests.length > 0 && (
+                <Badge variant="destructive" className="ml-1 text-[10px] px-1.5 py-0">{memberRequests.length}</Badge>
               )}
             </TabsTrigger>
           </TabsList>
@@ -229,6 +269,94 @@ export default function OrgDashboard() {
                 ))}
               </div>
             )}
+          </TabsContent>
+          <TabsContent value="members">
+            <div className="space-y-6">
+              {/* Join Requests */}
+              {memberRequests.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-medium text-muted-foreground mb-3 uppercase tracking-wide flex items-center gap-2">
+                    <UserPlus className="w-4 h-4" />
+                    Join Requests ({memberRequests.length})
+                  </h3>
+                  <div className="space-y-3">
+                    {memberRequests.map((req, i) => (
+                      <motion.div
+                        key={req.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: i * 0.05 }}
+                        className="bg-card rounded-xl border border-border p-4 flex items-center justify-between shadow-sm"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                            <Users className="w-4 h-4 text-primary" />
+                          </div>
+                          <div>
+                            <p className="font-medium text-sm">{req.user.firstName} {req.user.lastName}</p>
+                            <p className="text-xs text-muted-foreground">@{req.user.username || req.user.id.slice(0, 8)}</p>
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="default"
+                            disabled={actionLoading === req.id}
+                            onClick={() => handleMemberAction(req.id, "approve")}
+                          >
+                            <Check className="w-3.5 h-3.5 mr-1" />
+                            {actionLoading === req.id ? "..." : "Approve"}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={actionLoading === req.id}
+                            onClick={() => handleMemberAction(req.id, "reject")}
+                          >
+                            <X className="w-3.5 h-3.5 mr-1" />
+                            Reject
+                          </Button>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Current Members */}
+              <div>
+                <h3 className="text-sm font-medium text-muted-foreground mb-3 uppercase tracking-wide">
+                  Current Members ({members.length})
+                </h3>
+                {members.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground border border-dashed border-border rounded-xl">
+                    <Users className="w-8 h-8 mx-auto mb-2 opacity-40" />
+                    <p className="text-sm">No members yet</p>
+                  </div>
+                ) : (
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {members.map((member, i) => (
+                      <motion.div
+                        key={member.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: i * 0.03 }}
+                        className="bg-card rounded-xl border border-border p-3 flex items-center gap-3"
+                      >
+                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                          <Users className="w-4 h-4 text-primary" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-sm truncate">{member.user.firstName} {member.user.lastName}</p>
+                          <p className="text-xs text-muted-foreground">@{member.user.username || member.user.id.slice(0, 8)}</p>
+                        </div>
+                        <Badge variant="outline" className="text-[10px]">{member.role}</Badge>
+                      </motion.div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </TabsContent>
         </Tabs>
       </main>

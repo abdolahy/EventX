@@ -130,8 +130,40 @@ export class OrganizationsService {
             avatarUrl: true,
           },
         },
+        _count: {
+          select: { members: { where: { status: 'APPROVED' } } },
+        },
       },
     });
+  }
+
+  async findById(id: string) {
+    const profile = await this.prisma.organizationProfile.findUnique({
+      where: { id, approvalStatus: 'APPROVED' },
+      include: {
+        user: {
+          select: {
+            id: true,
+            username: true,
+            firstName: true,
+            lastName: true,
+            avatarUrl: true,
+          },
+        },
+        _count: {
+          select: { members: { where: { status: 'APPROVED' } } },
+        },
+      },
+    });
+
+    if (!profile) {
+      throw new NotFoundException('Organization not found');
+    }
+
+    return {
+      ...profile,
+      memberCount: profile._count.members,
+    };
   }
 
   async listPending() {

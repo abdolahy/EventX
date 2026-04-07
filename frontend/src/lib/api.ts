@@ -524,6 +524,15 @@ export const notificationsApi = {
 };
 
 export interface AdminOrganization extends OrganizationProfile {
+  id: string;
+  userId: string;
+  name: string;
+  description: string | null;
+  approvalStatus: "PENDING" | "APPROVED" | "REJECTED";
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  memberCount?: number;
   user?: {
     id: string;
     email: string;
@@ -536,9 +545,85 @@ export interface AdminOrganization extends OrganizationProfile {
   };
 }
 
+export interface OrganizationProfile {
+  id: string;
+  userId: string;
+  name: string;
+  description: string | null;
+  approvalStatus: "PENDING" | "APPROVED" | "REJECTED";
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  memberCount?: number;
+  user?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    username: string | null;
+    avatarUrl: string | null;
+  };
+}
+
+export interface OrganizationMembership {
+  id: string;
+  organizationId: string;
+  userId: string;
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  role: "MEMBER" | "ADMIN";
+  createdAt: string;
+  organization?: OrganizationProfile;
+  user?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    username: string | null;
+    avatarUrl: string | null;
+  };
+}
+
 export const organizationsApi = {
   listApproved() {
     return apiFetch<OrganizationProfile[]>("/organizations");
+  },
+
+  getById(id: string) {
+    return apiFetch<OrganizationProfile>(`/organizations/${id}`);
+  },
+
+  getMembers(id: string) {
+    return apiFetch<Array<{ id: string; role: string; joinedAt: string; user: PublicUserProfile }>>(`/organizations/${id}/members`);
+  },
+
+  requestJoin(id: string) {
+    return apiFetch<{ id: string; status: string; message: string }>(`/organizations/${id}/join`, {
+      method: "POST",
+    });
+  },
+
+  leave(id: string) {
+    return apiFetch<{ message: string }>(`/organizations/${id}/leave`, {
+      method: "POST",
+    });
+  },
+
+  getMyMemberships() {
+    return apiFetch<OrganizationMembership[]>("/organizations/my/memberships");
+  },
+
+  getMyOrgRequests() {
+    return apiFetch<Array<{ id: string; user: PublicUserProfile; requestedAt: string }>>("/organizations/my/organization/requests");
+  },
+
+  approveRequest(membershipId: string) {
+    return apiFetch<{ id: string; status: string; message: string }>(`/organizations/memberships/${membershipId}/approve`, {
+      method: "PATCH",
+    });
+  },
+
+  rejectRequest(membershipId: string) {
+    return apiFetch<{ message: string }>(`/organizations/memberships/${membershipId}/reject`, {
+      method: "PATCH",
+    });
   },
 
   me() {
