@@ -110,7 +110,7 @@ export class AdminController {
   @ApiOperation({ summary: '[Admin] List all users' })
   async listAllUsers(@Headers('x-admin-username') adminUsername: string) {
     this.requireAdmin(adminUsername);
-    return this.usersService.findAll();
+    return this.usersService.findAll({});
   }
 
   @Public()
@@ -182,14 +182,16 @@ export class AdminController {
             username: true,
             isBanned: true,
           },
-        },
-        events: {
-          orderBy: { createdAt: 'desc' },
           include: {
-            _count: {
-              select: {
-                comments: true,
-                bookings: true,
+            events: {
+              orderBy: { createdAt: 'desc' },
+              include: {
+                _count: {
+                  select: {
+                    comments: true,
+                    bookings: true,
+                  },
+                },
               },
             },
           },
@@ -201,8 +203,8 @@ export class AdminController {
       throw new UnauthorizedException('Organization not found');
     }
 
-    // Get all comments from this org's events
-    const eventIds = org.events.map(e => e.id);
+    // Get all comments from this org's user events
+    const eventIds = org.user.events.map(e => e.id);
     const comments = await this.prisma.eventComment.findMany({
       where: { eventId: { in: eventIds } },
       include: {
