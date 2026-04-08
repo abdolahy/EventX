@@ -5,11 +5,15 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class BookingsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificationsService: NotificationsService,
+  ) {}
 
   // ─── Book an event (capacity-safe) ─────────────────────────────────────────
 
@@ -88,7 +92,7 @@ export class BookingsService {
       );
     }
 
-    return this.prisma.booking.update({
+    const updated = await this.prisma.booking.update({
       where: { id: bookingId },
       data: { status: 'CONFIRMED' },
       include: {
@@ -100,6 +104,22 @@ export class BookingsService {
         },
       },
     });
+
+    // Notify the user that their booking was confirmed
+    await this.notificationsService.create({
+      userId: booking.userId,
+      type: 'BOOKING_CONFIRMED',
+      title: 'Booking Confirmed',
+      message: `Your booking for "${booking.event.title}" has been confirmed.`,
+      metadata: {
+        kind: 'BOOKING_CONFIRMED',
+        bookingId: updated.id,
+        eventId: booking.event.id,
+        eventTitle: booking.event.title,
+      },
+    });
+
+    return updated;
   }
 
   // ─── Cancel a booking (restores capacity) ──────────────────────────────────
@@ -111,7 +131,7 @@ export class BookingsService {
       throw new BadRequestException('Booking is already cancelled');
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const updated = await this.prisma.$transaction(async (tx) => {
       // Restore capacity if event has a capacity limit
       const event = await tx.event.findUnique({
         where: { id: booking.eventId },
@@ -137,6 +157,22 @@ export class BookingsService {
         },
       });
     });
+
+    // Notify the user that their booking was cancelled
+    await this.notificationsService.create({
+      userId: booking.userId,
+      type: 'BOOKING_CANCELLED',
+      title: 'Booking Cancelled',
+      message: `Your booking for "${booking.event.title}" has been cancelled.`,
+      metadata: {
+        kind: 'BOOKING_CANCELLED',
+        bookingId: updated.id,
+        eventId: booking.event.id,
+        eventTitle: booking.event.title,
+      },
+    });
+
+    return updated;
   }
 
   // ─── List bookings for an event ────────────────────────────────────────────

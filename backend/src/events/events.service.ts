@@ -2,14 +2,21 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  Logger,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 
 @Injectable()
 export class EventsService {
-  constructor(private readonly prisma: PrismaService) { }
+  private readonly logger = new Logger(EventsService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificationsService: NotificationsService,
+  ) { }
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
 
@@ -238,7 +245,7 @@ export class EventsService {
       throw new BadRequestException('Event is already cancelled');
     }
 
-    return this.prisma.event.update({
+    const cancelled = await this.prisma.event.update({
       where: { id },
       data: { status: 'CANCELLED' },
       include: {
@@ -246,6 +253,42 @@ export class EventsService {
         organizer: { select: { id: true, firstName: true, lastName: true } },
       },
     });
+
+    // Notify all users with confirmed bookings that the event is cancelled
+    try {
+      const confirmedBookings = await this.prisma.booking.findMany({
+        where: {
+          eventId: id,
+          status: { in: ['CONFIRMED', 'PENDING'] },
+        },
+        select: { userId: true, id: true },
+      });
+
+      for (const booking of confirmedBookings) {
+        await this.notificationsService.create({
+          userId: booking.userId,
+          type: 'EVENT_CANCELLED',
+          title: 'Event Cancelled',
+          message: `The event "${event.title}" has been cancelled.`,
+          metadata: {
+            kind: 'EVENT_CANCELLED',
+            eventId: id,
+            eventTitle: event.title,
+            bookingId: booking.id,
+          },
+        });
+      }
+
+      if (confirmedBookings.length > 0) {
+        this.logger.log(
+          `Sent EVENT_CANCELLED notifications to ${confirmedBookings.length} users for event "${event.title}"`,
+        );
+      }
+    } catch (err) {
+      this.logger.warn(`Failed to send event cancellation notifications: ${err}`);
+    }
+
+    return cancelled;
   }
 
   // ─── Delete ───────────────────────────────────────────────────────────────

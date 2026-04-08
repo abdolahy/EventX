@@ -2,10 +2,12 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { EventsService } from './events.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 describe('EventsService', () => {
   let service: EventsService;
   let prisma: any;
+  let notifications: any;
 
   const mockOrganizer = {
     id: 'org-uuid-1',
@@ -51,13 +53,21 @@ describe('EventsService', () => {
       user: {
         findUnique: jest.fn(),
       },
+      booking: {
+        findMany: jest.fn().mockResolvedValue([]),
+      },
       $transaction: jest.fn(),
+    };
+
+    notifications = {
+      create: jest.fn().mockResolvedValue({}),
     };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         EventsService,
         { provide: PrismaService, useValue: prisma },
+        { provide: NotificationsService, useValue: notifications },
       ],
     }).compile();
 
@@ -342,13 +352,30 @@ describe('EventsService', () => {
 
   // ─── cancel ────────────────────────────────────────────────
   describe('cancel', () => {
-    it('should cancel a PUBLISHED event', async () => {
+    it('should cancel a PUBLISHED event and notify booked users', async () => {
       prisma.event.findUnique.mockResolvedValue({ ...mockEvent, status: 'PUBLISHED' });
       prisma.event.update.mockResolvedValue({ ...mockEvent, status: 'CANCELLED' });
+      prisma.booking.findMany.mockResolvedValue([
+        { userId: 'user-1', id: 'booking-1' },
+        { userId: 'user-2', id: 'booking-2' },
+      ]);
 
       const result = await service.cancel('event-uuid-1');
 
       expect(result.status).toBe('CANCELLED');
+      expect(notifications.create).toHaveBeenCalledTimes(2);
+      expect(notifications.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'user-1',
+          type: 'EVENT_CANCELLED',
+        }),
+      );
+      expect(notifications.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'user-2',
+          type: 'EVENT_CANCELLED',
+        }),
+      );
     });
 
     it('should throw BadRequestException if event is already cancelled', async () => {

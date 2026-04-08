@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, Logger, Inject, forwardRef } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
 import { ListNotificationsQueryDto } from './dto/list-notifications-query.dto';
+import { NotificationsGateway } from './notifications.gateway';
 
 /**
  * NotificationsService
@@ -18,7 +19,11 @@ import { ListNotificationsQueryDto } from './dto/list-notifications-query.dto';
 export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(forwardRef(() => NotificationsGateway))
+    private readonly gateway: NotificationsGateway,
+  ) {}
 
   async create(data: {
     userId: string;
@@ -27,7 +32,7 @@ export class NotificationsService {
     message: string;
     metadata?: unknown;
   }) {
-    return this.prisma.notification.create({
+    const notification = await this.prisma.notification.create({
       data: {
         userId: data.userId,
         type: data.type,
@@ -36,6 +41,24 @@ export class NotificationsService {
         metadata: data.metadata ?? undefined,
       },
     });
+
+    // Push real-time notification via WebSocket
+    try {
+      this.gateway.sendToUser(data.userId, {
+        id: notification.id,
+        userId: notification.userId,
+        type: notification.type,
+        title: notification.title,
+        message: notification.message,
+        metadata: notification.metadata,
+        isRead: notification.isRead,
+        createdAt: notification.createdAt.toISOString(),
+      });
+    } catch (err) {
+      this.logger.warn(`Failed to push real-time notification: ${err}`);
+    }
+
+    return notification;
   }
 
   async listByUser(query: ListNotificationsQueryDto) {

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, CheckCheck, Loader2, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { notificationsApi, type BackendNotification } from "@/lib/api";
+import { useNotificationSocket, type NotificationPayload } from "@/hooks/useNotificationSocket";
 
 const Navbar = () => {
   const router = useRouter();
@@ -19,6 +20,27 @@ const Navbar = () => {
   const [markAllLoading, setMarkAllLoading] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState<BackendNotification[]>([]);
+
+  // Real-time WebSocket notifications
+  const handleRealtimeNotification = useCallback(
+    (payload: NotificationPayload) => {
+      const incoming: BackendNotification = {
+        id: payload.id,
+        userId: payload.userId,
+        type: payload.type,
+        title: payload.title,
+        message: payload.message,
+        metadata: payload.metadata ?? null,
+        isRead: payload.isRead,
+        createdAt: payload.createdAt,
+      };
+      setNotifications((prev) => [incoming, ...prev].slice(0, 12));
+      setUnreadCount((prev) => prev + 1);
+    },
+    [],
+  );
+
+  useNotificationSocket(user?.id, handleRealtimeNotification);
 
   const links = [
     { label: "Discover", path: "/events" },

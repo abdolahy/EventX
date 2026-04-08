@@ -6,11 +6,13 @@ import {
 } from '@nestjs/common';
 import { BookingsService } from './bookings.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { Prisma } from '@prisma/client';
 
 describe('BookingsService', () => {
   let service: BookingsService;
   let prisma: any;
+  let notifications: any;
 
   const mockEvent = {
     id: 'event-uuid-1',
@@ -58,10 +60,15 @@ describe('BookingsService', () => {
       $transaction: jest.fn(),
     };
 
+    notifications = {
+      create: jest.fn().mockResolvedValue({}),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         BookingsService,
         { provide: PrismaService, useValue: prisma },
+        { provide: NotificationsService, useValue: notifications },
       ],
     }).compile();
 
@@ -220,6 +227,12 @@ describe('BookingsService', () => {
         }),
       );
       expect(result.status).toBe('CONFIRMED');
+      expect(notifications.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'user-uuid-1',
+          type: 'BOOKING_CONFIRMED',
+        }),
+      );
     });
 
     it('should throw BadRequestException if booking is not PENDING', async () => {
@@ -255,6 +268,12 @@ describe('BookingsService', () => {
       const result = await service.cancel('booking-uuid-1');
 
       expect(result.status).toBe('CANCELLED');
+      expect(notifications.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'user-uuid-1',
+          type: 'BOOKING_CANCELLED',
+        }),
+      );
     });
 
     it('should throw BadRequestException if booking already cancelled', async () => {
