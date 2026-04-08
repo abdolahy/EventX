@@ -190,14 +190,6 @@ docker compose up -d
 2. Ensure containers were restarted after `.env` change
 3. Verify no extra spaces or quotes in the env variable
 
-**Format Requirements**
-
-- ✅ Correct: `SUPER_ADMINS=Mr.Bit:password123`
-- ❌ Wrong: `SUPER_ADMINS="Mr.Bit:password123"` (no quotes needed)
-- ❌ Wrong: `SUPER_ADMINS=Mr.Bit: password123` (no space after colon)
-
----
-
 ## User Roles & Permissions
 
 | Role | Can Register | Can Book Events | Can Create Events | Can Manage Orgs | Admin Panel |
