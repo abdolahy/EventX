@@ -10,6 +10,8 @@ import {
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { BookingsService } from './bookings.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiTags('Bookings')
 @Controller('bookings')
@@ -19,6 +21,8 @@ export class BookingsController {
   // ─── Book an event ─────────────────────────────────────────────────────────
 
   @Post('events/:eventId')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Book an event (capacity-safe, creates PENDING booking)' })
   book(
     @Param('eventId', ParseUUIDPipe) eventId: string,
@@ -30,6 +34,8 @@ export class BookingsController {
   // ─── List bookings for an event ────────────────────────────────────────────
 
   @Get('events/:eventId')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'List all bookings for an event' })
   findByEvent(@Param('eventId', ParseUUIDPipe) eventId: string) {
     return this.bookingsService.findByEvent(eventId);
@@ -38,6 +44,8 @@ export class BookingsController {
   // ─── List bookings for a user ──────────────────────────────────────────────
 
   @Get('user/:userId')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: "List a user's bookings" })
   findByUser(@Param('userId', ParseUUIDPipe) userId: string) {
     return this.bookingsService.findByUser(userId);
@@ -46,6 +54,8 @@ export class BookingsController {
   // ─── Get a single booking ─────────────────────────────────────────────────
 
   @Get(':id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Get booking details by ID' })
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.bookingsService.findOne(id);
@@ -54,6 +64,8 @@ export class BookingsController {
   // ─── Confirm a booking ─────────────────────────────────────────────────────
 
   @Patch(':id/confirm')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Confirm a pending booking (organizer action)' })
   confirm(@Param('id', ParseUUIDPipe) id: string) {
     return this.bookingsService.confirm(id);
@@ -62,6 +74,8 @@ export class BookingsController {
   // ─── Cancel a booking ──────────────────────────────────────────────────────
 
   @Patch(':id/cancel')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Cancel a booking (restores event capacity)' })
   cancel(@Param('id', ParseUUIDPipe) id: string) {
     return this.bookingsService.cancel(id);

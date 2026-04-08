@@ -48,6 +48,8 @@ services:
       - "8000"
     environment:
       - DJANGO_SETTINGS_MODULE=recommendation.settings
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-django-insecure-change-me-in-production}
+      - DJANGO_DEBUG=${DJANGO_DEBUG:-False}
     volumes:
       - recommendation_data:/app/data
       - recommendation_www:/app/www
@@ -132,6 +134,12 @@ services:
     volumes:
       - ./chat/src:/app/src
       - ./chat/prisma:/app/prisma
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -qO- http://localhost:4001 || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     depends_on:
       postgres:
         condition: service_healthy

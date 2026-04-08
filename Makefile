@@ -3,7 +3,7 @@ SHELL := /bin/bash
 BACKEND_DIR := backend
 FRONTEND_DIR := frontend
 MODERATION_DIR := moderation
-RECOMMENDATION_DIR := backend/recommendation_system
+RECOMMENDATION_DIR := recommendation
 
 PYTHON ?= python3
 NPM ?= npm

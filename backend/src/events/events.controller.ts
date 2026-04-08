@@ -16,6 +16,7 @@ import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { OrganizerGuard } from '../auth/guards/organizer.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 
 @ApiTags('Events')
@@ -24,7 +25,9 @@ export class EventsController {
   constructor(private readonly eventsService: EventsService) { }
 
   @Post()
-  @ApiOperation({ summary: 'Create a new event' })
+  @UseGuards(JwtAuthGuard, OrganizerGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create a new event (organizer only)' })
   create(@Body() dto: CreateEventDto) {
     return this.eventsService.create(dto);
   }
@@ -73,18 +76,24 @@ export class EventsController {
   }
 
   @Patch(':id/publish')
+  @UseGuards(JwtAuthGuard, OrganizerGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Publish an event (transitions from DRAFT to PUBLISHED)' })
   publish(@Param('id', ParseUUIDPipe) id: string) {
     return this.eventsService.publish(id);
   }
 
   @Patch(':id/cancel')
+  @UseGuards(JwtAuthGuard, OrganizerGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Cancel an event (transitions to CANCELLED)' })
   cancel(@Param('id', ParseUUIDPipe) id: string) {
     return this.eventsService.cancel(id);
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, OrganizerGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Update event details' })
   update(
     @Param('id', ParseUUIDPipe) id: string,
@@ -94,6 +103,8 @@ export class EventsController {
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, OrganizerGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Delete a draft or cancelled event' })
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.eventsService.remove(id);
