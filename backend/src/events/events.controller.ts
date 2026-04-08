@@ -52,6 +52,12 @@ export class EventsController {
     });
   }
 
+  @Get('tags')
+  @ApiOperation({ summary: 'List all unique tags used across events' })
+  findAllTags() {
+    return this.eventsService.findAllTags();
+  }
+
   @Get('all')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('SUPER_ADMIN')

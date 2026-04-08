@@ -110,6 +110,18 @@ export class EventsService {
     };
   }
 
+  async findAllTags() {
+    const tags = await this.prisma.eventTag.groupBy({
+      by: ['tag'],
+      _count: { tag: true },
+      orderBy: { _count: { tag: 'desc' } },
+    });
+
+    return {
+      data: tags.map((t) => ({ tag: t.tag, count: t._count.tag })),
+    };
+  }
+
   async findAllDebug() {
     const events = await this.prisma.event.findMany({
       orderBy: { createdAt: 'desc' },

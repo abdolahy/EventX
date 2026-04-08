@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -44,6 +44,11 @@ export default function CreateEventPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
+  const [suggestedTags, setSuggestedTags] = useState<{ tag: string; count: number }[]>([]);
+
+  useEffect(() => {
+    eventsApi.listTags().then(setSuggestedTags).catch(() => {});
+  }, []);
 
   const {
     register,
@@ -282,6 +287,30 @@ export default function CreateEventPage() {
                       {tag} ×
                     </Badge>
                   ))}
+                </div>
+              )}
+              {suggestedTags.length > 0 && (
+                <div className="mt-3">
+                  <p className="text-xs text-muted-foreground mb-1.5">Suggested tags (click to add):</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {suggestedTags
+                      .filter((s) => !tags.includes(s.tag))
+                      .map((s) => (
+                        <Badge
+                          key={s.tag}
+                          variant="outline"
+                          className="cursor-pointer hover:bg-muted transition-colors text-xs"
+                          onClick={() => {
+                            const newTags = [...tags, s.tag];
+                            setTags(newTags);
+                            setValue("tags", newTags);
+                          }}
+                        >
+                          {s.tag}
+                          <span className="ml-1 text-muted-foreground">({s.count})</span>
+                        </Badge>
+                      ))}
+                  </div>
                 </div>
               )}
             </div>

@@ -242,6 +242,11 @@ export const eventsApi = {
     return res.data;
   },
 
+  async listTags() {
+    const res = await apiFetch<{ data: { tag: string; count: number }[] }>("/events/tags");
+    return res.data;
+  },
+
   get(id: string) {
     return apiFetch<BackendEvent>(`/events/${id}`);
   },
