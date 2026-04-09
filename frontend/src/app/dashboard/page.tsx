@@ -5,15 +5,12 @@ import { eventsApi, bookingsApi, organizationsApi, type BackendEvent, type Backe
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import {
-  CalendarDays, MapPin, Clock, UserPlus, UserMinus, PlusCircle,
-  Building2, Lock, Globe,
-} from "lucide-react";
+import { CalendarDays, PlusCircle, Building2 } from "lucide-react";
 import { Navbar } from "@/components/landing";
-import { motion } from "framer-motion";
 import { BannedScreen } from "@/components/BannedScreen";
+import { DashboardEventCard } from "./_components/DashboardEventCard";
+import { PendingMemberships } from "./_components/PendingMemberships";
 
 interface DashEvent {
   id: string;
@@ -29,13 +26,25 @@ interface DashEvent {
   is_from_my_org?: boolean;
 }
 
+interface BookingInfo {
+  status: string;
+  bookingId: string;
+}
+
+interface PendingMembership {
+  id: string;
+  organizationId: string;
+  organizationName: string;
+  requestedAt: string;
+}
+
 export default function UserDashboard() {
   const { user, loading: authLoading, isBanned, signOut } = useAuth();
   const router = useRouter();
   const [events, setEvents] = useState<DashEvent[]>([]);
-  const [myBookings, setMyBookings] = useState<Record<string, { status: string; bookingId: string }>>({});
+  const [myBookings, setMyBookings] = useState<Record<string, BookingInfo>>({});
   const [myOrgId, setMyOrgId] = useState<string | null>(null);
-  const [pendingMemberships, setPendingMemberships] = useState<Array<{ id: string; organizationId: string; organizationName: string; requestedAt: string }>>([]);
+  const [pendingMemberships, setPendingMemberships] = useState<PendingMembership[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
@@ -44,7 +53,7 @@ export default function UserDashboard() {
 
     if (authLoading) return;
     if (!user) { router.push("/login"); return; }
-    if (isBanned) { setLoading(false); return; } // Skip loading for banned users
+    if (isBanned) { setLoading(false); return; }
 
     const loadData = async () => {
       try {
@@ -58,7 +67,6 @@ export default function UserDashboard() {
             orgId = approvedMembership.organizationId;
             setMyOrgId(orgId);
           }
-          // Get pending memberships with org names
           const pending = memberships.filter(m => m.status === 'PENDING');
           for (const m of pending) {
             try {
@@ -83,7 +91,6 @@ export default function UserDashboard() {
           bookingsApi.listByUser(user.id).catch(() => [] as BackendBooking[]),
         ]);
 
-        // Get events from user's organization
         let orgEvents: BackendEvent[] = [];
         if (orgId) {
           try {
@@ -93,10 +100,7 @@ export default function UserDashboard() {
           }
         }
 
-        // Combine public events and org private events
         const allEvents = [...(eventsData || [])];
-        
-        // Add org private events that aren't already in the list
         orgEvents.forEach((orgEvent) => {
           if (orgEvent.type === 'PRIVATE' && !allEvents.find(e => e.id === orgEvent.id)) {
             allEvents.push(orgEvent);
@@ -136,10 +140,7 @@ export default function UserDashboard() {
     };
 
     void loadData();
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [user, authLoading, router]);
 
   const handleApply = async (eventId: string) => {
@@ -148,7 +149,7 @@ export default function UserDashboard() {
     try {
       const booking = await bookingsApi.book(eventId, user.id);
       toast.success("Booking confirmed!");
-      setMyBookings((prev) => ({ ...prev, [eventId]: { status: booking.status, bookingId: booking.id } }));
+      setMyBookings((prev: Record<string, BookingInfo>) => ({ ...prev, [eventId]: { status: booking.status, bookingId: booking.id } }));
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Booking failed");
     }
@@ -163,7 +164,7 @@ export default function UserDashboard() {
     try {
       await bookingsApi.cancel(booking.bookingId);
       toast.success("Booking cancelled");
-      setMyBookings((prev) => {
+      setMyBookings((prev: Record<string, BookingInfo>) => {
         const next = { ...prev };
         delete next[eventId];
         return next;
@@ -174,7 +175,7 @@ export default function UserDashboard() {
     setActionLoading(null);
   };
 
-  const upcomingEvents = events.filter((e) => new Date(e.event_date) >= new Date());
+  const upcomingEvents = events.filter((e: DashEvent) => new Date(e.event_date) >= new Date());
 
   if (loading || authLoading) {
     return (
@@ -185,7 +186,6 @@ export default function UserDashboard() {
     );
   }
 
-  // Show banned screen if user is banned
   if (isBanned) {
     return <BannedScreen onSignOut={signOut} userName={user?.firstName} />;
   }
@@ -215,37 +215,7 @@ export default function UserDashboard() {
           </div>
         </div>
 
-        {/* Pending Memberships Section */}
-        {pendingMemberships.length > 0 && (
-          <div className="mb-6">
-            <h3 className="text-sm font-medium text-muted-foreground mb-3 uppercase tracking-wide">
-              Pending Organization Requests
-            </h3>
-            <div className="bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
-              <div className="space-y-3">
-                {pendingMemberships.map((membership) => (
-                  <div key={membership.id} className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-                        <Clock className="w-4 h-4 text-amber-600" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-sm">{membership.organizationName}</p>
-                        <p className="text-xs text-muted-foreground">
-                          Requested {new Date(membership.requestedAt).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </div>
-                    <Badge variant="outline" className="text-amber-600 text-[10px]">
-                      <Clock className="w-3 h-3 mr-1" />
-                      Pending Approval
-                    </Badge>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
+        <PendingMemberships memberships={pendingMemberships} />
 
         {upcomingEvents.length === 0 ? (
           <div className="text-center py-16 text-muted-foreground">
@@ -257,72 +227,17 @@ export default function UserDashboard() {
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
-            {upcomingEvents.map((event, i) => {
-              const booking = myBookings[event.id];
-              const booked = (event.max_attendees ?? 0) - event.remaining;
-              const isFull = event.remaining <= 0;
-
-              return (
-                <motion.div
-                  key={event.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.04 }}
-                  className="bg-card rounded-xl border border-border p-5 flex flex-col shadow-sm"
-                >
-                  <div className="flex items-start justify-between mb-2">
-                    <h3 className="font-semibold cursor-pointer hover:text-primary transition-colors" onClick={() => router.push(`/events/${event.id}`)}>
-                      {event.title}
-                    </h3>
-                    <Badge variant="secondary" className="text-[10px] shrink-0">{event.event_type}</Badge>
-                    {event.is_from_my_org && (
-                      <Badge variant="outline" className="text-[10px] text-emerald-600">
-                        <Building2 className="w-3 h-3 mr-1" />
-                        My Org
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-                    {event.description || "No description"}
-                  </p>
-                  <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      {new Date(event.event_date).toLocaleDateString(undefined, {
-                        month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
-                      })}
-                    </span>
-                    {event.location && (
-                      <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{event.location}</span>
-                    )}
-                    <span className="flex items-center gap-1">
-                      <UserPlus className="w-3 h-3" />
-                      {booked}/{event.max_attendees} joined
-                    </span>
-                  </div>
-                  {event.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-3">
-                      {event.tags.map((tag) => (
-                        <Badge key={tag} variant="outline" className="text-[10px]">{tag}</Badge>
-                      ))}
-                    </div>
-                  )}
-                  <div className="mt-auto pt-4">
-                    {booking ? (
-                      <Button variant="outline" size="sm" className="w-full" disabled={actionLoading === event.id} onClick={() => handleWithdraw(event.id)}>
-                        <UserMinus className="w-3.5 h-3.5 mr-1" />
-                        {actionLoading === event.id ? "..." : `${booking.status === "CONFIRMED" ? "Booked ✓ — Cancel" : "Pending — Withdraw"}`}
-                      </Button>
-                    ) : (
-                      <Button variant="default" size="sm" className="w-full" disabled={actionLoading === event.id || isFull} onClick={() => handleApply(event.id)}>
-                        <UserPlus className="w-3.5 h-3.5 mr-1" />
-                        {isFull ? "Full" : actionLoading === event.id ? "..." : "Book Event"}
-                      </Button>
-                    )}
-                  </div>
-                </motion.div>
-              );
-            })}
+            {upcomingEvents.map((event: DashEvent, i: number) => (
+              <DashboardEventCard
+                key={event.id}
+                event={event}
+                index={i}
+                booking={myBookings[event.id]}
+                actionLoading={actionLoading}
+                onApply={handleApply}
+                onWithdraw={handleWithdraw}
+              />
+            ))}
           </div>
         )}
       </main>
