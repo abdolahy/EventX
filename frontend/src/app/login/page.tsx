@@ -36,6 +36,12 @@ export default function LoginPage() {
       setTokens(data.accessToken, data.refreshToken);
       await refreshUser();
 
+      if (!data.user.onboardingCompleted) {
+        toast.success("Welcome back! Pick your interests to continue.");
+        router.push("/onboarding/interests");
+        return;
+      }
+
       if (data.user.isOrganizer) {
         router.push("/dashboard/org");
       } else {

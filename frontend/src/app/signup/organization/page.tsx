@@ -55,6 +55,12 @@ export default function SignupOrganizationPage() {
       setTokens(data.accessToken, data.refreshToken);
       await refreshUser();
       toast.success("Organization registered!");
+
+      if (!data.user.onboardingCompleted) {
+        router.push("/onboarding/interests");
+        return;
+      }
+
       router.push("/dashboard/org");
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : "Something went wrong";

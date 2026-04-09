@@ -54,6 +54,12 @@ export default function SignupUserPage() {
       setTokens(data.accessToken, data.refreshToken);
       await refreshUser();
       toast.success("Account created!");
+
+      if (!data.user.onboardingCompleted) {
+        router.push("/onboarding/interests");
+        return;
+      }
+
       router.push("/dashboard");
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : "Something went wrong";

@@ -145,7 +145,7 @@ member must contribute.
 ## Features List
 
 | Feature | Description | Team Member(s) |
-|---|---|---|
+| ------- | ----------- | -------------- |
 | [Feature name] | [Brief functionality] | [login(s)] |
 | [Feature name] | [Brief functionality] | [login(s)] |
 | [Feature name] | [Brief functionality] | [login(s)] |

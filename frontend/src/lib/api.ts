@@ -173,6 +173,11 @@ export interface BackendUser {
   createdAt?: string;
 }
 
+export interface InterestOption {
+  id: string;
+  name: string;
+}
+
 export const authApi = {
   register(data: {
     email: string;
@@ -337,12 +342,23 @@ export const usersApi = {
     return apiFetch<BackendUser>("/users/me");
   },
 
+  listInterests() {
+    return apiFetch<InterestOption[]>("/users/interests");
+  },
+
   getPublic(userId: string) {
     return apiFetch<PublicUserProfile>(`/users/${userId}`);
   },
 
   updateProfile(data: { username?: string; firstName?: string; lastName?: string; avatarUrl?: string }) {
     return apiFetch<BackendUser>("/users/me", {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
+  },
+
+  updateInterests(data: { interestIds: string[] }) {
+    return apiFetch<BackendUser>("/users/me/interests", {
       method: "PATCH",
       body: JSON.stringify(data),
     });
