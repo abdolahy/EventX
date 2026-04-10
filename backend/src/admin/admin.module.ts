@@ -8,6 +8,7 @@ import { EventsModule } from '../events/events.module';
 import { CommentsModule } from '../comments/comments.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { MessagesModule } from '../messages/messages.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
     UsersModule,
     EventsModule,
     CommentsModule,
+    MessagesModule,
     PrismaModule,
     NotificationsModule,
   ],

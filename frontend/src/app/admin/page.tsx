@@ -24,13 +24,23 @@ import {
   User,
   Clock,
   MapPin,
+  Flag,
 } from "lucide-react";
-import { adminApi, commentsApi, type AdminOrganization, type BackendUser, type BackendEvent, type BackendComment } from "@/lib/api";
+import {
+  adminApi,
+  commentsApi,
+  type AdminDeletedComment,
+  type AdminFlaggedComment,
+  type AdminModerationReport,
+  type AdminModerationUser,
+  type AdminOrganization,
+  type BackendEvent,
+  type BackendComment,
+} from "@/lib/api";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
 
-type Tab = "overview" | "users" | "organizations";
-type View = "list" | "org-detail" | "user-detail";
+type Tab = "organizations" | "moderation";
 
 type OrgFilter = "all" | "pending" | "approved" | "banned";
 type ViewMode = "list" | "org-detail" | "event-detail";
@@ -43,6 +53,7 @@ export default function AdminPage() {
   const [availableAdmins, setAvailableAdmins] = useState<string[]>([]);
   const [apiReachable, setApiReachable] = useState<boolean | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [activeTab, setActiveTab] = useState<Tab>("organizations");
   const [orgFilter, setOrgFilter] = useState<OrgFilter>("all");
   
   // View state
@@ -63,6 +74,17 @@ export default function AdminPage() {
   const [orgsLoading, setOrgsLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
+  // Moderation state
+  const [moderationLoading, setModerationLoading] = useState(false);
+  const [moderationUsers, setModerationUsers] = useState<AdminModerationUser[]>([]);
+  const [deletedComments, setDeletedComments] = useState<AdminDeletedComment[]>([]);
+  const [flaggedComments, setFlaggedComments] = useState<AdminFlaggedComment[]>([]);
+  const [reports, setReports] = useState<AdminModerationReport[]>([]);
+  const [reportStatusFilter, setReportStatusFilter] = useState<"ALL" | "OPEN" | "REVIEWED" | "RESOLVED">("OPEN");
+  const [userActionLoading, setUserActionLoading] = useState<string | null>(null);
+  const [reportActionLoading, setReportActionLoading] = useState<string | null>(null);
+  const [commentActionLoading, setCommentActionLoading] = useState<string | null>(null);
+
   // Define loadOrganizations before useEffect that uses it
   const loadOrganizations = useCallback(async (admin: string) => {
     setOrgsLoading(true);
@@ -74,6 +96,28 @@ export default function AdminPage() {
       toast.error("Failed to load organizations");
     } finally {
       setOrgsLoading(false);
+    }
+  }, []);
+
+  const loadModerationData = useCallback(async (admin: string) => {
+    setModerationLoading(true);
+    try {
+      const [users, deletedResponse, flaggedResponse, reportsResponse] = await Promise.all([
+        adminApi.listModerationUsers(admin),
+        adminApi.listDeletedComments(admin, 1, 50),
+        adminApi.listFlaggedComments(admin, 50),
+        adminApi.listReports(admin, { page: 1, limit: 100 }),
+      ]);
+
+      setModerationUsers(Array.isArray(users) ? users : []);
+      setDeletedComments(Array.isArray(deletedResponse?.data) ? deletedResponse.data : []);
+      setFlaggedComments(Array.isArray(flaggedResponse?.data) ? flaggedResponse.data : []);
+      setReports(Array.isArray(reportsResponse?.data) ? reportsResponse.data : []);
+    } catch (error) {
+      console.error("Failed to load moderation data:", error);
+      toast.error("Failed to load moderation data");
+    } finally {
+      setModerationLoading(false);
     }
   }, []);
 
@@ -102,14 +146,54 @@ export default function AdminPage() {
 
     void loadAdmins();
 
-    // Check for stored admin session
-    const storedAdmin = localStorage.getItem("adminUsername");
-    if (storedAdmin) {
-      setAdminUsername(storedAdmin);
-      setIsAdmin(true);
-      void loadOrganizations(storedAdmin);
-    }
-    setCheckingSession(false);
+    // Check for stored admin session and verify it with backend.
+    const restoreSession = async () => {
+      const storedAdmin = localStorage.getItem("adminUsername");
+      if (!storedAdmin) {
+        if (!isCancelled) {
+          setCheckingSession(false);
+        }
+        return;
+      }
+
+      try {
+        const verifyResponse = await fetch(`${API_URL}/admin/verify`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: storedAdmin }),
+        });
+        const verifyData = await verifyResponse.json().catch(() => ({}));
+
+        if (verifyResponse.ok && verifyData?.isAdmin) {
+          if (isCancelled) {
+            return;
+          }
+          setAdminUsername(storedAdmin);
+          setIsAdmin(true);
+          await loadOrganizations(storedAdmin);
+        } else {
+          if (isCancelled) {
+            return;
+          }
+          localStorage.removeItem("adminUsername");
+          setIsAdmin(false);
+          setAdminUsername("");
+        }
+      } catch {
+        if (isCancelled) {
+          return;
+        }
+        localStorage.removeItem("adminUsername");
+        setIsAdmin(false);
+        setAdminUsername("");
+      } finally {
+        if (!isCancelled) {
+          setCheckingSession(false);
+        }
+      }
+    };
+
+    void restoreSession();
 
     return () => {
       isCancelled = true;
@@ -215,6 +299,31 @@ export default function AdminPage() {
     return true;
   });
 
+  const filteredReports = reports.filter((report) => {
+    if (reportStatusFilter === "ALL") {
+      return true;
+    }
+
+    return report.status === reportStatusFilter;
+  });
+
+  const messageReports = filteredReports.filter(
+    (report) => report.targetType === "MESSAGE",
+  );
+
+  const bannedUsers = moderationUsers.filter((user) => user.isBanned);
+  const activeModerationUsers = moderationUsers.filter((user) => {
+    const now = Date.now();
+    const timeoutActive = Boolean(
+      user.commentTimeoutUntil && new Date(user.commentTimeoutUntil).getTime() > now,
+    );
+    const commentBanActive = Boolean(
+      user.commentBanUntil && new Date(user.commentBanUntil).getTime() > now,
+    );
+
+    return user.isBanned || timeoutActive || commentBanActive;
+  });
+
   const handleReview = async (orgId: string, orgName: string, status: "APPROVED" | "REJECTED") => {
     setActionLoading(orgId);
     try {
@@ -225,6 +334,110 @@ export default function AdminPage() {
       toast.error(error instanceof Error ? error.message : "Failed to update organization");
     } finally {
       setActionLoading(null);
+    }
+  };
+
+  const handleBanUser = async (user: AdminModerationUser) => {
+    const userLabel = user.username || `${user.firstName} ${user.lastName}`;
+    if (!confirm(`Ban user "${userLabel}"?`)) {
+      return;
+    }
+
+    setUserActionLoading(user.id);
+    try {
+      await adminApi.banUser(user.id, adminUsername);
+      toast.success(`User "${userLabel}" has been banned`);
+      await loadModerationData(adminUsername);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to ban user");
+    } finally {
+      setUserActionLoading(null);
+    }
+  };
+
+  const handleUnbanUser = async (user: AdminModerationUser) => {
+    const userLabel = user.username || `${user.firstName} ${user.lastName}`;
+    if (!confirm(`Unban user "${userLabel}"?`)) {
+      return;
+    }
+
+    setUserActionLoading(user.id);
+    try {
+      await adminApi.unbanUser(user.id, adminUsername);
+      toast.success(`User "${userLabel}" has been unbanned`);
+      await loadModerationData(adminUsername);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to unban user");
+    } finally {
+      setUserActionLoading(null);
+    }
+  };
+
+  const handleUpdateReportStatus = async (
+    reportId: string,
+    status: "OPEN" | "REVIEWED" | "RESOLVED",
+  ) => {
+    setReportActionLoading(reportId);
+    try {
+      await adminApi.updateReportStatus(reportId, status, adminUsername);
+      toast.success(`Report status updated to ${status}`);
+      await loadModerationData(adminUsername);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to update report status");
+    } finally {
+      setReportActionLoading(null);
+    }
+  };
+
+  const handleRevertModerationByUserId = async (
+    userId: string,
+    userLabel: string,
+    resetHistory = false,
+  ) => {
+    const confirmMessage = resetHistory
+      ? `Revert actions and reset moderation history for "${userLabel}"?`
+      : `Revert active moderation actions for "${userLabel}"?`;
+
+    if (!confirm(confirmMessage)) {
+      return;
+    }
+
+    setUserActionLoading(userId);
+    try {
+      const response = await adminApi.revertUserModeration(userId, adminUsername, {
+        resetHistory,
+      });
+      toast.success(response.message);
+      await loadModerationData(adminUsername);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to revert moderation actions");
+    } finally {
+      setUserActionLoading(null);
+    }
+  };
+
+  const handleRevertUserModeration = async (
+    user: AdminModerationUser,
+    resetHistory = false,
+  ) => {
+    const userLabel = user.username || `${user.firstName} ${user.lastName}`;
+    await handleRevertModerationByUserId(user.id, userLabel, resetHistory);
+  };
+
+  const handleRestoreDeletedComment = async (commentId: string) => {
+    if (!confirm("Restore this comment?")) {
+      return;
+    }
+
+    setCommentActionLoading(commentId);
+    try {
+      const response = await adminApi.restoreDeletedComment(commentId, adminUsername);
+      toast.success(response.message);
+      await loadModerationData(adminUsername);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to restore comment");
+    } finally {
+      setCommentActionLoading(null);
     }
   };
 
@@ -647,8 +860,25 @@ export default function AdminPage() {
               </div>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => loadOrganizations(adminUsername)} disabled={orgsLoading}>
-                <RefreshCw className={`w-4 h-4 mr-1 ${orgsLoading ? "animate-spin" : ""}`} />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (activeTab === "organizations") {
+                    void loadOrganizations(adminUsername);
+                  } else {
+                    void loadModerationData(adminUsername);
+                  }
+                }}
+                disabled={activeTab === "organizations" ? orgsLoading : moderationLoading}
+              >
+                <RefreshCw
+                  className={`w-4 h-4 mr-1 ${
+                    (activeTab === "organizations" ? orgsLoading : moderationLoading)
+                      ? "animate-spin"
+                      : ""
+                  }`}
+                />
                 Refresh
               </Button>
               <Button variant="outline" size="sm" onClick={() => { setIsAdmin(false); setOrganizations([]); localStorage.removeItem("adminUsername"); }}>
@@ -664,92 +894,170 @@ export default function AdminPage() {
 
       {/* Content */}
       <div className="container mx-auto px-4 py-6 max-w-5xl">
-        {/* Organizations Section */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-muted-foreground" />
-              <h2 className="text-lg font-semibold">Organizations</h2>
-              <span className="text-sm text-muted-foreground">({filteredOrganizations.length})</span>
-            </div>
-            {/* Filter Tabs */}
-            <div className="flex gap-1 bg-muted p-1 rounded-lg">
-              {(["all", "pending", "approved", "banned"] as OrgFilter[]).map((filter) => (
-                <button
-                  key={filter}
-                  onClick={() => setOrgFilter(filter)}
-                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                    orgFilter === filter
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {filter.charAt(0).toUpperCase() + filter.slice(1)}
-                </button>
-              ))}
-            </div>
-          </div>
+        <div className="mb-6 flex gap-2">
+          <Button
+            size="sm"
+            variant={activeTab === "organizations" ? "default" : "outline"}
+            onClick={() => {
+              setActiveTab("organizations");
+              void loadOrganizations(adminUsername);
+            }}
+          >
+            <Building2 className="w-4 h-4 mr-2" />
+            Organizations
+          </Button>
+          <Button
+            size="sm"
+            variant={activeTab === "moderation" ? "default" : "outline"}
+            onClick={() => {
+              setActiveTab("moderation");
+              void loadModerationData(adminUsername);
+            }}
+          >
+            <Shield className="w-4 h-4 mr-2" />
+            Moderation
+          </Button>
+        </div>
 
-          {orgsLoading ? (
-            <div className="bg-card border rounded-lg p-12 text-center">
-              <RefreshCw className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground">Loading organizations...</p>
+        {activeTab === "organizations" ? (
+          <div className="mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Building2 className="w-5 h-5 text-muted-foreground" />
+                <h2 className="text-lg font-semibold">Organizations</h2>
+                <span className="text-sm text-muted-foreground">({filteredOrganizations.length})</span>
+              </div>
+              <div className="flex gap-1 bg-muted p-1 rounded-lg">
+                {(["all", "pending", "approved", "banned"] as OrgFilter[]).map((filter) => (
+                  <button
+                    key={filter}
+                    onClick={() => setOrgFilter(filter)}
+                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                      orgFilter === filter
+                        ? "bg-background text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {filter.charAt(0).toUpperCase() + filter.slice(1)}
+                  </button>
+                ))}
+              </div>
             </div>
-          ) : filteredOrganizations.length === 0 ? (
-            <div className="bg-card border rounded-lg p-12 text-center">
-              <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-medium mb-1">No Organizations</h3>
-              <p className="text-sm text-muted-foreground">No {orgFilter !== "all" ? orgFilter : ""} organizations found.</p>
-            </div>
-          ) : (
-            <div className="bg-card border rounded-lg overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b bg-muted/50">
-                      <th className="text-left py-3 px-4 font-medium">Organization</th>
-                      <th className="text-left py-3 px-4 font-medium">Owner</th>
-                      <th className="text-left py-3 px-4 font-medium">Email</th>
-                      <th className="text-left py-3 px-4 font-medium">Status</th>
-                      <th className="text-left py-3 px-4 font-medium">Created</th>
-                      <th className="text-right py-3 px-4 font-medium">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredOrganizations.map((org) => (
-                      <tr key={org.id} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
-                        <td className="py-3 px-4">
-                          <div
-                            className="cursor-pointer"
-                            onClick={() => handleViewOrg(org)}
-                          >
-                            <p className="font-medium hover:text-primary hover:underline">{org.name}</p>
-                            {org.description && (
-                              <p className="text-xs text-muted-foreground line-clamp-1">{org.description}</p>
+
+            {orgsLoading ? (
+              <div className="bg-card border rounded-lg p-12 text-center">
+                <RefreshCw className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">Loading organizations...</p>
+              </div>
+            ) : filteredOrganizations.length === 0 ? (
+              <div className="bg-card border rounded-lg p-12 text-center">
+                <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-medium mb-1">No Organizations</h3>
+                <p className="text-sm text-muted-foreground">No {orgFilter !== "all" ? orgFilter : ""} organizations found.</p>
+              </div>
+            ) : (
+              <div className="bg-card border rounded-lg overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b bg-muted/50">
+                        <th className="text-left py-3 px-4 font-medium">Organization</th>
+                        <th className="text-left py-3 px-4 font-medium">Owner</th>
+                        <th className="text-left py-3 px-4 font-medium">Email</th>
+                        <th className="text-left py-3 px-4 font-medium">Status</th>
+                        <th className="text-left py-3 px-4 font-medium">Created</th>
+                        <th className="text-right py-3 px-4 font-medium">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredOrganizations.map((org) => (
+                        <tr key={org.id} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
+                          <td className="py-3 px-4">
+                            <div
+                              className="cursor-pointer"
+                              onClick={() => handleViewOrg(org)}
+                            >
+                              <p className="font-medium hover:text-primary hover:underline">{org.name}</p>
+                              {org.description && (
+                                <p className="text-xs text-muted-foreground line-clamp-1">{org.description}</p>
+                              )}
+                            </div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <p className="text-sm">
+                              {org.user?.firstName} {org.user?.lastName}
+                            </p>
+                            {org.user?.username && (
+                              <p className="text-xs text-muted-foreground">@{org.user.username}</p>
                             )}
-                          </div>
-                        </td>
-                        <td className="py-3 px-4">
-                          <p className="text-sm">
-                            {org.user?.firstName} {org.user?.lastName}
-                          </p>
-                          {org.user?.username && (
-                            <p className="text-xs text-muted-foreground">@{org.user.username}</p>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 text-muted-foreground">
-                          {org.user?.email}
-                        </td>
-                        <td className="py-3 px-4">
-                          {getStatusBadge(org.approvalStatus, org.user?.isBanned)}
-                        </td>
-                        <td className="py-3 px-4 text-muted-foreground">
-                          {new Date(org.createdAt).toLocaleDateString()}
-                        </td>
-                        <td className="py-3 px-4">
-                          <div className="flex items-center justify-end gap-2">
-                            {org.approvalStatus === "PENDING" && (
-                              <>
+                          </td>
+                          <td className="py-3 px-4 text-muted-foreground">
+                            {org.user?.email}
+                          </td>
+                          <td className="py-3 px-4">
+                            {getStatusBadge(org.approvalStatus, org.user?.isBanned)}
+                          </td>
+                          <td className="py-3 px-4 text-muted-foreground">
+                            {new Date(org.createdAt).toLocaleDateString()}
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="flex items-center justify-end gap-2">
+                              {org.approvalStatus === "PENDING" && (
+                                <>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950/20"
+                                    onClick={() => handleReview(org.id, org.name, "APPROVED")}
+                                    disabled={actionLoading === org.id}
+                                  >
+                                    <CheckCircle className="w-3.5 h-3.5 mr-1" />
+                                    Approve
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="text-orange-600 hover:text-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/20"
+                                    onClick={() => handleReview(org.id, org.name, "REJECTED")}
+                                    disabled={actionLoading === org.id}
+                                  >
+                                    <XCircle className="w-3.5 h-3.5 mr-1" />
+                                    Reject
+                                  </Button>
+                                </>
+                              )}
+                              {org.approvalStatus === "APPROVED" && !org.user?.isBanned && (
+                                <Button
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={() => handleBan(org.id, org.name)}
+                                  disabled={actionLoading === org.id}
+                                >
+                                  {actionLoading === org.id ? (
+                                    <RefreshCw className="w-3.5 h-3.5 mr-1 animate-spin" />
+                                  ) : (
+                                    <Ban className="w-3.5 h-3.5 mr-1" />
+                                  )}
+                                  Ban
+                                </Button>
+                              )}
+                              {org.user?.isBanned && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950/20"
+                                  onClick={() => handleUnban(org.id, org.name)}
+                                  disabled={actionLoading === org.id}
+                                >
+                                  {actionLoading === org.id ? (
+                                    <RefreshCw className="w-3.5 h-3.5 mr-1 animate-spin" />
+                                  ) : (
+                                    <CheckCircle className="w-3.5 h-3.5 mr-1" />
+                                  )}
+                                  Unban
+                                </Button>
+                              )}
+                              {org.approvalStatus === "REJECTED" && !org.user?.isBanned && (
                                 <Button
                                   size="sm"
                                   variant="outline"
@@ -760,71 +1068,284 @@ export default function AdminPage() {
                                   <CheckCircle className="w-3.5 h-3.5 mr-1" />
                                   Approve
                                 </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="text-orange-600 hover:text-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/20"
-                                  onClick={() => handleReview(org.id, org.name, "REJECTED")}
-                                  disabled={actionLoading === org.id}
-                                >
-                                  <XCircle className="w-3.5 h-3.5 mr-1" />
-                                  Reject
-                                </Button>
-                              </>
-                            )}
-                            {org.approvalStatus === "APPROVED" && !org.user?.isBanned && (
-                              <Button
-                                size="sm"
-                                variant="destructive"
-                                onClick={() => handleBan(org.id, org.name)}
-                                disabled={actionLoading === org.id}
-                              >
-                                {actionLoading === org.id ? (
-                                  <RefreshCw className="w-3.5 h-3.5 mr-1 animate-spin" />
-                                ) : (
-                                  <Ban className="w-3.5 h-3.5 mr-1" />
-                                )}
-                                Ban
-                              </Button>
-                            )}
-                            {org.user?.isBanned && (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950/20"
-                                onClick={() => handleUnban(org.id, org.name)}
-                                disabled={actionLoading === org.id}
-                              >
-                                {actionLoading === org.id ? (
-                                  <RefreshCw className="w-3.5 h-3.5 mr-1 animate-spin" />
-                                ) : (
-                                  <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                                )}
-                                Unban
-                              </Button>
-                            )}
-                            {org.approvalStatus === "REJECTED" && !org.user?.isBanned && (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950/20"
-                                onClick={() => handleReview(org.id, org.name, "APPROVED")}
-                                disabled={actionLoading === org.id}
-                              >
-                                <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                                Approve
-                              </Button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        ) : moderationLoading ? (
+          <div className="bg-card border rounded-lg p-12 text-center">
+            <RefreshCw className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-2" />
+            <p className="text-sm text-muted-foreground">Loading moderation data...</p>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            <section className="bg-card border rounded-lg p-6">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-lg font-semibold">Users Moderation</h2>
+                <p className="text-sm text-muted-foreground">
+                  {bannedUsers.length} site bans / {activeModerationUsers.length} active restrictions / {moderationUsers.length} total users
+                </p>
+              </div>
+              {moderationUsers.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No users found.</p>
+              ) : (
+                <div className="space-y-2 max-h-[22rem] overflow-y-auto">
+                  {moderationUsers.map((user) => {
+                    const userLabel = user.username || `${user.firstName} ${user.lastName}`;
+                    const now = Date.now();
+                    const timeoutActive = Boolean(
+                      user.commentTimeoutUntil && new Date(user.commentTimeoutUntil).getTime() > now,
+                    );
+                    const commentBanActive = Boolean(
+                      user.commentBanUntil && new Date(user.commentBanUntil).getTime() > now,
+                    );
+                    const hasActiveRestrictions = user.isBanned || timeoutActive || commentBanActive;
+
+                    return (
+                      <div key={user.id} className="border rounded-md p-3 flex items-center justify-between gap-3">
+                        <div>
+                          <p className="font-medium text-sm">{userLabel}</p>
+                          <p className="text-xs text-muted-foreground">{user.email}</p>
+                          <p className="text-xs text-muted-foreground">
+                            Offenses: {user.moderationOffenseCount} • Score: {user.moderationScore}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {[
+                              user.isBanned ? "SITE_BAN" : null,
+                              commentBanActive && user.commentBanUntil
+                                ? `COMMENT_BAN until ${new Date(user.commentBanUntil).toLocaleString()}`
+                                : null,
+                              timeoutActive && user.commentTimeoutUntil
+                                ? `TIMEOUT until ${new Date(user.commentTimeoutUntil).toLocaleString()}`
+                                : null,
+                            ]
+                              .filter(Boolean)
+                              .join(" • ") || "No active moderation restriction"}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 flex-wrap justify-end">
+                          {user.isBanned ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="text-green-600 hover:text-green-700"
+                              disabled={userActionLoading === user.id}
+                              onClick={() => void handleUnbanUser(user)}
+                            >
+                              {userActionLoading === user.id ? "..." : "Unban"}
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              disabled={userActionLoading === user.id || user.role === "SUPER_ADMIN"}
+                              onClick={() => void handleBanUser(user)}
+                            >
+                              {userActionLoading === user.id ? "..." : "Ban"}
+                            </Button>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={
+                              userActionLoading === user.id ||
+                              user.role === "SUPER_ADMIN" ||
+                              !hasActiveRestrictions
+                            }
+                            onClick={() => void handleRevertUserModeration(user, false)}
+                          >
+                            {userActionLoading === user.id ? "..." : "Revert Actions"}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={userActionLoading === user.id || user.role === "SUPER_ADMIN"}
+                            onClick={() => void handleRevertUserModeration(user, true)}
+                          >
+                            {userActionLoading === user.id ? "..." : "Reset History"}
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            <section className="bg-card border rounded-lg p-6">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-lg font-semibold">Reports</h2>
+                <div className="flex gap-1 bg-muted p-1 rounded-lg">
+                  {(["ALL", "OPEN", "REVIEWED", "RESOLVED"] as const).map((status) => (
+                    <button
+                      key={status}
+                      onClick={() => setReportStatusFilter(status)}
+                      className={`px-2 py-1 text-xs rounded-md ${
+                        reportStatusFilter === status
+                          ? "bg-background text-foreground"
+                          : "text-muted-foreground"
+                      }`}
+                    >
+                      {status}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {filteredReports.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No reports found.</p>
+              ) : (
+                <div className="space-y-2 max-h-[24rem] overflow-y-auto">
+                  {filteredReports.map((report) => (
+                    <div key={report.id} className="border rounded-md p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-medium">
+                            {report.targetType} report • {report.status}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Reporter: {report.reporter.username || `${report.reporter.firstName} ${report.reporter.lastName}`}
+                          </p>
+                        </div>
+                        <div className="flex gap-1">
+                          {(["OPEN", "REVIEWED", "RESOLVED"] as const).map((status) => (
+                            <Button
+                              key={status}
+                              size="sm"
+                              variant={report.status === status ? "default" : "outline"}
+                              disabled={reportActionLoading === report.id || report.status === status}
+                              onClick={() => void handleUpdateReportStatus(report.id, status)}
+                            >
+                              {status}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-sm mt-2">{report.reason}</p>
+                      {report.targetType === "MESSAGE" && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {(report.target as { content?: string } | null)?.content || "Message content unavailable"}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="bg-card border rounded-lg p-6">
+              <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
+                <Flag className="w-4 h-4" />
+                Flagged Comments ({flaggedComments.length})
+              </h2>
+              {flaggedComments.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No moderation-flagged comments found.</p>
+              ) : (
+                <div className="space-y-2 max-h-[18rem] overflow-y-auto">
+                  {flaggedComments.map((item) => {
+                    const flaggedComment = item.comment;
+
+                    return (
+                      <div key={item.id} className="border rounded-md p-3">
+                        <p className="text-sm font-medium">{item.action || "FLAGGED"}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {item.user.username || `${item.user.firstName} ${item.user.lastName}`}
+                        </p>
+                        <p className="text-sm mt-1">{item.reason || "No reason provided"}</p>
+                        {flaggedComment && (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Event: {flaggedComment.event.title}
+                          </p>
+                        )}
+                        {flaggedComment?.content && (
+                          <p className="text-sm mt-1">{flaggedComment.content}</p>
+                        )}
+                        <div className="mt-2 flex items-center gap-2 flex-wrap">
+                          {flaggedComment?.isDeleted && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={commentActionLoading === flaggedComment.id}
+                              onClick={() => void handleRestoreDeletedComment(flaggedComment.id)}
+                            >
+                              {commentActionLoading === flaggedComment.id ? "..." : "Restore Comment"}
+                            </Button>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={userActionLoading === item.user.id}
+                            onClick={() =>
+                              void handleRevertModerationByUserId(
+                                item.user.id,
+                                item.user.username || `${item.user.firstName} ${item.user.lastName}`,
+                                false,
+                              )
+                            }
+                          >
+                            {userActionLoading === item.user.id ? "..." : "Revert User Actions"}
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            <section className="bg-card border rounded-lg p-6">
+              <h2 className="text-lg font-semibold mb-3">Deleted Comments ({deletedComments.length})</h2>
+              {deletedComments.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No deleted comments found.</p>
+              ) : (
+                <div className="space-y-2 max-h-[18rem] overflow-y-auto">
+                  {deletedComments.map((entry) => (
+                    <div key={entry.id} className="border rounded-md p-3 flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-medium">{entry.comment.event.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {entry.comment.username} • {new Date(entry.deletedAt).toLocaleString()}
+                        </p>
+                        <p className="text-sm mt-1">{entry.comment.content}</p>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={commentActionLoading === entry.comment.id}
+                        onClick={() => void handleRestoreDeletedComment(entry.comment.id)}
+                      >
+                        {commentActionLoading === entry.comment.id ? "..." : "Restore"}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {messageReports.length > 0 && (
+              <section className="bg-card border rounded-lg p-6">
+                <h2 className="text-lg font-semibold mb-3">Reported Messages ({messageReports.length})</h2>
+                <div className="space-y-2 max-h-[18rem] overflow-y-auto">
+                  {messageReports.map((report) => (
+                    <div key={report.id} className="border rounded-md p-3">
+                      <p className="text-sm font-medium">{report.status}</p>
+                      <p className="text-xs text-muted-foreground">{report.reason}</p>
+                      <p className="text-sm mt-1">
+                        {(report.target as { content?: string } | null)?.content || "Message content unavailable"}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

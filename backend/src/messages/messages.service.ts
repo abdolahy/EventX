@@ -292,6 +292,44 @@ export class MessagesService implements OnModuleInit {
     };
   }
 
+  async findByIdsForAdmin(messageIds: string[]) {
+    if (!messageIds.length) {
+      return [];
+    }
+
+    const messages = await this.prisma.directMessage.findMany({
+      where: {
+        id: {
+          in: messageIds,
+        },
+      },
+      include: {
+        sender: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            username: true,
+            avatarUrl: true,
+          },
+        },
+        receiver: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            username: true,
+            avatarUrl: true,
+          },
+        },
+      },
+    });
+
+    return messages.map((message: StoredDirectMessage) =>
+      this.toApiMessage(message),
+    );
+  }
+
   private async ensureUserExists(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },

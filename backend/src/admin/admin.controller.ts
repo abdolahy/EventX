@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Headers, ParseUUIDPipe, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Headers, ParseUUIDPipe, UnauthorizedException, BadRequestException, NotFoundException, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AdminService } from './admin.service';
 import { OrganizationsService } from '../organizations/organizations.service';
@@ -7,6 +7,7 @@ import { EventsService } from '../events/events.service';
 import { CommentsService } from '../comments/comments.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { MessagesService } from '../messages/messages.service';
 import { Public } from '../auth/decorators/public.decorator';
 
 @ApiTags('Admin')
@@ -20,6 +21,7 @@ export class AdminController {
     private readonly commentsService: CommentsService,
     private readonly prisma: PrismaService,
     private readonly notificationsService: NotificationsService,
+    private readonly messagesService: MessagesService,
   ) {}
 
   private requireAdmin(adminUsername: string | undefined): string {
@@ -28,6 +30,31 @@ export class AdminController {
       throw new UnauthorizedException('Admin access required');
     }
     return username;
+  }
+
+  private parsePositiveInt(
+    value: string | undefined,
+    fallback: number,
+    max: number,
+  ) {
+    const parsed = Number.parseInt(value ?? '', 10);
+    if (!Number.isFinite(parsed) || parsed < 1) {
+      return fallback;
+    }
+
+    return Math.min(parsed, max);
+  }
+
+  private getJsonObject(value: unknown): Record<string, unknown> | null {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+      return null;
+    }
+
+    return value as Record<string, unknown>;
+  }
+
+  private isStrictTrue(value: unknown): boolean {
+    return value === true;
   }
 
   @Public()
@@ -273,6 +300,24 @@ export class AdminController {
   }
 
   @Public()
+  @Patch('users/:id/ban')
+  @ApiOperation({ summary: '[Admin] Ban a user' })
+  async banUser(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Headers('x-admin-username') adminUsername: string,
+  ) {
+    this.requireAdmin(adminUsername);
+
+    const target = await this.usersService.findByIdOrThrow(id);
+    if (target.role === 'SUPER_ADMIN') {
+      throw new BadRequestException('Cannot ban a super admin user');
+    }
+
+    const user = await this.usersService.banUser(id);
+    return { success: true, user, message: 'User has been banned' };
+  }
+
+  @Public()
   @Patch('users/:id/unban')
   @ApiOperation({ summary: '[Admin] Unban a user' })
   async unbanUser(
@@ -280,8 +325,571 @@ export class AdminController {
     @Headers('x-admin-username') adminUsername: string,
   ) {
     this.requireAdmin(adminUsername);
+
+    const target = await this.usersService.findByIdOrThrow(id);
+    if (target.role === 'SUPER_ADMIN') {
+      throw new BadRequestException('Cannot unban a super admin user');
+    }
+
     const user = await this.usersService.unbanUser(id);
     return { success: true, user, message: 'User has been unbanned' };
+  }
+
+  @Public()
+  @Get('moderation/users')
+  @ApiOperation({ summary: '[Admin] List users for moderation actions' })
+  async listModerationUsers(
+    @Headers('x-admin-username') adminUsername: string,
+    @Query('search') search?: string,
+  ) {
+    this.requireAdmin(adminUsername);
+
+    const normalizedSearch = search?.trim();
+
+    return this.prisma.user.findMany({
+      where: normalizedSearch
+        ? {
+            OR: [
+              { username: { contains: normalizedSearch, mode: 'insensitive' } },
+              { firstName: { contains: normalizedSearch, mode: 'insensitive' } },
+              { lastName: { contains: normalizedSearch, mode: 'insensitive' } },
+              { email: { contains: normalizedSearch, mode: 'insensitive' } },
+            ],
+          }
+        : undefined,
+      orderBy: [{ isBanned: 'desc' }, { createdAt: 'desc' }],
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        firstName: true,
+        lastName: true,
+        avatarUrl: true,
+        role: true,
+        isOrganizer: true,
+        onboardingCompleted: true,
+        isBanned: true,
+        moderationScore: true,
+        moderationOffenseCount: true,
+        commentTimeoutUntil: true,
+        commentBanUntil: true,
+        createdAt: true,
+      },
+    });
+  }
+
+  @Public()
+  @Get('moderation/deleted-comments')
+  @ApiOperation({ summary: '[Admin] List deleted comments for moderation review' })
+  async listDeletedComments(
+    @Headers('x-admin-username') adminUsername: string,
+    @Query('page') pageQuery?: string,
+    @Query('limit') limitQuery?: string,
+  ) {
+    this.requireAdmin(adminUsername);
+
+    const page = this.parsePositiveInt(pageQuery, 1, 10_000);
+    const limit = this.parsePositiveInt(limitQuery, 20, 100);
+    const skip = (page - 1) * limit;
+
+    const [rows, total] = await this.prisma.$transaction([
+      this.prisma.deletedComment.findMany({
+        skip,
+        take: limit,
+        orderBy: { deletedAt: 'desc' },
+        include: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              username: true,
+              firstName: true,
+              lastName: true,
+            },
+          },
+          comment: {
+            include: {
+              event: {
+                select: {
+                  id: true,
+                  title: true,
+                },
+              },
+              user: {
+                select: {
+                  id: true,
+                  username: true,
+                  firstName: true,
+                  lastName: true,
+                },
+              },
+            },
+          },
+        },
+      }),
+      this.prisma.deletedComment.count(),
+    ]);
+
+    return {
+      data: rows,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+    };
+  }
+
+  @Public()
+  @Get('moderation/flagged-comments')
+  @ApiOperation({ summary: '[Admin] List comments flagged by moderation system' })
+  async listFlaggedComments(
+    @Headers('x-admin-username') adminUsername: string,
+    @Query('limit') limitQuery?: string,
+  ) {
+    this.requireAdmin(adminUsername);
+
+    const limit = this.parsePositiveInt(limitQuery, 50, 200);
+
+    const notifications = await this.prisma.notification.findMany({
+      where: {
+        type: 'GENERAL',
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+      take: 1000,
+      include: {
+        user: {
+          select: {
+            id: true,
+            username: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+          },
+        },
+      },
+    });
+
+    const moderationNotifications = notifications
+      .map((notification) => {
+        const metadata = this.getJsonObject(notification.metadata);
+        if (!metadata) {
+          return null;
+        }
+
+        if (metadata.kind !== 'COMMENT_MODERATION') {
+          return null;
+        }
+
+        const commentId = metadata.commentId;
+        if (typeof commentId !== 'string' || !commentId) {
+          return null;
+        }
+
+        return {
+          id: notification.id,
+          createdAt: notification.createdAt,
+          user: notification.user,
+          commentId,
+          action: typeof metadata.action === 'string' ? metadata.action : null,
+          reason: typeof metadata.reason === 'string' ? metadata.reason : null,
+          offenseCount:
+            typeof metadata.offenseCount === 'number'
+              ? metadata.offenseCount
+              : null,
+          timeoutUntil:
+            typeof metadata.timeoutUntil === 'string'
+              ? metadata.timeoutUntil
+              : null,
+          commentBanUntil:
+            typeof metadata.commentBanUntil === 'string'
+              ? metadata.commentBanUntil
+              : null,
+          eventId: typeof metadata.eventId === 'string' ? metadata.eventId : null,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+    if (!moderationNotifications.length) {
+      return { data: [] };
+    }
+
+    const commentIds = Array.from(
+      new Set(moderationNotifications.map((entry) => entry.commentId)),
+    );
+
+    const comments = await this.prisma.eventComment.findMany({
+      where: {
+        id: {
+          in: commentIds,
+        },
+      },
+      include: {
+        event: {
+          select: {
+            id: true,
+            title: true,
+          },
+        },
+        user: {
+          select: {
+            id: true,
+            username: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+          },
+        },
+        deletedComment: true,
+      },
+    });
+
+    const commentById = new Map(comments.map((comment) => [comment.id, comment]));
+
+    const data = moderationNotifications
+      .map((entry) => ({
+        id: entry.id,
+        createdAt: entry.createdAt,
+        action: entry.action,
+        reason: entry.reason,
+        offenseCount: entry.offenseCount,
+        timeoutUntil: entry.timeoutUntil,
+        commentBanUntil: entry.commentBanUntil,
+        metadataEventId: entry.eventId,
+        user: entry.user,
+        comment: commentById.get(entry.commentId) ?? null,
+      }))
+      .slice(0, limit);
+
+    return { data };
+  }
+
+  @Public()
+  @Get('moderation/reports')
+  @ApiOperation({ summary: '[Admin] List user reports with target details' })
+  async listReports(
+    @Headers('x-admin-username') adminUsername: string,
+    @Query('page') pageQuery?: string,
+    @Query('limit') limitQuery?: string,
+    @Query('status') statusQuery?: string,
+    @Query('targetType') targetTypeQuery?: string,
+  ) {
+    this.requireAdmin(adminUsername);
+
+    const allowedStatuses = ['OPEN', 'REVIEWED', 'RESOLVED'] as const;
+    const allowedTargetTypes = ['COMMENT', 'MESSAGE', 'USER'] as const;
+
+    const normalizedStatus = statusQuery?.toUpperCase();
+    if (normalizedStatus && !allowedStatuses.includes(normalizedStatus as any)) {
+      throw new BadRequestException('Invalid report status filter');
+    }
+
+    const normalizedTargetType = targetTypeQuery?.toUpperCase();
+    if (
+      normalizedTargetType &&
+      !allowedTargetTypes.includes(normalizedTargetType as any)
+    ) {
+      throw new BadRequestException('Invalid report target type filter');
+    }
+
+    const page = this.parsePositiveInt(pageQuery, 1, 10_000);
+    const limit = this.parsePositiveInt(limitQuery, 20, 100);
+    const skip = (page - 1) * limit;
+
+    const where: any = {};
+    if (normalizedStatus) {
+      where.status = normalizedStatus;
+    }
+    if (normalizedTargetType) {
+      where.targetType = normalizedTargetType;
+    }
+
+    const [reports, total] = await this.prisma.$transaction([
+      this.prisma.report.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          reporter: {
+            select: {
+              id: true,
+              username: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+            },
+          },
+        },
+      }),
+      this.prisma.report.count({ where }),
+    ]);
+
+    const commentTargetIds = Array.from(
+      new Set(
+        reports
+          .filter((report) => report.targetType === 'COMMENT')
+          .map((report) => report.targetId),
+      ),
+    );
+    const messageTargetIds = Array.from(
+      new Set(
+        reports
+          .filter((report) => report.targetType === 'MESSAGE')
+          .map((report) => report.targetId),
+      ),
+    );
+    const userTargetIds = Array.from(
+      new Set(
+        reports
+          .filter((report) => report.targetType === 'USER')
+          .map((report) => report.targetId),
+      ),
+    );
+
+    const [commentTargets, messageTargets, userTargets] = await Promise.all([
+      commentTargetIds.length
+        ? this.prisma.eventComment.findMany({
+            where: { id: { in: commentTargetIds } },
+            include: {
+              event: { select: { id: true, title: true } },
+              user: {
+                select: {
+                  id: true,
+                  username: true,
+                  firstName: true,
+                  lastName: true,
+                },
+              },
+            },
+          })
+        : Promise.resolve([]),
+      this.messagesService.findByIdsForAdmin(messageTargetIds),
+      userTargetIds.length
+        ? this.prisma.user.findMany({
+            where: { id: { in: userTargetIds } },
+            select: {
+              id: true,
+              username: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+              isBanned: true,
+              moderationScore: true,
+            },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const commentById = new Map(commentTargets.map((target) => [target.id, target]));
+    const messageById = new Map(messageTargets.map((target) => [target.id, target]));
+    const userById = new Map(userTargets.map((target) => [target.id, target]));
+
+    const data = reports.map((report) => {
+      if (report.targetType === 'COMMENT') {
+        return {
+          ...report,
+          target: commentById.get(report.targetId) ?? null,
+        };
+      }
+
+      if (report.targetType === 'MESSAGE') {
+        return {
+          ...report,
+          target: messageById.get(report.targetId) ?? null,
+        };
+      }
+
+      return {
+        ...report,
+        target: userById.get(report.targetId) ?? null,
+      };
+    });
+
+    return {
+      data,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+    };
+  }
+
+  @Public()
+  @Patch('moderation/reports/:id/status')
+  @ApiOperation({ summary: '[Admin] Update report review status' })
+  async updateReportStatus(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Headers('x-admin-username') adminUsername: string,
+    @Body() body: { status: 'OPEN' | 'REVIEWED' | 'RESOLVED' },
+  ) {
+    this.requireAdmin(adminUsername);
+
+    if (!body.status || !['OPEN', 'REVIEWED', 'RESOLVED'].includes(body.status)) {
+      throw new BadRequestException('status must be OPEN, REVIEWED, or RESOLVED');
+    }
+
+    const existing = await this.prisma.report.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Report not found');
+    }
+
+    return this.prisma.report.update({
+      where: { id },
+      data: { status: body.status },
+    });
+  }
+
+  @Public()
+  @Patch('moderation/users/:id/revert')
+  @ApiOperation({ summary: '[Admin] Revert moderation actions for a user' })
+  async revertUserModeration(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Headers('x-admin-username') adminUsername: string,
+    @Body() body: { resetHistory?: boolean },
+  ) {
+    const reviewer = this.requireAdmin(adminUsername);
+
+    const target = await this.usersService.findByIdOrThrow(id);
+    if (target.role === 'SUPER_ADMIN') {
+      throw new BadRequestException('Cannot modify moderation state for a super admin user');
+    }
+
+    const resetHistory = this.isStrictTrue(body?.resetHistory);
+
+    const user = await this.prisma.user.update({
+      where: { id },
+      data: {
+        isBanned: false,
+        commentTimeoutUntil: null,
+        commentBanUntil: null,
+        ...(resetHistory
+          ? {
+              moderationOffenseCount: 0,
+              moderationScore: 100,
+            }
+          : {}),
+      },
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        firstName: true,
+        lastName: true,
+        avatarUrl: true,
+        role: true,
+        isOrganizer: true,
+        onboardingCompleted: true,
+        isBanned: true,
+        moderationScore: true,
+        moderationOffenseCount: true,
+        commentTimeoutUntil: true,
+        commentBanUntil: true,
+        createdAt: true,
+      },
+    });
+
+    await this.notificationsService.create({
+      userId: id,
+      type: 'GENERAL',
+      title: 'Moderation status updated',
+      message: resetHistory
+        ? 'An administrator restored your account and reset your moderation history.'
+        : 'An administrator restored your account moderation restrictions.',
+      metadata: {
+        kind: 'ADMIN_MODERATION_REVERT',
+        revertedBy: reviewer,
+        resetHistory,
+      },
+    });
+
+    return {
+      success: true,
+      user,
+      message: resetHistory
+        ? 'User moderation restrictions were reverted and history was reset'
+        : 'User moderation restrictions were reverted',
+    };
+  }
+
+  @Public()
+  @Patch('moderation/comments/:id/restore')
+  @ApiOperation({ summary: '[Admin] Restore a deleted comment' })
+  async restoreDeletedComment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Headers('x-admin-username') adminUsername: string,
+  ) {
+    const reviewer = this.requireAdmin(adminUsername);
+
+    const comment = await this.prisma.eventComment.findUnique({
+      where: { id },
+      include: {
+        event: {
+          select: {
+            id: true,
+            title: true,
+          },
+        },
+      },
+    });
+
+    if (!comment) {
+      throw new NotFoundException('Comment not found');
+    }
+
+    if (!comment.isDeleted) {
+      return {
+        success: true,
+        message: 'Comment is already active',
+      };
+    }
+
+    const hadLegacyPlaceholder = comment.content === 'Delete comment';
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.eventComment.update({
+        where: { id },
+        data: {
+          isDeleted: false,
+        },
+      });
+
+      await tx.deletedComment.deleteMany({
+        where: { commentId: id },
+      });
+    });
+
+    if (comment.userId) {
+      await this.notificationsService.create({
+        userId: comment.userId,
+        type: 'GENERAL',
+        title: 'Comment restored by admin',
+        message: `Your comment on "${comment.event?.title ?? 'an event'}" was restored by an administrator.`,
+        metadata: {
+          kind: 'ADMIN_COMMENT_RESTORE',
+          commentId: id,
+          eventId: comment.eventId,
+          restoredBy: reviewer,
+          restoredAt: new Date().toISOString(),
+        },
+      });
+    }
+
+    return {
+      success: true,
+      message: hadLegacyPlaceholder
+        ? 'Comment restored, but original text could not be recovered from older data'
+        : 'Comment restored',
+    };
   }
 
   @Public()
@@ -302,11 +910,35 @@ export class AdminController {
       throw new UnauthorizedException('Comment not found');
     }
 
+    if (comment.isDeleted) {
+      return { success: true, message: 'Comment already deleted' };
+    }
+
     const commentUserId = comment.userId;
-    const commentContent = comment.content.slice(0, 100);
     const eventTitle = comment.event?.title || 'Unknown Event';
 
-    await this.prisma.eventComment.delete({ where: { id } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.eventComment.update({
+        where: { id },
+        data: {
+          isDeleted: true,
+        },
+      });
+
+      if (commentUserId) {
+        await tx.deletedComment.upsert({
+          where: { commentId: id },
+          update: {
+            userId: commentUserId,
+            deletedAt: new Date(),
+          },
+          create: {
+            commentId: id,
+            userId: commentUserId,
+          },
+        });
+      }
+    });
 
     // Notify the user whose comment was deleted
     if (commentUserId) {

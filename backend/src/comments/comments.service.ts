@@ -84,6 +84,19 @@ export class CommentsService {
     private readonly notificationsService: NotificationsService,
   ) {}
 
+  private sanitizeDeletedComment<T extends { isDeleted: boolean; content: string }>(
+    comment: T,
+  ): T {
+    if (!comment.isDeleted) {
+      return comment;
+    }
+
+    return {
+      ...comment,
+      content: DELETED_COMMENT_PLACEHOLDER,
+    };
+  }
+
   async create(dto: CreateCommentDto) {
     await this.ensureEventExists(dto.eventId);
 
@@ -145,13 +158,13 @@ export class CommentsService {
         moderation.reason,
       );
 
-      return {
+      return this.sanitizeDeletedComment({
         ...flaggedResult.deletedComment,
         voteScore: 0,
         userVote: 0,
         moderationAction: flaggedResult.decision.action,
         moderationReason: flaggedResult.decision.reason,
-      };
+      });
     }
 
     return {
@@ -251,8 +264,10 @@ export class CommentsService {
         buildTree(child),
       );
 
+      const sanitizedComment = this.sanitizeDeletedComment(comment);
+
       return {
-        ...comment,
+        ...sanitizedComment,
         voteScore: voteScoreByComment.get(comment.id) ?? 0,
         userVote: userVoteByComment.get(comment.id) ?? 0,
         replies,
@@ -385,7 +400,6 @@ export class CommentsService {
         where: { id: commentId },
         data: {
           isDeleted: true,
-          content: DELETED_COMMENT_PLACEHOLDER,
         },
       });
 
@@ -563,7 +577,6 @@ export class CommentsService {
           where: { id: commentId },
           data: {
             isDeleted: true,
-            content: DELETED_COMMENT_PLACEHOLDER,
           },
           select: commentSelect,
         });
@@ -588,7 +601,12 @@ export class CommentsService {
       },
     );
 
-    await this.notifyUserOfModerationAction(userId, result.decision);
+    await this.notifyUserOfModerationAction(
+      userId,
+      result.decision,
+      result.deletedComment.id,
+      result.deletedComment.eventId,
+    );
 
     return result;
   }
@@ -655,6 +673,8 @@ export class CommentsService {
   private async notifyUserOfModerationAction(
     userId: string,
     decision: ModerationDecision,
+    commentId: string,
+    eventId: string,
   ) {
     const messageSuffix = decision.reason
       ? ` Reason: ${decision.reason}`
@@ -671,6 +691,8 @@ export class CommentsService {
             kind: 'COMMENT_MODERATION',
             action: decision.action,
             offenseCount: decision.offenseCount,
+            commentId,
+            eventId,
           },
         });
         break;
@@ -685,6 +707,8 @@ export class CommentsService {
             action: decision.action,
             offenseCount: decision.offenseCount,
             timeoutUntil: decision.timeoutUntil?.toISOString(),
+            commentId,
+            eventId,
           },
         });
         break;
@@ -699,6 +723,8 @@ export class CommentsService {
             action: decision.action,
             offenseCount: decision.offenseCount,
             commentBanUntil: decision.commentBanUntil?.toISOString(),
+            commentId,
+            eventId,
           },
         });
         break;
@@ -712,6 +738,8 @@ export class CommentsService {
             kind: 'COMMENT_MODERATION',
             action: decision.action,
             offenseCount: decision.offenseCount,
+            commentId,
+            eventId,
           },
         });
         break;

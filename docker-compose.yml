@@ -76,6 +76,7 @@ services:
       - RECOMMENDATION_SERVICE_URL=http://recommendation:8000
       - RECOMMENDATION_TAGS_FILE=/app/recommendation-tags.json
     volumes:
+      - ./backend/package.json:/app/package.json
       - ./backend/src:/app/src
       - ./backend/prisma:/app/prisma
       - ./backend/public:/app/public
