@@ -12,7 +12,15 @@ async function main() {
   console.log('🌱 Seeding database...\n');
 
   // ── 1) Interests ──────────────────────────────────────
-  const interestNames = ['sports', 'music', 'technology'];
+  const interestNames = [
+    'sports',
+    'music',
+    'technology',
+    'tech',
+    'networking',
+    'hackathon',
+    'coding',
+  ];
   const interests = [];
 
   for (const name of interestNames) {

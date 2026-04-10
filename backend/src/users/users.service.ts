@@ -2,6 +2,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateInterestsDto } from './dto/update-interests.dto';
@@ -139,7 +141,85 @@ export class UsersService {
     return this.findById(userId);
   }
 
+  private async loadRecommendationTagsFromFile(): Promise<string[]> {
+    const configuredPath = process.env.RECOMMENDATION_TAGS_FILE?.trim();
+    const candidatePaths = configuredPath
+      ? [configuredPath]
+      : [
+          resolve(process.cwd(), '../recommendation/tags.json'),
+          resolve(process.cwd(), 'recommendation/tags.json'),
+        ];
+
+    for (const filePath of candidatePaths) {
+      try {
+        const raw = await readFile(filePath, 'utf-8');
+        const parsed = JSON.parse(raw) as { sub_category?: unknown };
+        if (!Array.isArray(parsed.sub_category)) {
+          continue;
+        }
+
+        const normalizedTags = parsed.sub_category
+          .filter((entry): entry is string => typeof entry === 'string')
+          .map((entry) => entry.trim())
+          .filter((entry) => entry.length > 0);
+
+        return Array.from(new Set(normalizedTags));
+      } catch {
+        continue;
+      }
+    }
+
+    return [];
+  }
+
   async getAllInterests() {
+    const recommendationTags = await this.loadRecommendationTagsFromFile();
+
+    const eventTags = await this.prisma.eventTag.groupBy({
+      by: ['tag'],
+    });
+
+    const sourceTags = recommendationTags.length
+      ? recommendationTags
+      : eventTags.map((entry) => entry.tag);
+    const normalizedTags = Array.from(
+      new Set(sourceTags.map((tag) => tag.trim()).filter((tag) => tag.length > 0)),
+    );
+
+    if (normalizedTags.length > 0) {
+      const existingInterests = await this.prisma.interest.findMany({
+        where: {
+          name: {
+            in: normalizedTags,
+          },
+        },
+        select: {
+          name: true,
+        },
+      });
+
+      const existingNames = new Set(existingInterests.map((interest) => interest.name));
+      const missingNames = normalizedTags.filter((tag) => !existingNames.has(tag));
+
+      if (missingNames.length > 0) {
+        await this.prisma.interest.createMany({
+          data: missingNames.map((name) => ({ name })),
+          skipDuplicates: true,
+        });
+      }
+    }
+
+    if (normalizedTags.length > 0) {
+      return this.prisma.interest.findMany({
+        where: {
+          name: {
+            in: normalizedTags,
+          },
+        },
+        orderBy: { name: 'asc' },
+      });
+    }
+
     return this.prisma.interest.findMany({
       orderBy: { name: 'asc' },
     });

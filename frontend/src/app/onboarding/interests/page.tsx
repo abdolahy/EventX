@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { Check, Loader2, Search, Sparkles } from "lucide-react";
 
 const MAX_SELECTIONS = 5;
+const MIN_SELECTIONS = 3;
 
 export default function OnboardingInterestsPage() {
   const router = useRouter();
@@ -105,6 +106,11 @@ export default function OnboardingInterestsPage() {
       return;
     }
 
+    if (interestIds.length < MIN_SELECTIONS || interestIds.length > MAX_SELECTIONS) {
+      toast.error(`Please choose between ${MIN_SELECTIONS} and ${MAX_SELECTIONS} interests.`);
+      return;
+    }
+
     setSaving(true);
     try {
       await usersApi.updateInterests({ interestIds });
@@ -143,7 +149,7 @@ export default function OnboardingInterestsPage() {
                   Pick Your Interests
                 </h1>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Choose up to 5 interests to personalize your event recommendations.
+                  Choose between 3 and 5 interests to continue.
                 </p>
               </div>
               <Badge variant={selectedInterestIds.length > 0 ? "default" : "outline"}>
@@ -188,15 +194,7 @@ export default function OnboardingInterestsPage() {
             <div className="mt-6 flex flex-wrap justify-end gap-3">
               <Button
                 type="button"
-                variant="ghost"
-                disabled={saving}
-                onClick={() => void submitInterests([])}
-              >
-                Skip for now
-              </Button>
-              <Button
-                type="button"
-                disabled={saving}
+                disabled={saving || selectedInterestIds.length < MIN_SELECTIONS}
                 onClick={() => void submitInterests(selectedInterestIds)}
               >
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}

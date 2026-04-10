@@ -1,4 +1,4 @@
-import { ArrayMaxSize, ArrayUnique, IsArray, IsUUID } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsUUID } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UpdateInterestsDto {
@@ -8,6 +8,7 @@ export class UpdateInterestsDto {
   })
   @IsArray()
   @ArrayUnique()
+  @ArrayMinSize(3)
   @ArrayMaxSize(5)
   @IsUUID('4', { each: true })
   interestIds: string[];

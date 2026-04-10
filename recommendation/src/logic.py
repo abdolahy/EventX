@@ -2,6 +2,32 @@ import json
 from pathlib import Path
 from generator.generate import types, category, sub_category
 
+'''
+Recommendation formual:
+
+    attendedEventIds: 5.0
+    likedEventIds and savedEventIds: 3.0
+    viewedEventIds: 1.0+log(duration) (to factor in the time spent reading)
+    dislikedEventIds and dismissedEventIds: -5.0
+
+I will Calculate a single mathematical vector representing the user's overall taste (Vu).
+I must do this by taking the vectors of the specific events they have interacted with
+(Ve), multiplying them by the interaction weight you defined above (W),
+and adding them all together alongside their explicit JSON preferences (P).
+'''
+
+'''
+| Action         | Effect |
+| -------------- | ------ |
+| liked event    | +3     |
+| attended event | +4     |
+| viewed event   | +1     |
+| disliked event | -3     |
+| explicit genre | +5     |
+| disliked genre | -5     |
+
+'''
+
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # Interaction weights for recommendation scoring

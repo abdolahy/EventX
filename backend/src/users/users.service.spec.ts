@@ -35,6 +35,10 @@ describe('UsersService', () => {
       },
       interest: {
         findMany: jest.fn(),
+        createMany: jest.fn(),
+      },
+      eventTag: {
+        groupBy: jest.fn(),
       },
       userInterest: {
         deleteMany: jest.fn(),
@@ -274,19 +278,112 @@ describe('UsersService', () => {
 
   // ─── getAllInterests ────────────────────────────────────────
   describe('getAllInterests', () => {
-    it('should return all interests sorted by name', async () => {
+    it('should return all interests sorted by name when there are no event tags', async () => {
       const interests = [
         { id: '1', name: 'art', createdAt: new Date() },
         { id: '2', name: 'tech', createdAt: new Date() },
       ];
+      jest
+        .spyOn(service as any, 'loadRecommendationTagsFromFile')
+        .mockResolvedValue([]);
+      prisma.eventTag.groupBy.mockResolvedValue([]);
       prisma.interest.findMany.mockResolvedValue(interests);
 
       const result = await service.getAllInterests();
 
+      expect(prisma.eventTag.groupBy).toHaveBeenCalledWith({
+        by: ['tag'],
+      });
       expect(prisma.interest.findMany).toHaveBeenCalledWith({
         orderBy: { name: 'asc' },
       });
+      expect(prisma.interest.createMany).not.toHaveBeenCalled();
       expect(result).toEqual(interests);
+    });
+
+    it('should sync missing event tags into interests before returning', async () => {
+      const syncedInterests = [
+        { id: '1', name: 'networking', createdAt: new Date() },
+        { id: '2', name: 'tech', createdAt: new Date() },
+      ];
+
+      jest
+        .spyOn(service as any, 'loadRecommendationTagsFromFile')
+        .mockResolvedValue([]);
+      prisma.eventTag.groupBy.mockResolvedValue([
+        { tag: 'tech' },
+        { tag: 'networking' },
+      ]);
+      prisma.interest.findMany
+        .mockResolvedValueOnce([{ name: 'tech' }])
+        .mockResolvedValueOnce(syncedInterests);
+
+      const result = await service.getAllInterests();
+
+      expect(prisma.interest.findMany).toHaveBeenNthCalledWith(1, {
+        where: {
+          name: {
+            in: ['tech', 'networking'],
+          },
+        },
+        select: {
+          name: true,
+        },
+      });
+      expect(prisma.interest.createMany).toHaveBeenCalledWith({
+        data: [{ name: 'networking' }],
+        skipDuplicates: true,
+      });
+      expect(prisma.interest.findMany).toHaveBeenNthCalledWith(2, {
+        where: {
+          name: {
+            in: ['tech', 'networking'],
+          },
+        },
+        orderBy: { name: 'asc' },
+      });
+      expect(result).toEqual(syncedInterests);
+    });
+
+    it('should include recommendation tags from file when syncing interests', async () => {
+      const syncedInterests = [
+        { id: '1', name: 'AI & Machine Learning', createdAt: new Date() },
+        { id: '2', name: 'Web Development', createdAt: new Date() },
+      ];
+
+      jest
+        .spyOn(service as any, 'loadRecommendationTagsFromFile')
+        .mockResolvedValue(['AI & Machine Learning', 'Web Development']);
+      prisma.eventTag.groupBy.mockResolvedValue([]);
+      prisma.interest.findMany
+        .mockResolvedValueOnce([{ name: 'AI & Machine Learning' }])
+        .mockResolvedValueOnce(syncedInterests);
+
+      const result = await service.getAllInterests();
+
+      expect(prisma.interest.findMany).toHaveBeenNthCalledWith(1, {
+        where: {
+          name: {
+            in: ['AI & Machine Learning', 'Web Development'],
+          },
+        },
+        select: {
+          name: true,
+        },
+      });
+      expect(prisma.interest.createMany).toHaveBeenCalledWith({
+        data: [{ name: 'Web Development' }],
+        skipDuplicates: true,
+      });
+      expect(prisma.interest.findMany).toHaveBeenNthCalledWith(2, {
+        where: {
+          name: {
+            in: ['AI & Machine Learning', 'Web Development'],
+          },
+        },
+        orderBy: { name: 'asc' },
+      });
+      expect(result).toEqual(syncedInterests);
     });
   });
 

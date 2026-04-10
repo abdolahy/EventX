@@ -74,10 +74,12 @@ services:
       - MODERATION_SERVICE_URL=http://moderation:5000
       - MODERATION_TIMEOUT_MS=20000
       - RECOMMENDATION_SERVICE_URL=http://recommendation:8000
+      - RECOMMENDATION_TAGS_FILE=/app/recommendation-tags.json
     volumes:
       - ./backend/src:/app/src
       - ./backend/prisma:/app/prisma
       - ./backend/public:/app/public
+      - ./recommendation/tags.json:/app/recommendation-tags.json:ro
       - ./backend/nest-cli.json:/app/nest-cli.json
       - ./backend/tsconfig.json:/app/tsconfig.json
       - ./backend/tsconfig.build.json:/app/tsconfig.build.json
