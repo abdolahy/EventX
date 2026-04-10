@@ -16,8 +16,8 @@ export function BannedScreen({ onSignOut, userName }: BannedScreenProps) {
           <Ban className="w-10 h-10 text-red-600 dark:text-red-400" />
         </div>
         
-        <h1 className="text-3xl font-bold text-red-600 dark:text-red-400 mb-4">
-          Account Banned
+        <h1 className="text-5xl md:text-6xl font-black text-red-600 dark:text-red-400 mb-4 tracking-tight">
+          YOU'RE BANNED
         </h1>
         
         <p className="text-lg text-foreground mb-2">

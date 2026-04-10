@@ -5,20 +5,22 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authApi, setTokens } from "@/lib/api";
+import { authApi, clearTokens, setTokens } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Navbar } from "@/components/landing";
+import { BannedScreen } from "@/components/BannedScreen";
 import { LogIn } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { refreshUser } = useAuth();
+  const { refreshUser, signOut } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [bannedUserName, setBannedUserName] = useState<string | null>(null);
 
   const isValidEmail = (value: string) => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -32,6 +34,13 @@ export default function LoginPage() {
         email: loginEmail.trim(),
         password: loginPassword,
       });
+
+      if (data.user.isBanned) {
+        clearTokens();
+        setBannedUserName(data.user.firstName || data.user.username || "User");
+        toast.error("Your account is banned");
+        return;
+      }
 
       setTokens(data.accessToken, data.refreshToken);
       await refreshUser();
@@ -77,6 +86,18 @@ export default function LoginPage() {
 
     await handleLogin(normalizedEmail, password);
   };
+
+  if (bannedUserName) {
+    return (
+      <BannedScreen
+        userName={bannedUserName}
+        onSignOut={() => {
+          signOut();
+          setBannedUserName(null);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
