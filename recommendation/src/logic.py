@@ -1,47 +1,18 @@
 import json
-import math
 from pathlib import Path
-from sklearn.preprocessing import normalize
 from generator.generate import types, category, sub_category
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-def similarity() -> float:
-    return .011245
+# Interaction weights for recommendation scoring
+WEIGHT_LIKED = 3
+WEIGHT_ATTENDED = 4
+WEIGHT_VIEWED = 1
+WEIGHT_DISLIKED = -3
+WEIGHT_EXPLICIT_PREFERENCE = 5
+WEIGHT_DISLIKED_GENRE = -5
 
-'''
-Recommendation formual:
-
-    attendedEventIds: 5.0
-    likedEventIds and savedEventIds: 3.0
-    viewedEventIds: 1.0+log(duration) (to factor in the time spent reading)
-    dislikedEventIds and dismissedEventIds: -5.0
-
-I will Calculate a single mathematical vector representing the user's overall taste (Vu).
-I must do this by taking the vectors of the specific events they have interacted with
-(Ve), multiplying them by the interaction weight you defined above (W),
-and adding them all together alongside their explicit JSON preferences (P).
-'''
-
-'''
-| Action         | Effect |
-| -------------- | ------ |
-| liked event    | +3     |
-| attended event | +4     |
-| viewed event   | +1     |
-| disliked event | -3     |
-| explicit genre | +5     |
-| disliked genre | -5     |
-
-'''
-
-LIKED = 3
-ATTENDED = 4
-VIEWD = 1
-DISLIKED = -3
-EXPLICIT = 5
-DISLIKED_GENRE = -5
-
+# Data file paths
 EVENTS_FILE = str(_PROJECT_ROOT / "data" / "data3.json")
 USERS_FILE = str(_PROJECT_ROOT / "data" / "users.json")
 
@@ -120,26 +91,14 @@ def buildUserProfile(user) -> dict:
     }
     You then normalize the weights:
     '''
-    prof = {}
-    prof.update(getSegments(user, EXPLICIT))
-    prof.update(getEvents(user, LIKED, "likedEventIds"))
-    prof.update(getEvents(user, DISLIKED, "dislikedEventIds"))
-    prof.update(getEvents(user, ATTENDED, "attendedEventIds"))
+    profile = {}
+    profile.update(getSegments(user, WEIGHT_EXPLICIT_PREFERENCE))
+    profile.update(getEvents(user, WEIGHT_LIKED, "likedEventIds"))
+    profile.update(getEvents(user, WEIGHT_DISLIKED, "dislikedEventIds"))
+    profile.update(getEvents(user, WEIGHT_ATTENDED, "attendedEventIds"))
 
-    return prof
-    # prof.append(getSegments(user, EXPLICIT))
+    return profile
 
-class Matrix:
-    pass
-
-def matrixMult(m1, m2):
-    pass
-
-def coldStart() -> list:
-    pass
-
-def userEventMatrix(users, events):
-    pass
 
 def normalize_word(item: str) -> str:
     res = ''.join([i for i in item if i.isalpha() or i.isspace() or i == '&'])
