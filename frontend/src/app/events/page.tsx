@@ -16,6 +16,7 @@ interface EventItem {
   location: string | null;
   event_date: string;
   event_type: string;
+  imageUrl: string | null;
   max_attendees: number | null;
   tags: string[] | null;
   is_private: boolean;
@@ -53,6 +54,7 @@ function EventsPageContent() {
   const [search, setSearch] = useState(searchParams.get("q") || "");
   const [category, setCategory] = useState(searchParams.get("category") || "all");
   const [sortBy, setSortBy] = useState("date");
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -74,6 +76,7 @@ function EventsPageContent() {
             tags: e.tags?.map((t) => t.tag) || null,
             is_private: e.type === "PRIVATE",
             organizer_name: e.organizer ? `${e.organizer.firstName} ${e.organizer.lastName}` : null,
+            imageUrl: e.imageUrl || null,
           }));
         if (!cancelled) setEvents(mapped);
       } catch {

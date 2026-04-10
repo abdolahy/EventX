@@ -39,6 +39,7 @@ interface EventDetail {
   id: string;
   title: string;
   description: string | null;
+  imageUrl: string | null;
   location: string | null;
   event_date: string;
   end_date: string | null;
@@ -101,6 +102,7 @@ export default function EventDetailsPage() {
           id: data.id,
           title: data.title,
           description: data.description,
+          imageUrl: data.imageUrl || null,
           location: data.location,
           event_date: data.startTime,
           end_date: data.endTime,
@@ -803,6 +805,7 @@ export default function EventDetailsPage() {
 
   const isFull = event.max_attendees ? rsvpCount >= event.max_attendees : false;
   const spotsLeft = event.max_attendees ? event.max_attendees - rsvpCount : null;
+  const hasHeroImage = Boolean(event.imageUrl);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -824,30 +827,63 @@ export default function EventDetailsPage() {
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           >
             <div
-              className="w-20 h-20 rounded-2xl flex items-center justify-center text-3xl mb-6"
-              style={{ backgroundColor: getEventColor(event.event_type) }}
+              className="relative mb-6 overflow-hidden rounded-3xl border border-border"
+              style={
+                hasHeroImage
+                  ? {
+                      backgroundImage: `linear-gradient(135deg, rgba(6, 14, 27, 0.74), rgba(6, 14, 27, 0.38)), url("${event.imageUrl}")`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                    }
+                  : {
+                      background: "linear-gradient(135deg, hsl(var(--muted)), hsl(var(--background)))",
+                    }
+              }
             >
-              {getEventEmoji(event.event_type)}
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight leading-[1.15] mb-2">
-              {event.title}
-            </h1>
-
-            <p className="text-sm text-muted-foreground mb-6">
-              Hosted by{" "}
-              {event.organizer_id ? (
-                <button
-                  type="button"
-                  className="font-medium text-foreground hover:underline"
-                  onClick={() => goToUserProfile(event.organizer_id)}
+              <div className="p-6 sm:p-8">
+                <div
+                  className={`w-16 h-16 rounded-2xl flex items-center justify-center text-2xl mb-5 ${
+                    hasHeroImage
+                      ? "bg-white/15 border border-white/25 text-white backdrop-blur-sm"
+                      : ""
+                  }`}
+                  style={hasHeroImage ? undefined : { backgroundColor: getEventColor(event.event_type) }}
                 >
-                  {event.organizer_name || "Unknown"}
-                </button>
-              ) : (
-                <span className="font-medium text-foreground">{event.organizer_name || "Unknown"}</span>
-              )}
-            </p>
+                  {getEventEmoji(event.event_type)}
+                </div>
+
+                <h1
+                  className={`text-2xl sm:text-3xl font-bold tracking-tight leading-[1.15] mb-2 ${
+                    hasHeroImage ? "text-white" : "text-foreground"
+                  }`}
+                >
+                  {event.title}
+                </h1>
+
+                <p
+                  className={`text-sm ${hasHeroImage ? "text-white/85" : "text-muted-foreground"}`}
+                >
+                  Hosted by{" "}
+                  {event.organizer_id ? (
+                    <button
+                      type="button"
+                      className={`font-medium ${
+                        hasHeroImage ? "text-white hover:text-white/90" : "text-foreground hover:underline"
+                      }`}
+                      onClick={() => goToUserProfile(event.organizer_id)}
+                    >
+                      {event.organizer_name || "Unknown"}
+                    </button>
+                  ) : (
+                    <span
+                      className={`font-medium ${hasHeroImage ? "text-white" : "text-foreground"}`}
+                    >
+                      {event.organizer_name || "Unknown"}
+                    </span>
+                  )}
+                </p>
+              </div>
+            </div>
 
             <div className="space-y-4 mb-8 py-6 border-y border-border">
               <div className="flex items-start gap-3">

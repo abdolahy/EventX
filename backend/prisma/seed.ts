@@ -8,19 +8,24 @@ const SEED_EVENT_1 = '00000000-0000-4000-a000-000000000001';
 const SEED_EVENT_2 = '00000000-0000-4000-a000-000000000002';
 const SEED_EVENT_3 = '00000000-0000-4000-a000-000000000003';
 
+
+
 async function main() {
   console.log('🌱 Seeding database...\n');
 
   // ── 1) Interests ──────────────────────────────────────
   const interestNames = [
+    'technology',
     'sports',
     'music',
-    'technology',
-    'tech',
-    'networking',
-    'hackathon',
-    'coding',
-  ];
+    'art',
+    'gaming',
+    'food',
+    'travel',
+    'health',
+    'education',
+    'business',
+  ]
   const interests = [];
 
   for (const name of interestNames) {

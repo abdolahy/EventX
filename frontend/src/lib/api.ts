@@ -220,6 +220,7 @@ export interface BackendEvent {
   id: string;
   title: string;
   description: string | null;
+  imageUrl: string | null;
   type: "PUBLIC" | "PRIVATE";
   status: "DRAFT" | "PUBLISHED" | "CANCELLED" | "COMPLETED";
   startTime: string;
