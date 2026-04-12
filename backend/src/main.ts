@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import { Transport, MicroserviceOptions } from '@nestjs/microservices';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
@@ -9,6 +10,14 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
   const logger = new Logger('Bootstrap');
+
+  const microserviceHost = config.get<string>('BACKEND_MS_HOST', '127.0.0.1');
+  const microservicePort = Number(config.get<string>('BACKEND_MS_PORT', '4010'));
+
+  app.connectMicroservice<MicroserviceOptions>({
+    transport: Transport.TCP,
+    options: { host: microserviceHost, port: microservicePort },
+  });
 
   // Security — disable CSP for dev (static frontend uses script tags)
   app.use(helmet({ contentSecurityPolicy: false }));
@@ -38,9 +47,13 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, document);
 
   const port = config.get<number>('PORT', 4000);
+  await app.startAllMicroservices();
   await app.listen(port);
   logger.log(`🚀 Backend running on http://localhost:${port}`);
   logger.log(`📄 Swagger docs at http://localhost:${port}/api/docs`);
+  logger.log(
+    `🔌 Backend TCP microservice listening on ${microserviceHost}:${microservicePort}`,
+  );
 }
 
 bootstrap();
