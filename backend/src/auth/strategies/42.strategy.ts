@@ -32,6 +32,7 @@ export class Strategy42 extends PassportStrategy(Strategy, '42') {
       firstName: profile.name?.givenName || profile.displayName || 'User',
       lastName: profile.name?.familyName || '',
       avatarUrl: profile.photos?.[0]?.value,
+      isOrganizer: false, // Default new OAuth users to regular users
     });
     return user;
   }

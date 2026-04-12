@@ -156,6 +156,7 @@ export class AuthService {
     firstName: string;
     lastName: string;
     avatarUrl?: string;
+    isOrganizer?: boolean;
   }): Promise<any> {
     // Try to find user by OAuth provider ID
     let user = await this.usersService.findByOAuthProvider(
@@ -187,6 +188,7 @@ export class AuthService {
         oauthProvider: oauthProfile.provider,
         oauthProviderId: oauthProfile.providerId,
         password: null, // OAuth users don't have passwords
+        isOrganizer: oauthProfile.isOrganizer || false, // Default to false (non-organizer)
       });
     }
 

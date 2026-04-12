@@ -128,6 +128,10 @@ export default function SignupOrganizationPage() {
               type="button"
               className="w-auto px-6 mt-6 bg-black text-white hover:bg-black/90"
               onClick={() => {
+                // Store intent in cookie before redirecting to OAuth
+                if (typeof window !== "undefined") {
+                  document.cookie = "oauthIntent=organizer; path=/; max-age=600";
+                }
                 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
                 window.location.href = `${apiUrl}/auth/42`;
               }}
