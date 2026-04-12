@@ -14,21 +14,36 @@ export class UsersService {
 
   async create(data: {
     email: string;
-    password: string;
+    password?: string | null;
     firstName: string;
     lastName: string;
     isOrganizer?: boolean;
     username?: string;
     organizationName?: string;
     organizationDescription?: string;
+    avatarUrl?: string;
+    oauthProvider?: string;
+    oauthProviderId?: string;
   }) {
     const userData: any = {
       email: data.email,
-      password: data.password,
+      password: data.password || null,
       firstName: data.firstName,
       lastName: data.lastName,
       isOrganizer: data.isOrganizer ?? false,
     };
+
+    if (data.avatarUrl) {
+      userData.avatarUrl = data.avatarUrl;
+    }
+
+    if (data.oauthProvider) {
+      userData.oauthProvider = data.oauthProvider;
+    }
+
+    if (data.oauthProviderId) {
+      userData.oauthProviderId = data.oauthProviderId;
+    }
 
     if (data.username) {
       userData.username = data.username;
@@ -324,5 +339,28 @@ export class UsersService {
       data: users,
       meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
     };
+  }
+
+  // ── OAuth Methods ──────────────────────────────────────
+
+  async findByOAuthProvider(provider: string, providerId: string) {
+    return this.prisma.user.findUnique({
+      where: {
+        oauthProvider_oauthProviderId: {
+          oauthProvider: provider,
+          oauthProviderId: providerId,
+        },
+      },
+    });
+  }
+
+  async linkOAuthAccount(userId: string, provider: string, providerId: string) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        oauthProvider: provider,
+        oauthProviderId: providerId,
+      },
+    });
   }
 }

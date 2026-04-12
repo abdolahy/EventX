@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Navbar } from "@/components/landing";
 import { Users } from "lucide-react";
+import { Logo42 } from "@/components/Logo42";
 import Link from "next/link";
 
 export default function SignupOrganizationPage() {
@@ -112,6 +113,29 @@ export default function SignupOrganizationPage() {
               {loading ? "Registering..." : "Register Organization"}
             </Button>
           </form>
+
+          <div className="mt-6 relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+            </div>
+          </div>
+
+          <div className="flex justify-center">
+            <Button
+              type="button"
+              className="w-auto px-6 mt-6 bg-black text-white hover:bg-black/90"
+              onClick={() => {
+                const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
+                window.location.href = `${apiUrl}/auth/42`;
+              }}
+            >
+              <Logo42 className="w-5 h-5 mr-2" />
+              Sign up with 42 School
+            </Button>
+          </div>
 
           <p className="text-center text-sm text-muted-foreground mt-6">
             Just a student?{" "}
