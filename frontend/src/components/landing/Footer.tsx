@@ -50,16 +50,6 @@ const Footer = () => {
                   Blog
                 </Link>
               </li>
-              <li>
-                <Link href="#" className="hover:text-white transition-colors">
-                  Careers
-                </Link>
-              </li>
-              <li>
-                <Link href="#" className="hover:text-white transition-colors">
-                  Contact
-                </Link>
-              </li>
             </ul>
           </div>
 
@@ -92,17 +82,6 @@ const Footer = () => {
             <p className="text-sm text-white/60">
               © {currentYear} Eventix. All rights reserved.
             </p>
-            <div className="flex items-center gap-4 text-sm text-white/60">
-              <Link href="#" className="hover:text-white transition-colors">
-                Twitter
-              </Link>
-              <Link href="#" className="hover:text-white transition-colors">
-                Instagram
-              </Link>
-              <Link href="#" className="hover:text-white transition-colors">
-                LinkedIn
-              </Link>
-            </div>
           </div>
         </div>
       </div>
