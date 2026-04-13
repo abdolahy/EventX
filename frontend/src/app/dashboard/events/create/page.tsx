@@ -163,7 +163,7 @@ export default function CreateEventPage() {
     <div className="min-h-screen bg-[#0A0F1C] container mx-auto px-4 py-8 max-w-4xl">
       <div className="mb-6">
         <Link
-          href="/dashboard"
+          href="/dashboard/org"
           className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="w-4 h-4 mr-1" />
@@ -381,7 +381,7 @@ export default function CreateEventPage() {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => router.push("/dashboard")}
+                onClick={() => router.push("/dashboard/org")}
                 disabled={isSubmitting}
               >
                 Cancel

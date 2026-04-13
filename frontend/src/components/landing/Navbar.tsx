@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Menu, X, Zap, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,8 +15,30 @@ const navLinks = [
 
 const Navbar = () => {
   const { user, signOut } = useAuth();
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  // The "Get Tickets" CTA scrolls to #register on the landing page only.
+  // Hide it everywhere else so it can't dead-link.
+  const showGetTickets = !user && pathname === "/";
+
+  // Hide the dashboard CTA when the user is already on their destination,
+  // so regular users on /events don't see a redundant "Browse Events" button.
+  const showDashboardCta = !!user && pathname !== dashboardHref;
+
+  const dashboardHref =
+    user?.role === "SUPER_ADMIN"
+      ? "/admin"
+      : user?.isOrganizer
+        ? "/dashboard/org"
+        : "/dashboard/bookings";
+  const dashboardLabel =
+    user?.role === "SUPER_ADMIN"
+      ? "Admin Panel"
+      : user?.isOrganizer
+        ? "My Dashboard"
+        : "My Bookings";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -40,7 +63,7 @@ const Navbar = () => {
             <span className="text-xl font-bold text-white tracking-tight">Eventix</span>
           </Link>
 
-          {!user && (
+          {!user ? (
             <div className="hidden md:flex items-center gap-8">
               {navLinks.map((link) => (
                 <Link
@@ -52,18 +75,35 @@ const Navbar = () => {
                 </Link>
               ))}
             </div>
+          ) : (
+            <div className="hidden md:flex items-center gap-8">
+              <Link
+                href="/events"
+                className="text-sm text-white/70 hover:text-white transition-colors font-medium"
+              >
+                Events
+              </Link>
+              <Link
+                href="/organizations"
+                className="text-sm text-white/70 hover:text-white transition-colors font-medium"
+              >
+                Organizations
+              </Link>
+            </div>
           )}
 
           <div className="hidden md:flex items-center gap-4">
-            <Button
-              size="sm"
-              className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-6"
-              asChild
-            >
-              <Link href={user ? "/events" : "#register"}>
-                {user ? "Browse Events" : "Get Tickets"}
-              </Link>
-            </Button>
+            {(showDashboardCta || showGetTickets) && (
+              <Button
+                size="sm"
+                className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-6"
+                asChild
+              >
+                <Link href={user ? dashboardHref : "#register"}>
+                  {user ? dashboardLabel : "Get Tickets"}
+                </Link>
+              </Button>
+            )}
             {user && (
               <Button
                 size="sm"
@@ -97,23 +137,43 @@ const Navbar = () => {
                   {link.name}
                 </Link>
               ))}
-              <Button
-                size="sm"
-                className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full"
-                asChild={!!user}
-                onClick={() => {
-                  setMobileOpen(false);
-                  if (!user) {
-                    document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });
-                  }
-                }}
-              >
-                {user ? (
-                  <Link href="/events">Browse Events</Link>
-                ) : (
-                  <span>Get Tickets</span>
-                )}
-              </Button>
+              {user && (
+                <>
+                  <Link
+                    href="/events"
+                    className="block px-3 py-2 text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-medium"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Events
+                  </Link>
+                  <Link
+                    href="/organizations"
+                    className="block px-3 py-2 text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-medium"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Organizations
+                  </Link>
+                </>
+              )}
+              {(showDashboardCta || showGetTickets) && (
+                <Button
+                  size="sm"
+                  className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full"
+                  asChild={!!user}
+                  onClick={() => {
+                    setMobileOpen(false);
+                    if (!user) {
+                      document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });
+                    }
+                  }}
+                >
+                  {user ? (
+                    <Link href={dashboardHref}>{dashboardLabel}</Link>
+                  ) : (
+                    <span>Get Tickets</span>
+                  )}
+                </Button>
+              )}
               {user && (
                 <Button
                   size="sm"

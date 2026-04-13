@@ -40,7 +40,7 @@ export default function SignupOrganizationPage() {
       toast.error("Username must be at least 3 characters");
       return;
     }
-    if (password.length < 8) {
+    if (password.trim().length < 8) {
       toast.error("Password must be at least 8 characters");
       return;
     }
@@ -49,7 +49,7 @@ export default function SignupOrganizationPage() {
     try {
       const data = await authApi.register({
         email: email.trim(),
-        password,
+        password: password.trim(),
         firstName: orgName.trim(),
         lastName: "(Organization)",
         username: username.trim(),

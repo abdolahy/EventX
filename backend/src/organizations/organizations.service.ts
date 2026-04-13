@@ -201,11 +201,7 @@ export class OrganizationsService {
       },
     });
 
-    if (!profile) {
-      throw new NotFoundException('Organization profile not found');
-    }
-
-    return profile;
+    return profile || null;
   }
 
   async updateMine(userId: string, dto: UpdateOrganizationDto) {

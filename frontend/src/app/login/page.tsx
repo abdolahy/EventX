@@ -24,7 +24,13 @@ export default function LoginPage() {
 
   // Redirect if already logged in
   if (user && !bannedUserName) {
-    router.push(user.isOrganizer ? "/dashboard/org" : "/events");
+    const target =
+      user.role === "SUPER_ADMIN"
+        ? "/admin"
+        : user.isOrganizer
+          ? "/dashboard/org"
+          : "/events";
+    router.push(target);
     return null;
   }
 
@@ -38,7 +44,7 @@ export default function LoginPage() {
     try {
       const data = await authApi.login({
         email: loginEmail.trim(),
-        password: loginPassword,
+        password: loginPassword.trim(),
       });
 
       if (data.user.isBanned) {
@@ -57,7 +63,9 @@ export default function LoginPage() {
         return;
       }
 
-      if (data.user.isOrganizer) {
+      if (data.user.role === "SUPER_ADMIN") {
+        router.push("/admin");
+      } else if (data.user.isOrganizer) {
         router.push("/dashboard/org");
       } else {
         router.push("/events");

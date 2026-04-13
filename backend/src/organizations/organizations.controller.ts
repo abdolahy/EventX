@@ -38,6 +38,38 @@ export class OrganizationsController {
     return this.organizationsService.listApproved();
   }
 
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get current organizer organization profile' })
+  async getMine(@CurrentUser() user: any) {
+    const org = await this.organizationsService.findMine(user.id);
+    if (!org) {
+      throw new NotFoundException('You do not have an organization profile');
+    }
+    if (org.userId !== user.id && user.role !== 'SUPER_ADMIN') {
+      throw new NotFoundException('You do not have an organization profile');
+    }
+    return org;
+  }
+
+  @Patch('me')
+  @UseGuards(JwtAuthGuard, OrganizerGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update current organizer organization profile' })
+  updateMine(@CurrentUser() user: any, @Body() dto: UpdateOrganizationDto) {
+    return this.organizationsService.updateMine(user.id, dto);
+  }
+
+  @Get('pending')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '[Admin] List pending organization profiles' })
+  listPending() {
+    return this.organizationsService.listPending();
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get organization by ID' })
   getById(@Param('id', ParseUUIDPipe) id: string) {
@@ -287,31 +319,6 @@ export class OrganizationsController {
     });
 
     return { message: 'Request rejected' };
-  }
-
-  @Get('me')
-  @UseGuards(JwtAuthGuard, OrganizerGuard)
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get current organizer organization profile' })
-  getMine(@CurrentUser() user: any) {
-    return this.organizationsService.findMine(user.id);
-  }
-
-  @Patch('me')
-  @UseGuards(JwtAuthGuard, OrganizerGuard)
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Update current organizer organization profile' })
-  updateMine(@CurrentUser() user: any, @Body() dto: UpdateOrganizationDto) {
-    return this.organizationsService.updateMine(user.id, dto);
-  }
-
-  @Get('pending')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('SUPER_ADMIN')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: '[Admin] List pending organization profiles' })
-  listPending() {
-    return this.organizationsService.listPending();
   }
 
   @Patch(':id/review')

@@ -182,8 +182,10 @@ export default function OrgDashboard() {
     );
   }
 
-  // Show pending approval screen if org is not approved
-  if (orgProfile?.approvalStatus === "PENDING") {
+  // Show pending approval screen if org is missing or not yet approved.
+  // Guarding on anything other than APPROVED prevents the main dashboard
+  // from flashing when the /me fetch fails or returns a non-approved profile.
+  if (!orgProfile || orgProfile.approvalStatus !== "APPROVED") {
     return (
       <div className="min-h-screen bg-[#0A0F1C]">
         <Navbar />
@@ -194,7 +196,7 @@ export default function OrgDashboard() {
             </div>
             <h1 className="text-3xl font-bold text-white mb-4">Awaiting Approval</h1>
             <p className="text-white/60 mb-6 max-w-md mx-auto">
-              Your organization <strong className="text-white">{orgProfile.name}</strong> is pending admin approval. 
+              Your organization <strong className="text-white">{orgProfile?.name ?? "account"}</strong> is pending admin approval.
               Once approved, you'll be able to create and manage events.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">

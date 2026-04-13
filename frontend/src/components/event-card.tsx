@@ -40,9 +40,10 @@ export function EventCard({
   featured = false,
 }: EventCardProps) {
   return (
-    <div
+    <Link
+      href={`/events/${id}`}
       className={cn(
-        "group relative rounded-3xl overflow-hidden glass-card transition-all duration-300 hover:scale-[1.02] border border-white/5",
+        "group relative block rounded-3xl overflow-hidden glass-card transition-all duration-300 hover:scale-[1.02] border border-white/5 cursor-pointer",
         featured && "ring-2 ring-[#FFD700]/50"
       )}
     >
@@ -72,7 +73,11 @@ export function EventCard({
         )}
 
         {/* Save Button */}
-        <button className="absolute bottom-3 right-3 p-2 rounded-full bg-white/10 backdrop-blur-sm text-white hover:bg-[#FFD700]/80 hover:text-[#0A0F1C] transition-colors">
+        <button
+          type="button"
+          onClick={(e) => e.preventDefault()}
+          className="absolute bottom-3 right-3 p-2 rounded-full bg-white/10 backdrop-blur-sm text-white hover:bg-[#FFD700]/80 hover:text-[#0A0F1C] transition-colors"
+        >
           <Heart className="h-4 w-4" />
         </button>
       </div>
@@ -124,6 +129,6 @@ export function EventCard({
           </Button>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

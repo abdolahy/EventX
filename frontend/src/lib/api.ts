@@ -375,6 +375,14 @@ export interface OrganizationProfile {
   reviewedBy: string | null;
   reviewedAt: string | null;
   createdAt: string;
+  memberCount?: number;
+  user?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    username: string | null;
+    avatarUrl: string | null;
+  };
 }
 
 export interface PublicUserProfile {
@@ -546,15 +554,6 @@ export const notificationsApi = {
 };
 
 export interface AdminOrganization extends OrganizationProfile {
-  id: string;
-  userId: string;
-  name: string;
-  description: string | null;
-  approvalStatus: "PENDING" | "APPROVED" | "REJECTED";
-  reviewedBy: string | null;
-  reviewedAt: string | null;
-  createdAt: string;
-  memberCount?: number;
   user?: {
     id: string;
     email: string;
@@ -564,25 +563,6 @@ export interface AdminOrganization extends OrganizationProfile {
     avatarUrl: string | null;
     isBanned: boolean;
     createdAt: string;
-  };
-}
-
-export interface OrganizationProfile {
-  id: string;
-  userId: string;
-  name: string;
-  description: string | null;
-  approvalStatus: "PENDING" | "APPROVED" | "REJECTED";
-  reviewedBy: string | null;
-  reviewedAt: string | null;
-  createdAt: string;
-  memberCount?: number;
-  user?: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    username: string | null;
-    avatarUrl: string | null;
   };
 }
 
@@ -767,6 +747,16 @@ export const organizationsApi = {
 };
 
 export const adminApi = {
+  login(username: string, password: string) {
+    return apiFetch<{ success: boolean; username: string; message?: string }>(
+      "/admin/login",
+      {
+        method: "POST",
+        body: JSON.stringify({ username, password }),
+      },
+    );
+  },
+
   listOrganizations(adminUsername: string) {
     return apiFetch<AdminOrganization[]>("/admin/organizations", {
       headers: { "x-admin-username": adminUsername },

@@ -50,7 +50,6 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminUsername, setAdminUsername] = useState<string>("");
-  const [availableAdmins, setAvailableAdmins] = useState<string[]>([]);
   const [apiReachable, setApiReachable] = useState<boolean | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [activeTab, setActiveTab] = useState<Tab>("organizations");
@@ -124,18 +123,16 @@ export default function AdminPage() {
   useEffect(() => {
     let isCancelled = false;
 
-    const loadAdmins = async () => {
+    // Check API reachability
+    const checkApi = async () => {
       try {
-        const response = await fetch(`${API_URL}/admin/list`);
-        const data = await response.json().catch(() => ({}));
-
-        if (!response.ok) {
-          throw new Error(data.message || "Could not load admins");
-        }
-
+        const response = await fetch(`${API_URL}/admin/verify`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: "" }),
+        });
         if (!isCancelled) {
-          setAvailableAdmins(Array.isArray(data.admins) ? data.admins : []);
-          setApiReachable(true);
+          setApiReachable(response.status !== 0);
         }
       } catch {
         if (!isCancelled) {
@@ -144,7 +141,7 @@ export default function AdminPage() {
       }
     };
 
-    void loadAdmins();
+    void checkApi();
 
     // Check for stored admin session and verify it with backend.
     const restoreSession = async () => {
@@ -202,55 +199,27 @@ export default function AdminPage() {
 
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!username.trim() || !password.trim()) {
+    const trimmedUsername = username.trim();
+    const trimmedPassword = password.trim();
+    if (!trimmedUsername || !trimmedPassword) {
       toast.error("Please enter username and password");
       return;
     }
 
     setLoading(true);
     try {
-      const apiBases = [API_URL];
-      if (typeof window !== "undefined") {
-        const fallbackApiBase = `${window.location.protocol}//${window.location.hostname}:4000/api/v1`;
-        if (!apiBases.includes(fallbackApiBase)) {
-          apiBases.push(fallbackApiBase);
-        }
+      const { success, username: resolvedUsername } = await adminApi.login(
+        trimmedUsername,
+        trimmedPassword,
+      );
+      if (!success) {
+        throw new Error("Invalid admin credentials");
       }
-
-      let lastError: Error | null = null;
-
-      for (const apiBase of apiBases) {
-        try {
-          const response = await fetch(`${apiBase}/admin/login`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username: username.trim(), password }),
-          });
-
-          const data = await response.json().catch(() => ({}));
-
-          if (!response.ok) {
-            throw new Error(data.message || "Invalid credentials");
-          }
-
-          setAdminUsername(data.username);
-          setIsAdmin(true);
-          localStorage.setItem("adminUsername", data.username); // Persist session
-          toast.success(`Welcome, ${data.username}!`);
-          await loadOrganizations(data.username);
-          return;
-        } catch (error) {
-          const normalizedError =
-            error instanceof Error ? error : new Error("Login failed");
-          lastError = normalizedError;
-
-          if (!(error instanceof TypeError)) {
-            break;
-          }
-        }
-      }
-
-      throw lastError ?? new Error("Login failed");
+      setAdminUsername(resolvedUsername);
+      setIsAdmin(true);
+      localStorage.setItem("adminUsername", resolvedUsername);
+      toast.success(`Welcome, ${resolvedUsername}!`);
+      await loadOrganizations(resolvedUsername);
     } catch (error) {
       console.error("Admin login failed:", error);
       toast.error(error instanceof Error ? error.message : "Login failed");
@@ -559,25 +528,13 @@ export default function AdminPage() {
               <Label htmlFor="username" className="text-white text-sm font-medium">Username</Label>
               <Input
                 id="username"
-                placeholder="Admin username"
+                type="text"
+                autoComplete="username"
+                placeholder="e.g. prizmo"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl h-12"
               />
-              {availableAdmins.length > 0 && (
-                <div className="flex flex-wrap gap-2 pt-2">
-                  {availableAdmins.map((name) => (
-                    <button
-                      key={name}
-                      type="button"
-                      className="text-xs rounded-full border border-white/20 px-3 py-1 hover:bg-white/10 text-white/70 hover:text-white transition-all"
-                      onClick={() => setUsername(name)}
-                    >
-                      {name}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="password" className="text-white text-sm font-medium">Password</Label>

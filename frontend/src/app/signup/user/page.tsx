@@ -38,7 +38,7 @@ export default function SignupUserPage() {
       toast.error("Username must be at least 3 characters");
       return;
     }
-    if (password.length < 8) {
+    if (password.trim().length < 8) {
       toast.error("Password must be at least 8 characters");
       return;
     }
@@ -51,7 +51,7 @@ export default function SignupUserPage() {
     try {
       const data = await authApi.register({
         email: email.trim(),
-        password,
+        password: password.trim(),
         firstName,
         lastName,
         username: username.trim(),
@@ -66,7 +66,7 @@ export default function SignupUserPage() {
         return;
       }
 
-      router.push("/dashboard");
+      router.push("/events");
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : "Something went wrong";
       toast.error(errorMessage);

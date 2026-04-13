@@ -53,7 +53,7 @@ export default function OnboardingInterestsPage() {
     }
 
     if (user.onboardingCompleted) {
-      router.replace(user.isOrganizer ? "/dashboard/org" : "/dashboard");
+      router.replace(user.isOrganizer ? "/dashboard/org" : "/events");
       return;
     }
 
@@ -116,7 +116,7 @@ export default function OnboardingInterestsPage() {
       return;
     }
 
-    router.replace(user.isOrganizer ? "/dashboard/org" : "/dashboard");
+    router.replace(user.isOrganizer ? "/dashboard/org" : "/events");
   };
 
   const submitInterests = async (interestIds: string[]) => {
