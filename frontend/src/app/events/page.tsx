@@ -1,264 +1,319 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
-import { eventsApi, type BackendEvent } from "@/lib/api";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Search, ArrowRight } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { Search, SlidersHorizontal, Calendar, MapPin, ChevronDown, Sparkles } from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
-import { motion } from "framer-motion";
+import { EventCard } from "@/components/event-card";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-interface EventItem {
-  id: string;
-  title: string;
-  description: string | null;
-  location: string | null;
-  event_date: string;
-  event_type: string;
-  imageUrl: string | null;
-  max_attendees: number | null;
-  tags: string[] | null;
-  is_private: boolean;
-  organizer_name: string | null;
-}
+// Mock events data
+const mockEvents = [
+  {
+    id: "1",
+    title: "Neon Nights Music Festival 2024",
+    description: "The biggest electronic music festival of the year featuring top DJs from around the world.",
+    image: "https://images.unsplash.com/photo-1571266028243-3716f02d2d2e?w=800&h=600&fit=crop",
+    date: "Dec 15, 2024",
+    time: "8:00 PM",
+    location: "Central Park, New York",
+    price: 89,
+    attendees: 1250,
+    capacity: 2000,
+    category: "Music",
+    organizer: { name: "BeatBox Events", logo: "/" },
+    featured: true,
+  },
+  {
+    id: "2",
+    title: "Tech Summit 2024: Future of AI",
+    description: "Join industry leaders discussing the latest in artificial intelligence and machine learning.",
+    image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=600&fit=crop",
+    date: "Jan 20, 2025",
+    time: "9:00 AM",
+    location: "Convention Center, San Francisco",
+    price: 299,
+    attendees: 450,
+    capacity: 500,
+    category: "Tech",
+    organizer: { name: "TechForward", logo: "/" },
+    featured: true,
+  },
+  {
+    id: "3",
+    title: "Modern Art Exhibition: Visions",
+    description: "Explore contemporary art from emerging artists around the globe.",
+    image: "https://images.unsplash.com/photo-1536924940846-227afb31e2a5?w=800&h=600&fit=crop",
+    date: "Jan 10, 2025",
+    time: "10:00 AM",
+    location: "Metropolitan Gallery, London",
+    price: 25,
+    attendees: 180,
+    capacity: 300,
+    category: "Art",
+    organizer: { name: "ArtSpace", logo: "/" },
+    featured: false,
+  },
+  {
+    id: "4",
+    title: "Startup Pitch Night: Winter Edition",
+    description: "Watch innovative startups pitch to top investors and VCs.",
+    image: "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=800&h=600&fit=crop",
+    date: "Dec 22, 2024",
+    time: "6:00 PM",
+    location: "Innovation Hub, Austin",
+    price: 0,
+    attendees: 95,
+    capacity: 150,
+    category: "Business",
+    organizer: { name: "StartupAustin", logo: "/" },
+    featured: false,
+  },
+  {
+    id: "5",
+    title: "Jazz in the Park: Holiday Special",
+    description: "An evening of smooth jazz under the stars with renowned local artists.",
+    image: "https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=800&h=600&fit=crop",
+    date: "Dec 23, 2024",
+    time: "7:00 PM",
+    location: "Riverside Park, Chicago",
+    price: 35,
+    attendees: 320,
+    capacity: 500,
+    category: "Music",
+    organizer: { name: "Chicago Jazz Society", logo: "/" },
+    featured: false,
+  },
+  {
+    id: "6",
+    title: "Wellness Retreat: Mind & Body",
+    description: "A weekend of yoga, meditation, and wellness workshops.",
+    image: "https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=800&h=600&fit=crop",
+    date: "Jan 25, 2025",
+    time: "8:00 AM",
+    location: "Serenity Center, Bali",
+    price: 450,
+    attendees: 45,
+    capacity: 60,
+    category: "Health",
+    organizer: { name: "ZenLife", logo: "/" },
+    featured: false,
+  },
+];
 
-const CATEGORIES = ["all", "PUBLIC", "PRIVATE"];
-
-function EventsPageFallback() {
-  return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <Navbar />
-      <main className="flex-1 pt-20 pb-16">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <div className="space-y-2 mt-2">
-            <div className="h-7 w-56 bg-muted animate-pulse rounded" />
-            <div className="h-4 w-72 bg-muted animate-pulse rounded" />
-          </div>
-          <div className="space-y-2 mt-8">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-16 bg-muted/70 animate-pulse rounded-xl" />
-            ))}
-          </div>
-        </div>
-      </main>
-      <Footer />
-    </div>
-  );
-}
+const categories = ["All", "Music", "Tech", "Business", "Art", "Food", "Sports", "Health", "Education"];
+const cities = ["All Cities", "New York", "San Francisco", "London", "Austin", "Chicago", "Bali"];
+const dateRanges = ["Any Date", "Today", "This Week", "This Month", "Next Month"];
 
 function EventsPageContent() {
-  const [events, setEvents] = useState<EventItem[]>([]);
-  const [loading, setLoading] = useState(true);
   const searchParams = useSearchParams();
-  const [search, setSearch] = useState(searchParams.get("q") || "");
-  const [category, setCategory] = useState(searchParams.get("category") || "all");
-  const [sortBy, setSortBy] = useState("date");
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const router = useRouter();
+  const initialCategory = searchParams.get("category") || "All";
 
-  useEffect(() => {
-    let cancelled = false;
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  const [selectedCity, setSelectedCity] = useState("All Cities");
+  const [selectedDate, setSelectedDate] = useState("Any Date");
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
-    const loadEvents = async () => {
-      try {
-        const data = await eventsApi.list();
-        const mapped: EventItem[] = (data || [])
-          .filter((e: BackendEvent) => e.status === "PUBLISHED")
-          .map((e: BackendEvent) => ({
-            id: e.id,
-            title: e.title,
-            description: e.description,
-            location: e.location,
-            event_date: e.startTime,
-            event_type: e.type,
-            max_attendees: e.capacity,
-            tags: e.tags?.map((t) => t.tag) || null,
-            is_private: e.type === "PRIVATE",
-            organizer_name: e.organizer ? `${e.organizer.firstName} ${e.organizer.lastName}` : null,
-            imageUrl: e.imageUrl || null,
-          }));
-        if (!cancelled) setEvents(mapped);
-      } catch {
-        if (!cancelled) setEvents([]);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
+  // Filter events
+  const filteredEvents = mockEvents.filter((event) => {
+    const matchesSearch = event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         event.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         event.location.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = selectedCategory === "All" || event.category === selectedCategory;
+    const matchesCity = selectedCity === "All Cities" || event.location.includes(selectedCity);
+    return matchesSearch && matchesCategory && matchesCity;
+  });
 
-    void loadEvents();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const filtered = events
-    .filter((e) => {
-      const q = search.toLowerCase();
-      const matchesSearch =
-        !q ||
-        e.title.toLowerCase().includes(q) ||
-        (e.description || "").toLowerCase().includes(q) ||
-        (e.location || "").toLowerCase().includes(q) ||
-        (e.tags || []).some((t) => t.toLowerCase().includes(q));
-      const matchesCat = category === "all" || e.event_type === category;
-      return matchesSearch && matchesCat;
-    })
-    .sort((a, b) => {
-      if (sortBy === "date") return new Date(a.event_date).getTime() - new Date(b.event_date).getTime();
-      return a.title.localeCompare(b.title);
-    });
-
-  const formatDate = (dateStr: string) => {
-    const d = new Date(dateStr);
-    const now = new Date();
-    const tomorrow = new Date(now);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-
-    const isToday = d.toDateString() === now.toDateString();
-    const isTomorrow = d.toDateString() === tomorrow.toDateString();
-    const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-
-    if (isToday) return `Today, ${time}`;
-    if (isTomorrow) return `Tomorrow, ${time}`;
-    return `${d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}, ${time}`;
+  const clearFilters = () => {
+    setSearchQuery("");
+    setSelectedCategory("All");
+    setSelectedCity("All Cities");
+    setSelectedDate("Any Date");
   };
 
-  const getEventColor = (type: string) => {
-    const colors: Record<string, string> = {
-      PUBLIC: "hsl(160 45% 92%)",
-      PRIVATE: "hsl(12 65% 92%)",
-      general: "hsl(0 0% 93%)",
-    };
-    return colors[type] || colors.general;
-  };
-
-  const getEventEmoji = (type: string) => {
-    const emojis: Record<string, string> = {
-      PUBLIC: "🌐",
-      PRIVATE: "🔒",
-      general: "📅",
-    };
-    return emojis[type] || emojis.general;
-  };
+  const hasActiveFilters = searchQuery || selectedCategory !== "All" || selectedCity !== "All Cities" || 
+                          selectedDate !== "Any Date";
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen">
       <Navbar />
-      <main className="flex-1 pt-20 pb-16">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-8"
-          >
-            <h1 className="text-3xl font-bold tracking-tight">Discover Events</h1>
-            <p className="text-muted-foreground mt-1">
-              Explore popular events near you, browse by category, or search for something specific.
-            </p>
-          </motion.div>
-
-          <div className="flex flex-col sm:flex-row gap-3 mb-8">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Search events..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-10"
+      
+      <main className="pt-20 pb-16">
+        {/* Header Section */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                Discover <span className="gradient-text">Events</span>
+              </h1>
+              <p className="text-white/60 mt-2">
+                Find the perfect event for you from our curated collection
+              </p>
+            </div>
+            
+            {/* Search Bar */}
+            <div className="relative w-full md:w-96">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
+              <input
+                type="text"
+                placeholder="Search events, venues, artists..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-12 pr-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-white/40 focus:outline-none focus:border-[#FFD700]/50 focus:ring-1 focus:ring-[#FFD700]/50 transition-all"
               />
             </div>
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="w-full sm:w-44">
-                <SelectValue placeholder="Category" />
-              </SelectTrigger>
-              <SelectContent>
-                {CATEGORIES.map((c) => (
-                  <SelectItem key={c} value={c} className="capitalize">
-                    {c === "all" ? "All Events" : c === "PUBLIC" ? "Public" : "Private"}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-full sm:w-36">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="date">By Date</SelectItem>
-                <SelectItem value="name">By Name</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
+        </div>
 
-          <p className="text-xs text-muted-foreground mb-4">
-            {filtered.length} event{filtered.length !== 1 ? "s" : ""} found
-          </p>
+        {/* Filters & Content */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row gap-8">
+            {/* Sidebar Filters */}
+            <aside className={cn(
+              "lg:w-64 shrink-0",
+              showMobileFilters ? "block" : "hidden lg:block"
+            )}>
+              <div className="glass rounded-3xl p-6 sticky top-24 border border-white/10">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-lg font-semibold text-white">Filters</h3>
+                  {hasActiveFilters && (
+                    <button
+                      onClick={clearFilters}
+                      className="text-sm text-[#FFD700] hover:text-[#FF6B35] transition-colors"
+                    >
+                      Clear all
+                    </button>
+                  )}
+                </div>
 
-          {loading ? (
-            <div className="space-y-2">
-              {[...Array(6)].map((_, i) => (
-                <div key={i} className="flex items-center gap-4 p-3">
-                  <div className="w-14 h-14 rounded-xl bg-muted animate-pulse shrink-0" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-3 w-28 bg-muted animate-pulse rounded" />
-                    <div className="h-4 w-52 bg-muted animate-pulse rounded" />
+                {/* Category Filter */}
+                <div className="mb-6">
+                  <h4 className="text-sm font-medium text-white/70 mb-3">Category</h4>
+                  <div className="space-y-2">
+                    {categories.map((category) => (
+                      <button
+                        key={category}
+                        onClick={() => setSelectedCategory(category)}
+                        className={cn(
+                          "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
+                          selectedCategory === category
+                            ? "bg-gradient-to-r from-[#FFD700]/20 to-[#FF6B35]/20 text-[#FFD700]"
+                            : "text-white/50 hover:bg-white/5 hover:text-white/70"
+                        )}
+                      >
+                        {category}
+                      </button>
+                    ))}
                   </div>
                 </div>
-              ))}
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="text-center py-20 border border-dashed border-border rounded-xl">
-              <p className="text-muted-foreground text-sm font-medium">No events match your search</p>
-              <p className="text-muted-foreground/60 text-xs mt-1">Try adjusting your filters</p>
-            </div>
-          ) : (
-            <div className="grid sm:grid-cols-2 gap-x-6">
-              {filtered.map((event, i) => (
-                <motion.button
-                  key={event.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.03, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                  onClick={() => router.push(`/events/${event.id}`)}
-                  className="flex items-center gap-4 p-3 -mx-3 rounded-xl hover:bg-muted/50 transition-colors duration-200 text-left group"
+
+                {/* City Filter */}
+                <div className="mb-6">
+                  <h4 className="text-sm font-medium text-white/70 mb-3">Location</h4>
+                  <div className="relative">
+                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
+                    <select
+                      value={selectedCity}
+                      onChange={(e) => setSelectedCity(e.target.value)}
+                      className="w-full pl-10 pr-8 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-[#FFD700]/50 appearance-none cursor-pointer"
+                    >
+                      {cities.map((city) => (
+                        <option key={city} value={city}>{city}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
+                  </div>
+                </div>
+
+                {/* Date Filter */}
+                <div className="mb-6">
+                  <h4 className="text-sm font-medium text-white/70 mb-3">Date</h4>
+                  <div className="relative">
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
+                    <select
+                      value={selectedDate}
+                      onChange={(e) => setSelectedDate(e.target.value)}
+                      className="w-full pl-10 pr-8 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-[#FFD700]/50 appearance-none cursor-pointer"
+                    >
+                      {dateRanges.map((range) => (
+                        <option key={range} value={range}>{range}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
+                  </div>
+                </div>
+
+              </div>
+            </aside>
+
+            {/* Events Grid */}
+            <div className="flex-1">
+              {/* Mobile Filter Toggle */}
+              <div className="lg:hidden mb-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowMobileFilters(!showMobileFilters)}
+                  className="w-full border-white/10 bg-white/5 text-white hover:bg-white/10 rounded-full"
                 >
-                  <div
-                    className="w-14 h-14 rounded-xl shrink-0 flex items-center justify-center text-xl"
-                    style={{ backgroundColor: getEventColor(event.event_type) }}
+                  <SlidersHorizontal className="h-4 w-4 mr-2" />
+                  {showMobileFilters ? "Hide Filters" : "Show Filters"}
+                </Button>
+              </div>
+
+              {/* Results Count */}
+              <div className="flex items-center justify-between mb-6">
+                <p className="text-white/60">
+                  Showing <span className="text-white font-semibold">{filteredEvents.length}</span> events
+                </p>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-white/60">Sort by:</span>
+                  <select className="bg-transparent text-sm text-white border-none focus:outline-none cursor-pointer">
+                    <option>Recommended</option>
+                    <option>Date</option>
+                    <option>Price: Low to High</option>
+                    <option>Price: High to Low</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Events Grid */}
+              {filteredEvents.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {filteredEvents.map((event) => (
+                    <EventCard key={event.id} {...event} />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-20">
+                  <div className="h-20 w-20 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+                    <Sparkles className="h-8 w-8 text-white/30" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-white mb-2">No events found</h3>
+                  <p className="text-white/50 mb-6">Try adjusting your filters or search query</p>
+                  <Button
+                    onClick={clearFilters}
+                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full"
                   >
-                    {getEventEmoji(event.event_type)}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs text-muted-foreground">{formatDate(event.event_date)}</p>
-                    <h3 className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate mt-0.5">
-                      {event.title}
-                    </h3>
-                    {(event.organizer_name || event.location) && (
-                      <p className="text-xs text-muted-foreground truncate mt-0.5">
-                        {event.organizer_name}
-                        {event.organizer_name && event.location && " · "}
-                        {event.location}
-                      </p>
-                    )}
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-muted-foreground/0 group-hover:text-muted-foreground transition-colors shrink-0" />
-                </motion.button>
-              ))}
+                    Clear Filters
+                  </Button>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
       </main>
+
       <Footer />
     </div>
   );
 }
 
+// Wrap in Suspense for useSearchParams
 export default function EventsPage() {
   return (
-    <Suspense fallback={<EventsPageFallback />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#0A0F1C]" />}>
       <EventsPageContent />
     </Suspense>
   );
