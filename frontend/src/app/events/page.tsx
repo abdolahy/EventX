@@ -3,8 +3,7 @@
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, Calendar, MapPin, ChevronDown, Sparkles } from "lucide-react";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
+import { Navbar, Footer } from "@/components/landing";
 import { EventCard } from "@/components/event-card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
