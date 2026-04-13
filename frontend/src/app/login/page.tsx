@@ -16,12 +16,18 @@ import { LogIn } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { refreshUser, signOut } = useAuth();
+  const { user, refreshUser, signOut } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [bannedUserName, setBannedUserName] = useState<string | null>(null);
+
+  // Redirect if already logged in
+  if (user && !bannedUserName) {
+    router.push("/events");
+    return null;
+  }
 
   const isValidEmail = (value: string) => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -55,7 +61,7 @@ export default function LoginPage() {
       if (data.user.isOrganizer) {
         router.push("/dashboard/org");
       } else {
-        router.push("/dashboard");
+        router.push("/events");
       }
       toast.success("Welcome back!");
     } catch (err: unknown) {
@@ -101,7 +107,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#0A0F1C]">
       <Navbar />
       <div className="min-h-screen flex items-center justify-center pt-16 px-4">
         <motion.div
@@ -109,27 +115,30 @@ export default function LoginPage() {
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-md"
         >
-          <div className="text-center mb-8">
-            <div className="w-14 h-14 rounded-xl bg-secondary/10 flex items-center justify-center mx-auto mb-4">
-              <LogIn className="w-7 h-7 text-secondary" />
+          <form noValidate onSubmit={handleSubmit} className="rounded-3xl glass-card p-8 md:p-10">
+            <div className="text-center mb-8">
+              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mx-auto mb-4">
+                <LogIn className="w-8 h-8 text-[#FFD700]" />
+              </div>
+              <h1 className="text-3xl font-bold text-white">Welcome back</h1>
+              <p className="text-white/60 text-sm mt-2">Log in to your Eventix account</p>
             </div>
-            <h1 className="text-2xl font-bold">Welcome back</h1>
-            <p className="text-muted-foreground text-sm mt-1">Log in to your Ubook account</p>
-          </div>
 
-          <form noValidate onSubmit={handleSubmit} className="space-y-4 bg-card p-6 rounded-xl border border-border shadow-sm">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="you@university.edu" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} />
+            <div className="space-y-5">
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-white/80">Email</Label>
+                <Input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-white/80">Password</Label>
+                <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12" />
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
-            </div>
-            <Button type="submit" variant="default" className="w-full" disabled={loading}>
+            
+            <Button type="submit" className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full py-6 text-lg mt-8" disabled={loading}>
               {loading ? "Logging in..." : "Log In"}
             </Button>
-            {formError && <p className="text-xs text-destructive">{formError}</p>}
+            {formError && <p className="text-xs text-red-400 mt-2 text-center">{formError}</p>}
           </form>
 
           <div className="mt-6 relative">
@@ -165,12 +174,15 @@ export default function LoginPage() {
                 Sign up as Org
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground pt-1">
+          </div>
+
+          <div className="text-center mt-8 space-y-4">
+            <p className="text-xs text-white/40">
               Admin account? Use
               {" "}
               <button
                 type="button"
-                className="underline underline-offset-2 hover:text-foreground"
+                className="underline underline-offset-2 hover:text-[#FFD700] text-white/60"
                 onClick={() => router.push("/admin")}
               >
                 Admin Login

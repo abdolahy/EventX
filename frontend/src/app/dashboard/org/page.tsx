@@ -43,7 +43,7 @@ export default function OrgDashboard() {
   const [pendingBookings, setPendingBookings] = useState<PendingBooking[]>([]);
   const [memberRequests, setMemberRequests] = useState<MemberRequest[]>([]);
   const [members, setMembers] = useState<Array<{ id: string; role: string; joinedAt: string; user: PublicUserProfile }>>([]);
-  const [orgProfile, setOrgProfile] = useState<{ name: string; description: string | null } | null>(null);
+  const [orgProfile, setOrgProfile] = useState<{ name: string; description: string | null; approvalStatus?: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"events" | "bookings" | "members">("events");
@@ -62,7 +62,7 @@ export default function OrgDashboard() {
         ]);
         
         if (orgData) {
-          setOrgProfile({ name: orgData.name, description: orgData.description });
+          setOrgProfile({ name: orgData.name, description: orgData.description, approvalStatus: orgData.approvalStatus });
         }
         
         const myEvents = (allEvents || []).filter((e: BackendEvent) => e.organizerId === user.id);
@@ -175,15 +175,47 @@ export default function OrgDashboard() {
 
   if (loading || authLoading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[#0A0F1C]">
         <Navbar />
-        <div className="pt-24 text-center text-muted-foreground">Loading...</div>
+        <div className="pt-24 text-center text-white/60">Loading...</div>
+      </div>
+    );
+  }
+
+  // Show pending approval screen if org is not approved
+  if (orgProfile?.approvalStatus === "PENDING") {
+    return (
+      <div className="min-h-screen bg-[#0A0F1C]">
+        <Navbar />
+        <main className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
+          <div className="rounded-3xl glass-card p-12 text-center">
+            <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mx-auto mb-6">
+              <Clock className="h-10 w-10 text-[#FFD700]" />
+            </div>
+            <h1 className="text-3xl font-bold text-white mb-4">Awaiting Approval</h1>
+            <p className="text-white/60 mb-6 max-w-md mx-auto">
+              Your organization <strong className="text-white">{orgProfile.name}</strong> is pending admin approval. 
+              Once approved, you'll be able to create and manage events.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button variant="outline" onClick={() => router.push("/")} className="border-white/20 text-white hover:bg-white/10">
+                Back to Home
+              </Button>
+              <Button onClick={() => window.location.reload()} className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold">
+                Check Status
+              </Button>
+            </div>
+            <p className="text-sm text-white/40 mt-8">
+              This usually takes 1-2 business days. Contact support if you need assistance.
+            </p>
+          </div>
+        </main>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#0A0F1C]">
       <Navbar />
       <main className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
         {/* Header */}
