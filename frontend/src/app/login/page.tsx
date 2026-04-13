@@ -175,10 +175,10 @@ export default function LoginPage() {
           <div className="text-center mt-6">
             <div className="flex justify-center gap-3">
               <Button variant="outline" size="sm" onClick={() => router.push("/signup/user")}>
-                Sign up as User
+                Attend Events
               </Button>
               <Button variant="outline" size="sm" onClick={() => router.push("/signup/organization")}>
-                Sign up as Org
+                Host Events
               </Button>
             </div>
           </div>
