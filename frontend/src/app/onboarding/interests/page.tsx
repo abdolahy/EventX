@@ -9,10 +9,28 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
 import { usersApi, type InterestOption } from "@/lib/api";
 import { toast } from "sonner";
-import { Check, Loader2, Search, Sparkles } from "lucide-react";
+import { Check, Loader2, Search, Sparkles, ArrowRight } from "lucide-react";
 
 const MAX_SELECTIONS = 5;
 const MIN_SELECTIONS = 3;
+
+const getInterestEmoji = (name: string): string => {
+  const emojiMap: Record<string, string> = {
+    "Technology": "💻",
+    "Sports": "⚽",
+    "Music": "🎵",
+    "Art": "🎨",
+    "Science": "🔬",
+    "Business": "💼",
+    "Health": "💪",
+    "Travel": "✈️",
+    "Food": "🍕",
+    "Gaming": "🎮",
+    "Education": "📚",
+    "Fashion": "👗",
+  };
+  return emojiMap[name] || "⭐";
+};
 
 export default function OnboardingInterestsPage() {
   const router = useRouter();
@@ -137,78 +155,118 @@ export default function OnboardingInterestsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
+    <div className="min-h-screen bg-[#0A0F1C] flex flex-col relative overflow-hidden">
+      {/* Background Effects */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
+      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[100px]" />
+      
       <Navbar />
-      <main className="flex-1 pt-24 pb-16 px-4">
-        <div className="container mx-auto max-w-3xl">
-          <section className="rounded-3xl glass-card p-8 md:p-10">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h1 className="text-3xl font-bold text-white flex items-center gap-2">
-                  <Sparkles className="h-6 w-6 text-[#FFD700]" />
-                  Pick Your Interests
-                </h1>
-                <p className="text-sm text-white/60 mt-2">
-                  Choose between 3 and 5 interests to personalize your experience.
-                </p>
-              </div>
+      <main className="flex-1 pt-24 pb-16 px-4 relative z-10">
+        <div className="container mx-auto max-w-5xl">
+          {/* Hero Header */}
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6">
+              <Sparkles className="h-4 w-4 text-[#FFD700] animate-pulse" />
+              <span className="text-sm text-white/80">Personalize Your Experience</span>
+            </div>
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
+              What Are You
+              <br />
+              <span className="gradient-text">Interested In?</span>
+            </h1>
+            <p className="text-xl text-white/60 max-w-2xl mx-auto mb-4">
+              Select 3-5 topics that excite you. We'll use this to recommend events you'll love.
+            </p>
+            <div className="flex items-center justify-center gap-3">
               <Badge 
-                className={selectedInterestIds.length > 0 
-                  ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] border-0" 
-                  : "bg-white/5 text-white/60 border-white/10"}
+                className={selectedInterestIds.length >= MIN_SELECTIONS
+                  ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] border-0 text-base px-4 py-2" 
+                  : "bg-white/5 text-white/60 border-white/10 text-base px-4 py-2"}
               >
                 {selectedInterestIds.length}/{MAX_SELECTIONS} selected
               </Badge>
+              {selectedInterestIds.length >= MIN_SELECTIONS && (
+                <span className="text-sm text-[#FFD700]">✓ Ready to continue</span>
+              )}
             </div>
+          </div>
 
-            <div className="mt-6 relative">
-              <Search className="h-4 w-4 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
+          {/* Search Bar */}
+          <div className="max-w-xl mx-auto mb-10">
+            <div className="relative">
+              <Search className="h-5 w-5 text-white/40 absolute left-4 top-1/2 -translate-y-1/2" />
               <Input
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
-                className="pl-9 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12"
-                placeholder="Search interests"
+                className="pl-12 pr-4 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl h-14 text-lg"
+                placeholder="Search interests..."
               />
             </div>
+          </div>
 
-            {filteredInterests.length === 0 ? (
-              <p className="mt-6 text-sm text-white/60">No interests found.</p>
-            ) : (
-              <div className="mt-6 max-h-[22rem] overflow-y-auto rounded-xl border border-white/10 bg-white/5 p-4">
-                <div className="flex flex-wrap gap-2">
-                  {filteredInterests.map((interest) => {
-                    const selected = selectedInterestIds.includes(interest.id);
-                    return (
-                      <Button
-                        key={interest.id}
-                        type="button"
-                        size="sm"
-                        className={selected 
-                          ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] hover:opacity-90 border-0 rounded-full" 
-                          : "bg-white/5 text-white border-white/10 hover:bg-white/10 rounded-full"}
-                        onClick={() => toggleSelection(interest.id)}
-                      >
-                        {selected && <Check className="h-3.5 w-3.5 mr-1" />}
-                        {interest.name}
-                      </Button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            <div className="mt-8 flex flex-wrap justify-end gap-3">
-              <Button
-                type="button"
-                disabled={saving || selectedInterestIds.length < MIN_SELECTIONS}
-                onClick={() => void submitInterests(selectedInterestIds)}
-                className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-8 disabled:opacity-50"
-              >
-                {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                Continue to Dashboard
-              </Button>
+          {/* Interests Grid */}
+          {filteredInterests.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-lg text-white/60">No interests found. Try a different search.</p>
             </div>
-          </section>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-12">
+              {filteredInterests.map((interest) => {
+                const selected = selectedInterestIds.includes(interest.id);
+                return (
+                  <button
+                    key={interest.id}
+                    type="button"
+                    onClick={() => toggleSelection(interest.id)}
+                    className={`group relative p-6 rounded-2xl transition-all duration-300 ${
+                      selected
+                        ? "bg-gradient-to-br from-[#FFD700] to-[#FF6B35] scale-105 shadow-lg shadow-[#FFD700]/20"
+                        : "bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20"
+                    }`}
+                  >
+                    <div className="flex flex-col items-center gap-3">
+                      {selected && (
+                        <div className="absolute top-2 right-2">
+                          <Check className="h-5 w-5 text-[#0A0F1C]" />
+                        </div>
+                      )}
+                      <div className={`text-3xl transition-transform group-hover:scale-110 ${selected ? "" : "grayscale"}`}>
+                        {getInterestEmoji(interest.name)}
+                      </div>
+                      <span className={`font-semibold text-center ${
+                        selected ? "text-[#0A0F1C]" : "text-white"
+                      }`}>
+                        {interest.name}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Continue Button */}
+          <div className="flex justify-center">
+            <Button
+              type="button"
+              disabled={saving || selectedInterestIds.length < MIN_SELECTIONS}
+              onClick={() => void submitInterests(selectedInterestIds)}
+              className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-12 py-6 text-lg disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-[#FFD700]/20"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  Continue to Dashboard
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </>
+              )}
+            </Button>
+          </div>
         </div>
       </main>
       <Footer />

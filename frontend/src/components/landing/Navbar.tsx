@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Menu, X, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
 
 const navLinks = [
   { name: "About", href: "#about" },
@@ -12,6 +13,7 @@ const navLinks = [
 ];
 
 const Navbar = () => {
+  const { user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -38,24 +40,29 @@ const Navbar = () => {
             <span className="text-xl font-bold text-white tracking-tight">Eventix</span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="text-sm text-white/70 hover:text-white transition-colors font-medium"
-              >
-                {link.name}
-              </Link>
-            ))}
-          </div>
+          {!user && (
+            <div className="hidden md:flex items-center gap-8">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className="text-sm text-white/70 hover:text-white transition-colors font-medium"
+                >
+                  {link.name}
+                </Link>
+              ))}
+            </div>
+          )}
 
           <div className="hidden md:flex items-center gap-4">
             <Button
+              size="sm"
               className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-6"
               asChild
             >
-              <Link href="#register">Get Tickets</Link>
+              <Link href={user ? "/events" : "#register"}>
+                {user ? "Browse Events" : "Get Tickets"}
+              </Link>
             </Button>
           </div>
 
@@ -68,9 +75,9 @@ const Navbar = () => {
         </div>
 
         {mobileOpen && (
-          <div className="md:hidden py-4 border-t border-white/10 bg-[#0A0F1C]/95 backdrop-blur-lg">
-            <div className="space-y-3">
-              {navLinks.map((link) => (
+          <div className="md:hidden absolute top-full left-0 right-0 bg-[#0A0F1C]/95 backdrop-blur-lg border-t border-white/10">
+            <div className="px-4 py-6 space-y-4">
+              {!user && navLinks.map((link) => (
                 <Link
                   key={link.name}
                   href={link.href}
@@ -81,12 +88,21 @@ const Navbar = () => {
                 </Link>
               ))}
               <Button
-                className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full mt-3"
-                asChild
+                size="sm"
+                className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full"
+                asChild={!!user}
+                onClick={() => {
+                  setMobileOpen(false);
+                  if (!user) {
+                    document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
               >
-                <Link href="#register" onClick={() => setMobileOpen(false)}>
-                  Get Tickets
-                </Link>
+                {user ? (
+                  <Link href="/events">Browse Events</Link>
+                ) : (
+                  <span>Get Tickets</span>
+                )}
               </Button>
             </div>
           </div>

@@ -13,7 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export function RegistrationSection() {
   const router = useRouter();
-  const { refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [accountType, setAccountType] = useState<"user" | "org">("user");
   const [formData, setFormData] = useState({
     fullName: "",
@@ -25,11 +25,26 @@ export function RegistrationSection() {
   });
   const [loading, setLoading] = useState(false);
 
+  // Don't show registration form if user is already logged in
+  if (user) {
+    return null;
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!formData.email.trim() || !formData.password.trim()) {
       toast.error("Please fill in all required fields");
+      return;
+    }
+
+    if (accountType === "user" && !formData.fullName.trim()) {
+      toast.error("Please enter your full name");
+      return;
+    }
+
+    if (accountType === "org" && !formData.orgName.trim()) {
+      toast.error("Please enter your organization name");
       return;
     }
 
@@ -40,11 +55,23 @@ export function RegistrationSection() {
 
     setLoading(true);
     try {
+      let firstName = "";
+      let lastName = "";
+
+      if (accountType === "user") {
+        const nameParts = formData.fullName.trim().split(" ");
+        firstName = nameParts[0] || "";
+        lastName = nameParts.slice(1).join(" ") || nameParts[0];
+      } else {
+        firstName = formData.orgName.trim();
+        lastName = "Organization";
+      }
+
       const data = await authApi.register({
         email: formData.email.trim(),
         password: formData.password,
-        firstName: accountType === "user" ? formData.fullName.trim() : formData.orgName.trim(),
-        lastName: accountType === "user" ? "" : "(Organization)",
+        firstName,
+        lastName,
         username: formData.username.trim() || undefined,
         isOrganizer: accountType === "org",
         organizationName: accountType === "org" ? formData.orgName.trim() : undefined,

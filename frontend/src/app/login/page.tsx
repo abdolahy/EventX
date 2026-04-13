@@ -15,12 +15,18 @@ import { LogIn } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { refreshUser, signOut } = useAuth();
+  const { user, refreshUser, signOut } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [bannedUserName, setBannedUserName] = useState<string | null>(null);
+
+  // Redirect if already logged in
+  if (user && !bannedUserName) {
+    router.push("/events");
+    return null;
+  }
 
   const isValidEmail = (value: string) => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -54,7 +60,7 @@ export default function LoginPage() {
       if (data.user.isOrganizer) {
         router.push("/dashboard/org");
       } else {
-        router.push("/dashboard");
+        router.push("/events");
       }
       toast.success("Welcome back!");
     } catch (err: unknown) {

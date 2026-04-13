@@ -101,6 +101,7 @@
   }
   html {
     scroll-behavior: smooth;
+    background: #0A0F1C;
   }
   body {
     @apply bg-background text-foreground antialiased;

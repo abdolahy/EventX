@@ -5,14 +5,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import {
   Bell,
-  Gamepad2,
-  Trophy,
+  Calendar,
+  Ticket,
   TrendingUp,
-  Users,
+  Heart,
   Search,
-  Zap,
-  Swords,
-  Crown,
+  MapPin,
+  Clock,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,17 +51,17 @@ function StatCard({ title, value, trend, trendUp, icon: Icon, iconBg }: StatCard
 }
 
 const activities = [
-  { id: 1, text: "Won a match against", highlight: "Player123", time: "2 min ago", icon: Trophy, iconBg: "bg-yellow-500" },
-  { id: 2, text: "Started a quick match", highlight: "", time: "1 hour ago", icon: Zap, iconBg: "bg-emerald-500" },
-  { id: 3, text: "Friend request from", highlight: "Alex", time: "3 hours ago", icon: Users, iconBg: "bg-blue-500" },
-  { id: 4, text: "Joined tournament", highlight: "Daily Cup", time: "1 day ago", icon: Crown, iconBg: "bg-purple-500" },
+  { id: 1, text: "Registered for", highlight: "Tech Summit 2024", time: "2 min ago", icon: Ticket, iconBg: "bg-yellow-500" },
+  { id: 2, text: "Saved event", highlight: "Music Festival", time: "1 hour ago", icon: Heart, iconBg: "bg-pink-500" },
+  { id: 3, text: "Upcoming event", highlight: "Art Expo", time: "Tomorrow", icon: Clock, iconBg: "bg-blue-500" },
+  { id: 4, text: "Event reminder", highlight: "Sports Championship", time: "In 3 days", icon: Bell, iconBg: "bg-purple-500" },
 ];
 
-const onlineFriends = [
-  { id: 1, name: "Alex", avatar: "A", color: "bg-blue-500" },
-  { id: 2, name: "Sarah", avatar: "S", color: "bg-pink-500" },
-  { id: 3, name: "Mike", avatar: "M", color: "bg-orange-500" },
-  { id: 4, name: "Emma", avatar: "E", color: "bg-purple-500" },
+const upcomingEvents = [
+  { id: 1, name: "Tech Summit", date: "Mar 15", color: "bg-blue-500" },
+  { id: 2, name: "Music Fest", date: "Apr 20", color: "bg-pink-500" },
+  { id: 3, name: "Art Expo", date: "May 5", color: "bg-orange-500" },
+  { id: 4, name: "Sports Day", date: "Jun 10", color: "bg-purple-500" },
 ];
 
 export default function UserDashboard() {
@@ -95,14 +95,14 @@ export default function UserDashboard() {
       {/* Header */}
       <header className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-semibold text-white">Welcome back, {user?.firstName || "Alex"}</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Here&apos;s what&apos;s happening in your gaming world</p>
+          <h1 className="text-2xl font-semibold text-white">Welcome back, {user?.firstName || "User"}</h1>
+          <p className="text-sm text-gray-500 mt-0.5">Discover amazing events happening around you</p>
         </div>
         <div className="flex items-center gap-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
             <Input
-              placeholder="Search games, friends..."
+              placeholder="Search events..."
               className="w-64 pl-10 bg-[#141414] border-white/10 text-white placeholder:text-gray-600"
             />
           </div>
@@ -110,8 +110,8 @@ export default function UserDashboard() {
             <Bell className="h-5 w-5" />
             <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500" />
           </button>
-          <div className="h-9 w-9 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-sm font-semibold">
-            {user?.firstName?.[0] || "A"}
+          <div className="h-9 w-9 rounded-full bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center text-[#0A0F1C] text-sm font-semibold">
+            {user?.firstName?.[0] || "U"}
           </div>
         </div>
       </header>
@@ -119,87 +119,108 @@ export default function UserDashboard() {
       {/* Stats Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
         <StatCard
-          title="Total Games"
-          value="128"
-          trend="12%"
+          title="Events Attended"
+          value="12"
+          trend="3"
           trendUp={true}
-          icon={Gamepad2}
+          icon={Calendar}
           iconBg="bg-orange-500"
         />
         <StatCard
-          title="Win Rate"
-          value="68%"
-          trend="5%"
+          title="Upcoming Events"
+          value="5"
+          trend="2"
           trendUp={true}
-          icon={TrendingUp}
+          icon={Clock}
           iconBg="bg-emerald-500"
         />
         <StatCard
-          title="Tournaments"
-          value="24"
-          trend="3"
+          title="Saved Events"
+          value="18"
+          trend="4"
           trendUp={true}
-          icon={Trophy}
-          iconBg="bg-purple-500"
+          icon={Heart}
+          iconBg="bg-pink-500"
         />
         <StatCard
-          title="Friends"
-          value="42"
-          trend="2"
+          title="Tickets Booked"
+          value="8"
+          trend="1"
           trendUp={true}
-          icon={Users}
+          icon={Ticket}
           iconBg="bg-blue-500"
         />
       </div>
 
       {/* Main Content Grid */}
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Pong Game Card */}
+        {/* Recommended Events Card */}
         <div className="lg:col-span-2">
           <div className="bg-[#141414] rounded-2xl p-6 border border-white/5">
             <div className="flex items-start justify-between mb-6">
               <div>
-                <h2 className="text-xl font-semibold text-white">Pong</h2>
-                <p className="text-sm text-gray-500 mt-0.5">Play the classic pong game</p>
+                <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-[#FFD700]" />
+                  Recommended For You
+                </h2>
+                <p className="text-sm text-gray-500 mt-0.5">Based on your interests</p>
               </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-xs font-medium text-emerald-500">1,234 playing</span>
-              </div>
+              <Button variant="outline" className="border-white/10 bg-transparent hover:bg-white/5 text-white text-sm">
+                View All Events
+              </Button>
             </div>
 
-            {/* Game Preview Area */}
-            <div className="relative bg-[#0c0c0c] rounded-xl h-48 mb-6 overflow-hidden">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="relative w-full h-full">
-                  {/* Pong field visualization */}
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full px-8">
-                    <div className="flex items-center justify-between">
-                      <div className="h-16 w-2 bg-white/80 rounded-full" />
-                      <div className="h-3 w-3 bg-white rounded-full" />
-                      <div className="h-16 w-2 bg-white/80 rounded-full" />
+            {/* Event Cards */}
+            <div className="space-y-4">
+              <div className="bg-[#0c0c0c] rounded-xl p-4 hover:bg-[#151515] transition-colors cursor-pointer">
+                <div className="flex gap-4">
+                  <div className="w-24 h-24 rounded-lg bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center shrink-0">
+                    <Calendar className="h-8 w-8 text-[#0A0F1C]" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-white font-semibold mb-1">Tech Summit 2024</h3>
+                    <p className="text-sm text-gray-500 mb-2">Join the biggest tech conference of the year</p>
+                    <div className="flex items-center gap-4 text-xs text-gray-600">
+                      <span className="flex items-center gap-1">
+                        <MapPin className="h-3 w-3" />
+                        San Francisco, CA
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        March 15-17
+                      </span>
                     </div>
                   </div>
-                  {/* Center line */}
-                  <div className="absolute top-0 bottom-0 left-1/2 w-px bg-white/10" />
+                  <Button className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full">
+                    Get Tickets
+                  </Button>
                 </div>
               </div>
-            </div>
 
-            {/* Game Mode Buttons */}
-            <div className="flex gap-3">
-              <Button className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-medium h-11">
-                <Zap className="h-4 w-4 mr-2" />
-                Quick Match
-              </Button>
-              <Button variant="outline" className="flex-1 border-white/10 bg-transparent hover:bg-white/5 text-white font-medium h-11">
-                <Swords className="h-4 w-4 mr-2" />
-                1v1 Battle
-              </Button>
-              <Button variant="outline" className="flex-1 border-white/10 bg-transparent hover:bg-white/5 text-white font-medium h-11">
-                <Crown className="h-4 w-4 mr-2" />
-                Tournament
-              </Button>
+              <div className="bg-[#0c0c0c] rounded-xl p-4 hover:bg-[#151515] transition-colors cursor-pointer">
+                <div className="flex gap-4">
+                  <div className="w-24 h-24 rounded-lg bg-gradient-to-br from-pink-500 to-purple-500 flex items-center justify-center shrink-0">
+                    <Calendar className="h-8 w-8 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-white font-semibold mb-1">Global Music Festival</h3>
+                    <p className="text-sm text-gray-500 mb-2">Three days of incredible live performances</p>
+                    <div className="flex items-center gap-4 text-xs text-gray-600">
+                      <span className="flex items-center gap-1">
+                        <MapPin className="h-3 w-3" />
+                        New York, NY
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        April 20-22
+                      </span>
+                    </div>
+                  </div>
+                  <Button className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full">
+                    Get Tickets
+                  </Button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -229,25 +250,24 @@ export default function UserDashboard() {
             </div>
           </div>
 
-          {/* Online Friends */}
+          {/* Upcoming Events */}
           <div className="bg-[#141414] rounded-2xl p-5 border border-white/5">
-            <h3 className="text-base font-semibold text-white mb-4">Online Friends</h3>
-            <div className="flex -space-x-2">
-              {onlineFriends.map((friend) => (
+            <h3 className="text-base font-semibold text-white mb-4">Your Upcoming Events</h3>
+            <div className="space-y-3">
+              {upcomingEvents.map((event) => (
                 <div
-                  key={friend.id}
-                  className={cn(
-                    "h-10 w-10 rounded-full flex items-center justify-center text-white text-sm font-medium ring-2 ring-[#141414]",
-                    friend.color
-                  )}
-                  title={friend.name}
+                  key={event.id}
+                  className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer"
                 >
-                  {friend.avatar}
+                  <div className={cn("h-10 w-10 rounded-lg flex items-center justify-center shrink-0", event.color)}>
+                    <Calendar className="h-5 w-5 text-white" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-white truncate">{event.name}</p>
+                    <p className="text-xs text-gray-500">{event.date}</p>
+                  </div>
                 </div>
               ))}
-              <div className="h-10 w-10 rounded-full bg-[#1a1a1a] flex items-center justify-center text-gray-500 text-xs font-medium ring-2 ring-[#141414]">
-                +5
-              </div>
             </div>
           </div>
         </div>

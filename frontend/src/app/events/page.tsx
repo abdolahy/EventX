@@ -105,7 +105,6 @@ const mockEvents = [
 const categories = ["All", "Music", "Tech", "Business", "Art", "Food", "Sports", "Health", "Education"];
 const cities = ["All Cities", "New York", "San Francisco", "London", "Austin", "Chicago", "Bali"];
 const dateRanges = ["Any Date", "Today", "This Week", "This Month", "Next Month"];
-const priceRanges = ["Any Price", "Free", "Under $50", "$50 - $100", "$100 - $200", "$200+"];
 
 function EventsPageContent() {
   const searchParams = useSearchParams();
@@ -115,7 +114,6 @@ function EventsPageContent() {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedCity, setSelectedCity] = useState("All Cities");
   const [selectedDate, setSelectedDate] = useState("Any Date");
-  const [selectedPrice, setSelectedPrice] = useState("Any Price");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   // Filter events
@@ -133,11 +131,10 @@ function EventsPageContent() {
     setSelectedCategory("All");
     setSelectedCity("All Cities");
     setSelectedDate("Any Date");
-    setSelectedPrice("Any Price");
   };
 
   const hasActiveFilters = searchQuery || selectedCategory !== "All" || selectedCity !== "All Cities" || 
-                          selectedDate !== "Any Date" || selectedPrice !== "Any Price";
+                          selectedDate !== "Any Date";
 
   return (
     <div className="min-h-screen">
@@ -248,26 +245,6 @@ function EventsPageContent() {
                   </div>
                 </div>
 
-                {/* Price Filter */}
-                <div>
-                  <h4 className="text-sm font-medium text-white/70 mb-3">Price</h4>
-                  <div className="space-y-2">
-                    {priceRanges.map((range) => (
-                      <button
-                        key={range}
-                        onClick={() => setSelectedPrice(range)}
-                        className={cn(
-                          "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
-                          selectedPrice === range
-                            ? "bg-gradient-to-r from-[#FFD700]/20 to-[#FF6B35]/20 text-[#FFD700]"
-                            : "text-white/50 hover:bg-white/5 hover:text-white/70"
-                        )}
-                      >
-                        {range}
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </div>
             </aside>
 

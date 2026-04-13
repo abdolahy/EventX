@@ -9,9 +9,9 @@ import {
 
 export default function Home() {
   return (
-    <div className="min-h-screen overflow-x-hidden">
+    <div className="min-h-screen overflow-x-hidden bg-[#0A0F1C]">
       <Navbar />
-      <main>
+      <main className="bg-[#0A0F1C]">
         <HeroSection />
         <AboutSection />
         <FeaturedEventsSection />
