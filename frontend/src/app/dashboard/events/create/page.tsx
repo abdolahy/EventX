@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth } from "@/contexts/AuthContext";
-import { eventsApi } from "@/lib/api";
+import { eventsApi, organizationsApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,18 +21,18 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Calendar, Clock, MapPin, Users, Tag, ArrowLeft } from "lucide-react";
+import { Calendar, Clock, MapPin, Users, Tag, ArrowLeft, Building2 } from "lucide-react";
 import Link from "next/link";
 
 const eventSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
-  description: z.string().optional(),
   type: z.enum(["PUBLIC", "PRIVATE"]),
+  locationType: z.enum(["ONLINE", "PHYSICAL"]),
   startTime: z.string().min(1, "Start time is required"),
   endTime: z.string().optional(),
-  locationType: z.enum(["ONLINE", "PHYSICAL"]),
   location: z.string().optional(),
   capacity: z.coerce.number().min(1).optional(),
+  description: z.string().optional(),
   tags: z.array(z.string()).default([]),
 });
 
@@ -45,10 +45,24 @@ export default function CreateEventPage() {
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [suggestedTags, setSuggestedTags] = useState<{ tag: string; count: number }[]>([]);
+  const [orgStatus, setOrgStatus] = useState<{ loading: boolean; approved: boolean; name?: string }>({ loading: true, approved: false });
 
   useEffect(() => {
     eventsApi.listTags().then(setSuggestedTags).catch(() => {});
-  }, []);
+    
+    // Check if organization is approved
+    if (user?.isOrganizer) {
+      organizationsApi.me()
+        .then((org) => {
+          setOrgStatus({ loading: false, approved: org.approvalStatus === "APPROVED", name: org.name });
+        })
+        .catch(() => {
+          setOrgStatus({ loading: false, approved: false });
+        });
+    } else {
+      setOrgStatus({ loading: false, approved: true }); // Regular users can create events
+    }
+  }, [user]);
 
   const {
     register,
@@ -56,8 +70,8 @@ export default function CreateEventPage() {
     setValue,
     watch,
     formState: { errors },
-  } = useForm<EventFormData>({
-    resolver: zodResolver(eventSchema),
+  } = useForm<any>({
+    resolver: zodResolver(eventSchema) as any,
     defaultValues: {
       type: "PUBLIC",
       locationType: "PHYSICAL",
@@ -82,9 +96,14 @@ export default function CreateEventPage() {
     setValue("tags", newTags);
   };
 
-  const onSubmit = async (data: EventFormData) => {
+  const onSubmit = async (data: any) => {
     if (!user) {
       toast.error("You must be logged in to create an event");
+      return;
+    }
+
+    if (user.isOrganizer && !orgStatus.approved) {
+      toast.error("Your organization must be approved before creating events");
       return;
     }
 
@@ -105,8 +124,43 @@ export default function CreateEventPage() {
     }
   };
 
+  // Show pending approval message for unapproved orgs
+  if (orgStatus.loading) {
+    return (
+      <div className="min-h-screen bg-[#0A0F1C] flex items-center justify-center">
+        <div className="text-white/60">Loading...</div>
+      </div>
+    );
+  }
+
+  if (user?.isOrganizer && !orgStatus.approved) {
+    return (
+      <div className="min-h-screen bg-[#0A0F1C]">
+        <div className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
+          <div className="rounded-3xl glass-card p-12 text-center">
+            <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mx-auto mb-6">
+              <Building2 className="h-10 w-10 text-[#FFD700]" />
+            </div>
+            <h1 className="text-3xl font-bold text-white mb-4">Organization Pending Approval</h1>
+            <p className="text-white/60 mb-6 max-w-md mx-auto">
+              Your organization <strong className="text-white">{orgStatus.name}</strong> must be approved by an admin before you can create events.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button variant="outline" onClick={() => router.push("/dashboard/org")} className="border-white/20 text-white hover:bg-white/10">
+                Back to Org Dashboard
+              </Button>
+              <Button onClick={() => router.push("/")} className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold">
+                Go Home
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
+    <div className="min-h-screen bg-[#0A0F1C] container mx-auto px-4 py-8 max-w-4xl">
       <div className="mb-6">
         <Link
           href="/dashboard"
@@ -134,7 +188,7 @@ export default function CreateEventPage() {
                 {...register("title")}
               />
               {errors.title && (
-                <p className="text-sm text-red-500">{errors.title.message}</p>
+                <p className="text-sm text-red-500">{String(errors.title.message)}</p>
               )}
             </div>
 
@@ -181,7 +235,7 @@ export default function CreateEventPage() {
                   {...register("startTime")}
                 />
                 {errors.startTime && (
-                  <p className="text-sm text-red-500">{errors.startTime.message}</p>
+                  <p className="text-sm text-red-500">{String(errors.startTime.message)}</p>
                 )}
               </div>
 

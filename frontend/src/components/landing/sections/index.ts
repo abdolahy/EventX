@@ -1,0 +1,10 @@
+export { HeroSection } from "./HeroSection";
+export { EventOverview } from "./EventOverview";
+export { AboutSection } from "./AboutSection";
+export { EventsSection } from "./EventsSection";
+export { PricingSection } from "./PricingSection";
+export { ScheduleSection } from "./ScheduleSection";
+export { VenueSection } from "./VenueSection";
+export { FAQSection } from "./FAQSection";
+export { RegistrationSection } from "./RegistrationSection";
+export { Footer } from "./Footer";

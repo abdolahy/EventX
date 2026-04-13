@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -25,97 +25,126 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
-  --color-sidebar: hsl(var(--sidebar-background));
-  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
-  --color-sidebar-primary: hsl(var(--sidebar-primary));
-  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
-  --color-sidebar-accent: hsl(var(--sidebar-accent));
-  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
-  --color-sidebar-border: hsl(var(--sidebar-border));
-  --color-sidebar-ring: hsl(var(--sidebar-ring));
   --font-sans: 'Inter', system-ui, sans-serif;
-  --font-heading: 'Inter', system-ui, sans-serif;
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-xl: calc(var(--radius) * 1.25);
+  --radius-2xl: calc(var(--radius) * 1.5);
 }
 
 :root {
-  --background: 30 25% 98%;
-  --foreground: 0 0% 9%;
-  --card: 0 0% 100%;
-  --card-foreground: 0 0% 9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 9%;
-  --primary: 0 0% 9%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 30 15% 95%;
-  --secondary-foreground: 0 0% 9%;
-  --muted: 30 15% 95%;
-  --muted-foreground: 0 0% 45%;
-  --accent: 340 75% 55%;
+  /* Tech Conference - Dark Premium Theme */
+  --background: 220 30% 4%;
+  --foreground: 0 0% 98%;
+  --card: 220 25% 8%;
+  --card-foreground: 0 0% 98%;
+  --popover: 220 25% 8%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 45 100% 50%;
+  --primary-foreground: 220 30% 4%;
+  --secondary: 190 100% 50%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 220 20% 15%;
+  --muted-foreground: 220 15% 60%;
+  --accent: 280 100% 60%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 30 10% 91%;
-  --input: 30 10% 91%;
-  --ring: 0 0% 9%;
-  --radius: 0.75rem;
-  --gradient-warm: linear-gradient(180deg, hsl(30 30% 96%) 0%, hsl(30 25% 98%) 100%);
-  --gradient-accent: linear-gradient(135deg, hsl(340 75% 55%), hsl(25 95% 55%));
-  --shadow-card: 0 1px 3px 0 hsl(0 0% 0% / 0.03), 0 1px 2px -1px hsl(0 0% 0% / 0.03);
-  --shadow-card-hover: 0 12px 32px -8px hsl(0 0% 0% / 0.1);
-  --sidebar-background: 0 0% 98%;
-  --sidebar-foreground: 0 0% 25%;
-  --sidebar-primary: 0 0% 9%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 30 15% 95%;
-  --sidebar-accent-foreground: 0 0% 9%;
-  --sidebar-border: 30 10% 91%;
-  --sidebar-ring: 0 0% 9%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 220 20% 15%;
+  --input: 220 20% 12%;
+  --ring: 45 100% 50%;
+  --radius: 1rem;
+  
+  /* Neon Accents */
+  --neon-yellow: #FFD700;
+  --neon-blue: #00D9FF;
+  --neon-orange: #FF6B35;
+  --neon-purple: #A855F7;
+  --deep-navy: #0A0F1C;
+  --deep-purple: #1a0b2e;
+  
+  /* Custom Gradients */
+  --gradient-hero: linear-gradient(135deg, #0A0F1C 0%, #0d1220 50%, #1a0f2e 100%);
+  --gradient-primary: linear-gradient(135deg, #FFD700 0%, #FF6B35 100%);
+  --gradient-blue: linear-gradient(135deg, #00D9FF 0%, #0099CC 100%);
+  --gradient-card: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+  --gradient-glow: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(255, 215, 0, 0.15), transparent);
 }
 
 .dark {
-  --background: 0 0% 5%;
-  --foreground: 0 0% 95%;
-  --card: 0 0% 8%;
-  --card-foreground: 0 0% 95%;
-  --popover: 0 0% 8%;
-  --popover-foreground: 0 0% 95%;
-  --primary: 0 0% 95%;
-  --primary-foreground: 0 0% 9%;
-  --secondary: 0 0% 12%;
-  --secondary-foreground: 0 0% 95%;
-  --muted: 0 0% 12%;
-  --muted-foreground: 0 0% 55%;
-  --accent: 340 75% 55%;
+  --background: 220 30% 4%;
+  --foreground: 0 0% 98%;
+  --card: 220 25% 8%;
+  --card-foreground: 0 0% 98%;
+  --popover: 220 25% 8%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 45 100% 50%;
+  --primary-foreground: 220 30% 4%;
+  --secondary: 190 100% 50%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 220 20% 15%;
+  --muted-foreground: 220 15% 60%;
+  --accent: 280 100% 60%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 0% 95%;
-  --border: 0 0% 15%;
-  --input: 0 0% 15%;
-  --ring: 0 0% 95%;
-  --sidebar-background: 0 0% 5%;
-  --sidebar-foreground: 0 0% 90%;
-  --sidebar-primary: 0 0% 95%;
-  --sidebar-primary-foreground: 0 0% 9%;
-  --sidebar-accent: 0 0% 12%;
-  --sidebar-accent-foreground: 0 0% 90%;
-  --sidebar-border: 0 0% 15%;
-  --sidebar-ring: 0 0% 95%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 220 20% 15%;
+  --input: 220 20% 12%;
+  --ring: 45 100% 50%;
 }
 
 @layer base {
   * {
     @apply border-border;
   }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', system-ui, sans-serif;
+    background: var(--gradient-hero);
+    min-height: 100vh;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading);
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer utilities {
+  .gradient-text {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .gradient-text-blue {
+    background: var(--gradient-blue);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .glass-card {
+    background: var(--gradient-card);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .neon-glow {
+    box-shadow: 0 0 40px rgba(255, 215, 0, 0.3), 0 0 80px rgba(255, 107, 53, 0.2);
+  }
+  .neon-glow-blue {
+    box-shadow: 0 0 40px rgba(0, 217, 255, 0.3);
+  }
+  .text-balance {
+    text-wrap: balance;
   }
 }

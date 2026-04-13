@@ -1,21 +1,23 @@
 import {
   Navbar,
   HeroSection,
-  FeaturedEvents,
-  CategoriesSection,
-  CTASection,
+  EventOverview,
+  AboutSection,
+  VenueSection,
+  RegistrationSection,
   Footer,
 } from "@/components/landing";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen overflow-x-hidden">
       <Navbar />
-      <main className="pt-14">
+      <main>
         <HeroSection />
-        <FeaturedEvents />
-        <CategoriesSection />
-        <CTASection />
+        <EventOverview />
+        <AboutSection />
+        <VenueSection />
+        <RegistrationSection />
       </main>
       <Footer />
     </div>

@@ -1,189 +1,89 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { eventsApi, bookingsApi, organizationsApi, type BackendEvent, type BackendBooking } from "@/lib/api";
+import { useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
+import {
+  Bell,
+  Gamepad2,
+  Trophy,
+  TrendingUp,
+  Users,
+  Search,
+  Zap,
+  Swords,
+  Crown,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
-import { CalendarDays, PlusCircle, Building2 } from "lucide-react";
-import { Navbar } from "@/components/landing";
+import { Input } from "@/components/ui/input";
 import { BannedScreen } from "@/components/BannedScreen";
-import { DashboardEventCard } from "./_components/DashboardEventCard";
-import { PendingMemberships } from "./_components/PendingMemberships";
+import { cn } from "@/lib/utils";
 
-interface DashEvent {
-  id: string;
+interface StatCardProps {
   title: string;
-  description: string | null;
-  location: string | null;
-  event_date: string;
-  event_type: string;
-  tags: string[];
-  max_attendees: number | null;
-  remaining: number;
-  organizer_name: string;
-  is_from_my_org?: boolean;
+  value: string;
+  trend: string;
+  trendUp: boolean;
+  icon: React.ElementType;
+  iconBg: string;
 }
 
-interface BookingInfo {
-  status: string;
-  bookingId: string;
+function StatCard({ title, value, trend, trendUp, icon: Icon, iconBg }: StatCardProps) {
+  return (
+    <div className="bg-[#141414] rounded-2xl p-5 border border-white/5">
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-sm text-gray-500">{title}</p>
+          <p className="text-2xl font-bold text-white mt-1">{value}</p>
+          <div className="flex items-center gap-1 mt-2">
+            <span className={cn("text-xs", trendUp ? "text-emerald-500" : "text-red-500")}>
+              {trendUp ? "↑" : "↓"} {trend}
+            </span>
+            <span className="text-xs text-gray-600">vs last month</span>
+          </div>
+        </div>
+        <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center", iconBg)}>
+          <Icon className="h-5 w-5 text-white" />
+        </div>
+      </div>
+    </div>
+  );
 }
 
-interface PendingMembership {
-  id: string;
-  organizationId: string;
-  organizationName: string;
-  requestedAt: string;
-}
+const activities = [
+  { id: 1, text: "Won a match against", highlight: "Player123", time: "2 min ago", icon: Trophy, iconBg: "bg-yellow-500" },
+  { id: 2, text: "Started a quick match", highlight: "", time: "1 hour ago", icon: Zap, iconBg: "bg-emerald-500" },
+  { id: 3, text: "Friend request from", highlight: "Alex", time: "3 hours ago", icon: Users, iconBg: "bg-blue-500" },
+  { id: 4, text: "Joined tournament", highlight: "Daily Cup", time: "1 day ago", icon: Crown, iconBg: "bg-purple-500" },
+];
+
+const onlineFriends = [
+  { id: 1, name: "Alex", avatar: "A", color: "bg-blue-500" },
+  { id: 2, name: "Sarah", avatar: "S", color: "bg-pink-500" },
+  { id: 3, name: "Mike", avatar: "M", color: "bg-orange-500" },
+  { id: 4, name: "Emma", avatar: "E", color: "bg-purple-500" },
+];
 
 export default function UserDashboard() {
   const { user, loading: authLoading, isBanned, signOut } = useAuth();
   const router = useRouter();
-  const [events, setEvents] = useState<DashEvent[]>([]);
-  const [myBookings, setMyBookings] = useState<Record<string, BookingInfo>>({});
-  const [myOrgId, setMyOrgId] = useState<string | null>(null);
-  const [pendingMemberships, setPendingMemberships] = useState<PendingMembership[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-
-    if (authLoading) return;
-    if (!user) { router.push("/login"); return; }
-    if (isBanned) { setLoading(false); return; }
-
-    const loadData = async () => {
-      try {
-        // Load my memberships
-        let orgId: string | null = null;
-        const pendingOrgs: Array<{ id: string; organizationId: string; organizationName: string; requestedAt: string }> = [];
-        try {
-          const memberships = await organizationsApi.getMyMemberships();
-          const approvedMembership = memberships.find(m => m.status === 'APPROVED');
-          if (approvedMembership) {
-            orgId = approvedMembership.organizationId;
-            setMyOrgId(orgId);
-          }
-          const pending = memberships.filter(m => m.status === 'PENDING');
-          for (const m of pending) {
-            try {
-              const org = await organizationsApi.getById(m.organizationId);
-              pendingOrgs.push({
-                id: m.id,
-                organizationId: m.organizationId,
-                organizationName: org.name,
-                requestedAt: m.createdAt,
-              });
-            } catch {
-              // Skip if org fetch fails
-            }
-          }
-          setPendingMemberships(pendingOrgs);
-        } catch {
-          // Not a member of any org
-        }
-
-        const [eventsData, bookingsData] = await Promise.all([
-          eventsApi.list(),
-          bookingsApi.listByUser(user.id).catch(() => [] as BackendBooking[]),
-        ]);
-
-        let orgEvents: BackendEvent[] = [];
-        if (orgId) {
-          try {
-            orgEvents = await eventsApi.listByOrganizer(orgId);
-          } catch {
-            // Ignore error
-          }
-        }
-
-        const allEvents = [...(eventsData || [])];
-        orgEvents.forEach((orgEvent) => {
-          if (orgEvent.type === 'PRIVATE' && !allEvents.find(e => e.id === orgEvent.id)) {
-            allEvents.push(orgEvent);
-          }
-        });
-
-        const mapped: DashEvent[] = allEvents
-          .filter((e: BackendEvent) => e.status === "PUBLISHED")
-          .map((e: BackendEvent) => ({
-            id: e.id,
-            title: e.title,
-            description: e.description,
-            location: e.location,
-            event_date: e.startTime,
-            event_type: e.type,
-            tags: e.tags?.map((t) => t.tag) || [],
-            max_attendees: e.capacity,
-            remaining: e.remainingCapacity ?? 0,
-            organizer_name: e.organizer ? `${e.organizer.firstName} ${e.organizer.lastName}` : "Unknown",
-            is_from_my_org: e.organizerId === orgId,
-          }));
-
-        const bMap: Record<string, { status: string; bookingId: string }> = {};
-        (bookingsData || []).forEach((b: BackendBooking) => {
-          bMap[b.eventId] = { status: b.status, bookingId: b.id };
-        });
-
-        if (!cancelled) {
-          setEvents(mapped);
-          setMyBookings(bMap);
-        }
-      } catch {
-        if (!cancelled) setEvents([]);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-
-    void loadData();
-    return () => { cancelled = true; };
-  }, [user, authLoading, router]);
-
-  const handleApply = async (eventId: string) => {
-    if (!user) return;
-    setActionLoading(eventId);
-    try {
-      const booking = await bookingsApi.book(eventId, user.id);
-      toast.success("Booking confirmed!");
-      setMyBookings((prev: Record<string, BookingInfo>) => ({ ...prev, [eventId]: { status: booking.status, bookingId: booking.id } }));
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Booking failed");
+    if (!authLoading && !user) {
+      router.push("/login");
     }
-    setActionLoading(null);
-  };
+  }, [authLoading, user, router]);
 
-  const handleWithdraw = async (eventId: string) => {
-    if (!user) return;
-    const booking = myBookings[eventId];
-    if (!booking) return;
-    setActionLoading(eventId);
-    try {
-      await bookingsApi.cancel(booking.bookingId);
-      toast.success("Booking cancelled");
-      setMyBookings((prev: Record<string, BookingInfo>) => {
-        const next = { ...prev };
-        delete next[eventId];
-        return next;
-      });
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Cancel failed");
-    }
-    setActionLoading(null);
-  };
-
-  const upcomingEvents = events.filter((e: DashEvent) => new Date(e.event_date) >= new Date());
-
-  if (loading || authLoading) {
+  if (authLoading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Navbar />
-        <div className="pt-24 text-center text-muted-foreground">Loading...</div>
+      <div className="flex h-screen items-center justify-center bg-[#0a0a0a]">
+        <div className="text-gray-500">Loading...</div>
       </div>
     );
+  }
+
+  if (!user) {
+    return null;
   }
 
   if (isBanned) {
@@ -191,56 +91,167 @@ export default function UserDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <main className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
-        <div className="mb-8 flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold">Your Dashboard</h1>
-            <p className="text-muted-foreground text-sm">
-              Welcome back, {user?.firstName}! Browse upcoming events below.
-            </p>
+    <div className="min-h-screen">
+      {/* Header */}
+      <header className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-2xl font-semibold text-white">Welcome back, {user?.firstName || "Alex"}</h1>
+          <p className="text-sm text-gray-500 mt-0.5">Here&apos;s what&apos;s happening in your gaming world</p>
+        </div>
+        <div className="flex items-center gap-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+            <Input
+              placeholder="Search games, friends..."
+              className="w-64 pl-10 bg-[#141414] border-white/10 text-white placeholder:text-gray-600"
+            />
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => router.push("/organizations")}>
-              <Building2 className="w-4 h-4 mr-2" />
-              Organizations
-            </Button>
-            {user?.isOrganizer && (
-              <Button onClick={() => router.push("/dashboard/events/create")}>
-                <PlusCircle className="w-4 h-4 mr-2" />
-                Create Event
+          <button className="relative p-2 text-gray-400 hover:text-white transition-colors">
+            <Bell className="h-5 w-5" />
+            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500" />
+          </button>
+          <div className="h-9 w-9 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-sm font-semibold">
+            {user?.firstName?.[0] || "A"}
+          </div>
+        </div>
+      </header>
+
+      {/* Stats Grid */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+        <StatCard
+          title="Total Games"
+          value="128"
+          trend="12%"
+          trendUp={true}
+          icon={Gamepad2}
+          iconBg="bg-orange-500"
+        />
+        <StatCard
+          title="Win Rate"
+          value="68%"
+          trend="5%"
+          trendUp={true}
+          icon={TrendingUp}
+          iconBg="bg-emerald-500"
+        />
+        <StatCard
+          title="Tournaments"
+          value="24"
+          trend="3"
+          trendUp={true}
+          icon={Trophy}
+          iconBg="bg-purple-500"
+        />
+        <StatCard
+          title="Friends"
+          value="42"
+          trend="2"
+          trendUp={true}
+          icon={Users}
+          iconBg="bg-blue-500"
+        />
+      </div>
+
+      {/* Main Content Grid */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Pong Game Card */}
+        <div className="lg:col-span-2">
+          <div className="bg-[#141414] rounded-2xl p-6 border border-white/5">
+            <div className="flex items-start justify-between mb-6">
+              <div>
+                <h2 className="text-xl font-semibold text-white">Pong</h2>
+                <p className="text-sm text-gray-500 mt-0.5">Play the classic pong game</p>
+              </div>
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+                <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-xs font-medium text-emerald-500">1,234 playing</span>
+              </div>
+            </div>
+
+            {/* Game Preview Area */}
+            <div className="relative bg-[#0c0c0c] rounded-xl h-48 mb-6 overflow-hidden">
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="relative w-full h-full">
+                  {/* Pong field visualization */}
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full px-8">
+                    <div className="flex items-center justify-between">
+                      <div className="h-16 w-2 bg-white/80 rounded-full" />
+                      <div className="h-3 w-3 bg-white rounded-full" />
+                      <div className="h-16 w-2 bg-white/80 rounded-full" />
+                    </div>
+                  </div>
+                  {/* Center line */}
+                  <div className="absolute top-0 bottom-0 left-1/2 w-px bg-white/10" />
+                </div>
+              </div>
+            </div>
+
+            {/* Game Mode Buttons */}
+            <div className="flex gap-3">
+              <Button className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-medium h-11">
+                <Zap className="h-4 w-4 mr-2" />
+                Quick Match
               </Button>
-            )}
+              <Button variant="outline" className="flex-1 border-white/10 bg-transparent hover:bg-white/5 text-white font-medium h-11">
+                <Swords className="h-4 w-4 mr-2" />
+                1v1 Battle
+              </Button>
+              <Button variant="outline" className="flex-1 border-white/10 bg-transparent hover:bg-white/5 text-white font-medium h-11">
+                <Crown className="h-4 w-4 mr-2" />
+                Tournament
+              </Button>
+            </div>
           </div>
         </div>
 
-        <PendingMemberships memberships={pendingMemberships} />
+        {/* Right Column */}
+        <div className="space-y-6">
+          {/* Recent Activity */}
+          <div className="bg-[#141414] rounded-2xl p-5 border border-white/5">
+            <h3 className="text-base font-semibold text-white mb-4">Recent Activity</h3>
+            <div className="space-y-4">
+              {activities.map((activity) => (
+                <div key={activity.id} className="flex items-start gap-3">
+                  <div className={cn("h-8 w-8 rounded-lg flex items-center justify-center shrink-0", activity.iconBg)}>
+                    <activity.icon className="h-4 w-4 text-white" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-gray-400">
+                      {activity.text}{" "}
+                      {activity.highlight && (
+                        <span className="text-white">{activity.highlight}</span>
+                      )}
+                    </p>
+                    <p className="text-xs text-gray-600 mt-0.5">{activity.time}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
 
-        {upcomingEvents.length === 0 ? (
-          <div className="text-center py-16 text-muted-foreground">
-            <CalendarDays className="w-10 h-10 mx-auto mb-3 opacity-40" />
-            <p>No upcoming events available</p>
-            <Button variant="outline" className="mt-4" onClick={() => router.push("/events")}>
-              Browse Events
-            </Button>
+          {/* Online Friends */}
+          <div className="bg-[#141414] rounded-2xl p-5 border border-white/5">
+            <h3 className="text-base font-semibold text-white mb-4">Online Friends</h3>
+            <div className="flex -space-x-2">
+              {onlineFriends.map((friend) => (
+                <div
+                  key={friend.id}
+                  className={cn(
+                    "h-10 w-10 rounded-full flex items-center justify-center text-white text-sm font-medium ring-2 ring-[#141414]",
+                    friend.color
+                  )}
+                  title={friend.name}
+                >
+                  {friend.avatar}
+                </div>
+              ))}
+              <div className="h-10 w-10 rounded-full bg-[#1a1a1a] flex items-center justify-center text-gray-500 text-xs font-medium ring-2 ring-[#141414]">
+                +5
+              </div>
+            </div>
           </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {upcomingEvents.map((event: DashEvent, i: number) => (
-              <DashboardEventCard
-                key={event.id}
-                event={event}
-                index={i}
-                booking={myBookings[event.id]}
-                actionLoading={actionLoading}
-                onApply={handleApply}
-                onWithdraw={handleWithdraw}
-              />
-            ))}
-          </div>
-        )}
-      </main>
+        </div>
+      </div>
     </div>
   );
 }
