@@ -1,0 +1,15 @@
+ => ERROR [frontend 4/5] RUN npm install                                                                     10.2s
+------
+ > [frontend 4/5] RUN npm install:
+4.470 npm error code ETARGET
+4.470 npm error notarget No matching version found for faker@^7.6.0.
+4.471 npm error notarget In most cases you or one of your dependencies are requesting
+4.471 npm error notarget a package version that doesn't exist.
+4.474 npm notice
+4.474 npm notice New major version of npm available! 10.8.2 -> 11.12.1
+4.474 npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.12.1
+4.474 npm notice To update run: npm install -g npm@11.12.1
+4.474 npm notice
+4.474 npm error A complete log of this run can be found in: /root/.npm/_logs/2026-04-13T22_48_33_061Z-debug-0.log
+------
+failed to solve: process "/bin/sh -c npm install" did not complete successfully: exit code: 1
