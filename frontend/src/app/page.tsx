@@ -1,9 +1,8 @@
 import {
   Navbar,
   HeroSection,
-  EventOverview,
   AboutSection,
-  VenueSection,
+  FeaturedEventsSection,
   RegistrationSection,
   Footer,
 } from "@/components/landing";
@@ -14,9 +13,8 @@ export default function Home() {
       <Navbar />
       <main>
         <HeroSection />
-        <EventOverview />
         <AboutSection />
-        <VenueSection />
+        <FeaturedEventsSection />
         <RegistrationSection />
       </main>
       <Footer />

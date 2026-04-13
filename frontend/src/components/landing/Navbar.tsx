@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 const navLinks = [
   { name: "About", href: "#about" },
-  { name: "Venues", href: "#venues" },
+  { name: "Events", href: "/events" },
   { name: "Join", href: "#register" },
 ];
 

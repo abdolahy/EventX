@@ -6,7 +6,7 @@ import { Zap } from "lucide-react";
 const footerLinks = {
   Event: [
     { name: "About", href: "#about" },
-    { name: "Venues", href: "#venues" },
+    { name: "Events", href: "/events" },
     { name: "Join", href: "#register" },
   ],
   Support: [

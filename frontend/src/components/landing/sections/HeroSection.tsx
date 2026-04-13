@@ -1,9 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Calendar, MapPin, ArrowRight } from "lucide-react";
 
 function CountdownTimer() {
   const [timeLeft, setTimeLeft] = useState({
@@ -96,42 +93,8 @@ export function HeroSection() {
 
         {/* Countdown Timer */}
         <div className="mb-12">
-          <p className="text-sm text-white/40 mb-4 uppercase tracking-widest">Event Starts In</p>
+          <p className="text-sm text-white/40 mb-4 uppercase tracking-widest">Discover Events Worldwide</p>
           <CountdownTimer />
-        </div>
-
-        {/* CTAs */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Button
-            size="lg"
-            className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-8 py-6 text-lg group"
-            asChild
-          >
-            <Link href="#register">
-              Get Tickets Now
-              <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            className="border-white/20 text-white hover:bg-white/10 rounded-full px-8 py-6 text-lg"
-            asChild
-          >
-            <Link href="#about">Learn More</Link>
-          </Button>
-        </div>
-
-        {/* Event Info Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-6 mt-12 text-sm text-white/50">
-          <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-[#FFD700]" />
-            <span>March 15-17, 2025</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-[#FF6B35]" />
-            <span>Moscone Center, San Francisco</span>
-          </div>
         </div>
       </div>
     </section>

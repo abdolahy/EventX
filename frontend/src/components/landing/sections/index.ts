@@ -1,6 +1,6 @@
 export { HeroSection } from "./HeroSection";
 export { EventOverview } from "./EventOverview";
 export { AboutSection } from "./AboutSection";
-export { VenueSection } from "./VenueSection";
+export { FeaturedEventsSection } from "./FeaturedEventsSection";
 export { RegistrationSection } from "./RegistrationSection";
 export { Footer } from "./Footer";
