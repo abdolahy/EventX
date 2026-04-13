@@ -266,15 +266,16 @@ services:
       - nginx
 
   # ── Node Exporter (host metrics) ────────────────────────
-  node-exporter:
-    image: prom/node-exporter:latest
-    restart: unless-stopped
-    expose:
-      - "9100"
-    command:
-      - '--path.rootfs=/host'
-    volumes:
-      - /:/host:ro,rslave
+  # Disabled on macOS - requires Linux bind mount propagation
+  # node-exporter:
+  #   image: prom/node-exporter:latest
+  #   restart: unless-stopped
+  #   expose:
+  #     - "9100"
+  #   command:
+  #     - '--path.rootfs=/host'
+  #   volumes:
+  #     - /:/host:ro,rslave
 
 volumes:
   pgdata:
