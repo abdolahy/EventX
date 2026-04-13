@@ -111,14 +111,9 @@ export function EventCard({
 
         {/* Footer */}
         <div className="flex items-center justify-between pt-4 border-t border-white/10">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1.5 text-sm text-white/60">
-              <Users className="h-4 w-4" />
-              <span>{attendees}/{capacity}</span>
-            </div>
-            <div className="text-lg font-bold gradient-text">
-              ${price === 0 ? 'Free' : price}
-            </div>
+          <div className="flex items-center gap-1.5 text-sm text-white/60">
+            <Users className="h-4 w-4" />
+            <span>{attendees}/{capacity}</span>
           </div>
           <Button
             size="sm"

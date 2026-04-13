@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { Menu, X, Zap } from "lucide-react";
+import { Menu, X, Zap, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -13,7 +13,7 @@ const navLinks = [
 ];
 
 const Navbar = () => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -64,6 +64,16 @@ const Navbar = () => {
                 {user ? "Browse Events" : "Get Tickets"}
               </Link>
             </Button>
+            {user && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={signOut}
+                className="border-white/20 text-white hover:bg-white/10 rounded-full px-4"
+              >
+                <LogOut className="h-4 w-4" />
+              </Button>
+            )}
           </div>
 
           <button
@@ -104,6 +114,20 @@ const Navbar = () => {
                   <span>Get Tickets</span>
                 )}
               </Button>
+              {user && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    signOut();
+                  }}
+                  className="w-full border-white/20 text-white hover:bg-white/10 rounded-full"
+                >
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Logout
+                </Button>
+              )}
             </div>
           </div>
         )}

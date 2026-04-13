@@ -14,7 +14,20 @@ export function Providers({ children }: { children: ReactNode }) {
       <AuthProvider>
         <TooltipProvider>
           {children}
-          <Toaster position="top-right" richColors />
+          <Toaster 
+            position="top-right" 
+            richColors 
+            theme="dark"
+            toastOptions={{
+              style: {
+                background: 'rgba(20, 20, 20, 0.95)',
+                border: '1px solid rgba(255, 215, 0, 0.2)',
+                color: '#fff',
+                backdropFilter: 'blur(20px)',
+              },
+              className: 'glass-card',
+            }}
+          />
         </TooltipProvider>
       </AuthProvider>
     </QueryClientProvider>

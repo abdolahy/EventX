@@ -141,16 +141,7 @@ export default function LoginPage() {
           </form>
 
           <div className="text-center mt-8 space-y-4">
-            <p className="text-sm text-white/60">Don&apos;t have an account?</p>
-            <div className="flex flex-col sm:flex-row justify-center gap-3">
-              <Button variant="outline" size="sm" onClick={() => router.push("/signup/user")} className="border-white/20 text-white hover:bg-white/10 hover:text-white rounded-full">
-                Sign up as User
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => router.push("/signup/organization")} className="border-white/20 text-white hover:bg-white/10 hover:text-white rounded-full">
-                Sign up as Org
-              </Button>
-            </div>
-            <p className="text-xs text-white/40 pt-2">
+            <p className="text-xs text-white/40">
               Admin account? Use
               {" "}
               <button
