@@ -88,7 +88,6 @@ export class OrganizationsController {
             firstName: true,
             lastName: true,
             username: true,
-            avatarUrl: true,
           },
         },
       },
@@ -188,7 +187,6 @@ export class OrganizationsController {
                 firstName: true,
                 lastName: true,
                 username: true,
-                avatarUrl: true,
               },
             },
             _count: {
@@ -235,7 +233,6 @@ export class OrganizationsController {
             firstName: true,
             lastName: true,
             username: true,
-            avatarUrl: true,
           },
         },
       },

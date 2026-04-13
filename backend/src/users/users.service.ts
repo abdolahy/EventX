@@ -21,7 +21,6 @@ export class UsersService {
     username?: string;
     organizationName?: string;
     organizationDescription?: string;
-    avatarUrl?: string;
     oauthProvider?: string;
     oauthProviderId?: string;
   }) {
@@ -32,10 +31,6 @@ export class UsersService {
       lastName: data.lastName,
       isOrganizer: data.isOrganizer ?? false,
     };
-
-    if (data.avatarUrl) {
-      userData.avatarUrl = data.avatarUrl;
-    }
 
     if (data.oauthProvider) {
       userData.oauthProvider = data.oauthProvider;
@@ -111,7 +106,6 @@ export class UsersService {
       data: {
         firstName: dto.firstName,
         lastName: dto.lastName,
-        avatarUrl: dto.avatarUrl,
         username: dto.username,
       },
       select: {
@@ -120,7 +114,6 @@ export class UsersService {
         username: true,
         firstName: true,
         lastName: true,
-        avatarUrl: true,
         role: true,
         isOrganizer: true,
         onboardingCompleted: true,
@@ -248,7 +241,6 @@ export class UsersService {
         username: true,
         firstName: true,
         lastName: true,
-        avatarUrl: true,
         isOrganizer: true,
         createdAt: true,
         interests: {
@@ -325,8 +317,7 @@ export class UsersService {
           username: true,
           firstName: true,
           lastName: true,
-          avatarUrl: true,
-          role: true,
+            role: true,
           isOrganizer: true,
           isBanned: true,
           createdAt: true,

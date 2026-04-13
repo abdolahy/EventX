@@ -15,16 +15,18 @@ async function main() {
 
   // ── 1) Interests ──────────────────────────────────────
   const interestNames = [
-    'technology',
-    'sports',
-    'music',
-    'art',
-    'gaming',
-    'food',
-    'travel',
-    'health',
-    'education',
-    'business',
+    'Technology',
+    'Sports',
+    'Music',
+    'Art',
+    'Science',
+    'Business',
+    'Health',
+    'Travel',
+    'Food',
+    'Gaming',
+    'Education',
+    'Fashion',
   ]
   const interests = [];
 

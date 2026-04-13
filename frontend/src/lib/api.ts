@@ -168,7 +168,6 @@ export interface BackendUser {
   role: string;
   isOrganizer: boolean;
   isBanned?: boolean;
-  avatarUrl: string | null;
   onboardingCompleted?: boolean;
   createdAt?: string;
 }
@@ -351,7 +350,7 @@ export const usersApi = {
     return apiFetch<PublicUserProfile>(`/users/${userId}`);
   },
 
-  updateProfile(data: { username?: string; firstName?: string; lastName?: string; avatarUrl?: string }) {
+  updateProfile(data: { username?: string; firstName?: string; lastName?: string }) {
     return apiFetch<BackendUser>("/users/me", {
       method: "PATCH",
       body: JSON.stringify(data),
@@ -381,7 +380,6 @@ export interface OrganizationProfile {
     firstName: string;
     lastName: string;
     username: string | null;
-    avatarUrl: string | null;
   };
 }
 
@@ -390,7 +388,6 @@ export interface PublicUserProfile {
   username: string | null;
   firstName: string;
   lastName: string;
-  avatarUrl: string | null;
   isOrganizer: boolean;
   createdAt: string;
   interests: Array<{
@@ -407,7 +404,6 @@ export interface DirectMessageUser {
   firstName: string;
   lastName: string;
   username: string | null;
-  avatarUrl: string | null;
 }
 
 export interface DirectMessage {
@@ -544,7 +540,6 @@ export interface AdminOrganization extends OrganizationProfile {
     username: string | null;
     firstName: string;
     lastName: string;
-    avatarUrl: string | null;
     isBanned: boolean;
     createdAt: string;
   };
@@ -563,7 +558,6 @@ export interface OrganizationMembership {
     firstName: string;
     lastName: string;
     username: string | null;
-    avatarUrl: string | null;
   };
 }
 

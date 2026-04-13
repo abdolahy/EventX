@@ -44,12 +44,12 @@ export class BookingsService {
           });
         }
 
-        // 3. Create booking with PENDING status
+        // 3. Create booking as CONFIRMED (no approval workflow)
         const booking = await tx.booking.create({
           data: {
             eventId,
             userId,
-            status: 'PENDING',
+            status: 'CONFIRMED',
           },
           include: {
             event: {
@@ -67,6 +67,20 @@ export class BookingsService {
           },
         });
 
+        return booking;
+      }).then(async (booking) => {
+        await this.notificationsService.create({
+          userId: booking.userId,
+          type: 'BOOKING_CONFIRMED',
+          title: 'Booking Confirmed',
+          message: `Your booking for "${booking.event.title}" is confirmed.`,
+          metadata: {
+            kind: 'BOOKING_CONFIRMED',
+            bookingId: booking.id,
+            eventId: booking.event.id,
+            eventTitle: booking.event.title,
+          },
+        });
         return booking;
       });
     } catch (error) {

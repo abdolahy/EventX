@@ -29,7 +29,6 @@ export interface TokenResponse {
     username: string | null;
     role: string;
     isOrganizer: boolean;
-    avatarUrl: string | null;
     onboardingCompleted: boolean;
     isBanned?: boolean;
   };
@@ -155,7 +154,6 @@ export class AuthService {
     email: string;
     firstName: string;
     lastName: string;
-    avatarUrl?: string;
     isOrganizer?: boolean;
   }): Promise<any> {
     // Try to find user by OAuth provider ID
@@ -184,7 +182,6 @@ export class AuthService {
         email: oauthProfile.email,
         firstName: oauthProfile.firstName,
         lastName: oauthProfile.lastName,
-        avatarUrl: oauthProfile.avatarUrl,
         oauthProvider: oauthProfile.provider,
         oauthProviderId: oauthProfile.providerId,
         password: null, // OAuth users don't have passwords
@@ -221,7 +218,6 @@ export class AuthService {
         username: user.username,
         role: user.role,
         isOrganizer: user.isOrganizer,
-        avatarUrl: user.avatarUrl,
         onboardingCompleted: user.onboardingCompleted,
         isBanned,
       },

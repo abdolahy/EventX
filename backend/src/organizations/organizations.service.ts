@@ -21,7 +21,6 @@ export class OrganizationsService {
             username: true,
             firstName: true,
             lastName: true,
-            avatarUrl: true,
             isBanned: true,
             createdAt: true,
           },
@@ -127,7 +126,6 @@ export class OrganizationsService {
             username: true,
             firstName: true,
             lastName: true,
-            avatarUrl: true,
           },
         },
         _count: {
@@ -147,7 +145,6 @@ export class OrganizationsService {
             username: true,
             firstName: true,
             lastName: true,
-            avatarUrl: true,
           },
         },
         _count: {

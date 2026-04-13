@@ -16,20 +16,20 @@ const MIN_SELECTIONS = 3;
 
 const getInterestEmoji = (name: string): string => {
   const emojiMap: Record<string, string> = {
-    "Technology": "💻",
-    "Sports": "⚽",
-    "Music": "🎵",
-    "Art": "🎨",
-    "Science": "🔬",
-    "Business": "💼",
-    "Health": "💪",
-    "Travel": "✈️",
-    "Food": "🍕",
-    "Gaming": "🎮",
-    "Education": "📚",
-    "Fashion": "👗",
+    technology: "💻",
+    sports: "⚽",
+    music: "🎵",
+    art: "🎨",
+    science: "🔬",
+    business: "💼",
+    health: "💪",
+    travel: "✈️",
+    food: "🍕",
+    gaming: "🎮",
+    education: "📚",
+    fashion: "👗",
   };
-  return emojiMap[name] || "⭐";
+  return emojiMap[name.toLowerCase()] || "⭐";
 };
 
 export default function OnboardingInterestsPage() {

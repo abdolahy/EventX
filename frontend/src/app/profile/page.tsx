@@ -19,7 +19,6 @@ export default function ProfilePage() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
-  const [avatarUrl, setAvatarUrl] = useState("");
   const [email, setEmail] = useState("");
 
   useEffect(() => {
@@ -41,7 +40,6 @@ export default function ProfilePage() {
         setFirstName(me.firstName ?? "");
         setLastName(me.lastName ?? "");
         setUsername(me.username ?? "");
-        setAvatarUrl(me.avatarUrl ?? "");
         setEmail(me.email ?? "");
       } catch (err: unknown) {
         if (!cancelled) {
@@ -68,7 +66,6 @@ export default function ProfilePage() {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       username: username.trim() || undefined,
-      avatarUrl: avatarUrl.trim() || undefined,
     };
 
     if (!payload.firstName || !payload.lastName) {
@@ -154,15 +151,6 @@ export default function ProfilePage() {
                 />
               </div>
 
-              <div>
-                <label className="text-sm font-medium">Avatar URL</label>
-                <Input
-                  value={avatarUrl}
-                  onChange={(event) => setAvatarUrl(event.target.value)}
-                  className="mt-1"
-                  placeholder="https://..."
-                />
-              </div>
             </div>
 
             <div className="mt-6 flex justify-end">

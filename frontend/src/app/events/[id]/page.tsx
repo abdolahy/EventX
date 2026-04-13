@@ -565,22 +565,22 @@ export default function EventDetailsPage() {
     return (
       <div
         key={comment.id}
-        className={`${depth > 0 ? "mt-3" : ""} rounded-lg border border-border bg-card p-3`}
+        className={`${depth > 0 ? "mt-3" : ""} rounded-xl border border-white/10 bg-white/5 p-4`}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
             {comment.userId ? (
               <button
                 type="button"
-                className="text-sm font-medium hover:underline"
+                className="text-sm font-semibold text-white hover:text-[#FFD700] transition-colors"
                 onClick={() => goToUserProfile(comment.userId)}
               >
                 {comment.username}
               </button>
             ) : (
-              <p className="text-sm font-medium">{comment.username}</p>
+              <p className="text-sm font-semibold text-white">{comment.username}</p>
             )}
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-white/40">
               {formatCommentDate(comment.createdAt)}
             </p>
           </div>
@@ -623,7 +623,7 @@ export default function EventDetailsPage() {
             <textarea
               value={editText}
               onChange={(e) => setEditText(e.target.value)}
-              className="w-full min-h-20 rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring/40"
+              className="w-full min-h-20 rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-white/30 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#FFD700]/40"
               maxLength={1000}
               disabled={editSubmitting}
             />
@@ -648,7 +648,7 @@ export default function EventDetailsPage() {
         ) : (
           <p
             className={`mt-2 text-sm whitespace-pre-wrap break-words ${
-              isDeleted ? "text-muted-foreground italic" : "text-foreground"
+              isDeleted ? "text-white/40 italic" : "text-white/85"
             }`}
           >
             {comment.content}
@@ -717,7 +717,7 @@ export default function EventDetailsPage() {
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
               placeholder={`Reply to ${comment.username}...`}
-              className="w-full min-h-16 rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring/40"
+              className="w-full min-h-16 rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-white/30 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#FFD700]/40"
               maxLength={1000}
               disabled={replySubmitting}
             />
@@ -780,10 +780,10 @@ export default function EventDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[#0A0F1C]">
         <Navbar />
-        <div className="pt-24 flex items-center justify-center">
-          <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+        <div className="pt-24 flex items-center justify-center min-h-[60vh]">
+          <Loader2 className="w-6 h-6 animate-spin text-[#FFD700]" />
         </div>
       </div>
     );
@@ -791,11 +791,11 @@ export default function EventDetailsPage() {
 
   if (!event) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[#0A0F1C]">
         <Navbar />
         <div className="pt-24 text-center">
-          <p className="text-muted-foreground text-sm">Event not found</p>
-          <Button variant="ghost" className="mt-4" onClick={() => router.push("/events")}>
+          <p className="text-white/60 text-sm">Event not found</p>
+          <Button variant="outline" className="mt-4 border-white/20 text-white hover:bg-white/10" onClick={() => router.push("/events")}>
             ← Back to events
           </Button>
         </div>
@@ -808,16 +808,19 @@ export default function EventDetailsPage() {
   const hasHeroImage = Boolean(event.imageUrl);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-[#0A0F1C] flex flex-col relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e] pointer-events-none" />
+      <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] bg-[#FFD700]/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-1/4 -right-32 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[120px] pointer-events-none" />
       <Navbar />
-      <main className="flex-1 pt-20 pb-16">
-        <div className="container mx-auto px-4 max-w-2xl">
+      <main className="flex-1 pt-24 pb-16 relative z-10">
+        <div className="container mx-auto px-4 max-w-3xl">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-8">
             <button
               onClick={() => router.push("/events")}
-              className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-1.5 text-sm text-white/60 hover:text-[#FFD700] transition-colors"
             >
-              <ArrowLeft className="w-4 h-4" /> Back
+              <ArrowLeft className="w-4 h-4" /> Back to events
             </button>
           </motion.div>
 
@@ -827,57 +830,38 @@ export default function EventDetailsPage() {
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           >
             <div
-              className="relative mb-6 overflow-hidden rounded-3xl border border-border"
+              className="relative mb-6 overflow-hidden rounded-3xl border border-white/10 glass-card"
               style={
                 hasHeroImage
                   ? {
-                      backgroundImage: `linear-gradient(135deg, rgba(6, 14, 27, 0.74), rgba(6, 14, 27, 0.38)), url("${event.imageUrl}")`,
+                      backgroundImage: `linear-gradient(135deg, rgba(10, 15, 28, 0.85), rgba(10, 15, 28, 0.55)), url("${event.imageUrl}")`,
                       backgroundSize: "cover",
                       backgroundPosition: "center",
                     }
-                  : {
-                      background: "linear-gradient(135deg, hsl(var(--muted)), hsl(var(--background)))",
-                    }
+                  : undefined
               }
             >
-              <div className="p-6 sm:p-8">
-                <div
-                  className={`w-16 h-16 rounded-2xl flex items-center justify-center text-2xl mb-5 ${
-                    hasHeroImage
-                      ? "bg-white/15 border border-white/25 text-white backdrop-blur-sm"
-                      : ""
-                  }`}
-                  style={hasHeroImage ? undefined : { backgroundColor: getEventColor(event.event_type) }}
-                >
+              <div className="p-8 sm:p-12 min-h-[260px] flex flex-col justify-end">
+                <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mb-5 bg-gradient-to-br from-[#FFD700]/30 to-[#FF6B35]/30 border border-white/20 text-white backdrop-blur-sm">
                   {getEventEmoji(event.event_type)}
                 </div>
 
-                <h1
-                  className={`text-2xl sm:text-3xl font-bold tracking-tight leading-[1.15] mb-2 ${
-                    hasHeroImage ? "text-white" : "text-foreground"
-                  }`}
-                >
+                <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] mb-3 text-white">
                   {event.title}
                 </h1>
 
-                <p
-                  className={`text-sm ${hasHeroImage ? "text-white/85" : "text-muted-foreground"}`}
-                >
+                <p className="text-sm text-white/80">
                   Hosted by{" "}
                   {event.organizer_id ? (
                     <button
                       type="button"
-                      className={`font-medium ${
-                        hasHeroImage ? "text-white hover:text-white/90" : "text-foreground hover:underline"
-                      }`}
+                      className="font-semibold text-[#FFD700] hover:text-[#FF6B35] transition-colors"
                       onClick={() => goToUserProfile(event.organizer_id)}
                     >
                       {event.organizer_name || "Unknown"}
                     </button>
                   ) : (
-                    <span
-                      className={`font-medium ${hasHeroImage ? "text-white" : "text-foreground"}`}
-                    >
+                    <span className="font-semibold text-white">
                       {event.organizer_name || "Unknown"}
                     </span>
                   )}
@@ -885,60 +869,64 @@ export default function EventDetailsPage() {
               </div>
             </div>
 
-            <div className="space-y-4 mb-8 py-6 border-y border-border">
-              <div className="flex items-start gap-3">
-                <CalendarDays className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
-                <div>
-                  <p className="text-sm font-medium">{formatDate(event.event_date)}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {formatTime(event.event_date)}
-                    {event.end_date ? ` to ${formatTime(event.end_date)}` : ""}
-                  </p>
-                </div>
-              </div>
-              {event.location && (
+            <div className="rounded-3xl glass-card border border-white/10 p-6 sm:p-8 mb-6">
+              <div className="grid sm:grid-cols-2 gap-5">
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
-                  <p className="text-sm font-medium">{event.location}</p>
-                </div>
-              )}
-              <div className="flex items-start gap-3">
-                <Users className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
-                <div>
-                  <p className="text-sm font-medium">
-                    {rsvpCount} registered
-                    {event.max_attendees && <span className="text-muted-foreground font-normal"> / {event.max_attendees} spots</span>}
-                  </p>
-                  {spotsLeft !== null && (
-                    <p className={`text-xs ${isFull ? "text-destructive" : "text-muted-foreground"}`}>
-                      {isFull ? "Event is full" : `${spotsLeft} spot${spotsLeft !== 1 ? "s" : ""} remaining`}
+                  <div className="w-10 h-10 rounded-xl bg-[#FFD700]/10 border border-[#FFD700]/20 flex items-center justify-center shrink-0">
+                    <CalendarDays className="w-5 h-5 text-[#FFD700]" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-white">{formatDate(event.event_date)}</p>
+                    <p className="text-xs text-white/60">
+                      {formatTime(event.event_date)}
+                      {event.end_date ? ` – ${formatTime(event.end_date)}` : ""}
                     </p>
-                  )}
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-center gap-3">
-                {event.is_private ? (
-                  <>
-                    <Lock className="w-4 h-4 text-muted-foreground shrink-0" />
-                    <p className="text-sm text-muted-foreground">Private event</p>
-                  </>
-                ) : (
-                  <>
-                    <Globe className="w-4 h-4 text-muted-foreground shrink-0" />
-                    <p className="text-sm text-muted-foreground">Public event</p>
-                  </>
+                {event.location && (
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#FF6B35]/10 border border-[#FF6B35]/20 flex items-center justify-center shrink-0">
+                      <MapPin className="w-5 h-5 text-[#FF6B35]" />
+                    </div>
+                    <p className="text-sm font-semibold text-white mt-1.5">{event.location}</p>
+                  </div>
                 )}
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#FFD700]/10 border border-[#FFD700]/20 flex items-center justify-center shrink-0">
+                    <Users className="w-5 h-5 text-[#FFD700]" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-white">
+                      {rsvpCount} attending
+                      {event.max_attendees && <span className="text-white/50 font-normal"> / {event.max_attendees}</span>}
+                    </p>
+                    {spotsLeft !== null && (
+                      <p className={`text-xs ${isFull ? "text-red-400" : "text-white/60"}`}>
+                        {isFull ? "Event is full" : `${spotsLeft} spot${spotsLeft !== 1 ? "s" : ""} left`}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#FF6B35]/10 border border-[#FF6B35]/20 flex items-center justify-center shrink-0">
+                    {event.is_private ? <Lock className="w-5 h-5 text-[#FF6B35]" /> : <Globe className="w-5 h-5 text-[#FF6B35]" />}
+                  </div>
+                  <p className="text-sm font-semibold text-white mt-1.5">
+                    {event.is_private ? "Private event" : "Public event"}
+                  </p>
+                </div>
               </div>
             </div>
 
             {spotsLeft !== null && (
               <div className="mb-8">
-                <div className="w-full h-1.5 bg-border rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden border border-white/10">
                   <div
-                    className="h-full rounded-full transition-all duration-700"
+                    className={`h-full rounded-full transition-all duration-700 ${
+                      isFull ? "bg-red-500" : "bg-gradient-to-r from-[#FFD700] to-[#FF6B35]"
+                    }`}
                     style={{
                       width: `${Math.min((rsvpCount / event.max_attendees!) * 100, 100)}%`,
-                      backgroundColor: isFull ? "hsl(0 84% 60%)" : "hsl(var(--accent))",
                     }}
                   />
                 </div>
@@ -946,57 +934,62 @@ export default function EventDetailsPage() {
             )}
 
             {event.description && (
-              <div className="mb-8">
-                <h3 className="text-sm font-semibold mb-2">About</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">{event.description}</p>
+              <div className="mb-8 rounded-3xl glass-card border border-white/10 p-6 sm:p-8">
+                <h3 className="text-lg font-bold text-white mb-3">About this event</h3>
+                <p className="text-sm text-white/70 leading-relaxed whitespace-pre-wrap">{event.description}</p>
               </div>
             )}
 
             {event.tags && event.tags.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-8">
                 {event.tags.map((tag) => (
-                  <span key={tag} className="text-xs font-medium px-3 py-1 rounded-full bg-muted text-muted-foreground">
-                    {tag}
+                  <span key={tag} className="text-xs font-semibold px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-white/80">
+                    #{tag}
                   </span>
                 ))}
               </div>
             )}
 
-            <div className="pt-6 border-t border-border">
+            <div className="rounded-3xl glass-card border border-white/10 p-6 sm:p-8 mb-10">
               {rsvpStatus === "approved" ? (
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium text-emerald-600">
-                    <Check className="w-4 h-4" /> You&apos;re registered
+                <div className="flex items-center justify-between flex-wrap gap-3">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-emerald-400">
+                    <Check className="w-5 h-5" /> You&apos;re booked
                   </span>
-                  <Button variant="outline" size="sm" onClick={handleCancel} disabled={actionLoading}>
-                    {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Cancel"}
+                  <Button variant="outline" onClick={handleCancel} disabled={actionLoading} className="border-white/20 text-white hover:bg-white/10 rounded-full">
+                    {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Cancel Booking"}
                   </Button>
                 </div>
               ) : rsvpStatus === "pending" ? (
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium text-amber-600">
-                    <Clock className="w-4 h-4" /> Pending approval
+                <div className="flex items-center justify-between flex-wrap gap-3">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-[#FFD700]">
+                    <Clock className="w-5 h-5" /> Pending approval
                   </span>
-                  <Button variant="outline" size="sm" onClick={handleCancel} disabled={actionLoading}>
+                  <Button variant="outline" onClick={handleCancel} disabled={actionLoading} className="border-white/20 text-white hover:bg-white/10 rounded-full">
                     {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Withdraw"}
                   </Button>
                 </div>
               ) : rsvpStatus === "rejected" ? (
-                <p className="text-sm text-destructive font-medium">Your request was declined</p>
+                <p className="text-sm text-red-400 font-semibold text-center">Your request was declined</p>
               ) : (
-                <Button size="lg" onClick={handleBook} disabled={actionLoading || isFull} className="w-full">
+                <Button
+                  size="lg"
+                  onClick={handleBook}
+                  disabled={actionLoading || isFull}
+                  className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full py-6 text-lg"
+                >
                   {actionLoading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-5 h-5 animate-spin" />
                   ) : isFull ? "Event Full" : (
-                    <><UserPlus className="w-4 h-4" /> Register</>
+                    <><UserPlus className="w-5 h-5 mr-2" /> Book Now</>
                   )}
                 </Button>
               )}
             </div>
 
-            <div className="mt-10 pt-8 border-t border-border">
-              <h3 className="text-base font-semibold mb-4 flex items-center gap-2">
-                <MessageSquare className="w-4 h-4" />
+            <div className="rounded-3xl glass-card border border-white/10 p-6 sm:p-8">
+              <h3 className="text-lg font-bold text-white mb-5 flex items-center gap-2">
+                <MessageSquare className="w-5 h-5 text-[#FFD700]" />
                 Comments
               </h3>
 
@@ -1004,17 +997,18 @@ export default function EventDetailsPage() {
                 <textarea
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
-                  placeholder={user ? "Write a comment..." : "Log in to write a comment"}
-                  className="w-full min-h-24 rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring/40"
+                  placeholder={user ? "Share your thoughts..." : "Log in to write a comment"}
+                  className="w-full min-h-24 rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-white/30 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#FFD700]/40"
                   maxLength={1000}
                   disabled={commentSubmitting}
                 />
                 <div className="flex items-center justify-between">
-                  <p className="text-xs text-muted-foreground">{commentText.length}/1000</p>
+                  <p className="text-xs text-white/40">{commentText.length}/1000</p>
                   <Button
                     size="sm"
                     onClick={handleCommentSubmit}
                     disabled={commentSubmitting || commentText.trim().length === 0}
+                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] font-bold rounded-full px-5"
                   >
                     {commentSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Post Comment"}
                   </Button>
@@ -1022,11 +1016,11 @@ export default function EventDetailsPage() {
               </div>
 
               {commentsLoading ? (
-                <div className="py-6 flex items-center justify-center text-muted-foreground">
+                <div className="py-6 flex items-center justify-center text-white/60">
                   <Loader2 className="w-4 h-4 animate-spin" />
                 </div>
               ) : comments.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No comments yet. Be the first to comment.</p>
+                <p className="text-sm text-white/50 text-center py-6">No comments yet. Be the first to comment.</p>
               ) : (
                 <>
                   <div className="space-y-3">{comments.map((comment) => renderComment(comment))}</div>

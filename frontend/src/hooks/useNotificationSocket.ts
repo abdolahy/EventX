@@ -61,10 +61,6 @@ export function useNotificationSocket(
 
     socketRef.current = socket;
 
-    socket.on("connect", () => {
-      socket.emit("register", { userId });
-    });
-
     socket.on("new_notification", (data: NotificationPayload) => {
       callbackRef.current(data);
     });

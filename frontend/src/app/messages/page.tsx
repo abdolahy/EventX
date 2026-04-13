@@ -143,7 +143,6 @@ export default function MessagesPage() {
             firstName: profile.firstName,
             lastName: profile.lastName,
             username: profile.username,
-            avatarUrl: profile.avatarUrl,
           });
         }
       } catch {

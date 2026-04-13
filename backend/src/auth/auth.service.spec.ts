@@ -27,7 +27,6 @@ describe('AuthService', () => {
     username: null,
     role: 'USER',
     isOrganizer: false,
-    avatarUrl: null,
     onboardingCompleted: false,
     isBanned: false,
     createdAt: new Date(),
@@ -104,7 +103,6 @@ describe('AuthService', () => {
           username: mockUser.username,
           role: mockUser.role,
           isOrganizer: mockUser.isOrganizer,
-          avatarUrl: mockUser.avatarUrl,
           onboardingCompleted: mockUser.onboardingCompleted,
         },
       });
