@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import Image from "next/image";
 import { FeaturedEvent } from "./types";
 
 interface CarouselImageProps {
@@ -48,10 +49,13 @@ export function CarouselImage({
               index === currentIndex ? "opacity-100" : "opacity-0"
             }`}
           >
-            <img
+            <Image
               src={event.image}
               alt={event.title}
-              className="w-full h-full object-cover"
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px"
+              priority={index === 0}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0A0F1C] via-transparent to-transparent" />
           </div>

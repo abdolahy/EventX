@@ -510,25 +510,29 @@ export default function AdminPage() {
 
   const getStatusBadge = (status: string, isBanned?: boolean) => {
     if (isBanned) {
-      return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"><Ban className="w-3 h-3" /> Banned</span>;
+      return <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-red-500/20 text-red-400 border border-red-500/30"><Ban className="w-3 h-3" /> Banned</span>;
     }
     switch (status) {
       case "APPROVED":
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"><CheckCircle className="w-3 h-3" /> Approved</span>;
+        return <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"><CheckCircle className="w-3 h-3" /> Approved</span>;
       case "PENDING":
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"><RefreshCw className="w-3 h-3" /> Pending</span>;
+        return <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/20 text-amber-400 border border-amber-500/30"><RefreshCw className="w-3 h-3" /> Pending</span>;
       case "REJECTED":
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"><XCircle className="w-3 h-3" /> Rejected</span>;
+        return <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-red-500/20 text-red-400 border border-red-500/30"><XCircle className="w-3 h-3" /> Rejected</span>;
       default:
-        return <span className="text-xs text-muted-foreground">{status}</span>;
+        return <span className="text-xs text-white/60">{status}</span>;
     }
   };
 
   // Show loading spinner while checking session or loading
   if (loading || checkingSession) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <RefreshCw className="w-8 h-8 animate-spin text-primary" />
+      <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+        <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
+        <div className="relative z-10 flex items-center justify-center min-h-screen">
+          <RefreshCw className="w-8 h-8 animate-spin text-[#FFD700]" />
+        </div>
       </div>
     );
   }
@@ -536,32 +540,37 @@ export default function AdminPage() {
   // Show login form if not authenticated (and not checking)
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <div className="w-full max-w-md">
+      <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden flex items-center justify-center p-4">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+        <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[100px]" />
+        
+        <div className="w-full max-w-md relative z-10">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
-              <Shield className="w-8 h-8 text-primary" />
+            <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center mx-auto mb-6 shadow-lg">
+              <Shield className="w-10 h-10 text-[#0A0F1C]" />
             </div>
-            <h1 className="text-2xl font-bold">Admin Login</h1>
-            <p className="text-muted-foreground text-sm mt-1">Enter your admin credentials</p>
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-3 tracking-tight">Admin <span className="gradient-text">Portal</span></h1>
+            <p className="text-white/60 text-lg">Enter your admin credentials</p>
           </div>
 
-          <form onSubmit={handleAdminLogin} className="space-y-4 bg-card p-6 rounded-xl border shadow-sm">
+          <form onSubmit={handleAdminLogin} className="space-y-6 glass-card rounded-3xl border border-white/10 p-8">
             <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="username" className="text-white text-sm font-medium">Username</Label>
               <Input
                 id="username"
                 placeholder="Admin username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
+                className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl h-12"
               />
               {availableAdmins.length > 0 && (
-                <div className="flex flex-wrap gap-2 pt-1">
+                <div className="flex flex-wrap gap-2 pt-2">
                   {availableAdmins.map((name) => (
                     <button
                       key={name}
                       type="button"
-                      className="text-xs rounded-full border px-2 py-0.5 hover:bg-muted"
+                      className="text-xs rounded-full border border-white/20 px-3 py-1 hover:bg-white/10 text-white/70 hover:text-white transition-all"
                       onClick={() => setUsername(name)}
                     >
                       {name}
@@ -571,32 +580,33 @@ export default function AdminPage() {
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" className="text-white text-sm font-medium">Password</Label>
               <Input
                 id="password"
                 type="password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl h-12"
               />
             </div>
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button type="submit" className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full h-12 text-base" disabled={loading}>
               {loading ? (
-                <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                <RefreshCw className="w-5 h-5 mr-2 animate-spin" />
               ) : (
-                <LogIn className="w-4 h-4 mr-2" />
+                <LogIn className="w-5 h-5 mr-2" />
               )}
               {loading ? "Logging in..." : "Login as Admin"}
             </Button>
             {apiReachable === false && (
-              <p className="text-xs text-destructive">
+              <p className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl p-3">
                 Cannot reach API at {API_URL}. Make sure backend is running on port 4000.
               </p>
             )}
           </form>
 
-          <p className="text-center text-sm text-muted-foreground mt-6">
-            <Button variant="link" size="sm" onClick={() => router.push("/")}>
+          <p className="text-center text-sm text-white/60 mt-6">
+            <Button variant="link" size="sm" onClick={() => router.push("/")} className="text-white/60 hover:text-[#FFD700]">
               ← Back to Home
             </Button>
           </p>
@@ -845,21 +855,25 @@ export default function AdminPage() {
 
   // LIST VIEW (default)
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden">
+      {/* Background Effects */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-[#FFD700]/5 rounded-full blur-[120px]" />
+      
       {/* Header */}
-      <div className="border-b bg-card">
-        <div className="container mx-auto px-4 py-4">
+      <div className="relative z-10 border-b border-white/10 bg-white/5 backdrop-blur-xl">
+        <div className="container mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Shield className="w-5 h-5 text-primary" />
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center shadow-lg">
+                <Shield className="w-7 h-7 text-[#0A0F1C]" />
               </div>
               <div>
-                <h1 className="text-xl font-bold">Admin Panel</h1>
-                <p className="text-sm text-muted-foreground">Logged in as <span className="font-medium text-foreground">{adminUsername}</span></p>
+                <h1 className="text-3xl font-bold text-white tracking-tight">Admin <span className="gradient-text">Dashboard</span></h1>
+                <p className="text-sm text-white/60">Logged in as <span className="font-medium text-[#FFD700]">{adminUsername}</span></p>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-3">
               <Button
                 variant="outline"
                 size="sm"
@@ -871,9 +885,10 @@ export default function AdminPage() {
                   }
                 }}
                 disabled={activeTab === "organizations" ? orgsLoading : moderationLoading}
+                className="border-white/20 text-white hover:bg-white/10 rounded-full"
               >
                 <RefreshCw
-                  className={`w-4 h-4 mr-1 ${
+                  className={`w-4 h-4 mr-2 ${
                     (activeTab === "organizations" ? orgsLoading : moderationLoading)
                       ? "animate-spin"
                       : ""
@@ -881,10 +896,10 @@ export default function AdminPage() {
                 />
                 Refresh
               </Button>
-              <Button variant="outline" size="sm" onClick={() => { setIsAdmin(false); setOrganizations([]); localStorage.removeItem("adminUsername"); }}>
+              <Button variant="outline" size="sm" onClick={() => { setIsAdmin(false); setOrganizations([]); localStorage.removeItem("adminUsername"); }} className="border-white/20 text-white hover:bg-white/10 rounded-full">
                 Logout
               </Button>
-              <Button variant="outline" size="sm" onClick={() => router.push("/")}>
+              <Button variant="outline" size="sm" onClick={() => router.push("/")} className="border-white/20 text-white hover:bg-white/10 rounded-full">
                 Back to Home
               </Button>
             </div>
@@ -893,10 +908,13 @@ export default function AdminPage() {
       </div>
 
       {/* Content */}
-      <div className="container mx-auto px-4 py-6 max-w-5xl">
-        <div className="mb-6 flex gap-2">
+      <div className="relative z-10 container mx-auto px-4 py-8 max-w-6xl">
+        <div className="mb-8 flex gap-3">
           <Button
             size="sm"
+            className={activeTab === "organizations" 
+              ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full"
+              : "border-white/20 text-white hover:bg-white/10 rounded-full"}
             variant={activeTab === "organizations" ? "default" : "outline"}
             onClick={() => {
               setActiveTab("organizations");
@@ -908,6 +926,9 @@ export default function AdminPage() {
           </Button>
           <Button
             size="sm"
+            className={activeTab === "moderation" 
+              ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full"
+              : "border-white/20 text-white hover:bg-white/10 rounded-full"}
             variant={activeTab === "moderation" ? "default" : "outline"}
             onClick={() => {
               setActiveTab("moderation");
@@ -921,21 +942,21 @@ export default function AdminPage() {
 
         {activeTab === "organizations" ? (
           <div className="mb-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-muted-foreground" />
-                <h2 className="text-lg font-semibold">Organizations</h2>
-                <span className="text-sm text-muted-foreground">({filteredOrganizations.length})</span>
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <Building2 className="w-6 h-6 text-[#FFD700]" />
+                <h2 className="text-2xl font-bold text-white">Organizations</h2>
+                <span className="text-sm text-white/60">({filteredOrganizations.length})</span>
               </div>
-              <div className="flex gap-1 bg-muted p-1 rounded-lg">
+              <div className="flex gap-2 bg-white/5 p-1.5 rounded-2xl border border-white/10">
                 {(["all", "pending", "approved", "banned"] as OrgFilter[]).map((filter) => (
                   <button
                     key={filter}
                     onClick={() => setOrgFilter(filter)}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                    className={`px-4 py-2 text-sm font-medium rounded-xl transition-all ${
                       orgFilter === filter
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
+                        ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] shadow-lg"
+                        : "text-white/70 hover:text-white hover:bg-white/10"
                     }`}
                   >
                     {filter.charAt(0).toUpperCase() + filter.slice(1)}
@@ -945,59 +966,59 @@ export default function AdminPage() {
             </div>
 
             {orgsLoading ? (
-              <div className="bg-card border rounded-lg p-12 text-center">
-                <RefreshCw className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-2" />
-                <p className="text-sm text-muted-foreground">Loading organizations...</p>
+              <div className="glass-card rounded-3xl border border-white/10 p-12 text-center">
+                <RefreshCw className="w-8 h-8 animate-spin text-[#FFD700] mx-auto mb-2" />
+                <p className="text-sm text-white/60">Loading organizations...</p>
               </div>
             ) : filteredOrganizations.length === 0 ? (
-              <div className="bg-card border rounded-lg p-12 text-center">
-                <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-medium mb-1">No Organizations</h3>
-                <p className="text-sm text-muted-foreground">No {orgFilter !== "all" ? orgFilter : ""} organizations found.</p>
+              <div className="glass-card rounded-3xl border border-white/10 p-12 text-center">
+                <Users className="w-12 h-12 text-white/40 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-white mb-1">No Organizations</h3>
+                <p className="text-sm text-white/60">No {orgFilter !== "all" ? orgFilter : ""} organizations found.</p>
               </div>
             ) : (
-              <div className="bg-card border rounded-lg overflow-hidden">
+              <div className="glass-card rounded-3xl border border-white/10 overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b bg-muted/50">
-                        <th className="text-left py-3 px-4 font-medium">Organization</th>
-                        <th className="text-left py-3 px-4 font-medium">Owner</th>
-                        <th className="text-left py-3 px-4 font-medium">Email</th>
-                        <th className="text-left py-3 px-4 font-medium">Status</th>
-                        <th className="text-left py-3 px-4 font-medium">Created</th>
-                        <th className="text-right py-3 px-4 font-medium">Actions</th>
+                      <tr className="border-b border-white/10 bg-white/5">
+                        <th className="text-left py-4 px-4 font-medium text-white">Organization</th>
+                        <th className="text-left py-4 px-4 font-medium text-white">Owner</th>
+                        <th className="text-left py-4 px-4 font-medium text-white">Email</th>
+                        <th className="text-left py-4 px-4 font-medium text-white">Status</th>
+                        <th className="text-left py-4 px-4 font-medium text-white">Created</th>
+                        <th className="text-right py-4 px-4 font-medium text-white">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {filteredOrganizations.map((org) => (
-                        <tr key={org.id} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
-                          <td className="py-3 px-4">
+                        <tr key={org.id} className="border-b border-white/10 last:border-0 hover:bg-white/5 transition-colors">
+                          <td className="py-4 px-4">
                             <div
                               className="cursor-pointer"
                               onClick={() => handleViewOrg(org)}
                             >
-                              <p className="font-medium hover:text-primary hover:underline">{org.name}</p>
+                              <p className="font-medium text-white hover:text-[#FFD700] hover:underline">{org.name}</p>
                               {org.description && (
-                                <p className="text-xs text-muted-foreground line-clamp-1">{org.description}</p>
+                                <p className="text-xs text-white/50 line-clamp-1">{org.description}</p>
                               )}
                             </div>
                           </td>
-                          <td className="py-3 px-4">
-                            <p className="text-sm">
+                          <td className="py-4 px-4">
+                            <p className="text-sm text-white">
                               {org.user?.firstName} {org.user?.lastName}
                             </p>
                             {org.user?.username && (
-                              <p className="text-xs text-muted-foreground">@{org.user.username}</p>
+                              <p className="text-xs text-white/50">@{org.user.username}</p>
                             )}
                           </td>
-                          <td className="py-3 px-4 text-muted-foreground">
+                          <td className="py-4 px-4 text-white/60">
                             {org.user?.email}
                           </td>
-                          <td className="py-3 px-4">
+                          <td className="py-4 px-4">
                             {getStatusBadge(org.approvalStatus, org.user?.isBanned)}
                           </td>
-                          <td className="py-3 px-4 text-muted-foreground">
+                          <td className="py-4 px-4 text-white/60">
                             {new Date(org.createdAt).toLocaleDateString()}
                           </td>
                           <td className="py-3 px-4">

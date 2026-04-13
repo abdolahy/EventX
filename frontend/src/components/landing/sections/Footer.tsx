@@ -111,9 +111,14 @@ export function Footer() {
           <p className="text-sm text-white/40">
             © 2025 Eventix. All rights reserved.
           </p>
-          <p className="text-sm text-white/40">
-            Made with passion for global events
-          </p>
+          <div className="flex items-center gap-4">
+            <Link href="/admin" className="text-sm text-white/40 hover:text-[#FFD700] transition-colors">
+              Admin
+            </Link>
+            <p className="text-sm text-white/40">
+              Made with passion for global events
+            </p>
+          </div>
         </div>
       </div>
     </footer>

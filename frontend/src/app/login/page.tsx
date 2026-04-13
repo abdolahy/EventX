@@ -24,7 +24,7 @@ export default function LoginPage() {
 
   // Redirect if already logged in
   if (user && !bannedUserName) {
-    router.push("/events");
+    router.push(user.isOrganizer ? "/dashboard/org" : "/events");
     return null;
   }
 
