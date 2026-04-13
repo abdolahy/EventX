@@ -43,7 +43,7 @@ export function EventCard({
     <Link
       href={`/events/${id}`}
       className={cn(
-        "group relative block rounded-3xl overflow-hidden glass-card transition-all duration-300 hover:scale-[1.02] border border-white/5 cursor-pointer",
+        "group relative block rounded-3xl overflow-hidden glass-card transition-all duration-300 hover:scale-[1.02] border border-white/5",
         featured && "ring-2 ring-[#FFD700]/50"
       )}
     >

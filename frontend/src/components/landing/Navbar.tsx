@@ -23,10 +23,6 @@ const Navbar = () => {
   // Hide it everywhere else so it can't dead-link.
   const showGetTickets = !user && pathname === "/";
 
-  // Hide the dashboard CTA when the user is already on their destination,
-  // so regular users on /events don't see a redundant "Browse Events" button.
-  const showDashboardCta = !!user && pathname !== dashboardHref;
-
   const dashboardHref =
     user?.role === "SUPER_ADMIN"
       ? "/admin"
@@ -39,6 +35,10 @@ const Navbar = () => {
       : user?.isOrganizer
         ? "My Dashboard"
         : "My Bookings";
+
+  // Hide the dashboard CTA when the user is already on their destination,
+  // so regular users on /events don't see a redundant "Browse Events" button.
+  const showDashboardCta = !!user && pathname !== dashboardHref;
 
   useEffect(() => {
     const handleScroll = () => {
