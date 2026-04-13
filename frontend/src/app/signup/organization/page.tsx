@@ -118,42 +118,9 @@ export default function SignupOrganizationPage() {
             </Button>
           </form>
 
-<<<<<<< HEAD
-          <div className="mt-6 relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-border" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
-            </div>
-          </div>
-
-          <div className="flex justify-center">
-            <Button
-              type="button"
-              className="w-auto px-6 mt-6 bg-black text-white hover:bg-black/90"
-              onClick={() => {
-                // Store intent in cookie before redirecting to OAuth
-                if (typeof window !== "undefined") {
-                  document.cookie = "oauthIntent=organizer; path=/; max-age=600";
-                }
-                const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
-                window.location.href = `${apiUrl}/auth/42`;
-              }}
-            >
-              <Logo42 className="w-5 h-5 mr-2" />
-              Sign up with 42 School
-            </Button>
-          </div>
-
-          <p className="text-center text-sm text-muted-foreground mt-6">
-            Just a student?{" "}
-            <Link href="/signup/user" className="text-secondary font-medium hover:underline">Sign up as User</Link>
-=======
           <p className="text-center text-sm text-white/60 mt-8">
             Just a user?{" "}
             <Link href="/signup/user" className="text-[#FFD700] font-medium hover:underline">Sign up as User</Link>
->>>>>>> origin/main
             {" · "}
             <Link href="/login" className="text-[#FFD700] font-medium hover:underline">Log in</Link>
           </p>
