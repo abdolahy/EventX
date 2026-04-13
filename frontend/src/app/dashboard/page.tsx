@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, ArrowRight, Calendar, MessageSquare, User, Building2 } from "lucide-react";
+import { Loader2, ArrowRight, Calendar, MessageSquare, User, Building2, Ticket } from "lucide-react";
 import Link from "next/link";
 import { Navbar, Footer } from "@/components/landing";
 
@@ -132,6 +132,23 @@ export default function DashboardPage() {
                 </CardHeader>
                 <CardContent>
                   <p className="text-white/60 text-sm">Manage your account details</p>
+                </CardContent>
+              </Card>
+            </Link>
+
+            {/* My Bookings */}
+            <Link href="/dashboard/bookings">
+              <Card className="h-full bg-gradient-to-br from-[#1a1f3a] to-[#0f1424] border-white/10 hover:border-[#FFD700]/50 hover:shadow-lg hover:shadow-[#FFD700]/20 transition-all cursor-pointer group">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between mb-2">
+                    <Ticket className="h-8 w-8 text-[#FFD700]" />
+                    <ArrowRight className="h-5 w-5 text-white/40 group-hover:text-[#FFD700] transition-colors" />
+                  </div>
+                  <CardTitle className="text-white">My Bookings</CardTitle>
+                  <CardDescription>View your event bookings</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-white/60 text-sm">Manage your booked events and QR codes</p>
                 </CardContent>
               </Card>
             </Link>
