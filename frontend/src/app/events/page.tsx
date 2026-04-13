@@ -103,7 +103,7 @@ const mockEvents = [
 ];
 
 const categories = ["All", "Music", "Tech", "Business", "Art", "Food", "Sports", "Health", "Education"];
-const cities = ["All Cities", "New York", "San Francisco", "London", "Austin", "Chicago", "Bali"];
+const cities = ["All Cities", "Casablanca", "Rabat", "Marrakech", "Fes", "Tangier", "Agadir", "Meknes", "Oujda", "Kenitra", "Tetouan"];
 const dateRanges = ["Any Date", "Today", "This Week", "This Month", "Next Month"];
 
 function EventsPageContent() {
