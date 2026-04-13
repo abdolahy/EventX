@@ -172,8 +172,7 @@ export default function LoginPage() {
             </Button>
           </div>
 
-          <div className="text-center mt-6 space-y-2">
-            <p className="text-sm text-muted-foreground">Don&apos;t have an account?</p>
+          <div className="text-center mt-6">
             <div className="flex justify-center gap-3">
               <Button variant="outline" size="sm" onClick={() => router.push("/signup/user")}>
                 Sign up as User
