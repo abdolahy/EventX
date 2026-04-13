@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Navbar } from "@/components/landing";
 import { Users } from "lucide-react";
+import { Logo42 } from "@/components/Logo42";
 import Link from "next/link";
 
 export default function SignupOrganizationPage() {

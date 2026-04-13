@@ -1,109 +1,15 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search, SlidersHorizontal, Calendar, MapPin, ChevronDown, Sparkles } from "lucide-react";
+import { Search, SlidersHorizontal, Calendar, MapPin, ChevronDown, Sparkles, Loader } from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
 import { EventCard } from "@/components/event-card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { eventsApi, type BackendEvent } from "@/lib/api";
 
-// Mock events data
-const mockEvents = [
-  {
-    id: "1",
-    title: "Neon Nights Music Festival 2024",
-    description: "The biggest electronic music festival of the year featuring top DJs from around the world.",
-    image: "https://images.unsplash.com/photo-1571266028243-3716f02d2d2e?w=800&h=600&fit=crop",
-    date: "Dec 15, 2024",
-    time: "8:00 PM",
-    location: "Central Park, New York",
-    price: 89,
-    attendees: 1250,
-    capacity: 2000,
-    category: "Music",
-    organizer: { name: "BeatBox Events", logo: "/" },
-    featured: true,
-  },
-  {
-    id: "2",
-    title: "Tech Summit 2024: Future of AI",
-    description: "Join industry leaders discussing the latest in artificial intelligence and machine learning.",
-    image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=600&fit=crop",
-    date: "Jan 20, 2025",
-    time: "9:00 AM",
-    location: "Convention Center, San Francisco",
-    price: 299,
-    attendees: 450,
-    capacity: 500,
-    category: "Tech",
-    organizer: { name: "TechForward", logo: "/" },
-    featured: true,
-  },
-  {
-    id: "3",
-    title: "Modern Art Exhibition: Visions",
-    description: "Explore contemporary art from emerging artists around the globe.",
-    image: "https://images.unsplash.com/photo-1536924940846-227afb31e2a5?w=800&h=600&fit=crop",
-    date: "Jan 10, 2025",
-    time: "10:00 AM",
-    location: "Metropolitan Gallery, London",
-    price: 25,
-    attendees: 180,
-    capacity: 300,
-    category: "Art",
-    organizer: { name: "ArtSpace", logo: "/" },
-    featured: false,
-  },
-  {
-    id: "4",
-    title: "Startup Pitch Night: Winter Edition",
-    description: "Watch innovative startups pitch to top investors and VCs.",
-    image: "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=800&h=600&fit=crop",
-    date: "Dec 22, 2024",
-    time: "6:00 PM",
-    location: "Innovation Hub, Austin",
-    price: 0,
-    attendees: 95,
-    capacity: 150,
-    category: "Business",
-    organizer: { name: "StartupAustin", logo: "/" },
-    featured: false,
-  },
-  {
-    id: "5",
-    title: "Jazz in the Park: Holiday Special",
-    description: "An evening of smooth jazz under the stars with renowned local artists.",
-    image: "https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=800&h=600&fit=crop",
-    date: "Dec 23, 2024",
-    time: "7:00 PM",
-    location: "Riverside Park, Chicago",
-    price: 35,
-    attendees: 320,
-    capacity: 500,
-    category: "Music",
-    organizer: { name: "Chicago Jazz Society", logo: "/" },
-    featured: false,
-  },
-  {
-    id: "6",
-    title: "Wellness Retreat: Mind & Body",
-    description: "A weekend of yoga, meditation, and wellness workshops.",
-    image: "https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=800&h=600&fit=crop",
-    date: "Jan 25, 2025",
-    time: "8:00 AM",
-    location: "Serenity Center, Bali",
-    price: 450,
-    attendees: 45,
-    capacity: 60,
-    category: "Health",
-    organizer: { name: "ZenLife", logo: "/" },
-    featured: false,
-  },
-];
-
-const categories = ["All", "Music", "Tech", "Business", "Art", "Food", "Sports", "Health", "Education"];
-const cities = ["All Cities", "Casablanca", "Rabat", "Marrakech", "Fes", "Tangier", "Agadir", "Meknes", "Oujda", "Kenitra", "Tetouan"];
+const categories = ["All", "PUBLIC", "PRIVATE"];
 const dateRanges = ["Any Date", "Today", "This Week", "This Month", "Next Month"];
 
 function EventsPageContent() {
@@ -112,29 +18,49 @@ function EventsPageContent() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [selectedCity, setSelectedCity] = useState("All Cities");
   const [selectedDate, setSelectedDate] = useState("Any Date");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [events, setEvents] = useState<BackendEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch events from API
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await eventsApi.list();
+        setEvents(data || []);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to fetch events");
+        setEvents([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEvents();
+  }, []);
 
   // Filter events
-  const filteredEvents = mockEvents.filter((event) => {
-    const matchesSearch = event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         event.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         event.location.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === "All" || event.category === selectedCategory;
-    const matchesCity = selectedCity === "All Cities" || event.location.includes(selectedCity);
-    return matchesSearch && matchesCategory && matchesCity;
+  const filteredEvents = events.filter((event) => {
+    const matchesSearch =
+      event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (event.description && event.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
+      (event.location && event.location.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesCategory = selectedCategory === "All" || event.type === selectedCategory;
+    return matchesSearch && matchesCategory;
   });
 
   const clearFilters = () => {
     setSearchQuery("");
     setSelectedCategory("All");
-    setSelectedCity("All Cities");
     setSelectedDate("Any Date");
   };
 
-  const hasActiveFilters = searchQuery || selectedCategory !== "All" || selectedCity !== "All Cities" || 
-                          selectedDate !== "Any Date";
+  const hasActiveFilters =
+    searchQuery || selectedCategory !== "All" || selectedDate !== "Any Date";
 
   return (
     <div className="min-h-screen">
@@ -210,22 +136,7 @@ function EventsPageContent() {
                 </div>
 
                 {/* City Filter */}
-                <div className="mb-6">
-                  <h4 className="text-sm font-medium text-white/70 mb-3">Location</h4>
-                  <div className="relative">
-                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
-                    <select
-                      value={selectedCity}
-                      onChange={(e) => setSelectedCity(e.target.value)}
-                      className="w-full pl-10 pr-8 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-[#FFD700]/50 appearance-none cursor-pointer"
-                    >
-                      {cities.map((city) => (
-                        <option key={city} value={city}>{city}</option>
-                      ))}
-                    </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
-                  </div>
-                </div>
+                {/* Removed - API doesn't support location filtering */}
 
                 {/* Date Filter */}
                 <div className="mb-6">
@@ -279,7 +190,22 @@ function EventsPageContent() {
               </div>
 
               {/* Events Grid */}
-              {filteredEvents.length > 0 ? (
+              {loading ? (
+                <div className="flex items-center justify-center py-20">
+                  <div className="flex flex-col items-center gap-4">
+                    <Loader className="h-8 w-8 text-[#FFD700] animate-spin" />
+                    <p className="text-white/60">Loading events...</p>
+                  </div>
+                </div>
+              ) : error ? (
+                <div className="text-center py-20">
+                  <div className="h-20 w-20 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-4">
+                    <Sparkles className="h-8 w-8 text-red-400" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-white mb-2">Error loading events</h3>
+                  <p className="text-white/50 mb-6">{error}</p>
+                </div>
+              ) : filteredEvents.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                   {filteredEvents.map((event) => (
                     <EventCard key={event.id} {...event} />

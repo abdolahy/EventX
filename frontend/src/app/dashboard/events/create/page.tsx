@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { eventsApi, organizationsApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -45,24 +46,31 @@ export default function CreateEventPage() {
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [suggestedTags, setSuggestedTags] = useState<{ tag: string; count: number }[]>([]);
-  const [orgStatus, setOrgStatus] = useState<{ loading: boolean; approved: boolean; name?: string }>({ loading: true, approved: false });
 
+  // Fetch suggested tags on mount
   useEffect(() => {
     eventsApi.listTags().then(setSuggestedTags).catch(() => {});
-    
-    // Check if organization is approved
-    if (user?.isOrganizer) {
-      organizationsApi.me()
-        .then((org) => {
-          setOrgStatus({ loading: false, approved: org.approvalStatus === "APPROVED", name: org.name });
-        })
-        .catch(() => {
-          setOrgStatus({ loading: false, approved: false });
-        });
-    } else {
-      setOrgStatus({ loading: false, approved: true }); // Regular users can create events
-    }
-  }, [user]);
+  }, []);
+
+  // Fetch organization status - always try, don't rely on auth context flag
+  const { data: orgData, isLoading: isLoadingOrg } = useQuery({
+    queryKey: ["organizations", "me"],
+    queryFn: () => organizationsApi.me(),
+    enabled: !!user, // Always fetch if user exists, don't check isOrganizer flag
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+    retry: false, // Don't retry on error (404 if not organizer is fine)
+  });
+
+  // Check if org is approved - handle both loading and error states
+  const isApproved = orgData?.approvalStatus === "APPROVED";
+  const orgStatus = {
+    loading: isLoadingOrg,
+    approved: isApproved,
+    name: orgData?.name,
+  };
 
   const {
     register,
@@ -102,7 +110,8 @@ export default function CreateEventPage() {
       return;
     }
 
-    if (user.isOrganizer && !orgStatus.approved) {
+    // Check against fresh org data, not stale auth context
+    if (!orgStatus.approved && orgData) {
       toast.error("Your organization must be approved before creating events");
       return;
     }
@@ -133,7 +142,8 @@ export default function CreateEventPage() {
     );
   }
 
-  if (user?.isOrganizer && !orgStatus.approved) {
+  // Show pending message if we have org data but it's not approved
+  if (orgData && !orgStatus.approved) {
     return (
       <div className="min-h-screen bg-[#0A0F1C]">
         <div className="container mx-auto px-4 py-8 pt-24 max-w-4xl">

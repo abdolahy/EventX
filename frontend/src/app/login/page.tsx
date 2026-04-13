@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Navbar } from "@/components/landing";
 import { BannedScreen } from "@/components/BannedScreen";
+import { Logo42 } from "@/components/Logo42";
 import { LogIn } from "lucide-react";
 
 export default function LoginPage() {
@@ -147,6 +148,41 @@ export default function LoginPage() {
             </Button>
             {formError && <p className="text-xs text-red-400 mt-2 text-center">{formError}</p>}
           </form>
+
+          <div className="mt-6 relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+            </div>
+          </div>
+
+          <div className="flex justify-center">
+            <Button
+              type="button"
+              className="w-auto px-6 mt-6 bg-black text-white hover:bg-black/90"
+              onClick={() => {
+                const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
+                window.location.href = `${apiUrl}/auth/42`;
+              }}
+            >
+              <Logo42 className="w-5 h-5 mr-2" />
+              Login with 42 School
+            </Button>
+          </div>
+
+          <div className="text-center mt-6 space-y-2">
+            <p className="text-sm text-muted-foreground">Don&apos;t have an account?</p>
+            <div className="flex justify-center gap-3">
+              <Button variant="outline" size="sm" onClick={() => router.push("/signup/user")}>
+                Sign up as User
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => router.push("/signup/organization")}>
+                Sign up as Org
+              </Button>
+            </div>
+          </div>
 
           <div className="text-center mt-8 space-y-4">
             <p className="text-xs text-white/40">

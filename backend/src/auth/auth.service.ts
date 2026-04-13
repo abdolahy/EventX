@@ -110,6 +110,11 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    // Check if user has a password (OAuth users may not)
+    if (!user.password) {
+      throw new UnauthorizedException('Please login with OAuth provider');
+    }
+
     const isPasswordValid = await bcrypt.compare(dto.password, user.password);
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
@@ -144,7 +149,53 @@ export class AuthService {
     return user;
   }
 
-  private generateTokens(user: any, isBanned: boolean = false): TokenResponse {
+  async validateOrCreateOAuthUser(oauthProfile: {
+    provider: string;
+    providerId: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    avatarUrl?: string;
+    isOrganizer?: boolean;
+  }): Promise<any> {
+    // Try to find user by OAuth provider ID
+    let user = await this.usersService.findByOAuthProvider(
+      oauthProfile.provider,
+      oauthProfile.providerId,
+    );
+
+    // If user doesn't exist via OAuth, try to find by email (for linking)
+    if (!user && oauthProfile.email) {
+      user = await this.usersService.findByEmail(oauthProfile.email);
+      
+      // If found by email, link the OAuth account
+      if (user) {
+        user = await this.usersService.linkOAuthAccount(
+          user.id,
+          oauthProfile.provider,
+          oauthProfile.providerId,
+        );
+      }
+    }
+
+    // Create new user if doesn't exist
+    if (!user) {
+      user = await this.usersService.create({
+        email: oauthProfile.email,
+        firstName: oauthProfile.firstName,
+        lastName: oauthProfile.lastName,
+        avatarUrl: oauthProfile.avatarUrl,
+        oauthProvider: oauthProfile.provider,
+        oauthProviderId: oauthProfile.providerId,
+        password: null, // OAuth users don't have passwords
+        isOrganizer: oauthProfile.isOrganizer || false, // Default to false (non-organizer)
+      });
+    }
+
+    return user;
+  }
+
+  generateTokens(user: any, isBanned: boolean = false): TokenResponse {
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
