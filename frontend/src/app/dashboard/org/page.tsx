@@ -57,7 +57,7 @@ export default function OrgDashboard() {
     const loadOrgData = async () => {
       try {
         const [allEvents, orgData] = await Promise.all([
-          eventsApi.list(),
+          eventsApi.list().catch(() => []),
           organizationsApi.me().catch(() => null),
         ]);
         
@@ -196,7 +196,7 @@ export default function OrgDashboard() {
             </div>
             <h1 className="text-3xl font-bold text-white mb-4">Awaiting Approval</h1>
             <p className="text-white/60 mb-6 max-w-md mx-auto">
-              Your organization <strong className="text-white">{orgProfile?.name ?? "account"}</strong> is pending admin approval.
+              Your organization <strong className="text-white">{orgProfile?.name || user?.firstName || "your account"}</strong> is pending admin approval.
               Once approved, you'll be able to create and manage events.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
