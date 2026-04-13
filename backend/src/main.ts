@@ -23,8 +23,10 @@ async function bootstrap() {
   app.use(helmet({ contentSecurityPolicy: false }));
   app.enableCors({ origin: '*', credentials: true });
 
-  // Global prefix
-  app.setGlobalPrefix('api/v1');
+  // Global prefix (exclude /metrics for Prometheus scraping)
+  app.setGlobalPrefix('api/v1', {
+    exclude: ['metrics'],
+  });
 
   // DTO validation (class-validator)
   app.useGlobalPipes(

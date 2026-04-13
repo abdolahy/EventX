@@ -1,4 +1,5 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Headers, ParseUUIDPipe, UnauthorizedException, BadRequestException, NotFoundException, Query } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Headers, ParseUUIDPipe, UnauthorizedException, BadRequestException, NotFoundException, Query, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AdminService } from './admin.service';
 import { OrganizationsService } from '../organizations/organizations.service';
@@ -10,9 +11,14 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { MessagesService } from '../messages/messages.service';
 import { Public } from '../auth/decorators/public.decorator';
 
+const MODERATION_TIMEOUT_MS_DEFAULT = 5000;
+const LEGACY_DELETED_COMMENT_PLACEHOLDER = 'Delete comment';
+
 @ApiTags('Admin')
 @Controller('admin')
 export class AdminController {
+  private readonly logger = new Logger(AdminController.name);
+
   constructor(
     private readonly adminService: AdminService,
     private readonly organizationsService: OrganizationsService,
@@ -22,6 +28,7 @@ export class AdminController {
     private readonly prisma: PrismaService,
     private readonly notificationsService: NotificationsService,
     private readonly messagesService: MessagesService,
+    private readonly configService: ConfigService,
   ) {}
 
   private requireAdmin(adminUsername: string | undefined): string {
@@ -55,6 +62,57 @@ export class AdminController {
 
   private isStrictTrue(value: unknown): boolean {
     return value === true;
+  }
+
+  private async submitModerationFeedback(
+    text: string,
+    originalResult: 'ok' | 'ko',
+  ): Promise<void> {
+    const serviceUrl = this.configService
+      .get<string>('MODERATION_SERVICE_URL')
+      ?.trim();
+
+    if (!serviceUrl) {
+      this.logger.warn(
+        'MODERATION_SERVICE_URL not configured — skipping moderation feedback',
+      );
+      return;
+    }
+
+    const timeoutCandidate = Number(
+      this.configService.get<string>('MODERATION_TIMEOUT_MS') ??
+        String(MODERATION_TIMEOUT_MS_DEFAULT),
+    );
+    const timeoutMs =
+      Number.isFinite(timeoutCandidate) && timeoutCandidate > 0
+        ? timeoutCandidate
+        : MODERATION_TIMEOUT_MS_DEFAULT;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const response = await fetch(`${serviceUrl}/api/feedback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text,
+          original_result: originalResult,
+        }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        this.logger.warn(
+          `Moderation feedback endpoint returned HTTP ${response.status}`,
+        );
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.warn(`Moderation feedback call failed: ${message}`);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   @Public()
@@ -853,7 +911,32 @@ export class AdminController {
       };
     }
 
-    const hadLegacyPlaceholder = comment.content === 'Delete comment';
+    const hadLegacyPlaceholder =
+      comment.content === LEGACY_DELETED_COMMENT_PLACEHOLDER;
+    const trimmedContent = comment.content.trim();
+
+    const moderationNotification = await this.prisma.notification.findFirst({
+      where: {
+        type: 'GENERAL',
+        AND: [
+          {
+            metadata: {
+              path: ['kind'],
+              equals: 'COMMENT_MODERATION',
+            },
+          },
+          {
+            metadata: {
+              path: ['commentId'],
+              equals: id,
+            },
+          },
+        ],
+      },
+      select: {
+        id: true,
+      },
+    });
 
     await this.prisma.$transaction(async (tx) => {
       await tx.eventComment.update({
@@ -882,6 +965,15 @@ export class AdminController {
           restoredAt: new Date().toISOString(),
         },
       });
+    }
+
+    if (
+      moderationNotification &&
+      !hadLegacyPlaceholder &&
+      trimmedContent.length > 0
+    ) {
+      // The model flagged this text as offensive; restoration means this is a false positive.
+      await this.submitModerationFeedback(trimmedContent, 'ko');
     }
 
     return {
