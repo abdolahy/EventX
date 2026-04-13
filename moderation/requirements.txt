@@ -10,3 +10,4 @@ fastparquet==2025.12.0
 pyarrow==23.0.1
 fastapi==0.115.12
 uvicorn==0.34.2
+ftfy==6.3.1

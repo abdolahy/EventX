@@ -4,6 +4,7 @@ import pandas as pd
 import pickle
 import re
 import os
+import ftfy
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -125,6 +126,8 @@ def clean_tweet(text: str) -> str:
     text = re.sub(r'\s+', ' ', text).strip()
     if text.startswith('RT '):
         text = text[3:].strip()
+    text = ftfy.fix_text(text)
+    text = re.sub(r'(?<=\S) {1,5}(?=\S)', '', text)
     return text.lower()
 
 def check_sentence(text: str) -> bool:
