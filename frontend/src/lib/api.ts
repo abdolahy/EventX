@@ -497,47 +497,31 @@ export const reportsApi = {
 };
 
 export const notificationsApi = {
-  list(data: { userId: string; page?: number; limit?: number }) {
-    const params = new URLSearchParams({
-      userId: data.userId,
-      page: String(data.page ?? 1),
-      limit: String(data.limit ?? 20),
-    });
+  list(page?: number, limit?: number) {
+    const params = new URLSearchParams();
+    if (page) params.set('page', String(page));
+    if (limit) params.set('limit', String(limit));
 
-    return apiFetch<{
-      data: BackendNotification[];
-      meta: {
-        userId: string;
-        total: number;
-        unreadCount: number;
-        page: number;
-        limit: number;
-        totalPages: number;
-      };
-    }>(`/notifications?${params.toString()}`);
+    const queryString = params.toString();
+    return apiFetch<BackendNotification[]>(`/notifications${queryString ? `?${queryString}` : ''}`);
   },
 
-  unreadCount(userId: string) {
-    const params = new URLSearchParams({ userId });
-    return apiFetch<{ userId: string; unreadCount: number }>(
-      `/notifications/unread-count?${params.toString()}`,
-    );
+  unreadCount() {
+    return apiFetch<{ unreadCount: number }>(`/notifications/unread-count`);
   },
 
-  markRead(notificationId: string, userId: string) {
-    const params = new URLSearchParams({ userId });
+  markRead(notificationId: string) {
     return apiFetch<BackendNotification>(
-      `/notifications/${notificationId}/read?${params.toString()}`,
+      `/notifications/${notificationId}/read`,
       {
         method: 'PATCH',
       },
     );
   },
 
-  markAllRead(userId: string) {
-    const params = new URLSearchParams({ userId });
-    return apiFetch<{ userId: string; updated: number }>(
-      `/notifications/read-all?${params.toString()}`,
+  markAllRead() {
+    return apiFetch<{ updated: number }>(
+      `/notifications/read-all`,
       {
         method: 'PATCH',
       },
