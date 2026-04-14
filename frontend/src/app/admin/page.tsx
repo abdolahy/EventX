@@ -1053,7 +1053,7 @@ export default function AdminPage() {
                                   <Button
                                     size="sm"
                                     variant="outline"
-                                    className="text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950/20"
+                                    className="text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10"
                                     onClick={() => handleReview(org.id, org.name, "APPROVED")}
                                     disabled={actionLoading === org.id}
                                   >
@@ -1063,7 +1063,7 @@ export default function AdminPage() {
                                   <Button
                                     size="sm"
                                     variant="outline"
-                                    className="text-orange-600 hover:text-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/20"
+                                    className="text-amber-400 hover:text-amber-300 hover:bg-amber-500/10"
                                     onClick={() => handleReview(org.id, org.name, "REJECTED")}
                                     disabled={actionLoading === org.id}
                                   >
@@ -1091,7 +1091,7 @@ export default function AdminPage() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950/20"
+                                  className="text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10"
                                   onClick={() => handleUnban(org.id, org.name)}
                                   disabled={actionLoading === org.id}
                                 >
@@ -1107,7 +1107,7 @@ export default function AdminPage() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950/20"
+                                  className="text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10"
                                   onClick={() => handleReview(org.id, org.name, "APPROVED")}
                                   disabled={actionLoading === org.id}
                                 >
@@ -1132,6 +1132,7 @@ export default function AdminPage() {
           </div>
         ) : (
           <div className="space-y-6">
+            {viewMode === "list" && <>
             {/* Users Moderation */}
             <section className="glass-card rounded-3xl border border-white/10 p-6">
               <div className="flex items-center justify-between mb-6">
@@ -1546,6 +1547,8 @@ export default function AdminPage() {
                 </div>
               </section>
             )}
+
+            </>}
 
             {/* User Profile View */}
             {viewMode === "user-profile" && selectedUser && (
