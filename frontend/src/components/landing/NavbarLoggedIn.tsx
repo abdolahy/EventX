@@ -30,7 +30,7 @@ const NavbarLoggedIn = () => {
 
   // Fetch unread notifications
   const { data: notificationsData = [] } = useQuery({
-    queryKey: ["notifications"],
+    queryKey: ["notifications", user?.id],
     queryFn: async () => {
       try {
         const notifications = await notificationsApi.list();
@@ -50,7 +50,7 @@ const NavbarLoggedIn = () => {
     try {
       await notificationsApi.markRead(notificationId);
       // Refetch notifications to update the UI
-      await queryClient.refetchQueries({ queryKey: ["notifications"] });
+      await queryClient.refetchQueries({ queryKey: ["notifications", user?.id] });
       toast.success("Notification marked as read");
     } catch (error) {
       console.error("Failed to mark notification as read:", error);

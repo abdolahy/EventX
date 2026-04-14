@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { authApi, clearTokens, type BackendUser } from "@/lib/api";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface AuthContextType {
   user: BackendUser | null;
@@ -22,6 +23,7 @@ const AuthContext = createContext<AuthContextType>({
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<BackendUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [isBanned, setIsBanned] = useState(false);
@@ -55,6 +57,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     clearTokens();
     setUser(null);
     setIsBanned(false);
+    queryClient.clear();
   };
 
   return (
