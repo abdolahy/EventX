@@ -8,7 +8,7 @@ const Navbar = () => {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <NavbarLoggedOut />;
+    return <div className="h-16" />;
   }
 
   return user ? <NavbarLoggedIn /> : <NavbarLoggedOut />;

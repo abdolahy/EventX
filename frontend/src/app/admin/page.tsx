@@ -637,9 +637,9 @@ export default function AdminPage() {
   // ORGANIZATION DETAIL VIEW
   if (viewMode === "org-detail" && selectedOrg) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[#0A0F1C]">
         {/* Header */}
-        <div className="border-b bg-card">
+        <div className="border-b glass-card">
           <div className="container mx-auto px-4 py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -648,7 +648,7 @@ export default function AdminPage() {
                 </Button>
                 <div>
                   <h1 className="text-xl font-bold">{selectedOrg.name}</h1>
-                  <p className="text-sm text-muted-foreground">Organization Details</p>
+                  <p className="text-sm text-white/50">Organization Details</p>
                 </div>
               </div>
               <div className="flex gap-2">
@@ -667,63 +667,63 @@ export default function AdminPage() {
         <div className="container mx-auto px-4 py-6 max-w-5xl">
           {orgDetailLoading ? (
             <div className="flex items-center justify-center py-12">
-              <RefreshCw className="w-8 h-8 animate-spin text-muted-foreground" />
+              <RefreshCw className="w-8 h-8 animate-spin text-white/50" />
             </div>
           ) : (
             <div className="space-y-6">
               {/* Organization Info */}
-              <div className="bg-card border rounded-lg p-6">
+              <div className="glass-card border border-white/10 rounded-2xl p-6">
                 <div className="flex items-start justify-between">
                   <div>
                     <h2 className="text-lg font-semibold mb-2">Organization Information</h2>
-                    <p className="text-muted-foreground">{selectedOrg.description || "No description"}</p>
+                    <p className="text-white/50">{selectedOrg.description || "No description"}</p>
                     <div className="flex gap-4 mt-4 text-sm">
                       <span>Status: {getStatusBadge(selectedOrg.approvalStatus, selectedOrg.user?.isBanned)}</span>
-                      <span className="text-muted-foreground">Created: {new Date(selectedOrg.createdAt).toLocaleDateString()}</span>
+                      <span className="text-white/50">Created: {new Date(selectedOrg.createdAt).toLocaleDateString()}</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Owner Info */}
-              <div className="bg-card border rounded-lg p-6">
+              <div className="glass-card border border-white/10 rounded-2xl p-6">
                 <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
                   <User className="w-5 h-5" />
                   Owner
                 </h2>
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                    <User className="w-6 h-6 text-primary" />
+                  <div className="w-12 h-12 rounded-full bg-[#FFD700]/10 flex items-center justify-center">
+                    <User className="w-6 h-6 text-[#FFD700]" />
                   </div>
                   <div>
                     <p className="font-medium">{selectedOrg.user?.firstName} {selectedOrg.user?.lastName}</p>
-                    <p className="text-sm text-muted-foreground">@{selectedOrg.user?.username}</p>
-                    <p className="text-sm text-muted-foreground">{selectedOrg.user?.email}</p>
+                    <p className="text-sm text-white/50">@{selectedOrg.user?.username}</p>
+                    <p className="text-sm text-white/50">{selectedOrg.user?.email}</p>
                   </div>
                 </div>
               </div>
 
               {/* Events List */}
-              <div className="bg-card border rounded-lg p-6">
+              <div className="glass-card border border-white/10 rounded-2xl p-6">
                 <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
                   <Calendar className="w-5 h-5" />
                   Events ({orgEvents.length})
                 </h2>
                 {orgEvents.length === 0 ? (
-                  <p className="text-muted-foreground">No events created yet.</p>
+                  <p className="text-white/50">No events created yet.</p>
                 ) : (
                   <div className="space-y-3">
                     {orgEvents.map((event) => (
                       <div
                         key={event.id}
-                        className="border rounded-lg p-4 hover:bg-muted/50 cursor-pointer transition-colors"
+                        className="border border-white/10 rounded-2xl p-4 hover:bg-white/5 cursor-pointer transition-colors"
                         onClick={() => handleViewEvent(event)}
                       >
                         <div className="flex items-start justify-between">
                           <div>
                             <h3 className="font-medium">{event.title}</h3>
-                            <p className="text-sm text-muted-foreground line-clamp-1">{event.description}</p>
-                            <div className="flex gap-4 mt-2 text-xs text-muted-foreground">
+                            <p className="text-sm text-white/50 line-clamp-1">{event.description}</p>
+                            <div className="flex gap-4 mt-2 text-xs text-white/50">
                               <span className="flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
                                 {new Date(event.startTime).toLocaleDateString()}
@@ -761,9 +761,9 @@ export default function AdminPage() {
   // EVENT DETAIL VIEW
   if (viewMode === "event-detail" && selectedEvent) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[#0A0F1C]">
         {/* Header */}
-        <div className="border-b bg-card">
+        <div className="border-b glass-card">
           <div className="container mx-auto px-4 py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -772,7 +772,7 @@ export default function AdminPage() {
                 </Button>
                 <div>
                   <h1 className="text-xl font-bold">{selectedEvent.title}</h1>
-                  <p className="text-sm text-muted-foreground">Event Details</p>
+                  <p className="text-sm text-white/50">Event Details</p>
                 </div>
               </div>
               <div className="flex gap-2">
@@ -791,31 +791,31 @@ export default function AdminPage() {
         <div className="container mx-auto px-4 py-6 max-w-5xl">
           {eventDetailLoading ? (
             <div className="flex items-center justify-center py-12">
-              <RefreshCw className="w-8 h-8 animate-spin text-muted-foreground" />
+              <RefreshCw className="w-8 h-8 animate-spin text-white/50" />
             </div>
           ) : (
             <div className="space-y-6">
               {/* Event Info */}
-              <div className="bg-card border rounded-lg p-6">
+              <div className="glass-card border border-white/10 rounded-2xl p-6">
                 <h2 className="text-lg font-semibold mb-2">Event Information</h2>
-                <p className="text-muted-foreground">{selectedEvent.description || "No description"}</p>
+                <p className="text-white/50">{selectedEvent.description || "No description"}</p>
                 <div className="flex flex-wrap gap-4 mt-4 text-sm">
-                  <span className="flex items-center gap-1 text-muted-foreground">
+                  <span className="flex items-center gap-1 text-white/50">
                     <Clock className="w-4 h-4" />
                     {new Date(selectedEvent.startTime).toLocaleString()}
                   </span>
-                  <span className="flex items-center gap-1 text-muted-foreground">
+                  <span className="flex items-center gap-1 text-white/50">
                     <MapPin className="w-4 h-4" />
                     {selectedEvent.locationType === "ONLINE" ? "Online" : selectedEvent.location || "Physical Location"}
                   </span>
-                  <span className="text-muted-foreground">
+                  <span className="text-white/50">
                     Type: {selectedEvent.type}
                   </span>
-                  <span className="text-muted-foreground">
+                  <span className="text-white/50">
                     Status: {selectedEvent.status}
                   </span>
                   {selectedEvent.capacity && (
-                    <span className="text-muted-foreground">
+                    <span className="text-white/50">
                       Capacity: {selectedEvent.remainingCapacity} / {selectedEvent.capacity} remaining
                     </span>
                   )}
@@ -823,25 +823,25 @@ export default function AdminPage() {
               </div>
 
               {/* Comments Section */}
-              <div className="bg-card border rounded-lg p-6">
+              <div className="glass-card border border-white/10 rounded-2xl p-6">
                 <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
                   <MessageSquare className="w-5 h-5" />
                   Comments ({eventComments.length})
                 </h2>
                 {eventComments.length === 0 ? (
-                  <p className="text-muted-foreground">No comments yet.</p>
+                  <p className="text-white/50">No comments yet.</p>
                 ) : (
                   <div className="space-y-4">
                     {eventComments.map((comment) => (
-                      <div key={comment.id} className="border rounded-lg p-4">
+                      <div key={comment.id} className="border border-white/10 rounded-2xl p-4">
                         <div className="flex items-start justify-between">
                           <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                              <User className="w-4 h-4 text-primary" />
+                            <div className="w-8 h-8 rounded-full bg-[#FFD700]/10 flex items-center justify-center">
+                              <User className="w-4 h-4 text-[#FFD700]" />
                             </div>
                             <div>
                               <p className="font-medium text-sm">{comment.username}</p>
-                              <p className="text-xs text-muted-foreground">
+                              <p className="text-xs text-white/50">
                                 {new Date(comment.createdAt).toLocaleString()}
                               </p>
                             </div>
@@ -856,7 +856,7 @@ export default function AdminPage() {
                         </div>
                         <p className="mt-3 text-sm">{comment.content}</p>
                         {comment.voteScore !== undefined && (
-                          <p className="mt-2 text-xs text-muted-foreground">
+                          <p className="mt-2 text-xs text-white/50">
                             Score: {comment.voteScore} votes
                           </p>
                         )}

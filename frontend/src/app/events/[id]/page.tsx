@@ -49,6 +49,7 @@ interface EventDetail {
   is_private: boolean;
   organizer_id: string | null;
   organizer_name: string | null;
+  status: string;
 }
 
 export default function EventDetailsPage() {
@@ -62,6 +63,7 @@ export default function EventDetailsPage() {
   const [rsvpCount, setRsvpCount] = useState(0);
   const [bookingId, setBookingId] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [publishLoading, setPublishLoading] = useState(false);
   const [comments, setComments] = useState<BackendComment[]>([]);
   const [commentsLoading, setCommentsLoading] = useState(true);
   const [commentsPage, setCommentsPage] = useState(1);
@@ -112,6 +114,7 @@ export default function EventDetailsPage() {
           is_private: data.type === "PRIVATE",
           organizer_id: data.organizer?.id ?? null,
           organizer_name: data.organizer ? `${data.organizer.firstName} ${data.organizer.lastName}` : null,
+          status: data.status,
         });
 
         const bookedCount =
@@ -197,6 +200,19 @@ export default function EventDetailsPage() {
       toast.error(err instanceof Error ? err.message : "Booking failed");
     }
     setActionLoading(false);
+  };
+
+  const handlePublish = async () => {
+    if (!event) return;
+    setPublishLoading(true);
+    try {
+      await eventsApi.publish(event.id);
+      setEvent((prev) => prev ? { ...prev, status: "PUBLISHED" } : prev);
+      toast.success("Event published! It's now visible in the discovery page.");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to publish event");
+    }
+    setPublishLoading(false);
   };
 
   const handleCancel = async () => {
@@ -867,6 +883,21 @@ export default function EventDetailsPage() {
                     </span>
                   )}
                 </p>
+
+                {user && event.organizer_id === user.id && event.status === "DRAFT" && (
+                  <div className="mt-4 flex items-center gap-3">
+                    <span className="text-xs font-semibold px-3 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/30 text-yellow-400">
+                      DRAFT — not visible to others
+                    </span>
+                    <Button
+                      onClick={handlePublish}
+                      disabled={publishLoading}
+                      className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-6"
+                    >
+                      {publishLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Publish Event"}
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
 

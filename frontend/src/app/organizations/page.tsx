@@ -4,9 +4,7 @@ import { useEffect, useState } from "react";
 import { organizationsApi, type OrganizationProfile } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
-import { Building2, Users, ChevronRight, Search, Loader2, CheckCircle, Clock, UserPlus, LogIn } from "lucide-react";
+import { Building2, Users, ChevronRight, Search, Loader2, Clock } from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
@@ -23,7 +21,6 @@ export default function OrganizationsPage() {
   const [myMemberships, setMyMemberships] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [joiningOrgId, setJoiningOrgId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -68,29 +65,6 @@ export default function OrganizationsPage() {
       cancelled = true;
     };
   }, [user]);
-
-  const handleJoin = async (orgId: string) => {
-    if (!user) {
-      toast.error("Please log in to join organizations");
-      router.push("/login");
-      return;
-    }
-
-    setJoiningOrgId(orgId);
-    try {
-      await organizationsApi.requestJoin(orgId);
-      toast.success("Join request sent!");
-      setMyMemberships((prev) => ({ ...prev, [orgId]: "PENDING" }));
-      setOrganizations((prev) =>
-        prev.map((org) =>
-          org.id === orgId ? { ...org, membershipStatus: "PENDING" } : org
-        )
-      );
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to send request");
-    }
-    setJoiningOrgId(null);
-  };
 
   const filteredOrgs = organizations.filter((org) => {
     const q = search.toLowerCase();
@@ -215,38 +189,16 @@ export default function OrganizationsPage() {
                     </div>
 
                     <div className="flex justify-end">
-                      {!user ? (
-                        <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); router.push("/login"); }} className="border-white/20 text-white hover:bg-white/10 rounded-full">
-                          <LogIn className="w-4 h-4 mr-2" />
-                          Login to Join
-                        </Button>
-                      ) : org.userId === user.id ? (
+                      {org.userId === user?.id ? (
                         <Badge className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] border-0">Owner</Badge>
-                      ) : org.membershipStatus === "APPROVED" || isMemberOfAnyOrg ? (
-                        <Button size="sm" variant="outline" disabled className="border-emerald-500/30 text-emerald-400 rounded-full cursor-default">
-                          <CheckCircle className="w-4 h-4 mr-2" />
-                          Already Member
-                        </Button>
+                      ) : org.membershipStatus === "APPROVED" ? (
+                        <Badge className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Member</Badge>
                       ) : org.membershipStatus === "PENDING" ? (
-                        <Button size="sm" variant="outline" disabled className="border-amber-500/30 text-amber-400 rounded-full">
-                          <Clock className="w-4 h-4 mr-2" />
+                        <Badge className="bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                          <Clock className="w-3 h-3 mr-1" />
                           Pending
-                        </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          onClick={(e) => { e.stopPropagation(); handleJoin(org.id); }}
-                          disabled={joiningOrgId === org.id}
-                          className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full"
-                        >
-                          {joiningOrgId === org.id ? (
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          ) : (
-                            <UserPlus className="w-4 h-4 mr-2" />
-                          )}
-                          Join Now
-                        </Button>
-                      )}
+                        </Badge>
+                      ) : null}
                     </div>
                   </div>
                 </motion.div>

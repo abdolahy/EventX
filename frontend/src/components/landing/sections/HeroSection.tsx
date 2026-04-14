@@ -74,7 +74,7 @@ export function HeroSection() {
         {/* Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-8">
           <span className="flex h-2 w-2 rounded-full bg-[#FFD700] animate-pulse" />
-          <span className="text-sm text-white/80">March 15-17, 2025 • San Francisco</span>
+          <span className="text-sm text-white/80">1337 • Agora</span>
         </div>
 
         {/* Main Headline */}

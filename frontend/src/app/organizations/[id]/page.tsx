@@ -96,7 +96,7 @@ export default function OrganizationDetailPage() {
 
     setJoining(true);
     try {
-      await organizationsApi.join(id);
+      await organizationsApi.requestJoin(id);
       toast.success("Join request sent! Waiting for approval.");
       setOrg(prev => prev ? { ...prev, membershipStatus: "PENDING" } : null);
     } catch (err: unknown) {
@@ -207,11 +207,11 @@ export default function OrganizationDetailPage() {
               {/* Join Button */}
               {!user ? (
                 <Button
-                  onClick={() => router.push("/login")}
+                  onClick={() => router.push("/signup/user")}
                   className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold"
                 >
-                  <LogIn className="w-4 h-4 mr-2" />
-                  Login to Join
+                  <UserPlus className="w-4 h-4 mr-2" />
+                  Sign Up to Join
                 </Button>
               ) : isOwner ? (
                 <Button

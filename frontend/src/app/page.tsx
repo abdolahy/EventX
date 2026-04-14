@@ -3,7 +3,6 @@ import {
   HeroSection,
   AboutSection,
   FeaturedEventsSection,
-  RegistrationSection,
   Footer,
 } from "@/components/landing";
 
@@ -15,7 +14,6 @@ export default function Home() {
         <HeroSection />
         <AboutSection />
         <FeaturedEventsSection />
-        <RegistrationSection />
       </main>
       <Footer />
     </div>
