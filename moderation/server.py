@@ -13,7 +13,6 @@ Endpoints:
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from prometheus_fastapi_instrumentator import Instrumentator
 
 from logic.check import check_text, save_feedback
 
@@ -29,9 +28,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# ── Prometheus metrics (auto-instruments all endpoints) ──
-Instrumentator().instrument(app).expose(app, endpoint="/metrics")
 
 
 # ── Request / Response schemas ──────────────────────────

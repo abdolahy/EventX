@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Menu, X, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SignupModal } from "@/components/SignupModal";
 
 const NavbarLoggedOut = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [showSignup, setShowSignup] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -48,7 +50,7 @@ const NavbarLoggedOut = () => {
               About
             </Link>
             <Link
-              href="/#register"
+              href="/#about"
               className="text-sm text-white/70 hover:text-white transition-colors font-medium"
             >
               How It Works
@@ -68,9 +70,7 @@ const NavbarLoggedOut = () => {
             <Button
               size="sm"
               className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-6"
-              onClick={() => {
-                document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });
-              }}
+              onClick={() => setShowSignup(true)}
             >
               Join
             </Button>
@@ -104,7 +104,7 @@ const NavbarLoggedOut = () => {
                 About
               </Link>
               <Link
-                href="/#register"
+                href="/#about"
                 className="block px-3 py-2 text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-medium"
                 onClick={() => setMobileOpen(false)}
               >
@@ -124,7 +124,7 @@ const NavbarLoggedOut = () => {
                   className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full"
                   onClick={() => {
                     setMobileOpen(false);
-                    document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });
+                    setShowSignup(true);
                   }}
                 >
                   Join
@@ -134,6 +134,7 @@ const NavbarLoggedOut = () => {
           </div>
         )}
       </div>
+      {showSignup && <SignupModal onClose={() => setShowSignup(false)} />}
     </nav>
   );
 };
