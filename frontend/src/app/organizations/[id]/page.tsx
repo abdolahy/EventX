@@ -91,8 +91,7 @@ export default function OrganizationDetailPage() {
 
   const handleJoin = async () => {
     if (!user) {
-      toast.error("Please log in to join organizations");
-      router.push("/login");
+      setShowSignup(true);
       return;
     }
 
