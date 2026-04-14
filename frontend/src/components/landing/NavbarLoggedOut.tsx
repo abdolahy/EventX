@@ -136,7 +136,7 @@ const NavbarLoggedOut = () => {
           </div>
         )}
       </div>
-      {showSignup && <SignupModal onClose={() => setShowSignup(false)} />}
+      {showSignup && <SignupModal onClose={() => setShowSignup(false)} onSwitchToLogin={() => setShowLogin(true)} />}
       {showLogin && <LoginModal onClose={() => setShowLogin(false)} onSwitchToSignup={() => setShowSignup(true)} />}
     </nav>
   );

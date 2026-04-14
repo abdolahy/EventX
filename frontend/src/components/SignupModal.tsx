@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowRight, UserPlus, Building2, X } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authApi, setTokens } from "@/lib/api";
 import { toast } from "sonner";
@@ -13,9 +12,10 @@ import { useAuth } from "@/contexts/AuthContext";
 
 interface SignupModalProps {
   onClose: () => void;
+  onSwitchToLogin?: () => void;
 }
 
-export function SignupModal({ onClose }: SignupModalProps) {
+export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
   const router = useRouter();
   const { refreshUser } = useAuth();
   const [accountType, setAccountType] = useState<"user" | "org">("user");
@@ -246,9 +246,16 @@ export function SignupModal({ onClose }: SignupModalProps) {
 
         <p className="text-center text-white/40 text-sm mt-6">
           Already have an account?{" "}
-          <Link href="/login" className="text-[#FFD700] hover:underline" onClick={onClose}>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onSwitchToLogin?.();
+            }}
+            className="text-[#FFD700] hover:underline"
+          >
             Log in
-          </Link>
+          </button>
         </p>
       </div>
     </div>
