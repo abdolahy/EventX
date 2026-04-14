@@ -6,8 +6,8 @@ import { io, Socket } from "socket.io-client";
 const SOCKET_URL =
   process.env.NEXT_PUBLIC_WS_URL ||
   (typeof window !== "undefined"
-    ? `${window.location.protocol}//${window.location.hostname}:4000`
-    : "http://localhost:4000");
+    ? `${window.location.protocol}//${window.location.host}`
+    : "https://localhost:8443");
 
 export type NotificationPayload = {
   id: string;

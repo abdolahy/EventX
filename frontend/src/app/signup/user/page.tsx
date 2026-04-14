@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authApi, setTokens } from "@/lib/api";
+import { API_URL, authApi, setTokens } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -184,8 +184,7 @@ export default function SignupUserPage() {
               type="button"
               className="w-full mt-6 h-12 rounded-full bg-[#00BABC] hover:bg-[#00A4A6] text-white font-bold text-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
               onClick={() => {
-                const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
-                window.location.href = `${apiUrl}/auth/42`;
+                window.location.href = `${API_URL}/auth/42`;
               }}
             >
               <Logo42 className="w-5 h-5" />

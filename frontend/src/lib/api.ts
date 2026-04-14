@@ -1,10 +1,13 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
+export const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "https://localhost:8443/api/v1";
 
 function getApiBaseCandidates(): string[] {
   const bases = [API_URL];
 
   if (typeof window !== "undefined") {
-    const fallback = `${window.location.protocol}//${window.location.hostname}:4000/api/v1`;
+    const { protocol, hostname, port } = window.location;
+    const samePort = port ? `:${port}` : "";
+    const fallback = `${protocol}//${hostname}${samePort}/api/v1`;
     if (!bases.includes(fallback)) {
       bases.push(fallback);
     }

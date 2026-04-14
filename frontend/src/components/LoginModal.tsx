@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LogIn, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { authApi, clearTokens, setTokens } from "@/lib/api";
+import { API_URL, authApi, clearTokens, setTokens } from "@/lib/api";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { Logo42 } from "@/components/Logo42";
@@ -158,8 +158,7 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
           type="button"
           className="w-full mt-4 h-12 rounded-full bg-[#00BABC] hover:bg-[#00A4A6] text-white font-bold text-base transition-all flex items-center justify-center gap-2 cursor-pointer"
           onClick={() => {
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
-            window.location.href = `${apiUrl}/auth/42`;
+            window.location.href = `${API_URL}/auth/42`;
           }}
         >
           <Logo42 className="w-5 h-5" />

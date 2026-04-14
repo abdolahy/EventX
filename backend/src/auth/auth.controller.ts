@@ -74,7 +74,7 @@ export class AuthController {
                          clientSecret !== 'your-42-client-secret';
     
     if (!isConfigured) {
-      const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
+      const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'https://localhost:8443';
       const errorMessage = encodeURIComponent('42 OAuth is not configured. Please set OAUTH_42_CLIENT_ID and OAUTH_42_CLIENT_SECRET in the backend environment.');
       return res.redirect(`${frontendUrl}/auth/42/callback?error=${errorMessage}`);
     }
@@ -103,7 +103,7 @@ export class AuthController {
     const tokenResponse = await this.authService.generateTokens(req.user);
     
     // Redirect to frontend callback page with tokens as query params
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const frontendUrl = process.env.FRONTEND_URL || 'https://localhost:8443';
     const redirectUrl = `${frontendUrl}/auth/42/callback?accessToken=${encodeURIComponent(tokenResponse.accessToken)}&refreshToken=${encodeURIComponent(tokenResponse.refreshToken)}`;
     
     return { url: redirectUrl };
