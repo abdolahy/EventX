@@ -637,9 +637,11 @@ export default function AdminPage() {
   // ORGANIZATION DETAIL VIEW
   if (viewMode === "org-detail" && selectedOrg) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C]">
+      <div className="min-h-screen bg-[#0A0F1C] text-white relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+        <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-[#FFD700]/5 rounded-full blur-[120px]" />
         {/* Header */}
-        <div className="border-b glass-card">
+        <div className="relative z-10 border-b border-white/10 bg-white/5 backdrop-blur-xl">
           <div className="container mx-auto px-4 py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -664,7 +666,7 @@ export default function AdminPage() {
           </div>
         </div>
 
-        <div className="container mx-auto px-4 py-6 max-w-5xl">
+        <div className="relative z-10 container mx-auto px-4 py-6 max-w-5xl">
           {orgDetailLoading ? (
             <div className="flex items-center justify-center py-12">
               <RefreshCw className="w-8 h-8 animate-spin text-white/50" />
@@ -761,9 +763,11 @@ export default function AdminPage() {
   // EVENT DETAIL VIEW
   if (viewMode === "event-detail" && selectedEvent) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C]">
+      <div className="min-h-screen bg-[#0A0F1C] text-white relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+        <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-[#FFD700]/5 rounded-full blur-[120px]" />
         {/* Header */}
-        <div className="border-b glass-card">
+        <div className="relative z-10 border-b border-white/10 bg-white/5 backdrop-blur-xl">
           <div className="container mx-auto px-4 py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -788,7 +792,7 @@ export default function AdminPage() {
           </div>
         </div>
 
-        <div className="container mx-auto px-4 py-6 max-w-5xl">
+        <div className="relative z-10 container mx-auto px-4 py-6 max-w-5xl">
           {eventDetailLoading ? (
             <div className="flex items-center justify-center py-12">
               <RefreshCw className="w-8 h-8 animate-spin text-white/50" />

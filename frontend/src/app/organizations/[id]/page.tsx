@@ -7,9 +7,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Building2, Users, ArrowLeft, Calendar, UserPlus, Loader2, CheckCircle, Clock, LogIn, MapPin } from "lucide-react";
+import { Building2, Users, ArrowLeft, Calendar, UserPlus, Loader2, CheckCircle, Clock, MapPin } from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
+import { SignupModal } from "@/components/SignupModal";
 
 interface OrgMember {
   id: string;
@@ -34,6 +35,7 @@ export default function OrganizationDetailPage() {
   const [org, setOrg] = useState<OrgDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
+  const [showSignup, setShowSignup] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -207,7 +209,7 @@ export default function OrganizationDetailPage() {
               {/* Join Button */}
               {!user ? (
                 <Button
-                  onClick={() => router.push("/signup/user")}
+                  onClick={() => setShowSignup(true)}
                   className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold"
                 >
                   <UserPlus className="w-4 h-4 mr-2" />
@@ -341,6 +343,7 @@ export default function OrganizationDetailPage() {
         </div>
       </main>
       <Footer />
+      {showSignup && <SignupModal onClose={() => setShowSignup(false)} />}
     </div>
   );
 }
