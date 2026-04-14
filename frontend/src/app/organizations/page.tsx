@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import { organizationsApi, type OrganizationProfile } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
-import { Building2, Users, ChevronRight, Search, Loader2, Clock } from "lucide-react";
+import { Building2, Users, ChevronRight, Search, Loader2, Clock, CheckCircle, UserPlus } from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { SignupModal } from "@/components/SignupModal";
 
 interface OrgWithMembership extends OrganizationProfile {
   membershipStatus?: "PENDING" | "APPROVED" | null;
@@ -21,6 +23,7 @@ export default function OrganizationsPage() {
   const [myMemberships, setMyMemberships] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [showSignup, setShowSignup] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -154,7 +157,7 @@ export default function OrganizationsPage() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1, duration: 0.5 }}
-                  onClick={() => router.push(`/organizations/${org.id}`)}
+                  onClick={() => !user ? setShowSignup(true) : router.push(`/organizations/${org.id}`)}
                   className="glass-card rounded-3xl border border-white/10 p-6 hover:border-[#FFD700]/30 transition-all duration-300 hover:scale-[1.02] cursor-pointer"
                 >
                   <div className="flex flex-col gap-4">
@@ -189,10 +192,15 @@ export default function OrganizationsPage() {
                     </div>
 
                     <div className="flex justify-end">
-                      {org.userId === user?.id ? (
+                      {!user ? (
+                        <Button size="sm" onClick={(e) => { e.stopPropagation(); setShowSignup(true); }} className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full">
+                          <UserPlus className="w-4 h-4 mr-2" />
+                          Join
+                        </Button>
+                      ) : org.userId === user.id ? (
                         <Badge className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] border-0">Owner</Badge>
                       ) : org.membershipStatus === "APPROVED" ? (
-                        <Badge className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Member</Badge>
+                        <Badge className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"><CheckCircle className="w-3 h-3 mr-1" />Member</Badge>
                       ) : org.membershipStatus === "PENDING" ? (
                         <Badge className="bg-amber-500/20 text-amber-400 border border-amber-500/30">
                           <Clock className="w-3 h-3 mr-1" />
@@ -208,6 +216,7 @@ export default function OrganizationsPage() {
         </div>
       </main>
       <Footer />
+      {showSignup && <SignupModal onClose={() => setShowSignup(false)} />}
     </div>
   );
 }
