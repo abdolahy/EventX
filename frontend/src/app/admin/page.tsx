@@ -31,7 +31,6 @@ import {
   Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Navbar } from "@/components/landing";
 import {
   adminApi,
   commentsApi,
@@ -882,8 +881,6 @@ export default function AdminPage() {
       {/* Background Effects */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
       <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-[#FFD700]/5 rounded-full blur-[120px]" />
-      
-      <Navbar />
       
       {/* Header */}
       <div className="relative z-10 border-b border-white/10 bg-white/5 backdrop-blur-xl">
