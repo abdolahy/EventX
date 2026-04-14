@@ -21,6 +21,7 @@ interface OrgEvent {
   event_type: string;
   max_attendees: number | null;
   remaining: number;
+  status?: string;
 }
 
 interface MemberRequest {

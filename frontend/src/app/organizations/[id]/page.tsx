@@ -47,7 +47,7 @@ export default function OrganizationDetailPage() {
         
         // Load org events
         const allEvents = await eventsApi.list();
-        const orgEvents = allEvents.filter((e: BackendEvent) => e.organizationId === id);
+        const orgEvents = allEvents.filter((e: BackendEvent & { organizationId?: string }) => e.organizationId === id);
         
         // Load memberships to check if user is member
         let isMember = false;

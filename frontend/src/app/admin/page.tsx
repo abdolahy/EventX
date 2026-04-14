@@ -41,9 +41,9 @@ import {
   type AdminOrganization,
   type BackendEvent,
   type BackendComment,
+  type BackendBooking,
+  API_URL,
 } from "@/lib/api";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
 
 type Tab = "organizations" | "moderation";
 
@@ -59,7 +59,7 @@ type UserActivity = {
   };
   events: BackendEvent[];
   comments: (BackendComment & { event: { id: string; title: string } })[];
-  bookings: { id: string; event: { id: string; title: string; startTime: string } }[];
+  bookings: BackendBooking[];
   deletedComments: { comment: BackendComment & { event: { id: string; title: string } }; deletedAt: string }[];
   stats: {
     totalEvents: number;
@@ -1287,11 +1287,11 @@ export default function AdminPage() {
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-white">Flagged Comments</h2>
-                  <p className="text-sm text-white/50">{flaggedComments.length + commentReports.length} items (auto + user reports)</p>
+                  <p className="text-sm text-white/50">{flaggedComments.length + reports.length} items (auto + user reports)</p>
                 </div>
               </div>
               
-              {flaggedComments.length === 0 && commentReports.length === 0 ? (
+              {flaggedComments.length === 0 && reports.length === 0 ? (
                 <div className="text-center py-8">
                   <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
                     <CheckCircle className="w-8 h-8 text-emerald-400/50" />
@@ -1301,7 +1301,7 @@ export default function AdminPage() {
               ) : (
                 <div className="space-y-3 max-h-[24rem] overflow-y-auto pr-2">
                   {/* User Reported Comments */}
-                  {commentReports.map((report) => (
+                  {reports.map((report) => (
                     <div key={report.id} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-white/20 transition-colors border-l-4 border-l-purple-500">
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <div className="flex items-center gap-2">
@@ -1341,7 +1341,7 @@ export default function AdminPage() {
                         <p className="text-sm text-white/80">{report.reason}</p>
                       </div>
 
-                      {report.target && (
+                      {!!report.target && (
                         <div className="bg-white/5 rounded-lg p-3 mb-3">
                           <p className="text-xs text-white/50 mb-1">Reported Content:</p>
                           <p className="text-sm text-white/80 line-clamp-2">{(report.target as { content?: string }).content || "Content unavailable"}</p>
@@ -1525,7 +1525,7 @@ export default function AdminPage() {
                       <div className="flex items-center gap-2 mb-2">
                         <Badge className={cn(
                           "text-xs",
-                          report.status === 'PENDING' ? "bg-amber-500/20 text-amber-400 border-amber-500/30" :
+                          report.status === 'OPEN' ? "bg-amber-500/20 text-amber-400 border-amber-500/30" :
                           report.status === 'RESOLVED' ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" :
                           "bg-red-500/20 text-red-400 border-red-500/30"
                         )}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { setTokens, clearTokens } from "@/lib/api";
 import { motion } from "framer-motion";
@@ -8,6 +8,14 @@ import { Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function OAuth42CallbackPage() {
+  return (
+    <Suspense fallback={null}>
+      <OAuth42CallbackInner />
+    </Suspense>
+  );
+}
+
+function OAuth42CallbackInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
