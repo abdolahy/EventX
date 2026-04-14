@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { Navbar } from "@/components/landing";
 import { BannedScreen } from "@/components/BannedScreen";
 import { Logo42 } from "@/components/Logo42";
+import { SignupModal } from "@/components/SignupModal";
 import { LogIn } from "lucide-react";
 
 export default function LoginPage() {
@@ -22,6 +23,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [bannedUserName, setBannedUserName] = useState<string | null>(null);
+  const [showSignup, setShowSignup] = useState(false);
 
   // Redirect if already logged in
   if (user && !bannedUserName) {
@@ -123,27 +125,29 @@ export default function LoginPage() {
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-md"
         >
-          <form noValidate onSubmit={handleSubmit} className="rounded-3xl glass-card p-8 md:p-10">
+          <form noValidate onSubmit={handleSubmit} className="w-full glass-card rounded-3xl border border-white/10 p-8">
             <div className="text-center mb-8">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mx-auto mb-4">
                 <LogIn className="w-8 h-8 text-[#FFD700]" />
               </div>
-              <h1 className="text-3xl font-bold text-white">Welcome back</h1>
-              <p className="text-white/60 text-sm mt-2">Log in to your Eventix account</p>
+              <h2 className="text-3xl font-bold text-white mb-2 tracking-tight">
+                Welcome to <span className="gradient-text">Eventix</span>
+              </h2>
+              <p className="text-white/60">Log in to continue</p>
             </div>
 
-            <div className="space-y-5">
-              <div className="space-y-2">
+            <div className="space-y-4">
+              <div className="space-y-1">
                 <Label htmlFor="email" className="text-white/80">Email</Label>
-                <Input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12" />
+                <Input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-11" />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="password" className="text-white/80">Password</Label>
-                <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12" />
+                <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-11" />
               </div>
             </div>
-            
-            <Button type="submit" className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full py-6 text-lg mt-8" disabled={loading}>
+
+            <Button type="submit" className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full py-6 text-base mt-6" disabled={loading}>
               {loading ? "Logging in..." : "Log In"}
             </Button>
             {formError && <p className="text-xs text-red-400 mt-2 text-center">{formError}</p>}
@@ -175,16 +179,13 @@ export default function LoginPage() {
           <div className="text-center mt-6">
             <p className="text-sm text-white/60">
               New here?{" "}
-              <a
-                href="#footer"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.querySelector('footer')?.scrollIntoView({ behavior: 'smooth' });
-                }}
+              <button
+                type="button"
+                onClick={() => setShowSignup(true)}
                 className="text-[#FFD700] font-medium hover:underline cursor-pointer"
               >
                 Join
-              </a>
+              </button>
             </p>
           </div>
 
@@ -204,6 +205,7 @@ export default function LoginPage() {
           </div>
         </motion.div>
       </div>
+      {showSignup && <SignupModal onClose={() => setShowSignup(false)} />}
     </div>
   );
 }
