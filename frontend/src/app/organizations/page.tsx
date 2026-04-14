@@ -101,6 +101,9 @@ export default function OrganizationsPage() {
     );
   });
 
+  // Check if user is already a member of any organization
+  const isMemberOfAnyOrg = Object.values(myMemberships).some(status => status === "APPROVED");
+
   if (loading || authLoading) {
     return (
       <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden">
@@ -177,7 +180,8 @@ export default function OrganizationsPage() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1, duration: 0.5 }}
-                  className="glass-card rounded-3xl border border-white/10 p-6 hover:border-[#FFD700]/30 transition-all duration-300 hover:scale-[1.02]"
+                  onClick={() => router.push(`/organizations/${org.id}`)}
+                  className="glass-card rounded-3xl border border-white/10 p-6 hover:border-[#FFD700]/30 transition-all duration-300 hover:scale-[1.02] cursor-pointer"
                 >
                   <div className="flex flex-col gap-4">
                     <div className="flex items-start justify-between gap-4">
@@ -212,16 +216,16 @@ export default function OrganizationsPage() {
 
                     <div className="flex justify-end">
                       {!user ? (
-                        <Button size="sm" variant="outline" onClick={() => router.push("/login")} className="border-white/20 text-white hover:bg-white/10 rounded-full">
+                        <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); router.push("/login"); }} className="border-white/20 text-white hover:bg-white/10 rounded-full">
                           <LogIn className="w-4 h-4 mr-2" />
                           Login to Join
                         </Button>
                       ) : org.userId === user.id ? (
                         <Badge className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] border-0">Owner</Badge>
-                      ) : org.membershipStatus === "APPROVED" ? (
-                        <Button size="sm" variant="outline" disabled className="border-emerald-500/30 text-emerald-400 rounded-full">
+                      ) : org.membershipStatus === "APPROVED" || isMemberOfAnyOrg ? (
+                        <Button size="sm" variant="outline" disabled className="border-emerald-500/30 text-emerald-400 rounded-full cursor-default">
                           <CheckCircle className="w-4 h-4 mr-2" />
-                          Joined
+                          Already Member
                         </Button>
                       ) : org.membershipStatus === "PENDING" ? (
                         <Button size="sm" variant="outline" disabled className="border-amber-500/30 text-amber-400 rounded-full">
@@ -231,7 +235,7 @@ export default function OrganizationsPage() {
                       ) : (
                         <Button
                           size="sm"
-                          onClick={() => handleJoin(org.id)}
+                          onClick={(e) => { e.stopPropagation(); handleJoin(org.id); }}
                           disabled={joiningOrgId === org.id}
                           className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full"
                         >

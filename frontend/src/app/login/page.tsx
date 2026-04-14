@@ -161,7 +161,7 @@ export default function LoginPage() {
           <div className="flex justify-center">
             <Button
               type="button"
-              className="w-auto px-6 mt-6 bg-black text-white hover:bg-black/90"
+              className="w-full px-6 mt-6 bg-gradient-to-r from-[#00BABC] to-[#00A4A6] hover:opacity-90 text-white font-bold rounded-full py-6 text-lg border-2 border-white/20"
               onClick={() => {
                 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
                 window.location.href = `${apiUrl}/auth/42`;
@@ -173,14 +173,19 @@ export default function LoginPage() {
           </div>
 
           <div className="text-center mt-6">
-            <div className="flex justify-center gap-3">
-              <Button variant="outline" size="sm" onClick={() => router.push("/signup/user")}>
-                Attend Events
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => router.push("/signup/organization")}>
-                Host Events
-              </Button>
-            </div>
+            <p className="text-sm text-white/60">
+              New here?{" "}
+              <a
+                href="#footer"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.querySelector('footer')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="text-[#FFD700] font-medium hover:underline cursor-pointer"
+              >
+                Join
+              </a>
+            </p>
           </div>
 
           <div className="text-center mt-8 space-y-4">

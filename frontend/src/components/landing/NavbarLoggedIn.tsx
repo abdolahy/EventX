@@ -91,26 +91,40 @@ const NavbarLoggedIn = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
+            {/* Events link visible to all users including organizers */}
             <Link
               href="/events"
               className={`text-sm font-medium transition-colors ${
                 isActive("/events") && !isActive("/dashboard")
                   ? "text-[#FFD700]"
-                  : "text-white/70 hover:text-white"
-              }`}
-            >
-              Events
-            </Link>
-            <Link
-              href="/organizations"
-              className={`text-sm font-medium transition-colors ${
-                isActive("/organizations")
-                  ? "text-[#FFD700]"
-                  : "text-white/70 hover:text-white"
-              }`}
-            >
-              Organizations
-            </Link>
+                      : "text-white/70 hover:text-white"
+                  }`}
+                >
+                  Events
+                </Link>
+                <Link
+                  href="/organizations"
+                  className={`text-sm font-medium transition-colors ${
+                    isActive("/organizations")
+                      ? "text-[#FFD700]"
+                      : "text-white/70 hover:text-white"
+                  }`}
+                >
+                  Organizations
+                </Link>
+            {/* My Bookings link for organizers */}
+            {user?.isOrganizer && (
+              <Link
+                href="/dashboard/bookings"
+                className={`text-sm font-medium transition-colors ${
+                  isActive("/dashboard/bookings")
+                    ? "text-[#FFD700]"
+                    : "text-white/70 hover:text-white"
+                }`}
+              >
+                My Bookings
+              </Link>
+            )}
             <Link
               href={dashboardHref}
               className={`text-sm font-medium transition-colors ${
@@ -238,6 +252,7 @@ const NavbarLoggedIn = () => {
         {mobileOpen && (
           <div className="md:hidden absolute top-full left-0 right-0 bg-[#0A0F1C]/95 backdrop-blur-lg border-t border-white/10">
             <div className="px-4 py-6 space-y-4">
+              {/* Events link visible to all users including organizers */}
               <Link
                 href="/events"
                 className="block px-3 py-2 text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-medium"
@@ -252,6 +267,16 @@ const NavbarLoggedIn = () => {
               >
                 Organizations
               </Link>
+              {/* My Bookings for organizers */}
+              {user?.isOrganizer && (
+                <Link
+                  href="/dashboard/bookings"
+                  className="block px-3 py-2 text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-medium"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  My Bookings
+                </Link>
+              )}
               <Link
                 href={dashboardHref}
                 className="block px-3 py-2 text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-medium"

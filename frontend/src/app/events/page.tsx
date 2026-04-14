@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { eventsApi, type BackendEvent } from "@/lib/api";
 
-const categories = ["All", "PUBLIC", "PRIVATE"];
+const categories = ["All", "For You", "PUBLIC", "PRIVATE"];
 const dateRanges = ["Any Date", "Today", "This Week", "This Month", "Next Month"];
 
 function EventsPageContent() {
@@ -30,8 +30,15 @@ function EventsPageContent() {
       try {
         setLoading(true);
         setError(null);
-        const data = await eventsApi.list();
-        setEvents(data || []);
+        
+        // If "For You" is selected, fetch recommendations
+        if (selectedCategory === "For You") {
+          const data = await eventsApi.getRecommendations();
+          setEvents(data || []);
+        } else {
+          const data = await eventsApi.list();
+          setEvents(data || []);
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to fetch events");
         setEvents([]);
@@ -41,15 +48,16 @@ function EventsPageContent() {
     };
 
     fetchEvents();
-  }, []);
+  }, [selectedCategory]);
 
-  // Filter events
+  // Filter events (skip type filter for "For You" as recommendations are already personalized)
   const filteredEvents = events.filter((event) => {
     const matchesSearch =
       event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (event.description && event.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
       (event.location && event.location.toLowerCase().includes(searchQuery.toLowerCase()));
-    const matchesCategory = selectedCategory === "All" || event.type === selectedCategory;
+    // For "For You", don't filter by type - show all recommendations
+    const matchesCategory = selectedCategory === "All" || selectedCategory === "For You" || event.type === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 

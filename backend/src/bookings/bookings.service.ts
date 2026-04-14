@@ -19,6 +19,23 @@ export class BookingsService {
 
   async book(eventId: string, userId: string) {
     try {
+      // Check for existing booking (including cancelled ones)
+      const existingBooking = await this.prisma.booking.findUnique({
+        where: {
+          eventId_userId: { eventId, userId },
+        },
+      });
+
+      if (existingBooking) {
+        if (existingBooking.status === 'CONFIRMED') {
+          throw new ConflictException('You are already booked for this event');
+        }
+        if (existingBooking.status === 'PENDING') {
+          throw new ConflictException('You have a pending booking for this event');
+        }
+        // If CANCELLED, reactivate it instead of creating new
+      }
+
       return await this.prisma.$transaction(async (tx) => {
         // 1. Verify event exists and is PUBLISHED
         const event = await tx.event.findUnique({ where: { id: eventId } });
@@ -44,28 +61,52 @@ export class BookingsService {
           });
         }
 
-        // 3. Create booking as CONFIRMED (no approval workflow)
-        const booking = await tx.booking.create({
-          data: {
-            eventId,
-            userId,
-            status: 'CONFIRMED',
-          },
-          include: {
-            event: {
-              select: {
-                id: true,
-                title: true,
-                startTime: true,
-                remainingCapacity: true,
-                capacity: true,
+        // 3. Create or reactivate booking
+        let booking;
+        if (existingBooking?.status === 'CANCELLED') {
+          // Reactivate the cancelled booking
+          booking = await tx.booking.update({
+            where: { id: existingBooking.id },
+            data: { status: 'CONFIRMED' },
+            include: {
+              event: {
+                select: {
+                  id: true,
+                  title: true,
+                  startTime: true,
+                  remainingCapacity: true,
+                  capacity: true,
+                },
+              },
+              user: {
+                select: { id: true, firstName: true, lastName: true, email: true },
               },
             },
-            user: {
-              select: { id: true, firstName: true, lastName: true, email: true },
+          });
+        } else {
+          // Create new booking
+          booking = await tx.booking.create({
+            data: {
+              eventId,
+              userId,
+              status: 'CONFIRMED',
             },
-          },
-        });
+            include: {
+              event: {
+                select: {
+                  id: true,
+                  title: true,
+                  startTime: true,
+                  remainingCapacity: true,
+                  capacity: true,
+                },
+              },
+              user: {
+                select: { id: true, firstName: true, lastName: true, email: true },
+              },
+            },
+          });
+        }
 
         return booking;
       }).then(async (booking) => {

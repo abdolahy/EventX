@@ -68,9 +68,11 @@ const NavbarLoggedOut = () => {
             <Button
               size="sm"
               className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-6"
-              asChild
+              onClick={() => {
+                document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });
+              }}
             >
-              <Link href="/signup/user">Sign Up</Link>
+              Join
             </Button>
           </div>
 
@@ -120,9 +122,12 @@ const NavbarLoggedOut = () => {
                 <Button
                   size="sm"
                   className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full"
-                  asChild
+                  onClick={() => {
+                    setMobileOpen(false);
+                    document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
                 >
-                  <Link href="/signup">Sign Up</Link>
+                  Join
                 </Button>
               </div>
             </div>

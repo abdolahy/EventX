@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -25,7 +26,12 @@ import {
   Clock,
   MapPin,
   Flag,
+  Undo2,
+  AlertTriangle,
+  Loader2,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Navbar } from "@/components/landing";
 import {
   adminApi,
   commentsApi,
@@ -43,7 +49,26 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1
 type Tab = "organizations" | "moderation";
 
 type OrgFilter = "all" | "pending" | "approved" | "banned";
-type ViewMode = "list" | "org-detail" | "event-detail";
+type ViewMode = "list" | "org-detail" | "event-detail" | "user-profile";
+
+type UserActivity = {
+  user: AdminModerationUser & {
+    moderationScore: number;
+    moderationOffenseCount: number;
+    commentTimeoutUntil: string | null;
+    commentBanUntil: string | null;
+  };
+  events: BackendEvent[];
+  comments: (BackendComment & { event: { id: string; title: string } })[];
+  bookings: { id: string; event: { id: string; title: string; startTime: string } }[];
+  deletedComments: { comment: BackendComment & { event: { id: string; title: string } }; deletedAt: string }[];
+  stats: {
+    totalEvents: number;
+    totalComments: number;
+    totalBookings: number;
+    deletedCommentCount: number;
+  };
+};
 
 export default function AdminPage() {
   const router = useRouter();
@@ -59,10 +84,14 @@ export default function AdminPage() {
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [selectedOrg, setSelectedOrg] = useState<AdminOrganization | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<BackendEvent | null>(null);
+  const [selectedUser, setSelectedUser] = useState<UserActivity | null>(null);
   const [orgEvents, setOrgEvents] = useState<BackendEvent[]>([]);
   const [eventComments, setEventComments] = useState<BackendComment[]>([]);
   const [orgDetailLoading, setOrgDetailLoading] = useState(false);
   const [eventDetailLoading, setEventDetailLoading] = useState(false);
+  const [userProfileLoading, setUserProfileLoading] = useState(false);
+  const [warnDialogOpen, setWarnDialogOpen] = useState(false);
+  const [warnReason, setWarnReason] = useState("");
 
   // Login form state
   const [username, setUsername] = useState("");
@@ -391,6 +420,39 @@ export default function AdminPage() {
   ) => {
     const userLabel = user.username || `${user.firstName} ${user.lastName}`;
     await handleRevertModerationByUserId(user.id, userLabel, resetHistory);
+  };
+
+  const handleWarnUser = async (userId: string, reason: string) => {
+    setUserActionLoading(userId);
+    try {
+      await adminApi.warnUser(userId, reason, adminUsername);
+      toast.success("Warning issued to user");
+      setWarnDialogOpen(false);
+      setWarnReason("");
+      await loadModerationData(adminUsername);
+      // Refresh user profile if viewing
+      if (selectedUser?.user.id === userId) {
+        await handleViewUserProfile(userId);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to warn user");
+    } finally {
+      setUserActionLoading(null);
+    }
+  };
+
+  const handleViewUserProfile = async (userId: string) => {
+    setUserProfileLoading(true);
+    try {
+      const data = await adminApi.getUserActivity(userId, adminUsername);
+      setSelectedUser(data);
+      setViewMode("user-profile");
+    } catch (error) {
+      console.error("Failed to load user profile:", error);
+      toast.error("Failed to load user profile");
+    } finally {
+      setUserProfileLoading(false);
+    }
   };
 
   const handleRestoreDeletedComment = async (commentId: string) => {
@@ -817,6 +879,8 @@ export default function AdminPage() {
       <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
       <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-[#FFD700]/5 rounded-full blur-[120px]" />
       
+      <Navbar />
+      
       {/* Header */}
       <div className="relative z-10 border-b border-white/10 bg-white/5 backdrop-blur-xl">
         <div className="container mx-auto px-4 py-6">
@@ -1058,23 +1122,37 @@ export default function AdminPage() {
             )}
           </div>
         ) : moderationLoading ? (
-          <div className="bg-card border rounded-lg p-12 text-center">
-            <RefreshCw className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-2" />
-            <p className="text-sm text-muted-foreground">Loading moderation data...</p>
+          <div className="glass-card rounded-3xl border border-white/10 p-12 text-center">
+            <RefreshCw className="w-10 h-10 animate-spin text-[#FFD700] mx-auto mb-4" />
+            <p className="text-white/60">Loading moderation data...</p>
           </div>
         ) : (
           <div className="space-y-6">
-            <section className="bg-card border rounded-lg p-6">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-lg font-semibold">Users Moderation</h2>
-                <p className="text-sm text-muted-foreground">
-                  {bannedUsers.length} site bans / {activeModerationUsers.length} active restrictions / {moderationUsers.length} total users
-                </p>
+            {/* Users Moderation */}
+            <section className="glass-card rounded-3xl border border-white/10 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-red-500/20 flex items-center justify-center">
+                    <Shield className="w-5 h-5 text-red-400" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-white">Users Moderation</h2>
+                    <p className="text-sm text-white/50">
+                      {bannedUsers.length} site bans • {activeModerationUsers.length} active restrictions • {moderationUsers.length} total users
+                    </p>
+                  </div>
+                </div>
               </div>
+              
               {moderationUsers.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No users found.</p>
+                <div className="text-center py-8">
+                  <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+                    <Users className="w-8 h-8 text-white/30" />
+                  </div>
+                  <p className="text-sm text-white/50">No users found.</p>
+                </div>
               ) : (
-                <div className="space-y-2 max-h-[22rem] overflow-y-auto">
+                <div className="space-y-3 max-h-[24rem] overflow-y-auto pr-2">
                   {moderationUsers.map((user) => {
                     const userLabel = user.username || `${user.firstName} ${user.lastName}`;
                     const now = Date.now();
@@ -1087,51 +1165,91 @@ export default function AdminPage() {
                     const hasActiveRestrictions = user.isBanned || timeoutActive || commentBanActive;
 
                     return (
-                      <div key={user.id} className="border rounded-md p-3 flex items-center justify-between gap-3">
-                        <div>
-                          <p className="font-medium text-sm">{userLabel}</p>
-                          <p className="text-xs text-muted-foreground">{user.email}</p>
-                          <p className="text-xs text-muted-foreground">
-                            Offenses: {user.moderationOffenseCount} • Score: {user.moderationScore}
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {[
-                              user.isBanned ? "SITE_BAN" : null,
-                              commentBanActive && user.commentBanUntil
-                                ? `COMMENT_BAN until ${new Date(user.commentBanUntil).toLocaleString()}`
-                                : null,
-                              timeoutActive && user.commentTimeoutUntil
-                                ? `TIMEOUT until ${new Date(user.commentTimeoutUntil).toLocaleString()}`
-                                : null,
-                            ]
-                              .filter(Boolean)
-                              .join(" • ") || "No active moderation restriction"}
-                          </p>
+                      <div key={user.id} className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center justify-between gap-4 hover:border-white/20 transition-colors">
+                        <div className="flex items-start gap-3">
+                          <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center shrink-0">
+                            <span className="text-sm font-bold text-[#FFD700]">
+                              {user.firstName?.[0] || user.username?.[0] || "U"}
+                            </span>
+                          </div>
+                          <div>
+                            <p 
+                              className="font-medium text-white cursor-pointer hover:text-[#FFD700] hover:underline"
+                              onClick={() => void handleViewUserProfile(user.id)}
+                            >
+                              {userLabel}
+                            </p>
+                            <p className="text-xs text-white/50">{user.email}</p>
+                            <div className="flex items-center gap-2 mt-2">
+                              <span className="text-xs bg-white/10 px-2 py-0.5 rounded text-white/70">
+                                Score: {user.moderationScore}
+                              </span>
+                              <span className="text-xs bg-white/10 px-2 py-0.5 rounded text-white/70">
+                                Offenses: {user.moderationOffenseCount}
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5 mt-2">
+                              {user.isBanned && (
+                                <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-xs">
+                                  SITE BAN
+                                </Badge>
+                              )}
+                              {commentBanActive && (
+                                <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 text-xs">
+                                  COMMENT BAN
+                                </Badge>
+                              )}
+                              {timeoutActive && (
+                                <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 text-xs">
+                                  TIMEOUT
+                                </Badge>
+                              )}
+                              {!hasActiveRestrictions && (
+                                <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 text-xs">
+                                  No Restrictions
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
                         </div>
                         <div className="flex items-center gap-2 flex-wrap justify-end">
+                          <Button
+                            size="sm"
+                            className="bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 border-amber-500/30"
+                            disabled={userActionLoading === user.id || user.role === "SUPER_ADMIN"}
+                            onClick={() => {
+                              setSelectedUser({ user: { ...user }, events: [], comments: [], bookings: [], deletedComments: [], stats: { totalEvents: 0, totalComments: 0, totalBookings: 0, deletedCommentCount: 0 } });
+                              setWarnDialogOpen(true);
+                            }}
+                          >
+                            {userActionLoading === user.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <AlertTriangle className="w-4 h-4 mr-1" />}
+                            Warn
+                          </Button>
                           {user.isBanned ? (
                             <Button
                               size="sm"
-                              variant="outline"
-                              className="text-green-600 hover:text-green-700"
+                              className="bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border-emerald-500/30"
                               disabled={userActionLoading === user.id}
                               onClick={() => void handleUnbanUser(user)}
                             >
-                              {userActionLoading === user.id ? "..." : "Unban"}
+                              {userActionLoading === user.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4 mr-1" />}
+                              Unban
                             </Button>
                           ) : (
                             <Button
                               size="sm"
-                              variant="destructive"
+                              className="bg-red-500/20 text-red-400 hover:bg-red-500/30 border-red-500/30"
                               disabled={userActionLoading === user.id || user.role === "SUPER_ADMIN"}
                               onClick={() => void handleBanUser(user)}
                             >
-                              {userActionLoading === user.id ? "..." : "Ban"}
+                              {userActionLoading === user.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Ban className="w-4 h-4 mr-1" />}
+                              Ban
                             </Button>
                           )}
                           <Button
                             size="sm"
                             variant="outline"
+                            className="border-white/20 text-white/70 hover:bg-white/10"
                             disabled={
                               userActionLoading === user.id ||
                               user.role === "SUPER_ADMIN" ||
@@ -1139,11 +1257,13 @@ export default function AdminPage() {
                             }
                             onClick={() => void handleRevertUserModeration(user, false)}
                           >
-                            {userActionLoading === user.id ? "..." : "Revert Actions"}
+                            {userActionLoading === user.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Undo2 className="w-4 h-4 mr-1" />}
+                            Revert
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
+                            className="border-white/20 text-white/70 hover:bg-white/10"
                             disabled={userActionLoading === user.id || user.role === "SUPER_ADMIN"}
                             onClick={() => void handleRevertUserModeration(user, true)}
                           >
@@ -1157,107 +1277,164 @@ export default function AdminPage() {
               )}
             </section>
 
-            <section className="bg-card border rounded-lg p-6">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-lg font-semibold">Reports</h2>
-                <div className="flex gap-1 bg-muted p-1 rounded-lg">
-                  {(["ALL", "OPEN", "REVIEWED", "RESOLVED"] as const).map((status) => (
-                    <button
-                      key={status}
-                      onClick={() => setReportStatusFilter(status)}
-                      className={`px-2 py-1 text-xs rounded-md ${
-                        reportStatusFilter === status
-                          ? "bg-background text-foreground"
-                          : "text-muted-foreground"
-                      }`}
-                    >
-                      {status}
-                    </button>
-                  ))}
+            {/* Flagged Comments */}
+            <section className="glass-card rounded-3xl border border-white/10 p-6">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="h-10 w-10 rounded-xl bg-orange-500/20 flex items-center justify-center">
+                  <Flag className="w-5 h-5 text-orange-400" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-white">Flagged Comments</h2>
+                  <p className="text-sm text-white/50">{flaggedComments.length + commentReports.length} items (auto + user reports)</p>
                 </div>
               </div>
-              {filteredReports.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No reports found.</p>
+              
+              {flaggedComments.length === 0 && commentReports.length === 0 ? (
+                <div className="text-center py-8">
+                  <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle className="w-8 h-8 text-emerald-400/50" />
+                  </div>
+                  <p className="text-sm text-white/50">No flagged comments or reports.</p>
+                </div>
               ) : (
-                <div className="space-y-2 max-h-[24rem] overflow-y-auto">
-                  {filteredReports.map((report) => (
-                    <div key={report.id} className="border rounded-md p-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <div>
-                          <p className="text-sm font-medium">
-                            {report.targetType} report • {report.status}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            Reporter: {report.reporter.username || `${report.reporter.firstName} ${report.reporter.lastName}`}
-                          </p>
-                        </div>
-                        <div className="flex gap-1">
-                          {(["OPEN", "REVIEWED", "RESOLVED"] as const).map((status) => (
-                            <Button
-                              key={status}
-                              size="sm"
-                              variant={report.status === status ? "default" : "outline"}
-                              disabled={reportActionLoading === report.id || report.status === status}
-                              onClick={() => void handleUpdateReportStatus(report.id, status)}
-                            >
-                              {status}
-                            </Button>
-                          ))}
+                <div className="space-y-3 max-h-[24rem] overflow-y-auto pr-2">
+                  {/* User Reported Comments */}
+                  {commentReports.map((report) => (
+                    <div key={report.id} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-white/20 transition-colors border-l-4 border-l-purple-500">
+                      <div className="flex items-start justify-between gap-3 mb-3">
+                        <div className="flex items-center gap-2">
+                          <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30 text-xs">
+                            USER REPORT
+                          </Badge>
+                          <Badge className={cn(
+                            "text-xs",
+                            report.status === 'OPEN' ? "bg-amber-500/20 text-amber-400 border-amber-500/30" :
+                            report.status === 'RESOLVED' ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" :
+                            "bg-blue-500/20 text-blue-400 border-blue-500/30"
+                          )}>
+                            {report.status}
+                          </Badge>
+                          <span className="text-xs text-white/50">
+                            {new Date(report.createdAt).toLocaleString()}
+                          </span>
                         </div>
                       </div>
-                      <p className="text-sm mt-2">{report.reason}</p>
-                      {report.targetType === "MESSAGE" && (
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {(report.target as { content?: string } | null)?.content || "Message content unavailable"}
-                        </p>
+                      
+                      <div className="flex items-start gap-3 mb-3">
+                        <div className="h-8 w-8 rounded-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center shrink-0">
+                          <span className="text-xs font-bold text-purple-400">
+                            {report.reporter.firstName?.[0] || report.reporter.username?.[0] || "R"}
+                          </span>
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-white">
+                            Reported by: {report.reporter.username || `${report.reporter.firstName} ${report.reporter.lastName}`}
+                          </p>
+                          <p className="text-xs text-white/50">{report.reporter.email}</p>
+                        </div>
+                      </div>
+
+                      <div className="bg-white/5 rounded-lg p-3 mb-3">
+                        <p className="text-xs text-white/50 mb-1">Report Reason:</p>
+                        <p className="text-sm text-white/80">{report.reason}</p>
+                      </div>
+
+                      {report.target && (
+                        <div className="bg-white/5 rounded-lg p-3 mb-3">
+                          <p className="text-xs text-white/50 mb-1">Reported Content:</p>
+                          <p className="text-sm text-white/80 line-clamp-2">{(report.target as { content?: string }).content || "Content unavailable"}</p>
+                        </div>
                       )}
+
+                      <div className="flex items-center gap-2">
+                        <Button
+                          size="sm"
+                          className="bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border-emerald-500/30"
+                          onClick={() => void handleUpdateReportStatus(report.id, 'RESOLVED')}
+                        >
+                          <CheckCircle className="w-4 h-4 mr-1" />
+                          Resolve
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="border-white/20 text-white/70 hover:bg-white/10"
+                          onClick={() => void handleUpdateReportStatus(report.id, 'REVIEWED')}
+                        >
+                          <Eye className="w-4 h-4 mr-1" />
+                          Review
+                        </Button>
+                      </div>
                     </div>
                   ))}
-                </div>
-              )}
-            </section>
 
-            <section className="bg-card border rounded-lg p-6">
-              <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                <Flag className="w-4 h-4" />
-                Flagged Comments ({flaggedComments.length})
-              </h2>
-              {flaggedComments.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No moderation-flagged comments found.</p>
-              ) : (
-                <div className="space-y-2 max-h-[18rem] overflow-y-auto">
+                  {/* Auto-Flagged Comments */}
                   {flaggedComments.map((item) => {
                     const flaggedComment = item.comment;
 
                     return (
-                      <div key={item.id} className="border rounded-md p-3">
-                        <p className="text-sm font-medium">{item.action || "FLAGGED"}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {item.user.username || `${item.user.firstName} ${item.user.lastName}`}
-                        </p>
-                        <p className="text-sm mt-1">{item.reason || "No reason provided"}</p>
+                      <div key={item.id} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-white/20 transition-colors">
+                        <div className="flex items-start justify-between gap-3 mb-3">
+                          <div className="flex items-center gap-2">
+                            <Badge className={cn(
+                              "text-xs",
+                              item.action === 'SITE_BAN' ? "bg-red-500/20 text-red-400 border-red-500/30" :
+                              item.action === 'COMMENT_BAN' ? "bg-orange-500/20 text-orange-400 border-orange-500/30" :
+                              item.action === 'TIMEOUT' ? "bg-amber-500/20 text-amber-400 border-amber-500/30" :
+                              "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
+                            )}>
+                              {item.action || "FLAGGED"}
+                            </Badge>
+                            <span className="text-xs text-white/50">
+                              {new Date(item.createdAt).toLocaleString()}
+                            </span>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-start gap-3 mb-3">
+                          <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center shrink-0">
+                            <span className="text-xs font-bold text-[#FFD700]">
+                              {item.user.firstName?.[0] || item.user.username?.[0] || "U"}
+                            </span>
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-white">
+                              {item.user.username || `${item.user.firstName} ${item.user.lastName}`}
+                            </p>
+                            <p className="text-xs text-white/50">{item.user.email}</p>
+                          </div>
+                        </div>
+
+                        <div className="bg-white/5 rounded-lg p-3 mb-3">
+                          <p className="text-xs text-white/50 mb-1">Reason:</p>
+                          <p className="text-sm text-white/80">{item.reason || "No reason provided"}</p>
+                        </div>
+
                         {flaggedComment && (
-                          <p className="text-xs text-muted-foreground mt-1">
-                            Event: {flaggedComment.event.title}
-                          </p>
+                          <div className="bg-white/5 rounded-lg p-3 mb-3">
+                            <p className="text-xs text-white/50 mb-1">On event: <span className="text-[#FFD700]">{flaggedComment.event.title}</span></p>
+                            {flaggedComment?.content && (
+                              <p className="text-sm text-white/80 line-clamp-2">{flaggedComment.content}</p>
+                            )}
+                          </div>
                         )}
-                        {flaggedComment?.content && (
-                          <p className="text-sm mt-1">{flaggedComment.content}</p>
-                        )}
-                        <div className="mt-2 flex items-center gap-2 flex-wrap">
+
+                        <div className="flex items-center gap-2">
                           {flaggedComment?.isDeleted && (
                             <Button
                               size="sm"
-                              variant="outline"
+                              className="bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border-emerald-500/30"
                               disabled={commentActionLoading === flaggedComment.id}
                               onClick={() => void handleRestoreDeletedComment(flaggedComment.id)}
                             >
-                              {commentActionLoading === flaggedComment.id ? "..." : "Restore Comment"}
+                              {commentActionLoading === flaggedComment.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-1" />}
+                              Restore
                             </Button>
                           )}
                           <Button
                             size="sm"
                             variant="outline"
+                            className="border-white/20 text-white/70 hover:bg-white/10"
                             disabled={userActionLoading === item.user.id}
                             onClick={() =>
                               void handleRevertModerationByUserId(
@@ -1267,7 +1444,8 @@ export default function AdminPage() {
                               )
                             }
                           >
-                            {userActionLoading === item.user.id ? "..." : "Revert User Actions"}
+                            {userActionLoading === item.user.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Undo2 className="w-4 h-4 mr-1" />}
+                            Revert User
                           </Button>
                         </div>
                       </div>
@@ -1277,50 +1455,287 @@ export default function AdminPage() {
               )}
             </section>
 
-            <section className="bg-card border rounded-lg p-6">
-              <h2 className="text-lg font-semibold mb-3">Deleted Comments ({deletedComments.length})</h2>
+            {/* Deleted Comments */}
+            <section className="glass-card rounded-3xl border border-white/10 p-6">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="h-10 w-10 rounded-xl bg-red-500/20 flex items-center justify-center">
+                  <Trash2 className="w-5 h-5 text-red-400" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-white">Deleted Comments</h2>
+                  <p className="text-sm text-white/50">{deletedComments.length} manually removed</p>
+                </div>
+              </div>
+              
               {deletedComments.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No deleted comments found.</p>
+                <div className="text-center py-8">
+                  <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+                    <MessageSquare className="w-8 h-8 text-white/30" />
+                  </div>
+                  <p className="text-sm text-white/50">No deleted comments found.</p>
+                </div>
               ) : (
-                <div className="space-y-2 max-h-[18rem] overflow-y-auto">
+                <div className="space-y-3 max-h-[20rem] overflow-y-auto pr-2">
                   {deletedComments.map((entry) => (
-                    <div key={entry.id} className="border rounded-md p-3 flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-medium">{entry.comment.event.title}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {entry.comment.username} • {new Date(entry.deletedAt).toLocaleString()}
-                        </p>
-                        <p className="text-sm mt-1">{entry.comment.content}</p>
+                    <div key={entry.id} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-white/20 transition-colors">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="text-xs text-[#FFD700]">{entry.comment.event.title}</span>
+                            <span className="text-xs text-white/30">•</span>
+                            <span className="text-xs text-white/50">{new Date(entry.deletedAt).toLocaleString()}</span>
+                          </div>
+                          <p className="text-sm text-white/80 line-clamp-2">{entry.comment.content}</p>
+                          <p className="text-xs text-white/50 mt-2">by {entry.comment.username}</p>
+                        </div>
+                        <Button
+                          size="sm"
+                          className="bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border-emerald-500/30 shrink-0"
+                          disabled={commentActionLoading === entry.comment.id}
+                          onClick={() => void handleRestoreDeletedComment(entry.comment.id)}
+                        >
+                          {commentActionLoading === entry.comment.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-1" />}
+                          Restore
+                        </Button>
                       </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={commentActionLoading === entry.comment.id}
-                        onClick={() => void handleRestoreDeletedComment(entry.comment.id)}
-                      >
-                        {commentActionLoading === entry.comment.id ? "..." : "Restore"}
-                      </Button>
                     </div>
                   ))}
                 </div>
               )}
             </section>
 
+            {/* Reported Messages */}
             {messageReports.length > 0 && (
-              <section className="bg-card border rounded-lg p-6">
-                <h2 className="text-lg font-semibold mb-3">Reported Messages ({messageReports.length})</h2>
-                <div className="space-y-2 max-h-[18rem] overflow-y-auto">
+              <section className="glass-card rounded-3xl border border-white/10 p-6">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="h-10 w-10 rounded-xl bg-amber-500/20 flex items-center justify-center">
+                    <AlertTriangle className="w-5 h-5 text-amber-400" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-white">Reported Messages</h2>
+                    <p className="text-sm text-white/50">{messageReports.length} user reports</p>
+                  </div>
+                </div>
+                
+                <div className="space-y-3 max-h-[20rem] overflow-y-auto pr-2">
                   {messageReports.map((report) => (
-                    <div key={report.id} className="border rounded-md p-3">
-                      <p className="text-sm font-medium">{report.status}</p>
-                      <p className="text-xs text-muted-foreground">{report.reason}</p>
-                      <p className="text-sm mt-1">
-                        {(report.target as { content?: string } | null)?.content || "Message content unavailable"}
-                      </p>
+                    <div key={report.id} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-white/20 transition-colors">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Badge className={cn(
+                          "text-xs",
+                          report.status === 'PENDING' ? "bg-amber-500/20 text-amber-400 border-amber-500/30" :
+                          report.status === 'RESOLVED' ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" :
+                          "bg-red-500/20 text-red-400 border-red-500/30"
+                        )}>
+                          {report.status}
+                        </Badge>
+                        <span className="text-xs text-white/50">{new Date(report.createdAt).toLocaleString()}</span>
+                      </div>
+                      <p className="text-xs text-white/50 mb-1">Reason: <span className="text-white/80">{report.reason}</span></p>
+                      <div className="bg-white/5 rounded-lg p-3">
+                        <p className="text-sm text-white/80">
+                          {(report.target as { content?: string } | null)?.content || "Message content unavailable"}
+                        </p>
+                      </div>
                     </div>
                   ))}
                 </div>
               </section>
+            )}
+
+            {/* User Profile View */}
+            {viewMode === "user-profile" && selectedUser && (
+              <div className="space-y-6">
+                {/* Back button */}
+                <div className="flex items-center gap-4">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setViewMode("list")}
+                    className="border-white/20 text-white/70 hover:bg-white/10"
+                  >
+                    <ArrowLeft className="w-4 h-4 mr-2" />
+                    Back to Moderation
+                  </Button>
+                </div>
+
+                {/* User Header */}
+                <section className="glass-card rounded-3xl border border-white/10 p-6">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start gap-4">
+                      <div className="h-16 w-16 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center shrink-0">
+                        <span className="text-xl font-bold text-[#FFD700]">
+                          {selectedUser.user.firstName?.[0] || selectedUser.user.username?.[0] || "U"}
+                        </span>
+                      </div>
+                      <div>
+                        <h2 className="text-2xl font-bold text-white">
+                          {selectedUser.user.username || `${selectedUser.user.firstName} ${selectedUser.user.lastName}`}
+                        </h2>
+                        <p className="text-white/50">{selectedUser.user.email}</p>
+                        <div className="flex flex-wrap gap-2 mt-3">
+                          {selectedUser.user.isBanned && (
+                            <Badge className="bg-red-500/20 text-red-400 border-red-500/30">BANNED</Badge>
+                          )}
+                          {selectedUser.user.commentTimeoutUntil && new Date(selectedUser.user.commentTimeoutUntil) > new Date() && (
+                            <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30">TIMEOUT</Badge>
+                          )}
+                          {selectedUser.user.commentBanUntil && new Date(selectedUser.user.commentBanUntil) > new Date() && (
+                            <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30">COMMENT BAN</Badge>
+                          )}
+                          <Badge variant="outline" className="border-white/20 text-white/70">
+                            Score: {selectedUser.user.moderationScore}
+                          </Badge>
+                          <Badge variant="outline" className="border-white/20 text-white/70">
+                            Offenses: {selectedUser.user.moderationOffenseCount}
+                          </Badge>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        className="bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 border-amber-500/30"
+                        disabled={userActionLoading === selectedUser.user.id || selectedUser.user.role === "SUPER_ADMIN"}
+                        onClick={() => setWarnDialogOpen(true)}
+                      >
+                        <AlertTriangle className="w-4 h-4 mr-1" />
+                        Warn
+                      </Button>
+                      {selectedUser.user.isBanned ? (
+                        <Button
+                          size="sm"
+                          className="bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border-emerald-500/30"
+                          disabled={userActionLoading === selectedUser.user.id}
+                          onClick={() => void handleUnbanUser(selectedUser.user)}
+                        >
+                          <CheckCircle className="w-4 h-4 mr-1" />
+                          Unban
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          className="bg-red-500/20 text-red-400 hover:bg-red-500/30 border-red-500/30"
+                          disabled={userActionLoading === selectedUser.user.id || selectedUser.user.role === "SUPER_ADMIN"}
+                          onClick={() => void handleBanUser(selectedUser.user)}
+                        >
+                          <Ban className="w-4 h-4 mr-1" />
+                          Ban
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Stats */}
+                <div className="grid grid-cols-4 gap-4">
+                  <div className="glass-card rounded-2xl border border-white/10 p-4 text-center">
+                    <p className="text-2xl font-bold text-[#FFD700]">{selectedUser.stats.totalEvents}</p>
+                    <p className="text-xs text-white/50">Events</p>
+                  </div>
+                  <div className="glass-card rounded-2xl border border-white/10 p-4 text-center">
+                    <p className="text-2xl font-bold text-[#FFD700]">{selectedUser.stats.totalComments}</p>
+                    <p className="text-xs text-white/50">Comments</p>
+                  </div>
+                  <div className="glass-card rounded-2xl border border-white/10 p-4 text-center">
+                    <p className="text-2xl font-bold text-[#FFD700]">{selectedUser.stats.totalBookings}</p>
+                    <p className="text-xs text-white/50">Bookings</p>
+                  </div>
+                  <div className="glass-card rounded-2xl border border-white/10 p-4 text-center">
+                    <p className="text-2xl font-bold text-red-400">{selectedUser.stats.deletedCommentCount}</p>
+                    <p className="text-xs text-white/50">Deleted</p>
+                  </div>
+                </div>
+
+                {/* User's Events */}
+                <section className="glass-card rounded-3xl border border-white/10 p-6">
+                  <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                    <Calendar className="w-5 h-5 text-[#FFD700]" />
+                    Events ({selectedUser.events.length})
+                  </h3>
+                  {selectedUser.events.length === 0 ? (
+                    <p className="text-sm text-white/50">No events created.</p>
+                  ) : (
+                    <div className="space-y-2 max-h-[15rem] overflow-y-auto pr-2">
+                      {selectedUser.events.map((event) => (
+                        <div key={event.id} className="bg-white/5 rounded-lg p-3 flex items-center justify-between">
+                          <div>
+                            <p className="text-sm font-medium text-white">{event.title}</p>
+                            <p className="text-xs text-white/50">{new Date(event.startTime).toLocaleString()}</p>
+                          </div>
+                          <Badge variant="outline" className="text-xs border-white/20">
+                            {event.status}
+                          </Badge>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                {/* User's Comments */}
+                <section className="glass-card rounded-3xl border border-white/10 p-6">
+                  <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                    <MessageSquare className="w-5 h-5 text-[#FFD700]" />
+                    Comments ({selectedUser.comments.length})
+                  </h3>
+                  {selectedUser.comments.length === 0 ? (
+                    <p className="text-sm text-white/50">No comments made.</p>
+                  ) : (
+                    <div className="space-y-2 max-h-[15rem] overflow-y-auto pr-2">
+                      {selectedUser.comments.map((comment) => (
+                        <div key={comment.id} className="bg-white/5 rounded-lg p-3">
+                          <p className="text-xs text-[#FFD700] mb-1">{comment.event.title}</p>
+                          <p className="text-sm text-white/80">{comment.content}</p>
+                          <p className="text-xs text-white/40 mt-1">{new Date(comment.createdAt).toLocaleString()}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </div>
+            )}
+
+            {/* Warn Dialog */}
+            {warnDialogOpen && selectedUser && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                <div className="glass-card rounded-3xl border border-white/10 p-6 w-full max-w-md">
+                  <h3 className="text-xl font-bold text-white mb-4">Issue Warning</h3>
+                  <p className="text-sm text-white/70 mb-4">
+                    To: <span className="text-[#FFD700]">{selectedUser.user.username || `${selectedUser.user.firstName} ${selectedUser.user.lastName}`}</span>
+                  </p>
+                  <div className="space-y-4">
+                    <div>
+                      <Label className="text-white/70">Reason for warning</Label>
+                      <Input
+                        value={warnReason}
+                        onChange={(e) => setWarnReason(e.target.value)}
+                        placeholder="Enter warning reason..."
+                        className="bg-white/5 border-white/10 text-white mt-2"
+                      />
+                    </div>
+                    <div className="flex items-center gap-3 justify-end">
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setWarnDialogOpen(false);
+                          setWarnReason("");
+                        }}
+                        className="border-white/20 text-white/70 hover:bg-white/10"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        onClick={() => void handleWarnUser(selectedUser.user.id, warnReason || "Violation of community guidelines")}
+                        disabled={userActionLoading === selectedUser.user.id}
+                        className="bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 border-amber-500/30"
+                      >
+                        {userActionLoading === selectedUser.user.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <AlertTriangle className="w-4 h-4 mr-1" />}
+                        Issue Warning
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             )}
           </div>
         )}

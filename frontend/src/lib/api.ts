@@ -95,6 +95,13 @@ async function apiFetch<T = unknown>(
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
+        // Special handling for 404 on events endpoint - likely backend not running
+        if (res.status === 404 && path.includes('/events')) {
+          throw new Error(
+            `Backend not reachable (404). Is the backend server running on port 4000? ` +
+            `Try: cd backend && npm run start:dev`
+          );
+        }
         throw new Error(err.message || `Request failed: ${res.status}`);
       }
 
@@ -283,6 +290,20 @@ export const eventsApi = {
   cancel(id: string) {
     return apiFetch<BackendEvent>(`/events/${id}/cancel`, {
       method: "PATCH",
+    });
+  },
+
+  // Get personalized recommendations from recommendation system
+  async getRecommendations() {
+    const res = await apiFetch<{ data: BackendEvent[] }>("/recommendations");
+    return res.data;
+  },
+
+  // Record event action for recommendation system
+  recordAction(eventId: string, action: string, duration?: number) {
+    return apiFetch(`/recommendations/events/${eventId}/action`, {
+      method: "POST",
+      body: JSON.stringify({ action, duration }),
     });
   },
 
@@ -722,6 +743,22 @@ export const organizationsApi = {
       body: JSON.stringify({ status }),
     });
   },
+
+  // Organization Chat
+  getMyChatRooms() {
+    return apiFetch<Array<{ id: string; name: string; description: string | null; memberCount: number; isOwner: boolean }>>("/organizations/my/chat-rooms");
+  },
+
+  getOrgMessages(orgId: string) {
+    return apiFetch<Array<{ id: string; content: string; createdAt: string; username: string; user: { id: string; firstName: string; lastName: string; username: string | null } }>>(`/organizations/${orgId}/messages`);
+  },
+
+  sendOrgMessage(orgId: string, content: string) {
+    return apiFetch<{ id: string; content: string; createdAt: string; username: string; user: { id: string; firstName: string; lastName: string; username: string | null } }>(`/organizations/${orgId}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ content }),
+    });
+  },
 };
 
 export const adminApi = {
@@ -926,6 +963,37 @@ export const adminApi = {
   deleteComment(id: string, adminUsername: string) {
     return apiFetch<{ success: true; message: string }>(`/admin/comments/${id}`, {
       method: "DELETE",
+      headers: { "x-admin-username": adminUsername },
+    });
+  },
+
+  warnUser(id: string, reason: string, adminUsername: string) {
+    return apiFetch<{ success: true; message: string }>(`/admin/users/${id}/warn`, {
+      method: "POST",
+      headers: { "x-admin-username": adminUsername },
+      body: JSON.stringify({ reason }),
+    });
+  },
+
+  getUserActivity(id: string, adminUsername: string) {
+    return apiFetch<{
+      user: BackendUser & {
+        moderationScore: number;
+        moderationOffenseCount: number;
+        commentTimeoutUntil: string | null;
+        commentBanUntil: string | null;
+      };
+      events: BackendEvent[];
+      comments: (BackendComment & { event: { id: string; title: string } })[];
+      bookings: BackendBooking[];
+      deletedComments: { comment: BackendComment & { event: { id: string; title: string } }; deletedAt: string }[];
+      stats: {
+        totalEvents: number;
+        totalComments: number;
+        totalBookings: number;
+        deletedCommentCount: number;
+      };
+    }>(`/admin/users/${id}/activity`, {
       headers: { "x-admin-username": adminUsername },
     });
   },

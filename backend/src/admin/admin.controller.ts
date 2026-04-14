@@ -390,7 +390,154 @@ export class AdminController {
     }
 
     const user = await this.usersService.unbanUser(id);
+    
+    // Notify the user
+    await this.notificationsService.create({
+      userId: id,
+      type: 'GENERAL',
+      title: 'Account Unbanned',
+      message: 'Your account has been unbanned by an administrator.',
+      metadata: {
+        kind: 'ADMIN_UNBAN',
+        unbannedBy: adminUsername,
+        unbannedAt: new Date().toISOString(),
+      },
+    });
+    
     return { success: true, user, message: 'User has been unbanned' };
+  }
+
+  @Public()
+  @Post('users/:id/warn')
+  @ApiOperation({ summary: '[Admin] Issue a warning to a user' })
+  async warnUser(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Headers('x-admin-username') adminUsername: string,
+    @Body() body: { reason: string },
+  ) {
+    this.requireAdmin(adminUsername);
+
+    const target = await this.usersService.findByIdOrThrow(id);
+    if (target.role === 'SUPER_ADMIN') {
+      throw new BadRequestException('Cannot warn a super admin user');
+    }
+
+    const reason = body.reason?.trim() || 'Violation of community guidelines';
+
+    // Increment offense count
+    await this.prisma.user.update({
+      where: { id },
+      data: {
+        moderationOffenseCount: { increment: 1 },
+      },
+    });
+
+    // Notify the user
+    await this.notificationsService.create({
+      userId: id,
+      type: 'GENERAL',
+      title: 'Warning from Administrator',
+      message: `You have received a warning: ${reason}`,
+      metadata: {
+        kind: 'ADMIN_WARNING',
+        reason,
+        warnedBy: adminUsername,
+        warnedAt: new Date().toISOString(),
+      },
+    });
+
+    return { success: true, message: 'Warning issued to user' };
+  }
+
+  @Public()
+  @Get('users/:id/activity')
+  @ApiOperation({ summary: '[Admin] Get user activity (events, comments, bookings)' })
+  async getUserActivity(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Headers('x-admin-username') adminUsername: string,
+  ) {
+    this.requireAdmin(adminUsername);
+
+    const user = await this.usersService.findByIdOrThrow(id);
+
+    // Get user's events
+    const events = await this.prisma.event.findMany({
+      where: { organizerId: id },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        startTime: true,
+        createdAt: true,
+        _count: {
+          select: { comments: true, bookings: true },
+        },
+      },
+    });
+
+    // Get user's comments
+    const comments = await this.prisma.eventComment.findMany({
+      where: { userId: id },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      include: {
+        event: { select: { id: true, title: true } },
+      },
+    });
+
+    // Get user's bookings
+    const bookings = await this.prisma.booking.findMany({
+      where: { userId: id },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      include: {
+        event: { select: { id: true, title: true, startTime: true } },
+      },
+    });
+
+    // Get deleted comments
+    const deletedComments = await this.prisma.deletedComment.findMany({
+      where: { userId: id },
+      orderBy: { deletedAt: 'desc' },
+      take: 20,
+      include: {
+        comment: {
+          include: {
+            event: { select: { id: true, title: true } },
+          },
+        },
+      },
+    });
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        username: user.username,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        isBanned: user.isBanned,
+        isOrganizer: user.isOrganizer,
+        moderationScore: user.moderationScore,
+        moderationOffenseCount: user.moderationOffenseCount,
+        commentTimeoutUntil: user.commentTimeoutUntil,
+        commentBanUntil: user.commentBanUntil,
+        createdAt: user.createdAt,
+      },
+      events,
+      comments,
+      bookings,
+      deletedComments,
+      stats: {
+        totalEvents: events.length,
+        totalComments: comments.length,
+        totalBookings: bookings.length,
+        deletedCommentCount: deletedComments.length,
+      },
+    };
   }
 
   @Public()

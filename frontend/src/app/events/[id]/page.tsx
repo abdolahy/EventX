@@ -123,9 +123,9 @@ export default function EventDetailsPage() {
         if (user) {
           try {
             const bookings = await bookingsApi.listByEvent(id);
-            const myBooking = bookings.find((b: BackendBooking) => b.userId === user.id);
+            const myBooking = bookings.find((b: BackendBooking) => b.userId === user.id && b.status !== "CANCELLED");
             if (myBooking && !cancelled) {
-              setRsvpStatus(myBooking.status === "CONFIRMED" ? "approved" : "pending");
+              setRsvpStatus("approved");
               setBookingId(myBooking.id);
             }
           } catch {
@@ -189,9 +189,10 @@ export default function EventDetailsPage() {
     setActionLoading(true);
     try {
       const booking = await bookingsApi.book(id, user.id);
-      toast.success("Booking request sent!");
-      setRsvpStatus("pending");
+      toast.success("You're booked!");
+      setRsvpStatus("approved");
       setBookingId(booking.id);
+      setRsvpCount((c) => c + 1);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Booking failed");
     }
@@ -957,20 +958,9 @@ export default function EventDetailsPage() {
                     <Check className="w-5 h-5" /> You&apos;re booked
                   </span>
                   <Button variant="outline" onClick={handleCancel} disabled={actionLoading} className="border-white/20 text-white hover:bg-white/10 rounded-full">
-                    {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Cancel Booking"}
-                  </Button>
-                </div>
-              ) : rsvpStatus === "pending" ? (
-                <div className="flex items-center justify-between flex-wrap gap-3">
-                  <span className="flex items-center gap-2 text-sm font-semibold text-[#FFD700]">
-                    <Clock className="w-5 h-5" /> Pending approval
-                  </span>
-                  <Button variant="outline" onClick={handleCancel} disabled={actionLoading} className="border-white/20 text-white hover:bg-white/10 rounded-full">
                     {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Withdraw"}
                   </Button>
                 </div>
-              ) : rsvpStatus === "rejected" ? (
-                <p className="text-sm text-red-400 font-semibold text-center">Your request was declined</p>
               ) : (
                 <Button
                   size="lg"

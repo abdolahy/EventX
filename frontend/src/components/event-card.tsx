@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Calendar, MapPin, Users, Heart } from "lucide-react";
+import { Calendar, MapPin, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { type BackendEvent } from "@/lib/api";
 
-interface EventCardProps extends Omit<BackendEvent, 'status' | 'remainingCapacity' | 'tags'> {
+interface EventCardProps extends Omit<BackendEvent, 'status' | 'tags'> {
   featured?: boolean;
 }
 
@@ -21,6 +21,7 @@ export function EventCard({
   locationType,
   location,
   capacity,
+  remainingCapacity,
   organizer,
   featured = false,
 }: EventCardProps) {
@@ -36,8 +37,11 @@ export function EventCard({
     minute: "2-digit",
   });
 
-  // Mock attendees count (would come from backend in real app)
-  const attendees = Math.floor(Math.random() * (capacity || 100));
+  // Calculate spots taken vs total
+  const spotsTaken = capacity !== null && remainingCapacity !== null 
+    ? capacity - remainingCapacity 
+    : 0;
+  const spotsAvailable = remainingCapacity ?? capacity ?? null;
 
   // Get organizer name
   const organizerName = organizer
@@ -78,15 +82,6 @@ export function EventCard({
             </span>
           </div>
         )}
-
-        {/* Save Button */}
-        <button
-          type="button"
-          onClick={(e) => e.preventDefault()}
-          className="absolute bottom-3 right-3 p-2 rounded-full bg-white/10 backdrop-blur-sm text-white hover:bg-[#FFD700]/80 hover:text-[#0A0F1C] transition-colors"
-        >
-          <Heart className="h-4 w-4" />
-        </button>
       </div>
 
       {/* Content */}
@@ -128,7 +123,7 @@ export function EventCard({
           <div className="flex items-center gap-1.5 text-sm text-white/60">
             <Users className="h-4 w-4" />
             <span>
-              {attendees}/{capacity || "∞"}
+              {spotsAvailable === null ? "Unlimited" : `${spotsAvailable} spots left`}
             </span>
           </div>
           <Button

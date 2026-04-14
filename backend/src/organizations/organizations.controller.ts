@@ -331,4 +331,161 @@ export class OrganizationsController {
     const reviewer = user.username || user.email || user.id;
     return this.organizationsService.review(id, dto.status, reviewer);
   }
+
+  // ═══════════════════════════════════════════════════════════
+  // ORGANIZATION CHAT / MESSAGES
+  // ═══════════════════════════════════════════════════════════
+
+  @Get(':id/messages')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get organization chat messages (members only)' })
+  async getMessages(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: any,
+  ) {
+    // Check if user is a member or owner
+    const membership = await this.prisma.organizationMembership.findUnique({
+      where: {
+        organizationId_userId: { organizationId: id, userId: user.id },
+      },
+    });
+
+    const org = await this.prisma.organizationProfile.findUnique({
+      where: { id },
+      select: { userId: true },
+    });
+
+    if (!org) {
+      throw new NotFoundException('Organization not found');
+    }
+
+    // Allow owner or approved members
+    if (org.userId !== user.id && (!membership || membership.status !== 'APPROVED')) {
+      throw new NotFoundException('You are not a member of this organization');
+    }
+
+    return this.prisma.organizationMessage.findMany({
+      where: { organizationId: id },
+      orderBy: { createdAt: 'asc' },
+      take: 100,
+      include: {
+        user: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            username: true,
+          },
+        },
+      },
+    });
+  }
+
+  @Post(':id/messages')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Send a message to organization chat (members only)' })
+  async sendMessage(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: any,
+    @Body() body: { content: string },
+  ) {
+    if (!body.content || body.content.trim().length === 0) {
+      throw new ConflictException('Message content is required');
+    }
+    if (body.content.length > 2000) {
+      throw new ConflictException('Message too long (max 2000 characters)');
+    }
+
+    // Check if user is a member or owner
+    const membership = await this.prisma.organizationMembership.findUnique({
+      where: {
+        organizationId_userId: { organizationId: id, userId: user.id },
+      },
+    });
+
+    const org = await this.prisma.organizationProfile.findUnique({
+      where: { id },
+      select: { userId: true, name: true },
+    });
+
+    if (!org) {
+      throw new NotFoundException('Organization not found');
+    }
+
+    // Allow owner or approved members
+    if (org.userId !== user.id && (!membership || membership.status !== 'APPROVED')) {
+      throw new NotFoundException('You are not a member of this organization');
+    }
+
+    const username = user.username || `${user.firstName} ${user.lastName}`.trim() || user.email;
+
+    const message = await this.prisma.organizationMessage.create({
+      data: {
+        organizationId: id,
+        userId: user.id,
+        username,
+        content: body.content.trim(),
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            username: true,
+          },
+        },
+      },
+    });
+
+    return message;
+  }
+
+  @Get('my/chat-rooms')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get organizations where user can access chat' })
+  async getMyChatRooms(@CurrentUser() user: any) {
+    // Get organizations where user is owner
+    const ownedOrg = await this.prisma.organizationProfile.findUnique({
+      where: { userId: user.id },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        _count: {
+          select: { members: { where: { status: 'APPROVED' } } },
+        },
+      },
+    });
+
+    // Get organizations where user is an approved member
+    const memberships = await this.prisma.organizationMembership.findMany({
+      where: {
+        userId: user.id,
+        status: 'APPROVED',
+      },
+      include: {
+        organization: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            _count: {
+              select: { members: { where: { status: 'APPROVED' } } },
+            },
+          },
+        },
+      },
+    });
+
+    const chatRooms = [
+      ...(ownedOrg ? [{ ...ownedOrg, isOwner: true }] : []),
+      ...memberships.map(m => ({ ...m.organization, isOwner: false, membershipId: m.id })),
+    ];
+
+    return chatRooms;
+  }
 }

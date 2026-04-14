@@ -5,17 +5,46 @@ import { useRouter } from "next/navigation";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   messagesApi,
   reportsApi,
   usersApi,
+  organizationsApi,
   type DirectConversationSummary,
   type DirectMessage,
   type DirectMessageUser,
 } from "@/lib/api";
 import { toast } from "sonner";
-import { ArrowLeft, Flag, Loader2, MessageSquare, Send } from "lucide-react";
+import { 
+  ArrowLeft, Flag, Loader2, MessageSquare, Send, 
+  Building2, Users, ChevronRight, MoreVertical, Search,
+  CheckCheck, Clock
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { cn } from "@/lib/utils";
+
+type ChatRoom = {
+  id: string;
+  name: string;
+  description: string | null;
+  memberCount: number;
+  isOwner: boolean;
+};
+
+type OrgMessage = {
+  id: string;
+  content: string;
+  createdAt: string;
+  username: string;
+  user: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    username: string | null;
+  };
+};
 
 export default function MessagesPage() {
   const { user, loading } = useAuth();
@@ -33,6 +62,12 @@ export default function MessagesPage() {
   const [reportingMessageIds, setReportingMessageIds] = useState<
     Record<string, boolean>
   >({});
+
+  // Organization chat state
+  const [chatRooms, setChatRooms] = useState<ChatRoom[]>([]);
+  const [activeOrgId, setActiveOrgId] = useState<string | null>(null);
+  const [orgMessages, setOrgMessages] = useState<OrgMessage[]>([]);
+  const [activeTab, setActiveTab] = useState<"direct" | "org">("direct");
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -303,12 +338,86 @@ export default function MessagesPage() {
     }
   };
 
+  // Organization chat functions
+  useEffect(() => {
+    if (loading || !user) return;
+
+    const loadChatRooms = async () => {
+      try {
+        const rooms = await organizationsApi.getMyChatRooms();
+        setChatRooms(rooms);
+        if (rooms.length > 0 && !activeOrgId) {
+          setActiveOrgId(rooms[0].id);
+        }
+      } catch (err: unknown) {
+        console.error("Failed to load chat rooms:", err);
+      }
+    };
+
+    void loadChatRooms();
+  }, [loading, user]);
+
+  useEffect(() => {
+    if (!activeOrgId || activeTab !== "org") return;
+
+    let cancelled = false;
+
+    const loadOrgMessages = async (silent = false) => {
+      if (!silent) setLoadingConversation(true);
+      try {
+        const msgs = await organizationsApi.getOrgMessages(activeOrgId);
+        if (!cancelled) {
+          setOrgMessages(msgs);
+        }
+      } catch (err: unknown) {
+        if (!silent) {
+          toast.error(err instanceof Error ? err.message : "Failed to load messages");
+        }
+      } finally {
+        if (!silent) setLoadingConversation(false);
+      }
+    };
+
+    void loadOrgMessages();
+    const intervalId = window.setInterval(() => {
+      void loadOrgMessages(true);
+    }, 2500);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, [activeOrgId, activeTab]);
+
+  const sendOrgMessage = async () => {
+    const content = draft.trim();
+    if (!user || !activeOrgId || !content) return;
+
+    setSendingMessage(true);
+    try {
+      const created = await organizationsApi.sendOrgMessage(activeOrgId, content);
+      setOrgMessages((prev) => [...prev, created]);
+      setDraft("");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to send message");
+    } finally {
+      setSendingMessage(false);
+    }
+  };
+
+  const activeOrg = useMemo(() => {
+    return chatRooms.find((room) => room.id === activeOrgId) ?? null;
+  }, [activeOrgId, chatRooms]);
+
   if (loading || loadingInbox) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
         <Navbar />
-        <main className="flex-1 pt-24 flex items-center justify-center">
-          <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+        <main className="flex-1 pt-32 flex items-center justify-center">
+          <div className="flex flex-col items-center gap-4">
+            <Loader2 className="w-10 h-10 text-[#FFD700] animate-spin" />
+            <p className="text-white/60">Loading conversations...</p>
+          </div>
         </main>
         <Footer />
       </div>
@@ -316,119 +425,292 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
       <Navbar />
-      <main className="flex-1 pt-20 pb-10 px-4">
+      
+      <main className="flex-1 pt-24 pb-10 px-4">
         <div className="container mx-auto max-w-6xl">
-          <div className="flex items-center gap-2 mb-4">
-            <Button variant="ghost" size="sm" onClick={() => router.back()}>
-              <ArrowLeft className="w-4 h-4" /> Back
-            </Button>
-            <h1 className="text-lg font-semibold flex items-center gap-2">
-              <MessageSquare className="w-4 h-4" /> Direct Messages
-            </h1>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-4">
-            <aside className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="px-3 py-2 border-b border-border text-xs font-medium text-muted-foreground">
-                Conversations
-              </div>
-              <div className="max-h-[60vh] overflow-y-auto">
-                {conversations.length === 0 ? (
-                  <p className="px-3 py-4 text-sm text-muted-foreground">
-                    No conversations yet.
+          {/* Hero Header */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-8"
+          >
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div className="flex items-start gap-4">
+                <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center shadow-lg shadow-[#FFD700]/20">
+                  <MessageSquare className="h-7 w-7 text-[#0A0F1C]" />
+                </div>
+                <div>
+                  <h1 className="text-3xl font-bold text-white">Messages</h1>
+                  <p className="text-white/60 mt-1">
+                    {conversations.length} conversation{conversations.length !== 1 ? 's' : ''}
                   </p>
-                ) : (
-                  conversations.map((conversation) => (
-                    <button
-                      key={conversation.peer.id}
-                      type="button"
-                      className={`w-full text-left px-3 py-2 border-b border-border/60 hover:bg-muted/50 transition-colors ${
-                        activePeerId === conversation.peer.id ? "bg-muted/60" : ""
-                      }`}
-                      onClick={() => setActivePeerId(conversation.peer.id)}
-                    >
-                      <p className="text-sm font-medium truncate">
-                        {formatName(conversation.peer)}
-                      </p>
-                      <p className="text-xs text-muted-foreground truncate mt-0.5">
-                        {conversation.lastMessage.content}
-                      </p>
-                    </button>
-                  ))
+                </div>
+              </div>
+              
+              <Button 
+                variant="outline" 
+                onClick={() => router.back()}
+                className="border-white/20 text-white hover:bg-white/10 rounded-full px-6"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back
+              </Button>
+            </div>
+          </motion.div>
+
+          {/* Messages Layout */}
+          <div className="grid grid-cols-1 md:grid-cols-[360px_1fr] gap-6">
+            {/* Conversations Sidebar */}
+            <aside className="rounded-3xl glass-card border border-white/10 overflow-hidden">
+              {/* Tab Switcher */}
+              {chatRooms.length > 0 && (
+                <div className="flex border-b border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("direct")}
+                    className={cn(
+                      "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
+                      activeTab === "direct" 
+                        ? "text-[#FFD700] border-b-2 border-[#FFD700] bg-white/5" 
+                        : "text-white/50 hover:text-white hover:bg-white/5"
+                    )}
+                  >
+                    <Users className="w-4 h-4" />
+                    Direct
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("org")}
+                    className={cn(
+                      "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
+                      activeTab === "org" 
+                        ? "text-[#FFD700] border-b-2 border-[#FFD700] bg-white/5" 
+                        : "text-white/50 hover:text-white hover:bg-white/5"
+                    )}
+                  >
+                    <Building2 className="w-4 h-4" />
+                    Organization
+                  </button>
+                </div>
+              )}
+
+              {/* Direct Messages List */}
+              {activeTab === "direct" && (
+                <>
+                  {chatRooms.length === 0 && (
+                    <div className="p-4 border-b border-white/10">
+                      <div className="flex items-center justify-between">
+                        <h2 className="font-semibold text-white flex items-center gap-2">
+                          <Users className="w-4 h-4 text-[#FFD700]" />
+                          Conversations
+                        </h2>
+                        {conversations.length > 0 && (
+                          <Badge variant="outline" className="border-[#FFD700]/50 text-[#FFD700] text-xs">
+                            {conversations.length}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  
+                  <div className="max-h-[calc(100vh-280px)] overflow-y-auto">
+                    {conversations.length === 0 ? (
+                      <div className="p-8 text-center">
+                        <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+                          <MessageSquare className="w-8 h-8 text-white/30" />
+                        </div>
+                        <p className="text-sm text-white/50">No conversations yet.</p>
+                        <p className="text-xs text-white/30 mt-2">
+                          Start messaging from a user&apos;s profile
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-white/5">
+                        {conversations.map((conversation, i) => (
+                          <motion.button
+                            key={conversation.peer.id}
+                            initial={{ opacity: 0, x: -10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: i * 0.03 }}
+                            type="button"
+                            className={cn(
+                              "w-full text-left p-4 transition-all hover:bg-white/5",
+                              activePeerId === conversation.peer.id 
+                                ? "bg-white/10 border-l-2 border-[#FFD700]" 
+                                : "border-l-2 border-transparent"
+                            )}
+                            onClick={() => setActivePeerId(conversation.peer.id)}
+                          >
+                            <div className="flex items-start gap-3">
+                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center shrink-0">
+                                <span className="text-sm font-bold text-[#FFD700]">
+                                  {conversation.peer.firstName?.[0] || conversation.peer.username?.[0] || "U"}
+                                </span>
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-white truncate">
+                                  {formatName(conversation.peer)}
+                                </p>
+                                <p className="text-xs text-white/50 truncate mt-0.5">
+                              {conversation.lastMessage.content}
+                            </p>
+                            <p className="text-[10px] text-white/30 mt-1">
+                              {new Date(conversation.lastMessage.createdAt).toLocaleDateString(undefined, { 
+                                month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
+                              })}
+                            </p>
+                          </div>
+                        </div>
+                      </motion.button>
+                    ))}
+                  </div>
                 )}
               </div>
+            </>
+          )}
+
+          {/* Organization Chat List */}
+          {activeTab === "org" && (
+            <div className="max-h-[calc(100vh-280px)] overflow-y-auto">
+              {chatRooms.length === 0 ? (
+                <div className="p-8 text-center">
+                  <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+                    <Building2 className="w-8 h-8 text-white/30" />
+                  </div>
+                  <p className="text-sm text-white/50">No organization chat rooms.</p>
+                  <p className="text-xs text-white/30 mt-2">
+                    Join an organization to chat with members
+                  </p>
+                </div>
+              ) : (
+                <div className="divide-y divide-white/5">
+                  {chatRooms.map((room, i) => (
+                    <motion.button
+                      key={room.id}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.03 }}
+                      type="button"
+                      className={cn(
+                        "w-full text-left p-4 transition-all hover:bg-white/5",
+                        activeOrgId === room.id 
+                          ? "bg-white/10 border-l-2 border-[#FFD700]" 
+                          : "border-l-2 border-transparent"
+                      )}
+                      onClick={() => setActiveOrgId(room.id)}
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center shrink-0">
+                          <Building2 className="w-5 h-5 text-[#FFD700]" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-medium text-white truncate">
+                              {room.name}
+                            </p>
+                            {room.isOwner && (
+                              <Badge variant="outline" className="text-[10px] border-[#FFD700]/50 text-[#FFD700] px-1 py-0">
+                                Owner
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-xs text-white/50 truncate mt-0.5">
+                            {room.description || "Organization chat room"}
+                          </p>
+                          <p className="text-[10px] text-white/30 mt-1">
+                            {room.memberCount} member{room.memberCount !== 1 ? 's' : ''}
+                          </p>
+                        </div>
+                      </div>
+                    </motion.button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
             </aside>
 
-            <section className="rounded-xl border border-border bg-card flex flex-col min-h-[60vh]">
-              {activePeer ? (
+            {/* Chat Area */}
+            <section className="rounded-3xl glass-card border border-white/10 flex flex-col min-h-[60vh]">
+              {activeTab === "org" && activeOrg ? (
                 <>
-                  <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-semibold">{formatName(activePeer)}</p>
-                      <button
-                        type="button"
-                        className="text-xs text-muted-foreground hover:underline"
-                        onClick={() => router.push(`/users/${activePeer.id}`)}
-                      >
-                        View profile
-                      </button>
+                  {/* Org Chat Header */}
+                  <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
+                        <Building2 className="w-5 h-5 text-[#FFD700]" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-white">{activeOrg.name}</p>
+                        <p className="text-xs text-white/50">
+                          {activeOrg.memberCount} member{activeOrg.memberCount !== 1 ? 's' : ''}
+                        </p>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+                  {/* Org Messages */}
+                  <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 min-h-[400px] max-h-[500px]">
                     {loadingConversation ? (
-                      <div className="py-8 flex items-center justify-center">
-                        <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                      <div className="py-12 flex items-center justify-center">
+                        <Loader2 className="w-6 h-6 animate-spin text-[#FFD700]" />
                       </div>
-                    ) : messages.length === 0 ? (
-                      <p className="text-sm text-muted-foreground py-8 text-center">
-                        No messages yet. Start the conversation.
-                      </p>
+                    ) : orgMessages.length === 0 ? (
+                      <div className="py-12 text-center">
+                        <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+                          <MessageSquare className="w-8 h-8 text-white/30" />
+                        </div>
+                        <p className="text-sm text-white/50">No messages yet.</p>
+                        <p className="text-xs text-white/30 mt-1">Be the first to send a message!</p>
+                      </div>
                     ) : (
-                      messages.map((message) => {
-                        const isMine = user?.id === message.senderId;
-                        const reporting = Boolean(reportingMessageIds[message.id]);
+                      orgMessages.map((message, i) => {
+                        const isMine = user?.id === message.user.id;
+                        const showDate = i === 0 || 
+                          new Date(message.createdAt).toDateString() !== 
+                          new Date(orgMessages[i-1].createdAt).toDateString();
 
                         return (
-                          <div
-                            key={message.id}
-                            className={`flex ${isMine ? "justify-end" : "justify-start"}`}
-                          >
-                            <div
-                              className={`max-w-[80%] rounded-lg px-3 py-2 ${
-                                isMine
-                                  ? "bg-primary text-primary-foreground"
-                                  : "bg-muted text-foreground"
-                              }`}
-                            >
-                              <p className="text-sm whitespace-pre-wrap break-words">
-                                {message.content}
-                              </p>
-                              <div className="mt-1 flex items-center justify-between gap-2">
-                                <span className="text-[10px] opacity-75">
-                                  {new Date(message.createdAt).toLocaleString("en-US", {
-                                    month: "short",
-                                    day: "numeric",
-                                    hour: "numeric",
-                                    minute: "2-digit",
+                          <div key={message.id}>
+                            {showDate && (
+                              <div className="flex justify-center my-4">
+                                <span className="text-xs text-white/30 bg-white/5 px-3 py-1 rounded-full">
+                                  {new Date(message.createdAt).toLocaleDateString(undefined, { 
+                                    weekday: 'long', month: 'short', day: 'numeric' 
                                   })}
                                 </span>
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  className="h-6 px-1.5 text-[10px]"
-                                  onClick={() => reportMessage(message.id)}
-                                  disabled={reporting}
-                                >
-                                  {reporting ? (
-                                    <Loader2 className="w-3 h-3 animate-spin" />
-                                  ) : (
-                                    <Flag className="w-3 h-3" />
-                                  )}
-                                  Report
-                                </Button>
+                              </div>
+                            )}
+                            <div className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
+                              <div
+                                className={cn(
+                                  "max-w-[75%] rounded-2xl px-4 py-3",
+                                  isMine
+                                    ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C]"
+                                    : "bg-white/10 text-white"
+                                )}
+                              >
+                                {!isMine && (
+                                  <p className="text-xs font-medium text-[#FFD700] mb-1">
+                                    {message.user.firstName} {message.user.lastName}
+                                  </p>
+                                )}
+                                <p className="text-sm whitespace-pre-wrap break-words">
+                                  {message.content}
+                                </p>
+                                <div className="mt-1">
+                                  <span className={cn(
+                                    "text-[10px]",
+                                    isMine ? "text-[#0A0F1C]/70" : "text-white/50"
+                                  )}>
+                                    {new Date(message.createdAt).toLocaleString("en-US", {
+                                      hour: "numeric",
+                                      minute: "2-digit",
+                                    })}
+                                  </span>
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -438,35 +720,196 @@ export default function MessagesPage() {
                     <div ref={messagesEndRef} />
                   </div>
 
-                  <div className="px-3 py-2 border-t border-border flex items-center gap-2">
-                    <Input
-                      value={draft}
-                      onChange={(event) => setDraft(event.target.value)}
-                      placeholder="Write a message..."
-                      maxLength={2000}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" && !event.shiftKey) {
-                          event.preventDefault();
-                          void sendMessage();
-                        }
-                      }}
-                    />
-                    <Button
-                      onClick={() => void sendMessage()}
-                      disabled={sendingMessage || draft.trim().length === 0}
-                    >
-                      {sendingMessage ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Send className="w-4 h-4" />
-                      )}
-                    </Button>
+                  {/* Org Input Area */}
+                  <div className="px-6 py-4 border-t border-white/10">
+                    <div className="flex items-center gap-3">
+                      <Input
+                        value={draft}
+                        onChange={(event) => setDraft(event.target.value)}
+                        placeholder="Type a message to your organization..."
+                        maxLength={2000}
+                        className="flex-1 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-full h-12 px-5 focus:border-[#FFD700] focus:ring-[#FFD700]/20"
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" && !event.shiftKey) {
+                            event.preventDefault();
+                            void sendOrgMessage();
+                          }
+                        }}
+                      />
+                      <Button
+                        onClick={() => void sendOrgMessage()}
+                        disabled={sendingMessage || draft.trim().length === 0}
+                        className="h-12 w-12 rounded-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] p-0 flex items-center justify-center shrink-0"
+                      >
+                        {sendingMessage ? (
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                        ) : (
+                          <Send className="w-5 h-5" />
+                        )}
+                      </Button>
+                    </div>
                   </div>
                 </>
+              ) : activePeer ? (
+                <>
+                  {/* Chat Header */}
+                  <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
+                        <span className="text-sm font-bold text-[#FFD700]">
+                          {activePeer.firstName?.[0] || activePeer.username?.[0] || "U"}
+                        </span>
+                      </div>
+                      <div>
+                        <p className="font-semibold text-white">{formatName(activePeer)}</p>
+                        <button
+                          type="button"
+                          className="text-xs text-[#FFD700] hover:underline"
+                          onClick={() => router.push(`/users/${activePeer.id}`)}
+                        >
+                          View profile
+                        </button>
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-white/50 hover:text-white"
+                      onClick={() => router.push(`/users/${activePeer.id}`)}
+                    >
+                      <MoreVertical className="w-4 h-4" />
+                    </Button>
+                  </div>
+
+                  {/* Messages */}
+                  <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 min-h-[400px] max-h-[500px]">
+                    {loadingConversation ? (
+                      <div className="py-12 flex items-center justify-center">
+                        <Loader2 className="w-6 h-6 animate-spin text-[#FFD700]" />
+                      </div>
+                    ) : messages.length === 0 ? (
+                      <div className="py-12 text-center">
+                        <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+                          <MessageSquare className="w-8 h-8 text-white/30" />
+                        </div>
+                        <p className="text-sm text-white/50">No messages yet.</p>
+                        <p className="text-xs text-white/30 mt-1">Start the conversation!</p>
+                      </div>
+                    ) : (
+                      messages.map((message, i) => {
+                        const isMine = user?.id === message.senderId;
+                        const reporting = Boolean(reportingMessageIds[message.id]);
+                        const showDate = i === 0 || 
+                          new Date(message.createdAt).toDateString() !== 
+                          new Date(messages[i-1].createdAt).toDateString();
+
+                        return (
+                          <div key={message.id}>
+                            {showDate && (
+                              <div className="flex justify-center my-4">
+                                <span className="text-xs text-white/30 bg-white/5 px-3 py-1 rounded-full">
+                                  {new Date(message.createdAt).toLocaleDateString(undefined, { 
+                                    weekday: 'long', month: 'short', day: 'numeric' 
+                                  })}
+                                </span>
+                              </div>
+                            )}
+                            <div
+                              className={`flex ${isMine ? "justify-end" : "justify-start"}`}
+                            >
+                              <div
+                                className={cn(
+                                  "max-w-[75%] rounded-2xl px-4 py-3",
+                                  isMine
+                                    ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C]"
+                                    : "bg-white/10 text-white"
+                                )}
+                              >
+                                <p className="text-sm whitespace-pre-wrap break-words">
+                                  {message.content}
+                                </p>
+                                <div className="mt-2 flex items-center justify-between gap-3">
+                                  <span className={cn(
+                                    "text-[10px]",
+                                    isMine ? "text-[#0A0F1C]/70" : "text-white/50"
+                                  )}>
+                                    {new Date(message.createdAt).toLocaleString("en-US", {
+                                      hour: "numeric",
+                                      minute: "2-digit",
+                                    })}
+                                  </span>
+                                  {!isMine && (
+                                    <button
+                                      onClick={() => reportMessage(message.id)}
+                                      disabled={reporting}
+                                      className="text-[10px] text-white/40 hover:text-red-400 transition-colors flex items-center gap-1"
+                                    >
+                                      {reporting ? (
+                                        <Loader2 className="w-3 h-3 animate-spin" />
+                                      ) : (
+                                        <Flag className="w-3 h-3" />
+                                      )}
+                                      Report
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                    <div ref={messagesEndRef} />
+                  </div>
+
+                  {/* Input Area */}
+                  <div className="px-6 py-4 border-t border-white/10">
+                    <div className="flex items-center gap-3">
+                      <Input
+                        value={draft}
+                        onChange={(event) => setDraft(event.target.value)}
+                        placeholder="Type a message..."
+                        maxLength={2000}
+                        className="flex-1 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-full h-12 px-5 focus:border-[#FFD700] focus:ring-[#FFD700]/20"
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" && !event.shiftKey) {
+                            event.preventDefault();
+                            void sendMessage();
+                          }
+                        }}
+                      />
+                      <Button
+                        onClick={() => void sendMessage()}
+                        disabled={sendingMessage || draft.trim().length === 0}
+                        className="h-12 w-12 rounded-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] p-0 flex items-center justify-center shrink-0"
+                      >
+                        {sendingMessage ? (
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                        ) : (
+                          <Send className="w-5 h-5" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                </>
+              ) : activeTab === "org" ? (
+                <div className="flex-1 flex flex-col items-center justify-center px-4 py-16">
+                  <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mb-6">
+                    <Building2 className="h-10 w-10 text-[#FFD700]" />
+                  </div>
+                  <h3 className="text-xl font-bold text-white mb-2">Select an organization</h3>
+                  <p className="text-sm text-white/50 text-center max-w-sm">
+                    Choose an organization from the sidebar to chat with members
+                  </p>
+                </div>
               ) : (
-                <div className="flex-1 flex items-center justify-center px-4">
-                  <p className="text-sm text-muted-foreground text-center">
-                    Select a conversation from the left or open a user profile and tap Message.
+                <div className="flex-1 flex flex-col items-center justify-center px-4 py-16">
+                  <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mb-6">
+                    <MessageSquare className="h-10 w-10 text-[#FFD700]" />
+                  </div>
+                  <h3 className="text-xl font-bold text-white mb-2">Select a conversation</h3>
+                  <p className="text-sm text-white/50 text-center max-w-sm">
+                    Choose a conversation from the sidebar or visit a user&apos;s profile to start messaging
                   </p>
                 </div>
               )}

@@ -7,7 +7,7 @@ const Footer = () => {
   return (
     <footer className="border-t border-white/10 bg-[#0A0F1C] mt-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
           {/* Brand */}
           <div className="col-span-1">
             <Link href="/" className="flex items-center gap-2 mb-4">
@@ -36,18 +36,6 @@ const Footer = () => {
               <li>
                 <Link href="/#about" className="hover:text-white transition-colors">
                   About Us
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Company */}
-          <div>
-            <h3 className="font-semibold text-white mb-4 text-sm">Company</h3>
-            <ul className="space-y-2 text-sm text-white/60">
-              <li>
-                <Link href="#" className="hover:text-white transition-colors">
-                  Blog
                 </Link>
               </li>
             </ul>

@@ -274,12 +274,11 @@ export class OrganizationsService {
           userId: profile.userId,
           type: 'GENERAL',
           title: 'Organization Approved',
-          message: `Your organization "${updatedProfile.name}" was approved by ${reviewer}`,
+          message: `Your organization "${updatedProfile.name}" has been approved!`,
           metadata: {
             kind: 'ORGANIZATION_APPROVAL',
             organizationId: profileId,
             organizationName: updatedProfile.name,
-            approvedBy: reviewer,
             approvedAt: new Date().toISOString(),
           },
         });

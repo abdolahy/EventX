@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, ArrowRight, Calendar, MessageSquare, User, Building2, Ticket } from "lucide-react";
+import { Loader2, ArrowRight, Calendar, MessageSquare, User, Ticket } from "lucide-react";
 import Link from "next/link";
 import { Navbar, Footer } from "@/components/landing";
 
@@ -17,20 +17,37 @@ export default function DashboardPage() {
     // Redirect to login if not authenticated
     if (!loading && !user) {
       router.push("/login");
+      return;
+    }
+    // Redirect organizers to their org dashboard
+    if (!loading && user?.isOrganizer) {
+      router.push("/dashboard/org");
+      return;
+    }
+    // Redirect regular users to events page (remove welcome dashboard)
+    if (!loading && user && !user.isOrganizer) {
+      router.push("/events");
     }
   }, [user, loading, router]);
 
-  if (loading) {
+  // Show loading while auth is loading OR while redirecting
+  if (loading || !user || user?.isOrganizer) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex flex-col">
+      <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
         <Navbar />
-        <main className="flex-1 pt-24 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-white/60" />
+        <main className="flex-1 pt-32 flex items-center justify-center">
+          <div className="flex flex-col items-center gap-4">
+            <Loader2 className="w-10 h-10 text-[#FFD700] animate-spin" />
+            <p className="text-white/60">Loading...</p>
+          </div>
         </main>
         <Footer />
       </div>
     );
   }
+
+  // This should never render as regular users are redirected to /events
+  return null;
 
   if (isBanned) {
     return (
@@ -152,25 +169,6 @@ export default function DashboardPage() {
                 </CardContent>
               </Card>
             </Link>
-
-            {/* Organization Dashboard (if organizer) */}
-            {user.isOrganizer && (
-              <Link href="/dashboard/org">
-                <Card className="h-full bg-gradient-to-br from-[#1a1f3a] to-[#0f1424] border-white/10 hover:border-[#FFD700]/50 hover:shadow-lg hover:shadow-[#FFD700]/20 transition-all cursor-pointer group">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between mb-2">
-                      <Building2 className="h-8 w-8 text-[#FFD700]" />
-                      <ArrowRight className="h-5 w-5 text-white/40 group-hover:text-[#FFD700] transition-colors" />
-                    </div>
-                    <CardTitle className="text-white">Organization</CardTitle>
-                    <CardDescription>Manage your organization</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-white/60 text-sm">Handle events and bookings</p>
-                  </CardContent>
-                </Card>
-              </Link>
-            )}
           </div>
 
           {/* Account Info Card */}
@@ -196,20 +194,12 @@ export default function DashboardPage() {
                     <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
                       user.role === "ADMIN"
                         ? "bg-red-500/20 text-red-400"
-                        : user.isOrganizer
-                        ? "bg-[#FFD700]/20 text-[#FFD700]"
                         : "bg-blue-500/20 text-blue-400"
                     }`}>
-                      {user.role === "ORGANIZER" ? "Event Organizer" : user.role === "ADMIN" ? "Administrator" : "Regular User"}
+                      {user.role === "ADMIN" ? "Administrator" : "Regular User"}
                     </span>
                   </p>
                 </div>
-                {user.isOrganizer && (
-                  <div>
-                    <p className="text-white/60 text-sm font-medium mb-2">Status</p>
-                    <p className="text-[#FFD700] font-medium">Active Organizer</p>
-                  </div>
-                )}
               </div>
             </CardContent>
           </Card>
