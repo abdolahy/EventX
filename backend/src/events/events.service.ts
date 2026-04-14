@@ -63,6 +63,7 @@ export class EventsService {
         title: eventData.title,
         description: eventData.description,
         type: eventData.type,
+        status: 'PUBLISHED',
         startTime: new Date(eventData.startTime),
         endTime: eventData.endTime ? new Date(eventData.endTime) : null,
         locationType: eventData.locationType,
