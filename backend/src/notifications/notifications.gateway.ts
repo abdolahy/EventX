@@ -1,46 +1,85 @@
 import {
   WebSocketGateway,
   WebSocketServer,
-  SubscribeMessage,
-  ConnectedSocket,
-  MessageBody,
+  OnGatewayConnection,
   OnGatewayDisconnect,
 } from '@nestjs/websockets';
 import { Logger } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway({
   namespace: '/notifications',
   cors: { origin: '*' },
 })
-export class NotificationsGateway implements OnGatewayDisconnect {
+export class NotificationsGateway
+  implements OnGatewayConnection, OnGatewayDisconnect
+{
   private readonly logger = new Logger(NotificationsGateway.name);
+
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @WebSocketServer()
   server: Server;
 
-  // Map userId → Set of socketIds
   private userSockets = new Map<string, Set<string>>();
 
-  @SubscribeMessage('register')
-  handleRegister(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() payload: { userId: string },
-  ) {
-    if (!payload?.userId) return;
-
-    const userId = payload.userId;
-
-    if (!this.userSockets.has(userId)) {
-      this.userSockets.set(userId, new Set());
+  private extractToken(client: Socket): string | null {
+    const authToken = (client.handshake.auth as Record<string, unknown> | undefined)
+      ?.token;
+    if (typeof authToken === 'string' && authToken.length > 0) {
+      return authToken;
     }
-    this.userSockets.get(userId)!.add(client.id);
+    const header =
+      client.handshake.headers.authorization ??
+      (client.handshake.headers.Authorization as string | undefined);
+    if (typeof header === 'string' && header.toLowerCase().startsWith('bearer ')) {
+      return header.slice(7);
+    }
+    const queryToken = client.handshake.query?.token;
+    if (typeof queryToken === 'string') {
+      return queryToken;
+    }
+    return null;
+  }
 
-    client.data.userId = userId;
-    client.join(`user:${userId}`);
+  async handleConnection(client: Socket) {
+    const token = this.extractToken(client);
+    if (!token) {
+      this.logger.warn(`Socket ${client.id} rejected: no token`);
+      client.disconnect(true);
+      return;
+    }
 
-    this.logger.log(`User ${userId} registered (socket ${client.id})`);
-    client.emit('registered', { userId });
+    try {
+      const secret = this.configService.get<string>('JWT_SECRET');
+      const payload = await this.jwtService.verifyAsync<{ sub: string }>(token, {
+        secret,
+      });
+      const userId = payload.sub;
+      if (!userId) {
+        throw new Error('Token missing sub');
+      }
+
+      client.data.userId = userId;
+      if (!this.userSockets.has(userId)) {
+        this.userSockets.set(userId, new Set());
+      }
+      this.userSockets.get(userId)!.add(client.id);
+      client.join(`user:${userId}`);
+
+      this.logger.log(`User ${userId} connected (socket ${client.id})`);
+      client.emit('registered', { userId });
+    } catch (err) {
+      this.logger.warn(
+        `Socket ${client.id} rejected: ${err instanceof Error ? err.message : 'invalid token'}`,
+      );
+      client.disconnect(true);
+    }
   }
 
   handleDisconnect(client: Socket) {
@@ -54,10 +93,6 @@ export class NotificationsGateway implements OnGatewayDisconnect {
     }
   }
 
-  /**
-   * Push a notification to a specific user in real time.
-   * Called by NotificationsService after persisting to DB.
-   */
   sendToUser(userId: string, notification: Record<string, unknown>) {
     this.server.to(`user:${userId}`).emit('new_notification', notification);
     this.logger.log(`Pushed notification to user ${userId}: ${notification.type}`);

@@ -24,7 +24,6 @@ type DirectMessageUser = {
   firstName: string;
   lastName: string;
   username: string | null;
-  avatarUrl: string | null;
 };
 
 type StoredDirectMessage = {
@@ -115,7 +114,6 @@ export class MessagesService implements OnModuleInit {
             firstName: true,
             lastName: true,
             username: true,
-            avatarUrl: true,
           },
         },
         receiver: {
@@ -124,7 +122,6 @@ export class MessagesService implements OnModuleInit {
             firstName: true,
             lastName: true,
             username: true,
-            avatarUrl: true,
           },
         },
       },
@@ -183,7 +180,6 @@ export class MessagesService implements OnModuleInit {
             firstName: true,
             lastName: true,
             username: true,
-            avatarUrl: true,
           },
         },
         receiver: {
@@ -192,7 +188,6 @@ export class MessagesService implements OnModuleInit {
             firstName: true,
             lastName: true,
             username: true,
-            avatarUrl: true,
           },
         },
       },
@@ -231,7 +226,6 @@ export class MessagesService implements OnModuleInit {
             firstName: true,
             lastName: true,
             username: true,
-            avatarUrl: true,
           },
         },
         receiver: {
@@ -240,7 +234,6 @@ export class MessagesService implements OnModuleInit {
             firstName: true,
             lastName: true,
             username: true,
-            avatarUrl: true,
           },
         },
       },
@@ -253,8 +246,7 @@ export class MessagesService implements OnModuleInit {
         firstName: string;
         lastName: string;
         username: string | null;
-        avatarUrl: string | null;
-      };
+        };
       lastMessage: {
         id: string;
         senderId: string;
@@ -310,7 +302,6 @@ export class MessagesService implements OnModuleInit {
             firstName: true,
             lastName: true,
             username: true,
-            avatarUrl: true,
           },
         },
         receiver: {
@@ -319,7 +310,6 @@ export class MessagesService implements OnModuleInit {
             firstName: true,
             lastName: true,
             username: true,
-            avatarUrl: true,
           },
         },
       },

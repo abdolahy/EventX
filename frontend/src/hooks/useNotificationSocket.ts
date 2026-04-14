@@ -4,9 +4,10 @@ import { useEffect, useRef, useCallback } from "react";
 import { io, Socket } from "socket.io-client";
 
 const SOCKET_URL =
-  typeof window !== "undefined"
-    ? `${window.location.protocol}//${window.location.host}`
-    : "";
+  process.env.NEXT_PUBLIC_WS_URL ||
+  (typeof window !== "undefined"
+    ? `${window.location.protocol}//${window.location.hostname}:4000`
+    : "http://localhost:4000");
 
 export type NotificationPayload = {
   id: string;
@@ -44,18 +45,21 @@ export function useNotificationSocket(
       return;
     }
 
+    const token =
+      typeof window !== "undefined"
+        ? localStorage.getItem("accessToken")
+        : null;
+
     const socket = io(`${SOCKET_URL}/notifications`, {
       transports: ["websocket", "polling"],
       reconnection: true,
       reconnectionDelay: 2000,
       reconnectionAttempts: 10,
+      auth: token ? { token } : undefined,
+      extraHeaders: token ? { Authorization: `Bearer ${token}` } : undefined,
     });
 
     socketRef.current = socket;
-
-    socket.on("connect", () => {
-      socket.emit("register", { userId });
-    });
 
     socket.on("new_notification", (data: NotificationPayload) => {
       callbackRef.current(data);

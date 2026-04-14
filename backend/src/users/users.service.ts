@@ -14,21 +14,31 @@ export class UsersService {
 
   async create(data: {
     email: string;
-    password: string;
+    password?: string | null;
     firstName: string;
     lastName: string;
     isOrganizer?: boolean;
     username?: string;
     organizationName?: string;
     organizationDescription?: string;
+    oauthProvider?: string;
+    oauthProviderId?: string;
   }) {
     const userData: any = {
       email: data.email,
-      password: data.password,
+      password: data.password || null,
       firstName: data.firstName,
       lastName: data.lastName,
       isOrganizer: data.isOrganizer ?? false,
     };
+
+    if (data.oauthProvider) {
+      userData.oauthProvider = data.oauthProvider;
+    }
+
+    if (data.oauthProviderId) {
+      userData.oauthProviderId = data.oauthProviderId;
+    }
 
     if (data.username) {
       userData.username = data.username;
@@ -96,7 +106,6 @@ export class UsersService {
       data: {
         firstName: dto.firstName,
         lastName: dto.lastName,
-        avatarUrl: dto.avatarUrl,
         username: dto.username,
       },
       select: {
@@ -105,7 +114,6 @@ export class UsersService {
         username: true,
         firstName: true,
         lastName: true,
-        avatarUrl: true,
         role: true,
         isOrganizer: true,
         onboardingCompleted: true,
@@ -233,7 +241,6 @@ export class UsersService {
         username: true,
         firstName: true,
         lastName: true,
-        avatarUrl: true,
         isOrganizer: true,
         createdAt: true,
         interests: {
@@ -310,8 +317,7 @@ export class UsersService {
           username: true,
           firstName: true,
           lastName: true,
-          avatarUrl: true,
-          role: true,
+            role: true,
           isOrganizer: true,
           isBanned: true,
           createdAt: true,
@@ -324,5 +330,28 @@ export class UsersService {
       data: users,
       meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
     };
+  }
+
+  // ── OAuth Methods ──────────────────────────────────────
+
+  async findByOAuthProvider(provider: string, providerId: string) {
+    return this.prisma.user.findUnique({
+      where: {
+        oauthProvider_oauthProviderId: {
+          oauthProvider: provider,
+          oauthProviderId: providerId,
+        },
+      },
+    });
+  }
+
+  async linkOAuthAccount(userId: string, provider: string, providerId: string) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        oauthProvider: provider,
+        oauthProviderId: providerId,
+      },
+    });
   }
 }

@@ -1,246 +1,211 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { eventsApi, bookingsApi, organizationsApi, type BackendEvent, type BackendBooking } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
-import { CalendarDays, PlusCircle, Building2 } from "lucide-react";
-import { Navbar } from "@/components/landing";
-import { BannedScreen } from "@/components/BannedScreen";
-import { DashboardEventCard } from "./_components/DashboardEventCard";
-import { PendingMemberships } from "./_components/PendingMemberships";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Loader2, ArrowRight, Calendar, MessageSquare, User, Ticket } from "lucide-react";
+import Link from "next/link";
+import { Navbar, Footer } from "@/components/landing";
 
-interface DashEvent {
-  id: string;
-  title: string;
-  description: string | null;
-  location: string | null;
-  event_date: string;
-  event_type: string;
-  tags: string[];
-  max_attendees: number | null;
-  remaining: number;
-  organizer_name: string;
-  is_from_my_org?: boolean;
-}
-
-interface BookingInfo {
-  status: string;
-  bookingId: string;
-}
-
-interface PendingMembership {
-  id: string;
-  organizationId: string;
-  organizationName: string;
-  requestedAt: string;
-}
-
-export default function UserDashboard() {
-  const { user, loading: authLoading, isBanned, signOut } = useAuth();
+export default function DashboardPage() {
+  const { user, loading, isBanned } = useAuth();
   const router = useRouter();
-  const [events, setEvents] = useState<DashEvent[]>([]);
-  const [myBookings, setMyBookings] = useState<Record<string, BookingInfo>>({});
-  const [myOrgId, setMyOrgId] = useState<string | null>(null);
-  const [pendingMemberships, setPendingMemberships] = useState<PendingMembership[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-
-    if (authLoading) return;
-    if (!user) { router.push("/login"); return; }
-    if (isBanned) { setLoading(false); return; }
-
-    const loadData = async () => {
-      try {
-        // Load my memberships
-        let orgId: string | null = null;
-        const pendingOrgs: Array<{ id: string; organizationId: string; organizationName: string; requestedAt: string }> = [];
-        try {
-          const memberships = await organizationsApi.getMyMemberships();
-          const approvedMembership = memberships.find(m => m.status === 'APPROVED');
-          if (approvedMembership) {
-            orgId = approvedMembership.organizationId;
-            setMyOrgId(orgId);
-          }
-          const pending = memberships.filter(m => m.status === 'PENDING');
-          for (const m of pending) {
-            try {
-              const org = await organizationsApi.getById(m.organizationId);
-              pendingOrgs.push({
-                id: m.id,
-                organizationId: m.organizationId,
-                organizationName: org.name,
-                requestedAt: m.createdAt,
-              });
-            } catch {
-              // Skip if org fetch fails
-            }
-          }
-          setPendingMemberships(pendingOrgs);
-        } catch {
-          // Not a member of any org
-        }
-
-        const [eventsData, bookingsData] = await Promise.all([
-          eventsApi.list(),
-          bookingsApi.listByUser(user.id).catch(() => [] as BackendBooking[]),
-        ]);
-
-        let orgEvents: BackendEvent[] = [];
-        if (orgId) {
-          try {
-            orgEvents = await eventsApi.listByOrganizer(orgId);
-          } catch {
-            // Ignore error
-          }
-        }
-
-        const allEvents = [...(eventsData || [])];
-        orgEvents.forEach((orgEvent) => {
-          if (orgEvent.type === 'PRIVATE' && !allEvents.find(e => e.id === orgEvent.id)) {
-            allEvents.push(orgEvent);
-          }
-        });
-
-        const mapped: DashEvent[] = allEvents
-          .filter((e: BackendEvent) => e.status === "PUBLISHED")
-          .map((e: BackendEvent) => ({
-            id: e.id,
-            title: e.title,
-            description: e.description,
-            location: e.location,
-            event_date: e.startTime,
-            event_type: e.type,
-            tags: e.tags?.map((t) => t.tag) || [],
-            max_attendees: e.capacity,
-            remaining: e.remainingCapacity ?? 0,
-            organizer_name: e.organizer ? `${e.organizer.firstName} ${e.organizer.lastName}` : "Unknown",
-            is_from_my_org: e.organizerId === orgId,
-          }));
-
-        const bMap: Record<string, { status: string; bookingId: string }> = {};
-        (bookingsData || []).forEach((b: BackendBooking) => {
-          bMap[b.eventId] = { status: b.status, bookingId: b.id };
-        });
-
-        if (!cancelled) {
-          setEvents(mapped);
-          setMyBookings(bMap);
-        }
-      } catch {
-        if (!cancelled) setEvents([]);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-
-    void loadData();
-    return () => { cancelled = true; };
-  }, [user, authLoading, router]);
-
-  const handleApply = async (eventId: string) => {
-    if (!user) return;
-    setActionLoading(eventId);
-    try {
-      const booking = await bookingsApi.book(eventId, user.id);
-      toast.success("Booking confirmed!");
-      setMyBookings((prev: Record<string, BookingInfo>) => ({ ...prev, [eventId]: { status: booking.status, bookingId: booking.id } }));
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Booking failed");
+    // Redirect to login if not authenticated
+    if (!loading && !user) {
+      router.push("/login");
+      return;
     }
-    setActionLoading(null);
-  };
-
-  const handleWithdraw = async (eventId: string) => {
-    if (!user) return;
-    const booking = myBookings[eventId];
-    if (!booking) return;
-    setActionLoading(eventId);
-    try {
-      await bookingsApi.cancel(booking.bookingId);
-      toast.success("Booking cancelled");
-      setMyBookings((prev: Record<string, BookingInfo>) => {
-        const next = { ...prev };
-        delete next[eventId];
-        return next;
-      });
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Cancel failed");
+    // Redirect organizers to their org dashboard
+    if (!loading && user?.isOrganizer) {
+      router.push("/dashboard/org");
+      return;
     }
-    setActionLoading(null);
-  };
+    // Redirect regular users to events page (remove welcome dashboard)
+    if (!loading && user && !user.isOrganizer) {
+      router.push("/events");
+    }
+  }, [user, loading, router]);
 
-  const upcomingEvents = events.filter((e: DashEvent) => new Date(e.event_date) >= new Date());
-
-  if (loading || authLoading) {
+  // Show loading while auth is loading OR while redirecting
+  if (loading || !user || user?.isOrganizer) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
         <Navbar />
-        <div className="pt-24 text-center text-muted-foreground">Loading...</div>
+        <main className="flex-1 pt-32 flex items-center justify-center">
+          <div className="flex flex-col items-center gap-4">
+            <Loader2 className="w-10 h-10 text-[#FFD700] animate-spin" />
+            <p className="text-white/60">Loading...</p>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }
 
+  // This should never render as regular users are redirected to /events
+  return null;
+
   if (isBanned) {
-    return <BannedScreen onSignOut={signOut} userName={user?.firstName} />;
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-[#0A0F1C] to-[#1a1f3a] flex flex-col">
+        <Navbar />
+        <main className="flex-1 pt-32 flex items-center justify-center px-4">
+          <Card className="w-full max-w-md bg-[#1a1f3a] border-red-500/20">
+            <CardHeader>
+              <CardTitle className="text-red-500">Account Banned</CardTitle>
+              <CardDescription>Your account has been suspended</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-white/70 text-sm">
+                Your account has been banned from our platform. Please contact support for more information.
+              </p>
+            </CardContent>
+          </Card>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-b from-[#0A0F1C] to-[#1a1f3a] flex flex-col">
       <Navbar />
-      <main className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
-        <div className="mb-8 flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold">Your Dashboard</h1>
-            <p className="text-muted-foreground text-sm">
-              Welcome back, {user?.firstName}! Browse upcoming events below.
+      <main className="flex-1">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pt-32">
+          {/* Welcome Section */}
+          <div className="mb-12">
+            <div className="inline-flex items-center gap-3 mb-4">
+              <div className="h-12 w-12 rounded-full bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center">
+                <span className="text-lg font-bold text-[#0A0F1C]">
+                  {user.firstName?.[0]?.toUpperCase() || "U"}
+                </span>
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold text-white">
+                  Welcome back, {user.firstName || "User"}!
+                </h1>
+                <p className="text-white/60 text-sm mt-1">{user.email}</p>
+              </div>
+            </div>
+            <p className="text-white/70 mt-4">
+              Manage your events, messages, and profile from here.
             </p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => router.push("/organizations")}>
-              <Building2 className="w-4 h-4 mr-2" />
-              Organizations
-            </Button>
-            {user?.isOrganizer && (
-              <Button onClick={() => router.push("/dashboard/events/create")}>
-                <PlusCircle className="w-4 h-4 mr-2" />
-                Create Event
-              </Button>
-            )}
+
+          {/* Quick Actions Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mb-12">
+            {/* Browse Events */}
+            <Link href="/events">
+              <Card className="h-full bg-gradient-to-br from-[#1a1f3a] to-[#0f1424] border-white/10 hover:border-[#FFD700]/50 hover:shadow-lg hover:shadow-[#FFD700]/20 transition-all cursor-pointer group">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between mb-2">
+                    <Calendar className="h-8 w-8 text-[#FFD700]" />
+                    <ArrowRight className="h-5 w-5 text-white/40 group-hover:text-[#FFD700] transition-colors" />
+                  </div>
+                  <CardTitle className="text-white">Browse Events</CardTitle>
+                  <CardDescription>Discover and attend events</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-white/60 text-sm">Find exciting events happening around you</p>
+                </CardContent>
+              </Card>
+            </Link>
+
+            {/* Messages */}
+            <Link href="/messages">
+              <Card className="h-full bg-gradient-to-br from-[#1a1f3a] to-[#0f1424] border-white/10 hover:border-[#FFD700]/50 hover:shadow-lg hover:shadow-[#FFD700]/20 transition-all cursor-pointer group">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between mb-2">
+                    <MessageSquare className="h-8 w-8 text-[#FFD700]" />
+                    <ArrowRight className="h-5 w-5 text-white/40 group-hover:text-[#FFD700] transition-colors" />
+                  </div>
+                  <CardTitle className="text-white">Messages</CardTitle>
+                  <CardDescription>View your conversations</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-white/60 text-sm">Stay connected with other users</p>
+                </CardContent>
+              </Card>
+            </Link>
+
+            {/* Profile */}
+            <Link href="/profile">
+              <Card className="h-full bg-gradient-to-br from-[#1a1f3a] to-[#0f1424] border-white/10 hover:border-[#FFD700]/50 hover:shadow-lg hover:shadow-[#FFD700]/20 transition-all cursor-pointer group">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between mb-2">
+                    <User className="h-8 w-8 text-[#FFD700]" />
+                    <ArrowRight className="h-5 w-5 text-white/40 group-hover:text-[#FFD700] transition-colors" />
+                  </div>
+                  <CardTitle className="text-white">My Profile</CardTitle>
+                  <CardDescription>Update personal information</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-white/60 text-sm">Manage your account details</p>
+                </CardContent>
+              </Card>
+            </Link>
+
+            {/* My Bookings */}
+            <Link href="/dashboard/bookings">
+              <Card className="h-full bg-gradient-to-br from-[#1a1f3a] to-[#0f1424] border-white/10 hover:border-[#FFD700]/50 hover:shadow-lg hover:shadow-[#FFD700]/20 transition-all cursor-pointer group">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between mb-2">
+                    <Ticket className="h-8 w-8 text-[#FFD700]" />
+                    <ArrowRight className="h-5 w-5 text-white/40 group-hover:text-[#FFD700] transition-colors" />
+                  </div>
+                  <CardTitle className="text-white">My Bookings</CardTitle>
+                  <CardDescription>View your event bookings</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-white/60 text-sm">Manage your booked events and QR codes</p>
+                </CardContent>
+              </Card>
+            </Link>
           </div>
+
+          {/* Account Info Card */}
+          <Card className="bg-gradient-to-br from-[#1a1f3a] to-[#0f1424] border-white/10">
+            <CardHeader>
+              <CardTitle className="text-white">Account Information</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                  <p className="text-white/60 text-sm font-medium mb-2">Email Address</p>
+                  <p className="text-white font-medium">{user.email}</p>
+                </div>
+                <div>
+                  <p className="text-white/60 text-sm font-medium mb-2">Full Name</p>
+                  <p className="text-white font-medium">
+                    {user.firstName} {user.lastName}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-white/60 text-sm font-medium mb-2">Account Role</p>
+                  <p className="inline-flex items-center gap-2">
+                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      user.role === "ADMIN"
+                        ? "bg-red-500/20 text-red-400"
+                        : "bg-blue-500/20 text-blue-400"
+                    }`}>
+                      {user.role === "ADMIN" ? "Administrator" : "Regular User"}
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
-
-        <PendingMemberships memberships={pendingMemberships} />
-
-        {upcomingEvents.length === 0 ? (
-          <div className="text-center py-16 text-muted-foreground">
-            <CalendarDays className="w-10 h-10 mx-auto mb-3 opacity-40" />
-            <p>No upcoming events available</p>
-            <Button variant="outline" className="mt-4" onClick={() => router.push("/events")}>
-              Browse Events
-            </Button>
-          </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {upcomingEvents.map((event: DashEvent, i: number) => (
-              <DashboardEventCard
-                key={event.id}
-                event={event}
-                index={i}
-                booking={myBookings[event.id]}
-                actionLoading={actionLoading}
-                onApply={handleApply}
-                onWithdraw={handleWithdraw}
-              />
-            ))}
-          </div>
-        )}
       </main>
+      <Footer />
     </div>
   );
 }

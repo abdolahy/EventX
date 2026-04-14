@@ -95,6 +95,13 @@ async function apiFetch<T = unknown>(
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
+        // Special handling for 404 on events endpoint - likely backend not running
+        if (res.status === 404 && path.includes('/events')) {
+          throw new Error(
+            `Backend not reachable (404). Is the backend server running on port 4000? ` +
+            `Try: cd backend && npm run start:dev`
+          );
+        }
         throw new Error(err.message || `Request failed: ${res.status}`);
       }
 
@@ -168,7 +175,6 @@ export interface BackendUser {
   role: string;
   isOrganizer: boolean;
   isBanned?: boolean;
-  avatarUrl: string | null;
   onboardingCompleted?: boolean;
   createdAt?: string;
 }
@@ -287,6 +293,20 @@ export const eventsApi = {
     });
   },
 
+  // Get personalized recommendations from recommendation system
+  async getRecommendations() {
+    const res = await apiFetch<{ data: BackendEvent[] }>("/recommendations");
+    return res.data;
+  },
+
+  // Record event action for recommendation system
+  recordAction(eventId: string, action: string, duration?: number) {
+    return apiFetch(`/recommendations/events/${eventId}/action`, {
+      method: "POST",
+      body: JSON.stringify({ action, duration }),
+    });
+  },
+
   update(id: string, data: Partial<BackendEvent>) {
     return apiFetch<BackendEvent>(`/events/${id}`, {
       method: "PATCH",
@@ -351,7 +371,7 @@ export const usersApi = {
     return apiFetch<PublicUserProfile>(`/users/${userId}`);
   },
 
-  updateProfile(data: { username?: string; firstName?: string; lastName?: string; avatarUrl?: string }) {
+  updateProfile(data: { username?: string; firstName?: string; lastName?: string }) {
     return apiFetch<BackendUser>("/users/me", {
       method: "PATCH",
       body: JSON.stringify(data),
@@ -375,6 +395,13 @@ export interface OrganizationProfile {
   reviewedBy: string | null;
   reviewedAt: string | null;
   createdAt: string;
+  memberCount?: number;
+  user?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    username: string | null;
+  };
 }
 
 export interface PublicUserProfile {
@@ -382,7 +409,6 @@ export interface PublicUserProfile {
   username: string | null;
   firstName: string;
   lastName: string;
-  avatarUrl: string | null;
   isOrganizer: boolean;
   createdAt: string;
   interests: Array<{
@@ -399,7 +425,6 @@ export interface DirectMessageUser {
   firstName: string;
   lastName: string;
   username: string | null;
-  avatarUrl: string | null;
 }
 
 export interface DirectMessage {
@@ -497,47 +522,31 @@ export const reportsApi = {
 };
 
 export const notificationsApi = {
-  list(data: { userId: string; page?: number; limit?: number }) {
-    const params = new URLSearchParams({
-      userId: data.userId,
-      page: String(data.page ?? 1),
-      limit: String(data.limit ?? 20),
-    });
+  list(page?: number, limit?: number) {
+    const params = new URLSearchParams();
+    if (page) params.set('page', String(page));
+    if (limit) params.set('limit', String(limit));
 
-    return apiFetch<{
-      data: BackendNotification[];
-      meta: {
-        userId: string;
-        total: number;
-        unreadCount: number;
-        page: number;
-        limit: number;
-        totalPages: number;
-      };
-    }>(`/notifications?${params.toString()}`);
+    const queryString = params.toString();
+    return apiFetch<BackendNotification[]>(`/notifications${queryString ? `?${queryString}` : ''}`);
   },
 
-  unreadCount(userId: string) {
-    const params = new URLSearchParams({ userId });
-    return apiFetch<{ userId: string; unreadCount: number }>(
-      `/notifications/unread-count?${params.toString()}`,
-    );
+  unreadCount() {
+    return apiFetch<{ unreadCount: number }>(`/notifications/unread-count`);
   },
 
-  markRead(notificationId: string, userId: string) {
-    const params = new URLSearchParams({ userId });
+  markRead(notificationId: string) {
     return apiFetch<BackendNotification>(
-      `/notifications/${notificationId}/read?${params.toString()}`,
+      `/notifications/${notificationId}/read`,
       {
         method: 'PATCH',
       },
     );
   },
 
-  markAllRead(userId: string) {
-    const params = new URLSearchParams({ userId });
-    return apiFetch<{ userId: string; updated: number }>(
-      `/notifications/read-all?${params.toString()}`,
+  markAllRead() {
+    return apiFetch<{ updated: number }>(
+      `/notifications/read-all`,
       {
         method: 'PATCH',
       },
@@ -546,43 +555,14 @@ export const notificationsApi = {
 };
 
 export interface AdminOrganization extends OrganizationProfile {
-  id: string;
-  userId: string;
-  name: string;
-  description: string | null;
-  approvalStatus: "PENDING" | "APPROVED" | "REJECTED";
-  reviewedBy: string | null;
-  reviewedAt: string | null;
-  createdAt: string;
-  memberCount?: number;
   user?: {
     id: string;
     email: string;
     username: string | null;
     firstName: string;
     lastName: string;
-    avatarUrl: string | null;
     isBanned: boolean;
     createdAt: string;
-  };
-}
-
-export interface OrganizationProfile {
-  id: string;
-  userId: string;
-  name: string;
-  description: string | null;
-  approvalStatus: "PENDING" | "APPROVED" | "REJECTED";
-  reviewedBy: string | null;
-  reviewedAt: string | null;
-  createdAt: string;
-  memberCount?: number;
-  user?: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    username: string | null;
-    avatarUrl: string | null;
   };
 }
 
@@ -599,7 +579,6 @@ export interface OrganizationMembership {
     firstName: string;
     lastName: string;
     username: string | null;
-    avatarUrl: string | null;
   };
 }
 
@@ -764,9 +743,35 @@ export const organizationsApi = {
       body: JSON.stringify({ status }),
     });
   },
+
+  // Organization Chat
+  getMyChatRooms() {
+    return apiFetch<Array<{ id: string; name: string; description: string | null; memberCount: number; isOwner: boolean }>>("/organizations/my/chat-rooms");
+  },
+
+  getOrgMessages(orgId: string) {
+    return apiFetch<Array<{ id: string; content: string; createdAt: string; username: string; user: { id: string; firstName: string; lastName: string; username: string | null } }>>(`/organizations/${orgId}/messages`);
+  },
+
+  sendOrgMessage(orgId: string, content: string) {
+    return apiFetch<{ id: string; content: string; createdAt: string; username: string; user: { id: string; firstName: string; lastName: string; username: string | null } }>(`/organizations/${orgId}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ content }),
+    });
+  },
 };
 
 export const adminApi = {
+  login(username: string, password: string) {
+    return apiFetch<{ success: boolean; username: string; message?: string }>(
+      "/admin/login",
+      {
+        method: "POST",
+        body: JSON.stringify({ username, password }),
+      },
+    );
+  },
+
   listOrganizations(adminUsername: string) {
     return apiFetch<AdminOrganization[]>("/admin/organizations", {
       headers: { "x-admin-username": adminUsername },
@@ -958,6 +963,37 @@ export const adminApi = {
   deleteComment(id: string, adminUsername: string) {
     return apiFetch<{ success: true; message: string }>(`/admin/comments/${id}`, {
       method: "DELETE",
+      headers: { "x-admin-username": adminUsername },
+    });
+  },
+
+  warnUser(id: string, reason: string, adminUsername: string) {
+    return apiFetch<{ success: true; message: string }>(`/admin/users/${id}/warn`, {
+      method: "POST",
+      headers: { "x-admin-username": adminUsername },
+      body: JSON.stringify({ reason }),
+    });
+  },
+
+  getUserActivity(id: string, adminUsername: string) {
+    return apiFetch<{
+      user: BackendUser & {
+        moderationScore: number;
+        moderationOffenseCount: number;
+        commentTimeoutUntil: string | null;
+        commentBanUntil: string | null;
+      };
+      events: BackendEvent[];
+      comments: (BackendComment & { event: { id: string; title: string } })[];
+      bookings: BackendBooking[];
+      deletedComments: { comment: BackendComment & { event: { id: string; title: string } }; deletedAt: string }[];
+      stats: {
+        totalEvents: number;
+        totalComments: number;
+        totalBookings: number;
+        deletedCommentCount: number;
+      };
+    }>(`/admin/users/${id}/activity`, {
       headers: { "x-admin-username": adminUsername },
     });
   },

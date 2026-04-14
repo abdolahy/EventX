@@ -17,10 +17,17 @@ type Data3Event = {
   description?: unknown;
   localDate?: unknown;
   countryCode?: unknown;
-  segment?: unknown;
   genre?: unknown;
   status?: unknown;
+  STATUS?: unknown;
   imageUrl?: unknown;
+  location?: unknown;
+  locationType?: unknown;
+  startTime?: unknown;
+  endTime?: unknown;
+  capacity?: unknown;
+  remainingCapacity?: unknown;
+  ramainingCapacity?: unknown;
 };
 
 type Data3Payload = {
@@ -58,6 +65,14 @@ function parseLocalDate(value: string): Date | null {
 function mapStatus(value: string): EventStatus {
   const normalized = value.trim().toLowerCase();
 
+  if (normalized === 'published') {
+    return EventStatus.PUBLISHED;
+  }
+
+  if (normalized === 'draft') {
+    return EventStatus.DRAFT;
+  }
+
   if (normalized === 'onsale') {
     return EventStatus.PUBLISHED;
   }
@@ -71,6 +86,30 @@ function mapStatus(value: string): EventStatus {
   }
 
   return EventStatus.DRAFT;
+}
+
+function mapLocationType(value: string): LocationType {
+  const normalized = value.trim().toLowerCase();
+  if (normalized === 'virtual' || normalized === 'online') {
+    return LocationType.ONLINE;
+  }
+
+  return LocationType.PHYSICAL;
+}
+
+function parseCapacity(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+    return Math.floor(value);
+  }
+
+  if (typeof value === 'string' && value.trim().length > 0) {
+    const parsed = Number.parseInt(value, 10);
+    if (Number.isFinite(parsed) && parsed >= 0) {
+      return parsed;
+    }
+  }
+
+  return null;
 }
 
 function normalizeTag(value: string): string | null {
@@ -106,9 +145,13 @@ async function loadData3Events(): Promise<Data3Event[]> {
       [
         cliPath,
         envPath,
+        resolve(process.cwd(), '../recommendation/data3.json'),
+        resolve(process.cwd(), 'recommendation/data3.json'),
         resolve(process.cwd(), '../recommendation/www/data3.json'),
         resolve(process.cwd(), 'recommendation/www/data3.json'),
+        '/app/recommendation/data3.json',
         '/app/recommendation/www/data3.json',
+        '/app/public/data3.json',
         '/app/recommendation-data/data3.json',
       ].filter((value): value is string => Boolean(value && value.length > 0)),
     ),
@@ -198,17 +241,41 @@ async function main() {
     const description = toOptionalString(raw.description);
     const countryCode = toOptionalString(raw.countryCode);
     const imageUrl = toOptionalString(raw.imageUrl);
-    const status = mapStatus(toOptionalString(raw.status));
+    const status = mapStatus(toOptionalString(raw.STATUS ?? raw.status));
 
-    const startTime = parseLocalDate(toOptionalString(raw.localDate)) ?? DEFAULT_START_TIME;
-    const endTime = new Date(startTime.getTime() + DEFAULT_DURATION_HOURS * 60 * 60 * 1000);
+    const locationType = mapLocationType(toOptionalString(raw.locationType));
+    const explicitLocation = toOptionalString(raw.location);
+    const location =
+      locationType === LocationType.ONLINE
+        ? null
+        : explicitLocation.length > 0
+          ? explicitLocation
+          : countryCode || null;
 
-    const tags = [
-      normalizeTag(toOptionalString(raw.segment)),
-      normalizeTag(toOptionalString(raw.genre)),
-      normalizeTag(toOptionalString(raw.status)),
-      normalizeTag(countryCode),
-    ].filter((tag): tag is string => tag !== null);
+    const capacity = parseCapacity(raw.capacity);
+    const remainingCapacityRaw =
+      parseCapacity(raw.remainingCapacity) ?? parseCapacity(raw.ramainingCapacity);
+    const remainingCapacity =
+      capacity !== null && remainingCapacityRaw !== null
+        ? Math.min(remainingCapacityRaw, capacity)
+        : remainingCapacityRaw;
+
+    const startTime =
+      parseLocalDate(toOptionalString(raw.startTime)) ??
+      parseLocalDate(toOptionalString(raw.localDate)) ??
+      DEFAULT_START_TIME;
+    const endTime =
+      parseLocalDate(toOptionalString(raw.endTime)) ??
+      new Date(startTime.getTime() + DEFAULT_DURATION_HOURS * 60 * 60 * 1000);
+
+    const tags = Array.from(
+      new Set(
+        toOptionalString(raw.genre)
+          .split(',')
+          .map((part) => normalizeTag(part))
+          .filter((tag): tag is string => tag !== null),
+      ),
+    );
 
     return {
       id,
@@ -216,9 +283,12 @@ async function main() {
       description,
       startTime,
       endTime,
-      location: countryCode,
+      locationType,
+      location,
       imageUrl,
       status,
+      capacity,
+      remainingCapacity,
       tags,
     };
   });
@@ -244,12 +314,12 @@ async function main() {
         type: EventType.PUBLIC,
         startTime: event.startTime,
         endTime: event.endTime,
-        locationType: LocationType.PHYSICAL,
+        locationType: event.locationType,
         location: event.location,
         imageUrl: event.imageUrl,
         status: event.status,
-        capacity: null,
-        remainingCapacity: null,
+        capacity: event.capacity,
+        remainingCapacity: event.remainingCapacity,
         organizerId,
         tags: {
           deleteMany: {},
@@ -263,12 +333,12 @@ async function main() {
         type: EventType.PUBLIC,
         startTime: event.startTime,
         endTime: event.endTime,
-        locationType: LocationType.PHYSICAL,
+        locationType: event.locationType,
         location: event.location,
         imageUrl: event.imageUrl,
         status: event.status,
-        capacity: null,
-        remainingCapacity: null,
+        capacity: event.capacity,
+        remainingCapacity: event.remainingCapacity,
         organizerId,
         tags: {
           create: event.tags.map((tag) => ({ tag })),

@@ -80,10 +80,12 @@ model User {
   id                  String    @id @default(uuid())
   email               String    @unique
   username            String?   @unique
-  password            String
+  password            String?   // Optional for OAuth users
   firstName           String    @map("first_name")
   lastName            String    @map("last_name")
   avatarUrl           String?   @map("avatar_url")
+  oauthProvider       String?   @map("oauth_provider") // e.g., "42"
+  oauthProviderId     String?   @map("oauth_provider_id") // e.g., 42 user ID
   role                UserRole  @default(USER)
   isOrganizer         Boolean   @default(false) @map("is_organizer") // can create events and manage join requests
   onboardingCompleted Boolean   @default(false) @map("onboarding_completed")
@@ -109,12 +111,14 @@ model User {
   reportsFiled           Report[]        @relation("ReportReporter")
   organizationProfile OrganizationProfile?
   organizationMemberships OrganizationMembership[]
+  organizationMessages OrganizationMessage[]
 
   @@index([email])
   @@index([username])
   @@index([role])
   @@index([commentTimeoutUntil])
   @@index([commentBanUntil])
+  @@unique([oauthProvider, oauthProviderId])
   @@map("users")
 }
 
@@ -131,6 +135,7 @@ model OrganizationProfile {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   members OrganizationMembership[]
+  messages OrganizationMessage[]
 
   @@index([approvalStatus])
   @@index([name])
@@ -154,6 +159,23 @@ model OrganizationMembership {
   @@index([userId])
   @@index([status])
   @@map("organization_memberships")
+}
+
+model OrganizationMessage {
+  id                 String   @id @default(uuid())
+  organizationId     String   @map("organization_id")
+  userId             String   @map("user_id")
+  username           String
+  content            String
+  isModerated        Boolean  @default(false) @map("is_moderated")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  organization OrganizationProfile @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@index([userId])
+  @@map("organization_messages")
 }
 
 // ═══════════════════════════════════════════════════════════

@@ -11,6 +11,7 @@ import {
 } from "@/lib/api";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -22,6 +23,10 @@ import {
   Loader2,
   MessageSquare,
   UserRound,
+  MapPin,
+  Calendar,
+  Crown,
+  Sparkles,
 } from "lucide-react";
 
 interface ProfileEvent {
@@ -152,144 +157,206 @@ export default function UserProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+        <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
         <Navbar />
-        <main className="flex-1 pt-24 flex items-center justify-center">
-          <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
-        </main>
-        <Footer />
+        <div className="relative z-10 pt-24 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-[#FFD700]" />
+        </div>
       </div>
     );
   }
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
         <Navbar />
-        <main className="flex-1 pt-24 px-4">
-          <div className="container mx-auto max-w-3xl text-center">
-            <p className="text-sm text-muted-foreground">User profile not found.</p>
-            <Button variant="ghost" className="mt-4" onClick={() => router.push("/events")}> 
-              <ArrowLeft className="w-4 h-4" /> Back
-            </Button>
-          </div>
-        </main>
-        <Footer />
+        <div className="relative z-10 pt-24 text-center">
+          <p className="text-white/60">User profile not found</p>
+          <Button 
+            onClick={() => router.push("/events")}
+            className="mt-4 bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] font-bold"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Events
+          </Button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-[#0A0F1C] flex flex-col relative overflow-hidden">
+      {/* Background Effects */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
+      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[100px]" />
+      
       <Navbar />
-      <main className="flex-1 pt-24 pb-16 px-4">
-        <div className="container mx-auto max-w-3xl">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-          >
-            <Button variant="ghost" size="sm" onClick={() => router.back()}>
-              <ArrowLeft className="w-4 h-4" /> Back
+      <main className="flex-1 pt-20 pb-16 relative z-10">
+        <div className="container mx-auto px-4 max-w-4xl">
+          {/* Back Button */}
+          <div className="mb-6">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => router.back()}
+              className="border-white/20 text-white/70 hover:bg-white/10"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back
             </Button>
+          </div>
 
-            <section className="mt-4 rounded-xl border border-border bg-card p-6">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center text-lg font-semibold">
-                  {initials}
-                </div>
-                <div className="min-w-0">
-                  <h1 className="text-2xl font-bold tracking-tight truncate">
-                    {profile.firstName} {profile.lastName}
-                  </h1>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                    {profile.username && <span>@{profile.username}</span>}
-                    {profile.isOrganizer && (
-                      <span className="inline-flex items-center gap-1 text-emerald-700">
-                        <BadgeCheck className="w-4 h-4" /> Organizer
-                      </span>
-                    )}
-                  </div>
+          {/* Profile Header */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="glass-card rounded-3xl border border-white/10 p-8 mb-6"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-start gap-6">
+              {/* Avatar */}
+              <div className="shrink-0">
+                <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-[#FFD700]/30 to-[#FF6B35]/30 flex items-center justify-center border border-white/20">
+                  <span className="text-3xl font-bold text-white">{initials}</span>
                 </div>
               </div>
 
+              {/* Info */}
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-3 mb-2">
+                  <h1 className="text-3xl font-bold text-white">
+                    {profile.firstName} {profile.lastName}
+                  </h1>
+                  {profile.isOrganizer && (
+                    <Badge className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] border-0 font-semibold">
+                      <Crown className="w-3 h-3 mr-1" />
+                      Organizer
+                    </Badge>
+                  )}
+                </div>
+                
+                {profile.username && (
+                  <p className="text-white/50 text-lg mb-4">@{profile.username}</p>
+                )}
+
+                <div className="flex flex-wrap items-center gap-4 text-sm text-white/50">
+                  <span className="flex items-center gap-1.5">
+                    <CalendarDays className="w-4 h-4 text-[#FFD700]" />
+                    Joined {formatDate(profile.createdAt)}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-[#FF6B35]" />
+                    {profile.interests.length} interests
+                  </span>
+                </div>
+              </div>
+
+              {/* Actions */}
               {user && user.id !== profile.id && (
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="flex flex-col gap-2 sm:ml-auto">
                   <Button
-                    size="sm"
                     onClick={() => router.push(`/messages?userId=${profile.id}`)}
+                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold"
                   >
-                    <MessageSquare className="w-4 h-4" /> Message
+                    <MessageSquare className="w-4 h-4 mr-2" />
+                    Message
                   </Button>
                   <Button
-                    size="sm"
                     variant="outline"
                     onClick={handleReportUser}
                     disabled={reportingUser}
+                    className="border-white/20 text-white/70 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/30"
                   >
                     {reportingUser ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     ) : (
-                      <Flag className="w-4 h-4" />
+                      <Flag className="w-4 h-4 mr-2" />
                     )}
-                    Report User
+                    Report
                   </Button>
                 </div>
               )}
+            </div>
 
-              <div className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
-                <CalendarDays className="w-4 h-4" />
-                Joined {formatDate(profile.createdAt)}
-              </div>
-
-              <div className="mt-6">
-                <h2 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                  <UserRound className="w-4 h-4" /> Interests
-                </h2>
-                {profile.interests.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {profile.interests.map((entry) => (
-                      <span
-                        key={entry.id}
-                        className="text-xs px-2.5 py-1 rounded-full bg-muted text-muted-foreground"
-                      >
-                        {entry.interest.name}
-                      </span>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">No interests added yet.</p>
-                )}
-              </div>
-            </section>
-
-            <section className="mt-6 rounded-xl border border-border bg-card p-6">
-              <h2 className="text-base font-semibold mb-4">Hosted Events</h2>
-
-              {!profile.isOrganizer ? (
-                <p className="text-sm text-muted-foreground">This user is not an organizer yet.</p>
-              ) : events.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No published events yet.</p>
-              ) : (
-                <div className="space-y-2">
-                  {events.map((event) => (
-                    <button
-                      key={event.id}
-                      type="button"
-                      onClick={() => router.push(`/events/${event.id}`)}
-                      className="w-full text-left rounded-lg border border-border px-3 py-2 hover:bg-muted/50 transition-colors"
+            {/* Interests */}
+            {profile.interests.length > 0 && (
+              <div className="mt-6 pt-6 border-t border-white/10">
+                <h3 className="text-sm font-semibold text-white/70 mb-3 flex items-center gap-2">
+                  <UserRound className="w-4 h-4 text-[#FFD700]" />
+                  Interests
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {profile.interests.map((entry) => (
+                    <span
+                      key={entry.id}
+                      className="px-3 py-1.5 rounded-full bg-white/10 text-white/80 text-sm border border-white/10 hover:border-[#FFD700]/30 transition-colors"
                     >
-                      <p className="text-sm font-medium truncate">{event.title}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {formatEventDate(event.startTime)}
-                        {event.location ? ` · ${event.location}` : ""}
-                        {` · ${event.type}`}
-                      </p>
-                    </button>
+                      {entry.interest.name}
+                    </span>
                   ))}
                 </div>
-              )}
-            </section>
+              </div>
+            )}
+          </motion.div>
+
+          {/* Hosted Events */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="glass-card rounded-3xl border border-white/10 p-6"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="h-10 w-10 rounded-xl bg-[#FFD700]/20 flex items-center justify-center">
+                <Calendar className="w-5 h-5 text-[#FFD700]" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-white">Hosted Events</h2>
+                <p className="text-sm text-white/50">{events.length} events</p>
+              </div>
+            </div>
+
+            {!profile.isOrganizer ? (
+              <div className="text-center py-8">
+                <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+                  <UserRound className="w-8 h-8 text-white/30" />
+                </div>
+                <p className="text-white/50">This user is not an organizer yet</p>
+              </div>
+            ) : events.length === 0 ? (
+              <div className="text-center py-8">
+                <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+                  <Calendar className="w-8 h-8 text-white/30" />
+                </div>
+                <p className="text-white/50">No events published yet</p>
+              </div>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2">
+                {events.map((event) => (
+                  <div
+                    key={event.id}
+                    onClick={() => router.push(`/events/${event.id}`)}
+                    className="bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-colors cursor-pointer border border-white/5 hover:border-[#FFD700]/30"
+                  >
+                    <h3 className="text-sm font-medium text-white mb-2 line-clamp-1">{event.title}</h3>
+                    <div className="flex items-center gap-3 text-xs text-white/50">
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-3 h-3" />
+                        {new Date(event.startTime).toLocaleDateString()}
+                      </span>
+                      {event.location && (
+                        <span className="flex items-center gap-1">
+                          <MapPin className="w-3 h-3" />
+                          {event.location}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </motion.div>
         </div>
       </main>

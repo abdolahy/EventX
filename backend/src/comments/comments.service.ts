@@ -137,6 +137,9 @@ export class CommentsService {
 
     this.ensureUserCanComment(user);
 
+    // Check moderation FIRST before creating comment
+    const moderation = await this.moderateCommentContent(content);
+    
     const username = user.username?.trim() || `${user.firstName} ${user.lastName}`.trim();
 
     const created = await this.prisma.eventComment.create({
@@ -146,11 +149,11 @@ export class CommentsService {
         username,
         content,
         parentId: dto.parentId ?? null,
+        isDeleted: moderation.flagged, // Mark as deleted immediately if flagged
       },
       select: commentSelect,
     });
 
-    const moderation = await this.moderateCommentContent(content);
     if (moderation.flagged) {
       const flaggedResult = await this.handleFlaggedComment(
         created.id,
@@ -458,10 +461,11 @@ export class CommentsService {
       this.configService.get<string>('MODERATION_SERVICE_URL')?.trim();
 
     if (!serviceUrl) {
-      this.logger.warn(
-        'MODERATION_SERVICE_URL not configured — skipping moderation',
+      this.logger.error(
+        'MODERATION_SERVICE_URL not configured — comment will be flagged for review',
       );
-      return { flagged: false, reason: null };
+      // Fail closed - flag for manual review when moderation is not configured
+      return { flagged: true, reason: 'Moderation system not configured - manual review required' };
     }
 
     const timeoutCandidate = Number(
@@ -474,6 +478,8 @@ export class CommentsService {
         : MODERATION_TIMEOUT_MS_DEFAULT;
 
     try {
+      this.logger.log(`Sending content to moderation service: ${serviceUrl}/api/moderate`);
+      
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -487,13 +493,16 @@ export class CommentsService {
       clearTimeout(timer);
 
       if (!response.ok) {
-        this.logger.warn(
-          `Moderation service returned HTTP ${response.status}`,
+        this.logger.error(
+          `Moderation service returned HTTP ${response.status} - flagging for review`,
         );
-        return { flagged: false, reason: null };
+        // Fail closed - flag when service returns error
+        return { flagged: true, reason: `Moderation service error (${response.status}) - manual review required` };
       }
 
       const data = (await response.json()) as Record<string, unknown>;
+      
+      this.logger.log(`Moderation verdict: flagged=${data.flagged}, reason=${data.reason}`);
 
       if (typeof data.flagged !== 'boolean') {
         this.logger.warn('Moderation service returned invalid payload');
@@ -510,8 +519,9 @@ export class CommentsService {
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      this.logger.warn(`Moderation service call failed: ${message}`);
-      return { flagged: false, reason: null };
+      this.logger.error(`Moderation service unreachable: ${message} - flagging for review`);
+      // Fail closed - flag when service is unreachable (timeout, connection refused, etc)
+      return { flagged: true, reason: `Moderation service unavailable (${message}) - manual review required` };
     }
   }
 

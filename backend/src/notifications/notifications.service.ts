@@ -61,38 +61,28 @@ export class NotificationsService {
     return notification;
   }
 
-  async listByUser(query: ListNotificationsQueryDto) {
+  async listByUser(userId: string, query: ListNotificationsQueryDto) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
     const skip = (page - 1) * limit;
 
     const [notifications, total, unreadCount] = await this.prisma.$transaction([
       this.prisma.notification.findMany({
-        where: { userId: query.userId },
+        where: { userId },
         orderBy: { createdAt: 'desc' },
         skip,
         take: limit,
       }),
-      this.prisma.notification.count({ where: { userId: query.userId } }),
+      this.prisma.notification.count({ where: { userId } }),
       this.prisma.notification.count({
         where: {
-          userId: query.userId,
+          userId,
           isRead: false,
         },
       }),
     ]);
 
-    return {
-      data: notifications,
-      meta: {
-        userId: query.userId,
-        total,
-        unreadCount,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit) || 1,
-      },
-    };
+    return notifications;
   }
 
   async unreadCount(userId: string) {
@@ -103,10 +93,7 @@ export class NotificationsService {
       },
     });
 
-    return {
-      userId,
-      unreadCount: count,
-    };
+    return { unreadCount: count };
   }
 
   async markAsRead(notificationId: string, userId: string) {
@@ -140,10 +127,7 @@ export class NotificationsService {
       },
     });
 
-    return {
-      userId,
-      updated: result.count,
-    };
+    return { updated: result.count };
   }
 
   /**

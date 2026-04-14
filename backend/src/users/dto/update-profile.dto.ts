@@ -20,8 +20,4 @@ export class UpdateProfileDto {
   @MaxLength(50)
   lastName?: string;
 
-  @ApiPropertyOptional({ example: 'https://example.com/avatar.jpg' })
-  @IsOptional()
-  @IsString()
-  avatarUrl?: string;
 }

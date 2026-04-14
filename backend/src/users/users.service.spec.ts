@@ -14,7 +14,6 @@ describe('UsersService', () => {
     password: 'hashed',
     firstName: 'John',
     lastName: 'Doe',
-    avatarUrl: null,
     role: 'USER',
     isOrganizer: false,
     onboardingCompleted: false,
@@ -188,7 +187,6 @@ describe('UsersService', () => {
           username: undefined,
           firstName: 'Jane',
           lastName: undefined,
-          avatarUrl: undefined,
         },
         select: expect.objectContaining({
           id: true,
@@ -209,16 +207,6 @@ describe('UsersService', () => {
       ).rejects.toThrow(NotFoundException);
     });
 
-    it('should update avatar URL', async () => {
-      prisma.user.findUnique.mockResolvedValue(mockUser);
-      prisma.user.update.mockResolvedValue({ ...mockUser, avatarUrl: 'https://img.com/a.jpg' });
-
-      const result = await service.updateProfile('user-uuid-1', {
-        avatarUrl: 'https://img.com/a.jpg',
-      });
-
-      expect(result.avatarUrl).toBe('https://img.com/a.jpg');
-    });
   });
 
   // ─── updateInterests ───────────────────────────────────────
@@ -394,7 +382,6 @@ describe('UsersService', () => {
         id: 'user-uuid-1',
         firstName: 'John',
         lastName: 'Doe',
-        avatarUrl: null,
         isOrganizer: false,
         createdAt: new Date(),
         interests: [],

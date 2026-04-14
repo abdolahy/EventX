@@ -63,6 +63,7 @@ export class EventsService {
         title: eventData.title,
         description: eventData.description,
         type: eventData.type,
+        status: 'PUBLISHED',
         startTime: new Date(eventData.startTime),
         endTime: eventData.endTime ? new Date(eventData.endTime) : null,
         locationType: eventData.locationType,
@@ -245,13 +246,28 @@ export class EventsService {
       throw new BadRequestException('Event is already cancelled');
     }
 
-    const cancelled = await this.prisma.event.update({
-      where: { id },
-      data: { status: 'CANCELLED' },
-      include: {
-        tags: true,
-        organizer: { select: { id: true, firstName: true, lastName: true } },
-      },
+    // Cancel the event and update all bookings in a transaction
+    const cancelled = await this.prisma.$transaction(async (tx) => {
+      // Update event status
+      const updatedEvent = await tx.event.update({
+        where: { id },
+        data: { status: 'CANCELLED' },
+        include: {
+          tags: true,
+          organizer: { select: { id: true, firstName: true, lastName: true } },
+        },
+      });
+
+      // Update all confirmed/pending bookings to CANCELLED
+      await tx.booking.updateMany({
+        where: {
+          eventId: id,
+          status: { in: ['CONFIRMED', 'PENDING'] },
+        },
+        data: { status: 'CANCELLED' },
+      });
+
+      return updatedEvent;
     });
 
     // Notify all users with confirmed bookings that the event is cancelled

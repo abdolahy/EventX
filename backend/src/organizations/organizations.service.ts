@@ -21,7 +21,6 @@ export class OrganizationsService {
             username: true,
             firstName: true,
             lastName: true,
-            avatarUrl: true,
             isBanned: true,
             createdAt: true,
           },
@@ -127,7 +126,6 @@ export class OrganizationsService {
             username: true,
             firstName: true,
             lastName: true,
-            avatarUrl: true,
           },
         },
         _count: {
@@ -147,7 +145,6 @@ export class OrganizationsService {
             username: true,
             firstName: true,
             lastName: true,
-            avatarUrl: true,
           },
         },
         _count: {
@@ -201,11 +198,7 @@ export class OrganizationsService {
       },
     });
 
-    if (!profile) {
-      throw new NotFoundException('Organization profile not found');
-    }
-
-    return profile;
+    return profile || null;
   }
 
   async updateMine(userId: string, dto: UpdateOrganizationDto) {
@@ -281,12 +274,11 @@ export class OrganizationsService {
           userId: profile.userId,
           type: 'GENERAL',
           title: 'Organization Approved',
-          message: `Your organization "${updatedProfile.name}" was approved by ${reviewer}`,
+          message: `Your organization "${updatedProfile.name}" has been approved!`,
           metadata: {
             kind: 'ORGANIZATION_APPROVAL',
             organizationId: profileId,
             organizationName: updatedProfile.name,
-            approvedBy: reviewer,
             approvedAt: new Date().toISOString(),
           },
         });
