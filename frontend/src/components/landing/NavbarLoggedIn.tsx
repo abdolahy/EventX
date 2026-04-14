@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { Menu, X, Zap, LogOut, User, MessageSquare, LayoutDashboard, Bell, ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Menu, X, LogOut, User, LayoutDashboard, Bell, ChevronDown } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter, usePathname } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -76,50 +75,61 @@ const NavbarLoggedIn = () => {
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-[#0A0F1C]/90 backdrop-blur-lg border-b border-white/10" : "bg-transparent"
+        scrolled
+          ? "bg-[var(--color-bg)]/90 backdrop-blur-xl border-b border-[var(--color-border)]/40"
+          : "bg-transparent"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center">
-              <Zap className="h-5 w-5 text-[#0A0F1C]" />
+          <Link href="/" className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center">
+              <span className="text-lg font-bold text-[var(--color-accent-contrast)]">U</span>
             </div>
-            <span className="text-xl font-bold text-white tracking-tight">Eventix</span>
+            <div className="min-w-0">
+              <span
+                className="text-xl font-bold text-[var(--color-text)] tracking-tight block"
+                style={{ fontFamily: "var(--font-heading), serif" }}
+              >
+                Ubook
+              </span>
+              <span className="text-[10px] uppercase tracking-[0.15em] text-[var(--color-text-muted)] hidden sm:block">
+                Premium event platform
+              </span>
+            </div>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
-            {/* Events link visible to all users including organizers */}
+          <div className="hidden md:flex items-center gap-7">
             <Link
               href="/events"
               className={`text-sm font-medium transition-colors ${
                 isActive("/events") && !isActive("/dashboard")
-                  ? "text-[#FFD700]"
-                      : "text-white/70 hover:text-white"
-                  }`}
-                >
-                  Events
-                </Link>
-                <Link
-                  href="/organizations"
-                  className={`text-sm font-medium transition-colors ${
-                    isActive("/organizations")
-                      ? "text-[#FFD700]"
-                      : "text-white/70 hover:text-white"
-                  }`}
-                >
-                  Organizations
-                </Link>
+                  ? "text-[var(--color-accent)]"
+                  : "text-[var(--color-text-muted)] hover:text-[var(--color-accent)]"
+              }`}
+            >
+              Events
+            </Link>
+            <Link
+              href="/organizations"
+              className={`text-sm font-medium transition-colors ${
+                isActive("/organizations")
+                  ? "text-[var(--color-accent)]"
+                  : "text-[var(--color-text-muted)] hover:text-[var(--color-accent)]"
+              }`}
+            >
+              Organizations
+            </Link>
             {/* My Bookings link for organizers */}
             {user?.isOrganizer && (
               <Link
                 href="/dashboard/bookings"
                 className={`text-sm font-medium transition-colors ${
                   isActive("/dashboard/bookings")
-                    ? "text-[#FFD700]"
-                    : "text-white/70 hover:text-white"
+                    ? "text-[var(--color-accent)]"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-accent)]"
                 }`}
               >
                 My Bookings
@@ -129,8 +139,8 @@ const NavbarLoggedIn = () => {
               href={dashboardHref}
               className={`text-sm font-medium transition-colors ${
                 isActive("/dashboard") || isActive("/admin")
-                  ? "text-[#FFD700]"
-                  : "text-white/70 hover:text-white"
+                  ? "text-[var(--color-accent)]"
+                  : "text-[var(--color-text-muted)] hover:text-[var(--color-accent)]"
               }`}
             >
               {dashboardLabel}
@@ -139,8 +149,8 @@ const NavbarLoggedIn = () => {
               href="/messages"
               className={`text-sm font-medium transition-colors ${
                 isActive("/messages")
-                  ? "text-[#FFD700]"
-                  : "text-white/70 hover:text-white"
+                  ? "text-[var(--color-accent)]"
+                  : "text-[var(--color-text-muted)] hover:text-[var(--color-accent)]"
               }`}
             >
               Messages
@@ -148,34 +158,34 @@ const NavbarLoggedIn = () => {
           </div>
 
           {/* Desktop Right Actions */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-3">
             {/* Notifications Dropdown */}
             <div className="relative">
               <button
                 onClick={() => setNotificationsOpen(!notificationsOpen)}
-                className="relative p-2 text-white/70 hover:text-white transition-colors"
+                className="relative p-2 text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors rounded-xl hover:bg-[var(--color-surface-soft)]"
               >
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-0 right-0 h-5 w-5 bg-red-500 rounded-full flex items-center justify-center text-xs font-bold text-white">
+                  <span className="absolute top-0 right-0 h-5 w-5 bg-[var(--color-danger)] rounded-full flex items-center justify-center text-xs font-bold text-white">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
               </button>
 
               {notificationsOpen && (
-                <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-[#0A0F1C]/95 backdrop-blur-lg border border-white/10 rounded-lg shadow-lg z-50">
+                <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto surface rounded-2xl shadow-lg z-50">
                   {notificationsData && notificationsData.length > 0 ? (
-                    <div className="divide-y divide-white/10">
+                    <div className="divide-y divide-[var(--color-border)]">
                       {notificationsData.map((notification: any) => (
                         <button
                           key={notification.id}
                           onClick={() => handleMarkNotificationRead(notification.id)}
-                          className="w-full text-left px-4 py-3 hover:bg-white/5 transition-colors"
+                          className="w-full text-left px-4 py-3 hover:bg-[var(--color-surface-soft)] transition-colors first:rounded-t-2xl last:rounded-b-2xl"
                         >
-                          <p className="text-sm font-medium text-white line-clamp-2">{notification.title}</p>
-                          <p className="text-xs text-white/60 mt-1 line-clamp-2">{notification.message}</p>
-                          <p className="text-xs text-white/40 mt-2">
+                          <p className="text-sm font-medium text-[var(--color-text)] line-clamp-2">{notification.title}</p>
+                          <p className="text-xs text-[var(--color-text-muted)] mt-1 line-clamp-2">{notification.message}</p>
+                          <p className="text-xs text-[var(--color-text-muted)]/60 mt-2">
                             {new Date(notification.createdAt).toLocaleString()}
                           </p>
                         </button>
@@ -183,8 +193,8 @@ const NavbarLoggedIn = () => {
                     </div>
                   ) : (
                     <div className="px-4 py-6 text-center">
-                      <Bell className="h-8 w-8 text-white/30 mx-auto mb-2" />
-                      <p className="text-sm text-white/60">No new notifications</p>
+                      <Bell className="h-8 w-8 text-[var(--color-text-muted)]/40 mx-auto mb-2" />
+                      <p className="text-sm text-[var(--color-text-muted)]">No new notifications</p>
                     </div>
                   )}
                 </div>
@@ -195,20 +205,20 @@ const NavbarLoggedIn = () => {
             <div className="relative">
               <button
                 onClick={() => setProfileOpen(!profileOpen)}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/20 text-white hover:bg-white/10 transition-colors text-sm font-medium"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] transition-colors text-sm font-medium"
               >
-                <div className="h-6 w-6 rounded-full bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center text-xs text-[#0A0F1C]">
+                <div className="h-6 w-6 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center text-xs font-bold text-[var(--color-accent-contrast)]">
                   {user?.firstName?.[0]?.toUpperCase() || "U"}
                 </div>
                 <span className="hidden sm:inline">{user?.firstName || "User"}</span>
-                <ChevronDown className="h-4 w-4" />
+                <ChevronDown className="h-4 w-4 text-[var(--color-text-muted)]" />
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-[#0A0F1C]/95 backdrop-blur-lg border border-white/10 rounded-lg shadow-lg overflow-hidden">
+                <div className="absolute right-0 mt-2 w-48 surface rounded-2xl shadow-lg overflow-hidden">
                   <Link
                     href="/profile"
-                    className="flex items-center gap-3 px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] transition-colors"
                     onClick={() => setProfileOpen(false)}
                   >
                     <User className="h-4 w-4" />
@@ -217,7 +227,7 @@ const NavbarLoggedIn = () => {
                   {user?.isOrganizer && (
                     <Link
                       href="/dashboard/org"
-                      className="flex items-center gap-3 px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 transition-colors border-t border-white/10"
+                      className="flex items-center gap-3 px-4 py-3 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] transition-colors border-t border-[var(--color-border)]"
                       onClick={() => setProfileOpen(false)}
                     >
                       <LayoutDashboard className="h-4 w-4" />
@@ -229,7 +239,7 @@ const NavbarLoggedIn = () => {
                       setProfileOpen(false);
                       signOut();
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 transition-colors border-t border-white/10 text-sm"
+                    className="w-full flex items-center gap-3 px-4 py-3 text-[var(--color-danger)] hover:bg-[var(--color-surface-soft)] transition-colors border-t border-[var(--color-border)] text-sm"
                   >
                     <LogOut className="h-4 w-4" />
                     <span>Logout</span>
@@ -241,7 +251,7 @@ const NavbarLoggedIn = () => {
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2 text-white/70 hover:text-white"
+            className="md:hidden p-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors"
             onClick={() => setMobileOpen(!mobileOpen)}
           >
             {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -250,28 +260,26 @@ const NavbarLoggedIn = () => {
 
         {/* Mobile Navigation */}
         {mobileOpen && (
-          <div className="md:hidden absolute top-full left-0 right-0 bg-[#0A0F1C]/95 backdrop-blur-lg border-t border-white/10">
+          <div className="md:hidden absolute top-full left-0 right-0 bg-[var(--color-bg)]/95 backdrop-blur-xl border-t border-[var(--color-border)]/40">
             <div className="px-4 py-6 space-y-4">
-              {/* Events link visible to all users including organizers */}
               <Link
                 href="/events"
-                className="block px-3 py-2 text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-medium"
+                className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
                 onClick={() => setMobileOpen(false)}
               >
                 Events
               </Link>
               <Link
                 href="/organizations"
-                className="block px-3 py-2 text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-medium"
+                className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
                 onClick={() => setMobileOpen(false)}
               >
                 Organizations
               </Link>
-              {/* My Bookings for organizers */}
               {user?.isOrganizer && (
                 <Link
                   href="/dashboard/bookings"
-                  className="block px-3 py-2 text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-medium"
+                  className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
                   onClick={() => setMobileOpen(false)}
                 >
                   My Bookings
@@ -279,34 +287,34 @@ const NavbarLoggedIn = () => {
               )}
               <Link
                 href={dashboardHref}
-                className="block px-3 py-2 text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-medium"
+                className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
                 onClick={() => setMobileOpen(false)}
               >
                 {dashboardLabel}
               </Link>
               <Link
                 href="/messages"
-                className="block px-3 py-2 text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-medium"
+                className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
                 onClick={() => setMobileOpen(false)}
               >
                 Messages
               </Link>
               {unreadCount > 0 && (
-                <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3">
-                  <p className="text-xs font-medium text-red-400 mb-2">Notifications ({unreadCount})</p>
+                <div className="bg-[var(--color-danger)]/10 border border-[var(--color-danger)]/20 rounded-xl p-3">
+                  <p className="text-xs font-medium text-[var(--color-danger)] mb-2">Notifications ({unreadCount})</p>
                   <div className="space-y-2 max-h-32 overflow-y-auto">
                     {notificationsData?.slice(0, 3).map((notification: any) => (
-                      <div key={notification.id} className="text-xs text-white/70 break-words">
+                      <div key={notification.id} className="text-xs text-[var(--color-text-muted)] break-words">
                         {notification.title}: {notification.message}
                       </div>
                     ))}
                   </div>
                 </div>
               )}
-              <div className="pt-4 space-y-3 border-t border-white/10">
+              <div className="pt-4 space-y-3 border-t border-[var(--color-border)]/40">
                 <Link
                   href="/profile"
-                  className="block px-3 py-2 text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-medium"
+                  className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
                   onClick={() => setMobileOpen(false)}
                 >
                   My Profile
@@ -314,24 +322,22 @@ const NavbarLoggedIn = () => {
                 {user?.isOrganizer && (
                   <Link
                     href="/dashboard/org"
-                    className="block px-3 py-2 text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition-colors font-medium"
+                    className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
                     onClick={() => setMobileOpen(false)}
                   >
                     Org Dashboard
                   </Link>
                 )}
-                <Button
-                  size="sm"
-                  variant="outline"
+                <button
                   onClick={() => {
                     setMobileOpen(false);
                     signOut();
                   }}
-                  className="w-full border-white/20 text-white hover:bg-white/10 rounded-full"
+                  className="w-full h-10 rounded-full border border-[var(--color-border)] text-[var(--color-text)] text-sm font-semibold hover:bg-[var(--color-surface-soft)] transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <LogOut className="h-4 w-4 mr-2" />
+                  <LogOut className="h-4 w-4" />
                   Logout
-                </Button>
+                </button>
               </div>
             </div>
           </div>

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authApi, setTokens } from "@/lib/api";
@@ -77,75 +76,129 @@ export default function SignupUserPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C]">
+    <div className="min-h-screen bg-[var(--color-bg)]">
+      {/* Background accents */}
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute top-[20%] left-[8%] h-[380px] w-[380px] rounded-full bg-[var(--color-accent)]/5 blur-[130px]" />
+        <div className="absolute bottom-[15%] right-[10%] h-[320px] w-[320px] rounded-full bg-[var(--color-accent-strong)]/4 blur-[110px]" />
+      </div>
+
       <Navbar />
-      <div className="min-h-screen flex items-center justify-center pt-16 px-4">
+      <div className="min-h-screen flex items-center justify-center pt-16 px-4 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-md"
         >
-          <form onSubmit={handleSubmit} className="rounded-3xl glass-card p-8 md:p-10">
+          <form
+            onSubmit={handleSubmit}
+            className="rounded-3xl surface p-8 md:p-10 bg-[var(--color-surface)]/90 backdrop-blur-xl"
+          >
+            {/* Header */}
             <div className="text-center mb-8">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mx-auto mb-4">
-                <User className="w-8 h-8 text-[#FFD700]" />
+              <div className="w-16 h-16 rounded-full bg-[var(--color-accent)]/15 flex items-center justify-center mx-auto mb-4">
+                <User className="w-8 h-8 text-[var(--color-accent)]" />
               </div>
-              <h1 className="text-3xl font-bold text-white">Sign up as User</h1>
-              <p className="text-white/60 text-sm mt-2">Join the Eventix community</p>
+              <h1
+                className="text-3xl font-bold text-[var(--color-text)]"
+                style={{ fontFamily: "var(--font-heading), serif" }}
+              >
+                Sign up as User
+              </h1>
+              <p className="text-[var(--color-text-muted)] text-sm mt-2" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+                Join the Ubook community
+              </p>
             </div>
 
+            {/* Fields */}
             <div className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="fullName" className="text-white/80">Full Name</Label>
-                <Input id="fullName" placeholder="John Doe" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12" />
+              <div className="space-y-1.5">
+                <Label htmlFor="fullName" className="text-[var(--color-text)] font-semibold text-sm">Full Name</Label>
+                <Input
+                  id="fullName"
+                  placeholder="John Doe"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  maxLength={100}
+                  className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
+                />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="username" className="text-white/80">Username</Label>
-                <Input id="username" placeholder="john_doe" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={30} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12" />
+              <div className="space-y-1.5">
+                <Label htmlFor="username" className="text-[var(--color-text)] font-semibold text-sm">Username</Label>
+                <Input
+                  id="username"
+                  placeholder="john_doe"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  maxLength={30}
+                  className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
+                />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-white/80">Email</Label>
-                <Input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12" />
+              <div className="space-y-1.5">
+                <Label htmlFor="email" className="text-[var(--color-text)] font-semibold text-sm">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  maxLength={255}
+                  className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
+                />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-white/80">Password</Label>
-                <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12" />
+              <div className="space-y-1.5">
+                <Label htmlFor="password" className="text-[var(--color-text)] font-semibold text-sm">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
+                />
               </div>
             </div>
-            
-            <Button type="submit" className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full py-6 text-lg mt-8" disabled={loading}>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-12 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold text-lg hover:bg-[var(--color-accent-strong)] transition-all mt-8 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            >
               {loading ? "Creating account..." : "Create Account"}
-            </Button>
+            </button>
           </form>
 
+          {/* Divider */}
           <div className="mt-6 relative">
             <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-border" />
+              <span className="w-full border-t border-[var(--color-border)]" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+              <span className="bg-[var(--color-bg)] px-3 text-[var(--color-text-muted)]">Or continue with</span>
             </div>
           </div>
 
+          {/* 42 Login */}
           <div className="flex justify-center">
-            <Button
+            <button
               type="button"
-              className="w-full px-6 mt-6 bg-gradient-to-r from-[#00BABC] to-[#00A4A6] hover:opacity-90 text-white font-bold rounded-full py-6 text-lg border-2 border-white/20"
+              className="w-full mt-6 h-12 rounded-full bg-[#00BABC] hover:bg-[#00A4A6] text-white font-bold text-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
               onClick={() => {
                 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
                 window.location.href = `${apiUrl}/auth/42`;
               }}
             >
-              <Logo42 className="w-5 h-5 mr-2" />
+              <Logo42 className="w-5 h-5" />
               Sign up with 42 School
-            </Button>
+            </button>
           </div>
 
-          <p className="text-center text-sm text-white/60 mt-8">
+          {/* Links */}
+          <p className="text-center text-sm text-[var(--color-text-muted)] mt-8">
             Want to register an organization?{" "}
-            <Link href="/signup/organization" className="text-[#FFD700] font-medium hover:underline">Sign up as Org</Link>
+            <Link href="/signup/organization" className="text-[var(--color-accent)] font-semibold hover:underline">Sign up as Org</Link>
             {" · "}
-            <Link href="/login" className="text-[#FFD700] font-medium hover:underline">Log in</Link>
+            <Link href="/login" className="text-[var(--color-accent)] font-semibold hover:underline">Log in</Link>
           </p>
         </motion.div>
       </div>

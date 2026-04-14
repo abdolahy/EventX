@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowRight, UserPlus, Building2, X } from "lucide-react";
@@ -101,23 +100,33 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full max-w-lg glass-card rounded-3xl border border-white/10 p-8 relative max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-lg surface rounded-3xl p-8 relative max-h-[90vh] overflow-y-auto bg-[var(--color-surface)]/95 backdrop-blur-xl">
+        {/* Close button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-white/40 hover:text-white transition-colors"
+          className="absolute top-4 right-4 text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors rounded-xl p-1 hover:bg-[var(--color-surface-soft)]"
         >
           <X className="w-5 h-5" />
         </button>
 
+        {/* Header */}
         <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold text-white mb-2 tracking-tight">
-            Join <span className="gradient-text">Eventix</span>
+          <h2
+            className="text-3xl font-bold text-[var(--color-text)] mb-2 tracking-tight"
+            style={{ fontFamily: "var(--font-heading), serif" }}
+          >
+            Join{" "}
+            <span className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] bg-clip-text text-transparent">
+              Ubook
+            </span>
           </h2>
-          <p className="text-white/60">Create your account to get started</p>
+          <p className="text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+            Create your account to get started
+          </p>
         </div>
 
         {/* Account Type Selector */}
@@ -125,28 +134,28 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
           <button
             type="button"
             onClick={() => setAccountType("user")}
-            className={`flex-1 rounded-2xl p-5 transition-all ${
+            className={`flex-1 rounded-2xl p-5 transition-all cursor-pointer ${
               accountType === "user"
-                ? "glass-card border-2 border-[#FFD700]"
-                : "bg-white/5 border border-white/10 hover:bg-white/10"
+                ? "surface border-2 !border-[var(--color-accent)]"
+                : "bg-[var(--color-bg)]/60 border border-[var(--color-border)] hover:bg-[var(--color-surface-soft)]"
             }`}
           >
-            <UserPlus className={`h-7 w-7 mx-auto mb-2 ${accountType === "user" ? "text-[#FFD700]" : "text-white/60"}`} />
-            <p className={`font-semibold text-sm ${accountType === "user" ? "text-white" : "text-white/60"}`}>Attend Events</p>
-            <p className={`text-xs mt-1 ${accountType === "user" ? "text-white/60" : "text-white/40"}`}>Discover & book</p>
+            <UserPlus className={`h-7 w-7 mx-auto mb-2 ${accountType === "user" ? "text-[var(--color-accent)]" : "text-[var(--color-text-muted)]"}`} />
+            <p className={`font-semibold text-sm ${accountType === "user" ? "text-[var(--color-text)]" : "text-[var(--color-text-muted)]"}`}>Attend Events</p>
+            <p className={`text-xs mt-1 ${accountType === "user" ? "text-[var(--color-text-muted)]" : "text-[var(--color-text-muted)]/60"}`}>Discover &amp; book</p>
           </button>
           <button
             type="button"
             onClick={() => setAccountType("org")}
-            className={`flex-1 rounded-2xl p-5 transition-all ${
+            className={`flex-1 rounded-2xl p-5 transition-all cursor-pointer ${
               accountType === "org"
-                ? "glass-card border-2 border-[#FF6B35]"
-                : "bg-white/5 border border-white/10 hover:bg-white/10"
+                ? "surface border-2 !border-[var(--color-accent-strong)]"
+                : "bg-[var(--color-bg)]/60 border border-[var(--color-border)] hover:bg-[var(--color-surface-soft)]"
             }`}
           >
-            <Building2 className={`h-7 w-7 mx-auto mb-2 ${accountType === "org" ? "text-[#FF6B35]" : "text-white/60"}`} />
-            <p className={`font-semibold text-sm ${accountType === "org" ? "text-white" : "text-white/60"}`}>Host Events</p>
-            <p className={`text-xs mt-1 ${accountType === "org" ? "text-white/60" : "text-white/40"}`}>Create & manage</p>
+            <Building2 className={`h-7 w-7 mx-auto mb-2 ${accountType === "org" ? "text-[var(--color-accent-strong)]" : "text-[var(--color-text-muted)]"}`} />
+            <p className={`font-semibold text-sm ${accountType === "org" ? "text-[var(--color-text)]" : "text-[var(--color-text-muted)]"}`}>Host Events</p>
+            <p className={`text-xs mt-1 ${accountType === "org" ? "text-[var(--color-text-muted)]" : "text-[var(--color-text-muted)]/60"}`}>Create &amp; manage</p>
           </button>
         </div>
 
@@ -154,97 +163,98 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {accountType === "user" ? (
             <>
-              <div className="space-y-1">
-                <Label className="text-white/80">Full Name</Label>
+              <div className="space-y-1.5">
+                <Label className="text-[var(--color-text)] font-semibold text-sm">Full Name</Label>
                 <Input
                   placeholder="John Doe"
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-11"
+                  className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-11 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
                   required
                 />
               </div>
-              <div className="space-y-1">
-                <Label className="text-white/80">Username (optional)</Label>
+              <div className="space-y-1.5">
+                <Label className="text-[var(--color-text)] font-semibold text-sm">Username (optional)</Label>
                 <Input
                   placeholder="john_doe"
                   value={formData.username}
                   onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-11"
+                  className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-11 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
                 />
               </div>
             </>
           ) : (
             <>
-              <div className="space-y-1">
-                <Label className="text-white/80">Organization Name</Label>
+              <div className="space-y-1.5">
+                <Label className="text-[var(--color-text)] font-semibold text-sm">Organization Name</Label>
                 <Input
                   placeholder="Tech Events Inc"
                   value={formData.orgName}
                   onChange={(e) => setFormData({ ...formData, orgName: e.target.value })}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-11"
+                  className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-11 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
                   required
                 />
               </div>
-              <div className="space-y-1">
-                <Label className="text-white/80">Username</Label>
+              <div className="space-y-1.5">
+                <Label className="text-[var(--color-text)] font-semibold text-sm">Username</Label>
                 <Input
                   placeholder="tech_events"
                   value={formData.username}
                   onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-11"
+                  className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-11 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
                   required
                 />
               </div>
-              <div className="space-y-1">
-                <Label className="text-white/80">Description (optional)</Label>
+              <div className="space-y-1.5">
+                <Label className="text-[var(--color-text)] font-semibold text-sm">Description (optional)</Label>
                 <Input
                   placeholder="We organize amazing tech events"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-11"
+                  className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-11 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
                 />
               </div>
             </>
           )}
 
-          <div className="space-y-1">
-            <Label className="text-white/80">Email</Label>
+          <div className="space-y-1.5">
+            <Label className="text-[var(--color-text)] font-semibold text-sm">Email</Label>
             <Input
               type="email"
               placeholder="you@example.com"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-11"
+              className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-11 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
               required
             />
           </div>
 
-          <div className="space-y-1">
-            <Label className="text-white/80">Password</Label>
+          <div className="space-y-1.5">
+            <Label className="text-[var(--color-text)] font-semibold text-sm">Password</Label>
             <Input
               type="password"
               placeholder="••••••••"
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-11"
+              className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-11 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
               required
               minLength={8}
             />
-            <p className="text-xs text-white/40">At least 8 characters</p>
+            <p className="text-xs text-[var(--color-text-muted)]/60">At least 8 characters</p>
           </div>
 
-          <Button
+          <button
             type="submit"
-            className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full py-6 text-base group mt-2"
             disabled={loading}
+            className="w-full h-12 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold text-base hover:bg-[var(--color-accent-strong)] transition-all mt-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer group flex items-center justify-center gap-2"
           >
             {loading ? "Creating account..." : "Create Account"}
-            <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-          </Button>
+            {!loading && <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />}
+          </button>
         </form>
 
-        <p className="text-center text-white/40 text-sm mt-6">
+        {/* Switch to login */}
+        <p className="text-center text-[var(--color-text-muted)] text-sm mt-6">
           Already have an account?{" "}
           <button
             type="button"
@@ -252,7 +262,7 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
               onClose();
               onSwitchToLogin?.();
             }}
-            className="text-[#FFD700] hover:underline"
+            className="text-[var(--color-accent)] hover:text-[var(--color-accent-strong)] hover:underline font-semibold cursor-pointer"
           >
             Log in
           </button>

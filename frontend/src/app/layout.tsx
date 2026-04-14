@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Inter, Space_Grotesk, Playfair_Display, Source_Sans_3, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/providers/Providers";
 
@@ -15,9 +15,29 @@ const spaceGrotesk = Space_Grotesk({
   weight: ["400", "500", "600", "700"],
 });
 
+/* ─── Humble Design Fonts ─── */
+
+const heading = Playfair_Display({
+  variable: "--font-heading",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
+
+const paragraph = Source_Sans_3({
+  variable: "--font-paragraph",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+});
+
+const page = DM_Sans({
+  variable: "--font-page",
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+});
+
 export const metadata: Metadata = {
-  title: "Eventix — Discover World Events",
-  description: "Eventix brings together all the world events at one place. Discover conferences, workshops, and experiences from around the globe.",
+  title: "Ubook — Premium Event Platform",
+  description: "Discover conferences, workshops, and experiences. A warm, premium event collaboration workspace.",
 };
 
 export default function RootLayout({
@@ -28,8 +48,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} dark h-full antialiased`}
+      data-theme="dark"
       suppressHydrationWarning
+      className={`${inter.variable} ${spaceGrotesk.variable} ${heading.variable} ${paragraph.variable} ${page.variable} dark h-full antialiased`}
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <Providers>{children}</Providers>

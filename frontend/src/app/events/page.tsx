@@ -2,15 +2,15 @@
 
 import { useState, Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search, SlidersHorizontal, Calendar, MapPin, ChevronDown, Sparkles, Loader } from "lucide-react";
+import { Search, SlidersHorizontal, Calendar, ChevronDown, Sparkles, Loader } from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
 import { EventCard } from "@/components/event-card";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { eventsApi, type BackendEvent } from "@/lib/api";
 
 const categories = ["All", "For You", "PUBLIC", "PRIVATE"];
 const dateRanges = ["Any Date", "Today", "This Week", "This Month", "Next Month"];
+const sortOptions = ["Recommended", "Date", "Price: Low to High", "Price: High to Low"];
 
 function EventsPageContent() {
   const searchParams = useSearchParams();
@@ -19,6 +19,7 @@ function EventsPageContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedDate, setSelectedDate] = useState("Any Date");
+  const [selectedSort, setSelectedSort] = useState("Recommended");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [events, setEvents] = useState<BackendEvent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,171 +72,190 @@ function EventsPageContent() {
     searchQuery || selectedCategory !== "All" || selectedDate !== "Any Date";
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-[var(--color-bg)]">
+      {/* Background accents */}
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute top-[8%] right-[5%] h-[400px] w-[400px] rounded-full bg-[var(--color-accent)]/4 blur-[140px]" />
+        <div className="absolute bottom-[15%] left-[8%] h-[350px] w-[350px] rounded-full bg-[var(--color-accent-strong)]/3 blur-[120px]" />
+      </div>
+
       <Navbar />
       
-      <main className="pt-20 pb-16">
+      <main className="pt-20 pb-16 relative z-10">
         {/* Header Section */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-                Discover <span className="gradient-text">Events</span>
+              <span className="inline-flex rounded-full border border-[var(--color-border)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.15em] text-[var(--color-text-muted)] mb-3">
+                Browse & Discover
+              </span>
+              <h1
+                className="text-3xl sm:text-4xl font-bold text-[var(--color-text)] tracking-tight"
+                style={{ fontFamily: "var(--font-heading), serif" }}
+              >
+                Discover{" "}
+                <span className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] bg-clip-text text-transparent">
+                  Events
+                </span>
               </h1>
-              <p className="text-white/60 mt-2">
+              <p className="text-[var(--color-text-muted)] mt-2" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
                 Find the perfect event for you from our curated collection
               </p>
             </div>
             
             {/* Search Bar */}
             <div className="relative w-full md:w-96">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[var(--color-text-muted)]" />
               <input
                 type="text"
                 placeholder="Search events, venues, artists..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-white/40 focus:outline-none focus:border-[#FFD700]/50 focus:ring-1 focus:ring-[#FFD700]/50 transition-all"
+                className="w-full pl-12 pr-4 py-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-focus)] transition-all"
+                style={{ fontFamily: "var(--font-paragraph), sans-serif" }}
               />
             </div>
           </div>
+
+          {/* Category Pills — horizontal strip instead of sidebar */}
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            {categories.map((category) => (
+              <button
+                key={category}
+                onClick={() => setSelectedCategory(category)}
+                className={cn(
+                  "px-4 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer",
+                  selectedCategory === category
+                    ? "bg-[var(--color-accent)] text-[var(--color-accent-contrast)] shadow-md"
+                    : "bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:border-[var(--color-accent)]/40"
+                )}
+              >
+                {category === "PUBLIC" ? "Public" : category === "PRIVATE" ? "Private" : category}
+              </button>
+            ))}
+
+            {/* Date dropdown as a pill */}
+            <div className="relative">
+              <button
+                className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:border-[var(--color-accent)]/40 transition-all cursor-pointer"
+              >
+                <Calendar className="h-3.5 w-3.5" />
+                <select
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  className="bg-transparent text-sm font-semibold focus:outline-none cursor-pointer appearance-none pr-4 text-[var(--color-text-muted)]"
+                  style={{ fontFamily: "var(--font-paragraph), sans-serif" }}
+                >
+                  {dateRanges.map((range) => (
+                    <option key={range} value={range} className="bg-[var(--color-surface)] text-[var(--color-text)]">
+                      {range}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="h-3.5 w-3.5 -ml-2" />
+              </button>
+            </div>
+
+            {/* Clear filters */}
+            {hasActiveFilters && (
+              <button
+                onClick={clearFilters}
+                className="px-4 py-2 rounded-full text-sm font-semibold text-[var(--color-danger)] hover:bg-[var(--color-danger)]/10 transition-all cursor-pointer"
+              >
+                Clear all
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Filters & Content */}
+        {/* Content */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row gap-8">
-            {/* Sidebar Filters */}
-            <aside className={cn(
-              "lg:w-64 shrink-0",
-              showMobileFilters ? "block" : "hidden lg:block"
-            )}>
-              <div className="glass rounded-3xl p-6 sticky top-24 border border-white/10">
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-lg font-semibold text-white">Filters</h3>
-                  {hasActiveFilters && (
-                    <button
-                      onClick={clearFilters}
-                      className="text-sm text-[#FFD700] hover:text-[#FF6B35] transition-colors"
-                    >
-                      Clear all
-                    </button>
-                  )}
-                </div>
-
-                {/* Category Filter */}
-                <div className="mb-6">
-                  <h4 className="text-sm font-medium text-white/70 mb-3">Category</h4>
-                  <div className="space-y-2">
-                    {categories.map((category) => (
-                      <button
-                        key={category}
-                        onClick={() => setSelectedCategory(category)}
-                        className={cn(
-                          "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
-                          selectedCategory === category
-                            ? "bg-gradient-to-r from-[#FFD700]/20 to-[#FF6B35]/20 text-[#FFD700]"
-                            : "text-white/50 hover:bg-white/5 hover:text-white/70"
-                        )}
-                      >
-                        {category}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* City Filter */}
-                {/* Removed - API doesn't support location filtering */}
-
-                {/* Date Filter */}
-                <div className="mb-6">
-                  <h4 className="text-sm font-medium text-white/70 mb-3">Date</h4>
-                  <div className="relative">
-                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
-                    <select
-                      value={selectedDate}
-                      onChange={(e) => setSelectedDate(e.target.value)}
-                      className="w-full pl-10 pr-8 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-[#FFD700]/50 appearance-none cursor-pointer"
-                    >
-                      {dateRanges.map((range) => (
-                        <option key={range} value={range}>{range}</option>
-                      ))}
-                    </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
-                  </div>
-                </div>
-
-              </div>
-            </aside>
-
-            {/* Events Grid */}
-            <div className="flex-1">
-              {/* Mobile Filter Toggle */}
-              <div className="lg:hidden mb-4">
-                <Button
-                  variant="outline"
-                  onClick={() => setShowMobileFilters(!showMobileFilters)}
-                  className="w-full border-white/10 bg-white/5 text-white hover:bg-white/10 rounded-full"
-                >
-                  <SlidersHorizontal className="h-4 w-4 mr-2" />
-                  {showMobileFilters ? "Hide Filters" : "Show Filters"}
-                </Button>
-              </div>
-
-              {/* Results Count */}
-              <div className="flex items-center justify-between mb-6">
-                <p className="text-white/60">
-                  Showing <span className="text-white font-semibold">{filteredEvents.length}</span> events
-                </p>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-white/60">Sort by:</span>
-                  <select className="bg-transparent text-sm text-white border-none focus:outline-none cursor-pointer">
-                    <option>Recommended</option>
-                    <option>Date</option>
-                    <option>Price: Low to High</option>
-                    <option>Price: High to Low</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Events Grid */}
-              {loading ? (
-                <div className="flex items-center justify-center py-20">
-                  <div className="flex flex-col items-center gap-4">
-                    <Loader className="h-8 w-8 text-[#FFD700] animate-spin" />
-                    <p className="text-white/60">Loading events...</p>
-                  </div>
-                </div>
-              ) : error ? (
-                <div className="text-center py-20">
-                  <div className="h-20 w-20 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-4">
-                    <Sparkles className="h-8 w-8 text-red-400" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-white mb-2">Error loading events</h3>
-                  <p className="text-white/50 mb-6">{error}</p>
-                </div>
-              ) : filteredEvents.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {filteredEvents.map((event) => (
-                    <EventCard key={event.id} {...event} />
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-20">
-                  <div className="h-20 w-20 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
-                    <Sparkles className="h-8 w-8 text-white/30" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-white mb-2">No events found</h3>
-                  <p className="text-white/50 mb-6">Try adjusting your filters or search query</p>
-                  <Button
-                    onClick={clearFilters}
-                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full"
-                  >
-                    Clear Filters
-                  </Button>
-                </div>
-              )}
+          {/* Results Count & Sort */}
+          <div className="flex items-center justify-between mb-6">
+            <p className="text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+              Showing <span className="text-[var(--color-text)] font-semibold">{filteredEvents.length}</span> events
+            </p>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-[var(--color-text-muted)]">Sort:</span>
+              <select
+                value={selectedSort}
+                onChange={(e) => setSelectedSort(e.target.value)}
+                className="bg-transparent text-sm text-[var(--color-text)] font-semibold border-none focus:outline-none cursor-pointer appearance-none pr-1"
+                style={{ fontFamily: "var(--font-paragraph), sans-serif" }}
+              >
+                {sortOptions.map((opt) => (
+                  <option key={opt} value={opt} className="bg-[var(--color-surface)] text-[var(--color-text)]">
+                    {opt}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
+
+          {/* Mobile Filter Toggle */}
+          <div className="lg:hidden mb-4">
+            <button
+              onClick={() => setShowMobileFilters(!showMobileFilters)}
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-sm font-semibold hover:bg-[var(--color-surface-soft)] transition-all cursor-pointer"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              {showMobileFilters ? "Hide Filters" : "Show Filters"}
+            </button>
+          </div>
+
+          {/* Events Grid */}
+          {loading ? (
+            <div className="flex items-center justify-center py-20">
+              <div className="flex flex-col items-center gap-4">
+                <Loader className="h-8 w-8 text-[var(--color-accent)] animate-spin" />
+                <p className="text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+                  Loading events...
+                </p>
+              </div>
+            </div>
+          ) : error ? (
+            <div className="text-center py-20">
+              <div className="h-20 w-20 rounded-full bg-[var(--color-danger)]/10 flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="h-8 w-8 text-[var(--color-danger)]" />
+              </div>
+              <h3
+                className="text-xl font-bold text-[var(--color-text)] mb-2"
+                style={{ fontFamily: "var(--font-heading), serif" }}
+              >
+                Error loading events
+              </h3>
+              <p className="text-[var(--color-text-muted)] mb-6" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+                {error}
+              </p>
+            </div>
+          ) : filteredEvents.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              {filteredEvents.map((event) => (
+                <EventCard key={event.id} {...event} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-20">
+              <div className="h-20 w-20 rounded-full bg-[var(--color-surface-soft)] flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="h-8 w-8 text-[var(--color-text-muted)]/40" />
+              </div>
+              <h3
+                className="text-xl font-bold text-[var(--color-text)] mb-2"
+                style={{ fontFamily: "var(--font-heading), serif" }}
+              >
+                No events found
+              </h3>
+              <p className="text-[var(--color-text-muted)] mb-6" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+                Try adjusting your filters or search query
+              </p>
+              <button
+                onClick={clearFilters}
+                className="h-10 px-6 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold hover:bg-[var(--color-accent-strong)] transition-all cursor-pointer"
+              >
+                Clear Filters
+              </button>
+            </div>
+          )}
         </div>
       </main>
 
@@ -247,7 +267,7 @@ function EventsPageContent() {
 // Wrap in Suspense for useSearchParams
 export default function EventsPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#0A0F1C]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[var(--color-bg)]" />}>
       <EventsPageContent />
     </Suspense>
   );
