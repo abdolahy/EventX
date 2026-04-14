@@ -1,0 +1,111 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { LogIn, RefreshCw, Shield } from "lucide-react";
+
+type Props = {
+  loading: boolean;
+  apiReachable: boolean | null;
+  apiUrl: string;
+  onSubmit: (username: string, password: string) => void | Promise<void>;
+  onBackHome: () => void;
+};
+
+export function AdminLoginForm({
+  loading,
+  apiReachable,
+  apiUrl,
+  onSubmit,
+  onBackHome,
+}: Props) {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void onSubmit(username.trim(), password.trim());
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
+      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[100px]" />
+
+      <div className="w-full max-w-md relative z-10">
+        <div className="text-center mb-8">
+          <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center mx-auto mb-6 shadow-lg">
+            <Shield className="w-10 h-10 text-[#0A0F1C]" />
+          </div>
+          <h1 className="text-4xl md:text-5xl font-bold text-white mb-3 tracking-tight">
+            Admin <span className="gradient-text">Portal</span>
+          </h1>
+          <p className="text-white/60 text-lg">Enter your admin credentials</p>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-6 glass-card rounded-3xl border border-white/10 p-8"
+        >
+          <div className="space-y-2">
+            <Label htmlFor="username" className="text-white text-sm font-medium">
+              Username
+            </Label>
+            <Input
+              id="username"
+              type="text"
+              autoComplete="username"
+              placeholder="e.g. prizmo"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl h-12"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="password" className="text-white text-sm font-medium">
+              Password
+            </Label>
+            <Input
+              id="password"
+              type="password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl h-12"
+            />
+          </div>
+          <Button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full h-12 text-base"
+          >
+            {loading ? (
+              <RefreshCw className="w-5 h-5 mr-2 animate-spin" />
+            ) : (
+              <LogIn className="w-5 h-5 mr-2" />
+            )}
+            {loading ? "Logging in..." : "Login as Admin"}
+          </Button>
+          {apiReachable === false && (
+            <p className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl p-3">
+              Cannot reach API at {apiUrl}. Make sure the stack is running
+              (nginx on 8443).
+            </p>
+          )}
+        </form>
+
+        <p className="text-center text-sm text-white/60 mt-6">
+          <Button
+            variant="link"
+            size="sm"
+            onClick={onBackHome}
+            className="text-white/60 hover:text-[#FFD700]"
+          >
+            ← Back to Home
+          </Button>
+        </p>
+      </div>
+    </div>
+  );
+}
