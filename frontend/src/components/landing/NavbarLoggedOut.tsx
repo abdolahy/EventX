@@ -5,11 +5,13 @@ import { useState, useEffect } from "react";
 import { Menu, X, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SignupModal } from "@/components/SignupModal";
+import { LoginModal } from "@/components/LoginModal";
 
 const NavbarLoggedOut = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showSignup, setShowSignup] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -63,9 +65,9 @@ const NavbarLoggedOut = () => {
               size="sm"
               variant="outline"
               className="border-white/20 text-white hover:bg-white/10 rounded-full px-6"
-              asChild
+              onClick={() => setShowLogin(true)}
             >
-              <Link href="/login">Login</Link>
+              Login
             </Button>
             <Button
               size="sm"
@@ -115,9 +117,9 @@ const NavbarLoggedOut = () => {
                   size="sm"
                   variant="outline"
                   className="w-full border-white/20 text-white hover:bg-white/10 rounded-full"
-                  asChild
+                  onClick={() => { setMobileOpen(false); setShowLogin(true); }}
                 >
-                  <Link href="/login">Login</Link>
+                  Login
                 </Button>
                 <Button
                   size="sm"
@@ -135,6 +137,7 @@ const NavbarLoggedOut = () => {
         )}
       </div>
       {showSignup && <SignupModal onClose={() => setShowSignup(false)} />}
+      {showLogin && <LoginModal onClose={() => setShowLogin(false)} onSwitchToSignup={() => setShowSignup(true)} />}
     </nav>
   );
 };
