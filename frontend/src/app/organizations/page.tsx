@@ -161,7 +161,7 @@ export default function OrganizationsPage() {
                         <div className="flex items-center gap-2 mb-2">
                           <h3 className="text-xl font-bold text-white">{org.name}</h3>
                           {org.membershipStatus === "PENDING" && (
-                            <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 text-xs">
+                            <Badge className="bg-[var(--color-accent)]/15 text-[var(--color-accent)] border border-[var(--color-accent)]/30 text-xs">
                               <Clock className="w-3 h-3 mr-1" />
                               Pending
                             </Badge>
@@ -197,7 +197,7 @@ export default function OrganizationsPage() {
                       ) : org.membershipStatus === "APPROVED" ? (
                         <Badge className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"><CheckCircle className="w-3 h-3 mr-1" />Member</Badge>
                       ) : org.membershipStatus === "PENDING" ? (
-                        <Badge className="bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                        <Badge className="bg-[var(--color-accent)]/15 text-[var(--color-accent)] border border-[var(--color-accent)]/30">
                           <Clock className="w-3 h-3 mr-1" />
                           Pending
                         </Badge>

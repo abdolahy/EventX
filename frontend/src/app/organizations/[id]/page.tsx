@@ -226,7 +226,7 @@ export default function OrganizationDetailPage() {
                   Go to Dashboard
                 </Button>
               ) : org.membershipStatus === "PENDING" ? (
-                <Button disabled className="border-amber-500/30 text-amber-400">
+                <Button disabled className="bg-[var(--color-surface)]/80 border border-[var(--color-accent)]/40 text-[var(--color-accent)] opacity-100">
                   <Clock className="w-4 h-4 mr-2" />
                   Pending Approval
                 </Button>
