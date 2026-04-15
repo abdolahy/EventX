@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
+
 function Dialog({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
@@ -47,6 +48,31 @@ function DialogOverlay({
   )
 }
 
+// Store original body styles for scroll lock
+let originalBodyStyles: { overflow: string; paddingRight: string } | null = null;
+
+function lockBodyScroll() {
+  const body = document.body;
+  const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+  
+  originalBodyStyles = {
+    overflow: body.style.overflow,
+    paddingRight: body.style.paddingRight,
+  };
+  
+  body.style.overflow = "hidden";
+  body.style.paddingRight = `${scrollbarWidth}px`;
+}
+
+function unlockBodyScroll() {
+  if (!originalBodyStyles) return;
+  
+  const body = document.body;
+  body.style.overflow = originalBodyStyles.overflow;
+  body.style.paddingRight = originalBodyStyles.paddingRight;
+  originalBodyStyles = null;
+}
+
 function DialogContent({
   className,
   children,
@@ -60,6 +86,8 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        onOpenAutoFocus={lockBodyScroll}
+        onCloseAutoFocus={unlockBodyScroll}
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className

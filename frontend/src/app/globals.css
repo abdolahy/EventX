@@ -225,6 +225,12 @@
 }
 
 @layer utilities {
+  /* Prevent body scroll when modal is open - accounts for scrollbar width */
+  .scroll-lock {
+    overflow: hidden !important;
+    padding-right: var(--scrollbar-width, 0px) !important;
+  }
+
   .gradient-text {
     background: var(--gradient-primary);
     -webkit-background-clip: text;
