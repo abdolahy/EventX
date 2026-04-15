@@ -75,7 +75,7 @@ const Footer = () => {
             <ul className="space-y-2 text-sm">
               <li>
                 <Link
-                  href="#"
+                  href="/privacy-policy"
                   className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
                 >
                   Privacy Policy
@@ -83,7 +83,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  href="#"
+                  href="/terms"
                   className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
                 >
                   Terms &amp; Conditions
@@ -91,7 +91,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  href="#"
+                  href="/cookies"
                   className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
                 >
                   Cookie Policy
