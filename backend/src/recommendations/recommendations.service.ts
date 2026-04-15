@@ -1,7 +1,23 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { RecommendationActionType } from '@prisma/client';
 import { ConfigService } from '@nestjs/config';
+import { PrismaService } from '../prisma/prisma.service';
 
 const DEFAULT_TIMEOUT_MS = 5000;
+const DJANGO_COMPATIBLE_ACTIONS = new Set<RecommendationAction>([
+  'view',
+  'like',
+  'dislike',
+  'attend',
+]);
+
+type RecommendationAction =
+  | 'view'
+  | 'like'
+  | 'dislike'
+  | 'save'
+  | 'dismiss'
+  | 'attend';
 
 @Injectable()
 export class RecommendationsService {
@@ -9,7 +25,10 @@ export class RecommendationsService {
   private readonly serviceUrl: string | undefined;
   private readonly timeoutMs: number;
 
-  constructor(private readonly configService: ConfigService) {
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly prisma: PrismaService,
+  ) {
     this.serviceUrl = this.configService
       .get<string>('RECOMMENDATION_SERVICE_URL')
       ?.trim();
@@ -27,6 +46,179 @@ export class RecommendationsService {
         'RECOMMENDATION_SERVICE_URL not configured — recommendation features disabled',
       );
     }
+  }
+
+  private normalizeAction(action: string): RecommendationAction | null {
+    const normalized = action.trim().toLowerCase();
+    switch (normalized) {
+      case 'view':
+      case 'like':
+      case 'dislike':
+      case 'save':
+      case 'dismiss':
+      case 'attend':
+        return normalized;
+      default:
+        return null;
+    }
+  }
+
+  private normalizeDuration(duration?: number): number {
+    const parsed = Number(duration ?? 0);
+    if (!Number.isFinite(parsed)) {
+      return 0;
+    }
+    return Math.max(0, Math.floor(parsed));
+  }
+
+  private toActionEnum(action: RecommendationAction): RecommendationActionType {
+    switch (action) {
+      case 'view':
+        return RecommendationActionType.VIEW;
+      case 'like':
+        return RecommendationActionType.LIKE;
+      case 'dislike':
+        return RecommendationActionType.DISLIKE;
+      case 'save':
+        return RecommendationActionType.SAVE;
+      case 'dismiss':
+        return RecommendationActionType.DISMISS;
+      case 'attend':
+        return RecommendationActionType.ATTEND;
+    }
+  }
+
+  private async persistProfileSegments(userId: string, segments: string[]) {
+    const normalizedSegments = [
+      ...new Set(segments.map((segment) => segment.trim()).filter(Boolean)),
+    ];
+
+    await this.prisma.userRecommendationProfile.upsert({
+      where: { userId },
+      create: {
+        userId,
+        preferredSegments: normalizedSegments,
+      },
+      update: {
+        preferredSegments: normalizedSegments,
+      },
+    });
+  }
+
+  private async persistEventAction(
+    userId: string,
+    eventId: string,
+    action: RecommendationAction,
+    duration?: number,
+  ) {
+    const event = await this.prisma.event.findUnique({
+      where: { id: eventId },
+      select: { id: true },
+    });
+
+    if (!event) {
+      this.logger.warn(
+        `Skipping interaction persistence: event ${eventId} does not exist in PostgreSQL`,
+      );
+      return;
+    }
+
+    const now = new Date();
+    const actionType = this.toActionEnum(action);
+
+    if (action === 'view') {
+      const durationDelta = this.normalizeDuration(duration);
+      await this.prisma.userEventInteraction.upsert({
+        where: { userId_eventId: { userId, eventId } },
+        create: {
+          userId,
+          eventId,
+          viewDurationSeconds: durationDelta,
+          viewCount: 1,
+          lastViewedAt: now,
+          lastActionAt: now,
+          lastActionType: actionType,
+        },
+        update: {
+          viewDurationSeconds: { increment: durationDelta },
+          viewCount: { increment: 1 },
+          lastViewedAt: now,
+          lastActionAt: now,
+          lastActionType: actionType,
+        },
+      });
+      return;
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      const current = await tx.userEventInteraction.findUnique({
+        where: { userId_eventId: { userId, eventId } },
+      });
+
+      if (!current) {
+        await tx.userEventInteraction.create({
+          data: {
+            userId,
+            eventId,
+            isLiked: action === 'like',
+            isDisliked: action === 'dislike',
+            isSaved: action === 'save',
+            isDismissed: action === 'dismiss' || action === 'dislike',
+            lastActionAt: now,
+            lastActionType: actionType,
+          },
+        });
+        return;
+      }
+
+      const data: {
+        isLiked?: boolean;
+        isDisliked?: boolean;
+        isSaved?: boolean;
+        isDismissed?: boolean;
+        lastActionAt: Date;
+        lastActionType: RecommendationActionType;
+      } = {
+        lastActionAt: now,
+        lastActionType: actionType,
+      };
+
+      switch (action) {
+        case 'like':
+          if (current.isLiked) {
+            data.isLiked = false;
+          } else {
+            data.isLiked = true;
+            data.isDisliked = false;
+            data.isDismissed = false;
+          }
+          break;
+        case 'dislike':
+          if (current.isDisliked) {
+            data.isDisliked = false;
+            data.isDismissed = false;
+          } else {
+            data.isDisliked = true;
+            data.isDismissed = true;
+            data.isLiked = false;
+          }
+          break;
+        case 'save':
+          data.isSaved = !current.isSaved;
+          break;
+        case 'dismiss':
+          data.isDismissed = !current.isDismissed;
+          break;
+        case 'attend':
+          // Attendance is still derived from bookings; keep only action metadata here.
+          break;
+      }
+
+      await tx.userEventInteraction.update({
+        where: { id: current.id },
+        data,
+      });
+    });
   }
 
   /**
@@ -138,7 +330,7 @@ export class RecommendationsService {
     return { ...result, preferredSegments };
   }
 
-  /** Record an event action (view, like, dislike, attend). */
+  /** Record an event action (view, like, dislike, save, dismiss, attend). */
   async eventAction(
     eventId: string,
     action: string,
@@ -146,9 +338,36 @@ export class RecommendationsService {
     sessionCookie?: string,
     duration?: number,
   ) {
+    const normalizedAction = this.normalizeAction(action);
+    if (!normalizedAction) {
+      return { status: 400, data: { error: 'Unsupported action.' } };
+    }
+
+    if (userId) {
+      try {
+        await this.persistEventAction(userId, eventId, normalizedAction, duration);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        this.logger.warn(`Failed to persist interaction in PostgreSQL: ${message}`);
+      }
+    }
+
+    const normalizedDuration = this.normalizeDuration(duration);
+
+    if (!DJANGO_COMPATIBLE_ACTIONS.has(normalizedAction)) {
+      return {
+        status: 200,
+        data: {
+          ok: true,
+          action: normalizedAction,
+          mirroredToRecommendationService: false,
+        },
+      };
+    }
+
     return this.proxy(`/api/events/${eventId}/action`, {
       method: 'POST',
-      body: { action, duration: duration ?? 0 },
+      body: { action: normalizedAction, duration: normalizedDuration },
       cookie: sessionCookie,
       internalUserId: userId,
     });
@@ -160,9 +379,24 @@ export class RecommendationsService {
     userId?: string,
     sessionCookie?: string,
   ) {
+    const normalizedSegments = [
+      ...new Set(segments.map((segment) => segment.trim()).filter(Boolean)),
+    ];
+
+    if (userId) {
+      try {
+        await this.persistProfileSegments(userId, normalizedSegments);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        this.logger.warn(
+          `Failed to persist recommendation profile in PostgreSQL: ${message}`,
+        );
+      }
+    }
+
     return this.proxy('/api/user/preferences', {
       method: 'POST',
-      body: { segments },
+      body: { segments: normalizedSegments },
       cookie: sessionCookie,
       internalUserId: userId,
     });

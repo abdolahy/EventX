@@ -196,7 +196,7 @@ export class RecommendationsController {
   @Post('events/:eventId/action')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Record an event action (view, like, dislike, attend)' })
+  @ApiOperation({ summary: 'Record an event action (view, like, dislike, save, dismiss, attend)' })
   async eventAction(
     @Param('eventId') eventId: string,
     @Body() body: { action: string; duration?: number },

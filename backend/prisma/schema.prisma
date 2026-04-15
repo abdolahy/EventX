@@ -72,6 +72,15 @@ enum ReportStatus {
   RESOLVED
 }
 
+enum RecommendationActionType {
+  VIEW
+  LIKE
+  DISLIKE
+  SAVE
+  DISMISS
+  ATTEND
+}
+
 // ═══════════════════════════════════════════════════════════
 // USERS
 // ═══════════════════════════════════════════════════════════
@@ -112,6 +121,8 @@ model User {
   organizationProfile OrganizationProfile?
   organizationMemberships OrganizationMembership[]
   organizationMessages OrganizationMessage[]
+  recommendationProfile UserRecommendationProfile?
+  eventInteractions UserEventInteraction[]
 
   @@index([email])
   @@index([username])
@@ -233,6 +244,7 @@ model Event {
   tags         EventTag[]
   chatMessages EventChatMessage[]
   comments     EventComment[]
+  userInteractions UserEventInteraction[]
 
   @@index([organizerId])
   @@index([status])
@@ -271,6 +283,54 @@ model Booking {
   @@index([eventId])
   @@index([userId])
   @@map("bookings")
+}
+
+model UserRecommendationProfile {
+  id                String   @id @default(uuid())
+  userId             String   @unique @map("user_id")
+  countryCode        String?  @map("country_code")
+  city               String?
+  preferredSegments  String[] @default([]) @map("preferred_segments")
+  preferredGenres    String[] @default([]) @map("preferred_genres")
+  dislikedGenres     String[] @default([]) @map("disliked_genres")
+  priceMin           Int?     @map("price_min")
+  priceMax           Int?     @map("price_max")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([countryCode])
+  @@index([updatedAt])
+  @@map("user_recommendation_profiles")
+}
+
+model UserEventInteraction {
+  id                  String                   @id @default(uuid())
+  userId              String                   @map("user_id")
+  eventId             String                   @map("event_id")
+  isLiked             Boolean                  @default(false) @map("is_liked")
+  isDisliked          Boolean                  @default(false) @map("is_disliked")
+  isSaved             Boolean                  @default(false) @map("is_saved")
+  isDismissed         Boolean                  @default(false) @map("is_dismissed")
+  viewDurationSeconds Int                      @default(0) @map("view_duration_seconds")
+  viewCount           Int                      @default(0) @map("view_count")
+  lastViewedAt        DateTime?                @map("last_viewed_at")
+  lastActionAt        DateTime?                @map("last_action_at")
+  lastActionType      RecommendationActionType? @map("last_action_type")
+  createdAt           DateTime                 @default(now()) @map("created_at")
+  updatedAt           DateTime                 @updatedAt @map("updated_at")
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventId])
+  @@index([userId, updatedAt])
+  @@index([eventId, updatedAt])
+  @@index([userId, isLiked])
+  @@index([userId, isDisliked])
+  @@index([userId, isSaved])
+  @@map("user_event_interactions")
 }
 
 // ═══════════════════════════════════════════════════════════
