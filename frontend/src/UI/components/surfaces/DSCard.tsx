@@ -1,3 +1,6 @@
+// Convenience wrapper around shadcn Card that accepts title, description,
+// action, and footer as props. Keeps card markup consistent and terse.
+
 import type { ComponentProps, ReactNode } from "react";
 import {
   Card,

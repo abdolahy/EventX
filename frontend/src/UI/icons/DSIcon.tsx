@@ -1,3 +1,6 @@
+// Renders an icon from the registry with preset size and tone classes.
+// Always aria-hidden; pair with visible text or aria-label on parent.
+
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { dsIconSizes, dsIconTones, type DSIconSize, type DSIconTone } from "@/UI/tokens";

@@ -1,3 +1,7 @@
+// Primary button primitive wrapping shadcn's Button. Adds an `emphasis`
+// prop that maps to common intent patterns (quiet = ghost, danger =
+// destructive) so callers don't need to remember variant names.
+
 import type { ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

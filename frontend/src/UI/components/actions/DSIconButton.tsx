@@ -1,3 +1,7 @@
+// Icon-only button with mandatory accessible label. Enforces a11y by
+// requiring `label` (used for aria-label and tooltip) while hiding
+// the text visually.
+
 import type { ComponentProps } from "react";
 import { type DSIconSize, type DSIconTone } from "@/UI/tokens";
 import { DSIcon, type DSIconName } from "@/UI/icons";

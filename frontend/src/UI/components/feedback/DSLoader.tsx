@@ -1,3 +1,6 @@
+// Loading indicators: DSLoader shows an animated spinner with label;
+// DSSkeletonRows renders placeholder rows for content-loading states.
+
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { OriginalLoader } from "./OriginalLoader";

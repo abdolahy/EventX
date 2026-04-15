@@ -1,3 +1,7 @@
+// Size and tone presets for DSIcon. Sizes map to Tailwind's `size-*`
+// utilities; tones map to semantic text colours. Keep these in sync
+// with the design system's spacing and colour tokens.
+
 export const dsIconSizes = {
   xs: "size-3",
   sm: "size-4",

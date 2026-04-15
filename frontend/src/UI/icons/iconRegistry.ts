@@ -1,3 +1,6 @@
+// Central map of icon names to Lucide components. Add new icons here
+// so DSIcon can reference them by string key. Keep alphabetised.
+
 import {
   ArrowLeft,
   Ban,

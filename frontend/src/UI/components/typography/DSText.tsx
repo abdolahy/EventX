@@ -1,3 +1,6 @@
+// Body text primitive with size, tone, and weight presets. Defaults to
+// <p>; use `as` to render as <span> or other inline elements.
+
 import type { ComponentPropsWithoutRef, ElementType } from "react";
 import { cn } from "@/lib/utils";
 

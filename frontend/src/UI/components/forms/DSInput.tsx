@@ -1,3 +1,6 @@
+// Text input with optional leading/trailing icons. Wraps shadcn Input
+// and handles padding adjustments when icons are present.
+
 import type { ComponentProps } from "react";
 import { Input } from "@/components/ui/input";
 import { DSIcon, type DSIconName } from "@/UI/icons";

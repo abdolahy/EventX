@@ -1,3 +1,6 @@
+// Semantic heading (h1–h6) with preset size/weight/tracking. Use `level`
+// for visual styling and `as` to override the rendered tag when needed.
+
 import type { ComponentPropsWithoutRef, ElementType } from "react";
 import { cn } from "@/lib/utils";
 

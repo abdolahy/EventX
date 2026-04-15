@@ -1,3 +1,6 @@
+// Pagination controls with prev/next and numbered page buttons.
+// Collapses middle pages with ellipsis when total exceeds threshold.
+
 import { DSButton } from "@/UI/components/actions";
 import { DSIcon } from "@/UI/icons";
 

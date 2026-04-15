@@ -1,3 +1,7 @@
+// Placeholder for empty lists or zero-result states. Provides a
+// consistent layout (icon, title, description, optional action) so
+// empty views feel intentional rather than broken.
+
 import type { ReactNode } from "react";
 import { DSIcon, type DSIconName } from "@/UI/icons";
 import { cn } from "@/lib/utils";

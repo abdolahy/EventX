@@ -1,3 +1,6 @@
+// Breadcrumb trail for hierarchical navigation. Last item renders as
+// plain text (current page); earlier items are links.
+
 import Link from "next/link";
 import { DSIcon } from "@/UI/icons";
 import { cn } from "@/lib/utils";

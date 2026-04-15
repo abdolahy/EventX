@@ -1,3 +1,6 @@
+// Flexbox helper for vertical/horizontal stacking with preset gaps.
+// Reduces repetitive flex + gap classes across the codebase.
+
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 

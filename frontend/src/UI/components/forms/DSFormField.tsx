@@ -1,3 +1,7 @@
+// Labelled input field with optional description and error message.
+// Auto-generates IDs and wires aria-describedby so a11y is correct
+// without manual plumbing.
+
 import { useId } from "react";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";

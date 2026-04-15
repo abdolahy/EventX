@@ -1,3 +1,7 @@
+// Animated SVG spinner using requestAnimationFrame. Renders a petal-
+// shaped path with trailing particles; purely decorative (aria-hidden).
+// Wrapped by DSLoader for typical use.
+
 "use client";
 
 import { useEffect, useRef } from "react";

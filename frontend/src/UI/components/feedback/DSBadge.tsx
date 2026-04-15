@@ -1,3 +1,6 @@
+// Status badge with semantic tone colours. Wraps shadcn Badge with
+// outline variant and adds optional leading dot for status indicators.
+
 import type { ComponentProps } from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
