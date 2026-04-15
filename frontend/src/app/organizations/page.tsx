@@ -195,7 +195,13 @@ export default function OrganizationsPage() {
                       ) : org.userId === user.id ? (
                         <Badge className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] border-0">Owner</Badge>
                       ) : org.membershipStatus === "APPROVED" ? (
-                        <Badge className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"><CheckCircle className="w-3 h-3 mr-1" />Member</Badge>
+                        <Button 
+                          size="sm" 
+                          onClick={(e) => { e.stopPropagation(); router.push(`/organizations/${org.id}`); }}
+                          className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 rounded-full"
+                        >
+                          View
+                        </Button>
                       ) : org.membershipStatus === "PENDING" ? (
                         <Badge className="bg-[var(--color-accent)]/15 text-[var(--color-accent)] border border-[var(--color-accent)]/30">
                           <Clock className="w-3 h-3 mr-1" />
