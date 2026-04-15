@@ -1,8 +1,16 @@
+// Top bar for the admin dashboard.
+//
+// Purely presentational — it shows who is logged in and exposes three
+// actions (refresh the org list, log out, go back home). All state and
+// handlers are provided by the parent page.
+
 import { RefreshCw, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type Props = {
   adminUsername: string;
+  // True while an org-list reload is in flight; drives the spinning icon
+  // and disables the refresh button to prevent overlapping requests.
   refreshing: boolean;
   onRefresh: () => void;
   onLogout: () => void;

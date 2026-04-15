@@ -1,3 +1,10 @@
+// Login form shown when the admin panel has no verified session.
+//
+// The form itself is dumb: it captures username/password, trims them, and
+// hands them off to the parent via `onSubmit`. All of the real work
+// (credential check, localStorage persistence, redirect) lives in the
+// parent page component — keep it that way so this file stays testable.
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,6 +13,8 @@ import { LogIn, RefreshCw, Shield } from "lucide-react";
 
 type Props = {
   loading: boolean;
+  // `null` means "we haven't checked yet" — used to avoid flashing the
+  // "API unreachable" warning before the first probe completes.
   apiReachable: boolean | null;
   apiUrl: string;
   onSubmit: (username: string, password: string) => void | Promise<void>;
@@ -24,6 +33,8 @@ export function AdminLoginForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // Trim so accidental whitespace from autofill or copy/paste doesn't
+    // cause a false "invalid credentials" error.
     void onSubmit(username.trim(), password.trim());
   };
 
@@ -87,6 +98,8 @@ export function AdminLoginForm({
             )}
             {loading ? "Logging in..." : "Login as Admin"}
           </Button>
+          {/* Only render the "API unreachable" warning once we've actually
+              confirmed it's unreachable — `null` (still probing) stays silent. */}
           {apiReachable === false && (
             <p className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl p-3">
               Cannot reach API at {apiUrl}. Make sure the stack is running
