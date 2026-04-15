@@ -170,13 +170,12 @@ function EventsPageContent() {
 
         {/* Content */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Results Count & Sort */}
+          {/* Results Count */}
           <div className="flex items-center justify-between mb-6">
             <p className="text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
               Showing <span className="text-[var(--color-text)] font-semibold">{filteredEvents.length}</span> events
             </p>
             <div className="flex items-center gap-2">
-              <span className="text-sm text-[var(--color-text-muted)]">Sort:</span>
               <select
                 value={selectedSort}
                 onChange={(e) => setSelectedSort(e.target.value)}
