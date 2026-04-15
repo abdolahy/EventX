@@ -78,23 +78,23 @@ export default function OrganizationsPage() {
 
   if (loading || authLoading) {
     return (
-      <div className="min-h-screen bg-[#1a100a] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
-        <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
+      <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220]/50 to-[#1a0f2e]/30" />
+        <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
         <Navbar />
         <div className="relative z-10 pt-24 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-[#FFD700]" />
+          <Loader2 className="w-8 h-8 animate-spin text-[var(--color-accent)]" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#1a100a] flex flex-col relative overflow-hidden">
+    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
       {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
-      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
-      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[100px]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220]/50 to-[#1a0f2e]/30" />
+      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
+      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[100px]" />
       
       <Navbar />
       <main className="flex-1 pt-20 pb-16 relative z-10">
