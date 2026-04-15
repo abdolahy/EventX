@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { Menu, X, LogOut, User, LayoutDashboard, Bell, ChevronDown } from "lucide-react";
+import { Menu, X, LogOut, User, Bell, ChevronDown } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePathname } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -223,16 +223,6 @@ const NavbarLoggedIn = () => {
                     <User className="h-4 w-4" />
                     <span className="text-sm">My Profile</span>
                   </Link>
-                  {user?.isOrganizer && (
-                    <Link
-                      href="/dashboard/org"
-                      className="flex items-center gap-3 px-4 py-3 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] transition-colors border-t border-[var(--color-border)]"
-                      onClick={() => setProfileOpen(false)}
-                    >
-                      <LayoutDashboard className="h-4 w-4" />
-                      <span className="text-sm">Org Dashboard</span>
-                    </Link>
-                  )}
                   <button
                     onClick={() => {
                       setProfileOpen(false);
@@ -318,15 +308,6 @@ const NavbarLoggedIn = () => {
                 >
                   My Profile
                 </Link>
-                {user?.isOrganizer && (
-                  <Link
-                    href="/dashboard/org"
-                    className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    Org Dashboard
-                  </Link>
-                )}
                 <button
                   onClick={() => {
                     setMobileOpen(false);
