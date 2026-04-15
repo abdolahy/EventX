@@ -9,7 +9,7 @@ async function bootstrap() {
   const app = await NestFactory.create(ChatModule);
   const config = app.get(ConfigService);
 
-  const microserviceHost = config.get<string>('CHAT_MS_HOST', '127.0.0.1');
+  const microserviceHost = config.get<string>('CHAT_MS_HOST', '0.0.0.0');
   const microservicePort = Number(config.get<string>('CHAT_MS_PORT', '4011'));
 
   app.connectMicroservice<MicroserviceOptions>({
@@ -21,7 +21,7 @@ async function bootstrap() {
 
   const port = Number(config.get<string>('CHAT_PORT', '4001'));
   await app.startAllMicroservices();
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
 
   logger.log(`Chat WebSocket service running on port ${port}`);
   logger.log(

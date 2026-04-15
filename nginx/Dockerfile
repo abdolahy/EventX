@@ -14,6 +14,6 @@ RUN mkdir -p /etc/nginx/ssl && \
 # Copy nginx configuration
 COPY nginx.conf /etc/nginx/nginx.conf
 
-EXPOSE 80 8443
+EXPOSE 8080 8443
 
 CMD ["nginx", "-g", "daemon off;"]

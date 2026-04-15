@@ -11,7 +11,7 @@ async function bootstrap() {
   const config = app.get(ConfigService);
   const logger = new Logger('Bootstrap');
 
-  const microserviceHost = config.get<string>('BACKEND_MS_HOST', '127.0.0.1');
+  const microserviceHost = config.get<string>('BACKEND_MS_HOST', '0.0.0.0');
   const microservicePort = Number(config.get<string>('BACKEND_MS_PORT', '4010'));
 
   app.connectMicroservice<MicroserviceOptions>({
@@ -50,9 +50,9 @@ async function bootstrap() {
 
   const port = config.get<number>('PORT', 4000);
   await app.startAllMicroservices();
-  await app.listen(port);
-  logger.log(`🚀 Backend running on http://localhost:${port}`);
-  logger.log(`📄 Swagger docs at http://localhost:${port}/api/docs`);
+  await app.listen(port, '0.0.0.0');
+  logger.log(`🚀 Backend running on http://0.0.0.0:${port}`);
+  logger.log(`📄 Swagger docs at http://0.0.0.0:${port}/api/docs`);
   logger.log(
     `🔌 Backend TCP microservice listening on ${microserviceHost}:${microservicePort}`,
   );
