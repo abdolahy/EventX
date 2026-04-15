@@ -3,7 +3,7 @@ import "./globals.css";
 import { Providers } from "@/providers/Providers";
 
 export const metadata: Metadata = {
-  title: "Ubook — Premium Event Platform",
+  title: "Evento — Premium Event Platform",
   description: "Discover conferences, workshops, and experiences. A warm, premium event collaboration workspace.",
 };
 

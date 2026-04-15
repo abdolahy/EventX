@@ -106,7 +106,7 @@ export default function SignupUserPage() {
                 Sign up as User
               </h1>
               <p className="text-[var(--color-text-muted)] text-sm mt-2" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
-                Join the Ubook community
+                Join the Evento community
               </p>
             </div>
 

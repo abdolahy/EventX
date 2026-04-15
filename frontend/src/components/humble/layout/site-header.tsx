@@ -14,7 +14,7 @@ export function HumbleSiteHeader() {
         {/* Brand */}
         <div className="min-w-0">
           <Link href="/" className="font-display-humble block truncate text-2xl font-bold leading-tight text-[var(--color-text)]">
-            Ubook
+            Evento
           </Link>
           <p className="font-body-humble text-xs text-[var(--color-text-muted)]">
             Premium event platform

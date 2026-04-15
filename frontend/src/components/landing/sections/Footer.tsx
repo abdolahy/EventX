@@ -45,14 +45,14 @@ export function Footer() {
                 className="text-xl font-bold text-[var(--color-text)] tracking-tight"
                 style={{ fontFamily: "var(--font-heading), serif" }}
               >
-                Ubook
+                Evento
               </span>
             </Link>
             <p
               className="text-sm text-[var(--color-text-muted)] mb-6 max-w-xs leading-relaxed"
               style={{ fontFamily: "var(--font-paragraph), sans-serif" }}
             >
-              Ubook brings together all the world events at one place. Discover conferences, workshops, and experiences from around the globe.
+              Evento brings together all the world events at one place. Discover conferences, workshops, and experiences from around the globe.
             </p>
             {/* Social Links */}
             <div className="flex items-center gap-3">
@@ -100,7 +100,7 @@ export function Footer() {
         {/* Bottom */}
         <div className="pt-8 border-t border-[var(--color-border)]/40 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm text-[var(--color-text-muted)]/60">
-            © 2025 Ubook. All rights reserved.
+            © 2025 Evento. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
             <Link href="/admin" className="text-sm text-[var(--color-text-muted)]/60 hover:text-[var(--color-accent)] transition-colors">

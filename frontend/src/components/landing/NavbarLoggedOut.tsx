@@ -41,7 +41,7 @@ const NavbarLoggedOut = () => {
                 className="text-xl font-bold text-[var(--color-text)] tracking-tight block"
                 style={{ fontFamily: "var(--font-heading), serif" }}
               >
-                Ubook
+                Evento
               </span>
               <span className="text-[10px] uppercase tracking-[0.15em] text-[var(--color-text-muted)] hidden sm:block">
                 Premium event platform

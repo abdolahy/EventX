@@ -121,7 +121,7 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
           >
             Join{" "}
             <span className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] bg-clip-text text-transparent">
-              Ubook
+              Evento
             </span>
           </h2>
           <p className="text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
