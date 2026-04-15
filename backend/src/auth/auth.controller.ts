@@ -103,7 +103,7 @@ export class AuthController {
     const tokenResponse = await this.authService.generateTokens(req.user);
     
     // Redirect to frontend callback page with tokens as query params
-    const frontendUrl = process.env.FRONTEND_URL || 'https://localhost:8443';
+    const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'https://localhost:8443';
     const redirectUrl = `${frontendUrl}/auth/42/callback?accessToken=${encodeURIComponent(tokenResponse.accessToken)}&refreshToken=${encodeURIComponent(tokenResponse.refreshToken)}`;
     
     return { url: redirectUrl };
