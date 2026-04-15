@@ -110,8 +110,8 @@ export default function OrganizationDetailPage() {
 
   if (loading || authLoading) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="min-h-screen bg-[#1a100a] relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
         <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
         <Navbar />
         <div className="relative z-10 pt-24 flex items-center justify-center">
@@ -123,8 +123,8 @@ export default function OrganizationDetailPage() {
 
   if (!org) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="min-h-screen bg-[#1a100a] relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
         <Navbar />
         <div className="relative z-10 pt-24 text-center">
           <p className="text-white/60">Organization not found</p>
@@ -137,9 +137,9 @@ export default function OrganizationDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C] flex flex-col relative overflow-hidden">
+    <div className="min-h-screen bg-[#1a100a] flex flex-col relative overflow-hidden">
       {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
       <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
       <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[100px]" />
       
@@ -174,7 +174,7 @@ export default function OrganizationDetailPage() {
                   <div className="flex items-center gap-3 mb-2">
                     <h1 className="text-3xl font-bold text-white">{org.name}</h1>
                     {isOwner && (
-                      <Badge className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] border-0">
+                      <Badge className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] border-0">
                         Owner
                       </Badge>
                     )}
@@ -206,7 +206,7 @@ export default function OrganizationDetailPage() {
               {!user ? (
                 <Button
                   onClick={() => setShowSignup(true)}
-                  className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold"
+                  className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold"
                 >
                   <UserPlus className="w-4 h-4 mr-2" />
                   Sign Up to Join
@@ -214,14 +214,14 @@ export default function OrganizationDetailPage() {
               ) : isOwner ? (
                 <Button
                   onClick={() => router.push("/dashboard/org")}
-                  className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold"
+                  className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold"
                 >
                   Manage Organization
                 </Button>
               ) : org.membershipStatus === "APPROVED" ? (
                 <Button
                   onClick={() => router.push("/dashboard")}
-                  className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold"
+                  className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold"
                 >
                   Go to Dashboard
                 </Button>
@@ -234,7 +234,7 @@ export default function OrganizationDetailPage() {
                 <Button
                   onClick={handleJoin}
                   disabled={joining}
-                  className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold"
+                  className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold"
                 >
                   {joining ? (
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />

@@ -74,7 +74,7 @@ export default function BookingDetailsPage() {
           width: 300,
           margin: 2,
           color: {
-            dark: "#0A0F1C",
+            dark: "#1a100a",
             light: "#FFFFFF",
           },
         });
@@ -115,7 +115,7 @@ export default function BookingDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C]">
+      <div className="min-h-screen bg-[#1a100a]">
         <Navbar />
         <div className="pt-24 pb-16">
           <div className="container mx-auto px-4 flex items-center justify-center min-h-[60vh]">
@@ -132,7 +132,7 @@ export default function BookingDetailsPage() {
 
   if (error || !booking || !event) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C]">
+      <div className="min-h-screen bg-[#1a100a]">
         <Navbar />
         <div className="pt-24 pb-16">
           <div className="container mx-auto px-4">
@@ -153,7 +153,7 @@ export default function BookingDetailsPage() {
                   <p className="text-white/60 mb-6">{error || "Booking not found"}</p>
                   <Button
                     onClick={() => router.push("/dashboard")}
-                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] font-bold"
+                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold"
                   >
                     Go to Dashboard
                   </Button>
@@ -173,7 +173,7 @@ export default function BookingDetailsPage() {
   const isCancelled = booking.status === "CANCELLED";
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C]">
+    <div className="min-h-screen bg-[#1a100a]">
       <Navbar />
 
       <div className="pt-24 pb-16">
@@ -234,7 +234,7 @@ export default function BookingDetailsPage() {
                     />
                     <Button
                       onClick={downloadQRCode}
-                      className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] font-bold"
+                      className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold"
                     >
                       <Download className="h-4 w-4 mr-2" />
                       Download QR Code
@@ -351,7 +351,7 @@ export default function BookingDetailsPage() {
             <div className="flex gap-4">
               <Button
                 onClick={() => router.push(`/events/${event.id}`)}
-                className="flex-1 bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] font-bold"
+                className="flex-1 bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold"
               >
                 View Event
               </Button>

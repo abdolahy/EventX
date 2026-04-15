@@ -146,8 +146,8 @@ export default function UserProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="min-h-screen bg-[#1a100a] relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
         <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
         <Navbar />
         <div className="relative z-10 pt-24 flex items-center justify-center">
@@ -159,14 +159,14 @@ export default function UserProfilePage() {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="min-h-screen bg-[#1a100a] relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
         <Navbar />
         <div className="relative z-10 pt-24 text-center">
           <p className="text-white/60">User profile not found</p>
           <Button 
             onClick={() => router.push("/events")}
-            className="mt-4 bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] font-bold"
+            className="mt-4 bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold"
           >
             <ArrowLeft className="w-4 h-4 mr-2" /> Back to Events
           </Button>
@@ -176,9 +176,9 @@ export default function UserProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C] flex flex-col relative overflow-hidden">
+    <div className="min-h-screen bg-[#1a100a] flex flex-col relative overflow-hidden">
       {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
       <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
       <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[100px]" />
       
@@ -219,7 +219,7 @@ export default function UserProfilePage() {
                     {profile.firstName} {profile.lastName}
                   </h1>
                   {profile.isOrganizer && (
-                    <Badge className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] border-0 font-semibold">
+                    <Badge className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] border-0 font-semibold">
                       <Crown className="w-3 h-3 mr-1" />
                       Organizer
                     </Badge>
@@ -247,7 +247,7 @@ export default function UserProfilePage() {
                 <div className="flex flex-col gap-2 sm:ml-auto">
                   <Button
                     onClick={() => router.push(`/messages?userId=${profile.id}`)}
-                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold"
+                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold"
                   >
                     <MessageSquare className="w-4 h-4 mr-2" />
                     Message

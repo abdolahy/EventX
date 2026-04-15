@@ -78,8 +78,8 @@ export default function OrganizationsPage() {
 
   if (loading || authLoading) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="min-h-screen bg-[#1a100a] relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
         <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
         <Navbar />
         <div className="relative z-10 pt-24 flex items-center justify-center">
@@ -90,9 +90,9 @@ export default function OrganizationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C] flex flex-col relative overflow-hidden">
+    <div className="min-h-screen bg-[#1a100a] flex flex-col relative overflow-hidden">
       {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
       <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
       <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[100px]" />
       
@@ -188,12 +188,12 @@ export default function OrganizationsPage() {
 
                     <div className="flex justify-end">
                       {!user ? (
-                        <Button size="sm" onClick={(e) => { e.stopPropagation(); setShowSignup(true); }} className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full">
+                        <Button size="sm" onClick={(e) => { e.stopPropagation(); setShowSignup(true); }} className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full">
                           <UserPlus className="w-4 h-4 mr-2" />
                           Join
                         </Button>
                       ) : org.userId === user.id ? (
-                        <Badge className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] border-0">Owner</Badge>
+                        <Badge className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] border-0">Owner</Badge>
                       ) : org.membershipStatus === "APPROVED" ? (
                         <Badge className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"><CheckCircle className="w-3 h-3 mr-1" />Member</Badge>
                       ) : org.membershipStatus === "PENDING" ? (

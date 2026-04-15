@@ -787,7 +787,7 @@ export default function EventDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C]">
+      <div className="min-h-screen bg-[#1a100a]">
         <Navbar />
         <div className="pt-24 flex items-center justify-center min-h-[60vh]">
           <Loader2 className="w-6 h-6 animate-spin text-[#FFD700]" />
@@ -798,7 +798,7 @@ export default function EventDetailsPage() {
 
   if (!event) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C]">
+      <div className="min-h-screen bg-[#1a100a]">
         <Navbar />
         <div className="pt-24 text-center">
           <p className="text-white/60 text-sm">Event not found</p>
@@ -815,8 +815,8 @@ export default function EventDetailsPage() {
   const hasHeroImage = Boolean(event.imageUrl);
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C] flex flex-col relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e] pointer-events-none" />
+    <div className="min-h-screen bg-[#1a100a] flex flex-col relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e] pointer-events-none" />
       <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] bg-[#FFD700]/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-1/4 -right-32 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[120px] pointer-events-none" />
       <Navbar />
@@ -882,7 +882,7 @@ export default function EventDetailsPage() {
                     <Button
                       onClick={handlePublish}
                       disabled={publishLoading}
-                      className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-6"
+                      className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full px-6"
                     >
                       {publishLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Publish Event"}
                     </Button>
@@ -987,7 +987,7 @@ export default function EventDetailsPage() {
                   size="lg"
                   onClick={handleBook}
                   disabled={actionLoading || isFull}
-                  className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full py-6 text-lg"
+                  className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full py-6 text-lg"
                 >
                   {actionLoading ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
@@ -1019,7 +1019,7 @@ export default function EventDetailsPage() {
                     size="sm"
                     onClick={handleCommentSubmit}
                     disabled={commentSubmitting || commentText.trim().length === 0}
-                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] font-bold rounded-full px-5"
+                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold rounded-full px-5"
                   >
                     {commentSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Post Comment"}
                   </Button>

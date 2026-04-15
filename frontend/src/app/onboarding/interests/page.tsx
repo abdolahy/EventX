@@ -144,7 +144,7 @@ export default function OnboardingInterestsPage() {
 
   if (loading || loadingInterests) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
+      <div className="min-h-screen bg-[#1a100a] flex flex-col">
         <Navbar />
         <main className="flex-1 pt-24 flex items-center justify-center">
           <Loader2 className="h-5 w-5 animate-spin text-[#FFD700]" />
@@ -155,9 +155,9 @@ export default function OnboardingInterestsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C] flex flex-col relative overflow-hidden">
+    <div className="min-h-screen bg-[#1a100a] flex flex-col relative overflow-hidden">
       {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
       <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
       <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[100px]" />
       
@@ -182,7 +182,7 @@ export default function OnboardingInterestsPage() {
             <div className="flex items-center justify-center gap-3">
               <Badge 
                 className={selectedInterestIds.length >= MIN_SELECTIONS
-                  ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] border-0 text-base px-4 py-2" 
+                  ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] border-0 text-base px-4 py-2" 
                   : "bg-white/5 text-white/60 border-white/10 text-base px-4 py-2"}
               >
                 {selectedInterestIds.length}/{MAX_SELECTIONS} selected
@@ -229,14 +229,14 @@ export default function OnboardingInterestsPage() {
                     <div className="flex flex-col items-center gap-3">
                       {selected && (
                         <div className="absolute top-2 right-2">
-                          <Check className="h-5 w-5 text-[#0A0F1C]" />
+                          <Check className="h-5 w-5 text-[#1a100a]" />
                         </div>
                       )}
                       <div className={`text-3xl transition-transform group-hover:scale-110 ${selected ? "" : "grayscale"}`}>
                         {getInterestEmoji(interest.name)}
                       </div>
                       <span className={`font-semibold text-center ${
-                        selected ? "text-[#0A0F1C]" : "text-white"
+                        selected ? "text-[#1a100a]" : "text-white"
                       }`}>
                         {interest.name}
                       </span>
@@ -253,7 +253,7 @@ export default function OnboardingInterestsPage() {
               type="button"
               disabled={saving || selectedInterestIds.length < MIN_SELECTIONS}
               onClick={() => void submitInterests(selectedInterestIds)}
-              className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-12 py-6 text-lg disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-[#FFD700]/20"
+              className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full px-12 py-6 text-lg disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-[#FFD700]/20"
             >
               {saving ? (
                 <>

@@ -408,7 +408,7 @@ export default function MessagesPage() {
 
   if (loading || loadingInbox) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
+      <div className="min-h-screen bg-[#1a100a] flex flex-col">
         <Navbar />
         <main className="flex-1 pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
@@ -422,7 +422,7 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
+    <div className="min-h-screen bg-[#1a100a] flex flex-col">
       <Navbar />
       
       <main className="flex-1 pt-24 pb-10 px-4">
@@ -436,7 +436,7 @@ export default function MessagesPage() {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div className="flex items-start gap-4">
                 <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center shadow-lg shadow-[#FFD700]/20">
-                  <MessageSquare className="h-7 w-7 text-[#0A0F1C]" />
+                  <MessageSquare className="h-7 w-7 text-[#1a100a]" />
                 </div>
                 <div>
                   <h1 className="text-3xl font-bold text-white">Messages</h1>
@@ -685,7 +685,7 @@ export default function MessagesPage() {
                                 className={cn(
                                   "max-w-[75%] rounded-2xl px-4 py-3",
                                   isMine
-                                    ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C]"
+                                    ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a]"
                                     : "bg-white/10 text-white"
                                 )}
                               >
@@ -700,7 +700,7 @@ export default function MessagesPage() {
                                 <div className="mt-1">
                                   <span className={cn(
                                     "text-[10px]",
-                                    isMine ? "text-[#0A0F1C]/70" : "text-white/50"
+                                    isMine ? "text-[#1a100a]/70" : "text-white/50"
                                   )}>
                                     {new Date(message.createdAt).toLocaleString("en-US", {
                                       hour: "numeric",
@@ -736,7 +736,7 @@ export default function MessagesPage() {
                       <Button
                         onClick={() => void sendOrgMessage()}
                         disabled={sendingMessage || draft.trim().length === 0}
-                        className="h-12 w-12 rounded-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] p-0 flex items-center justify-center shrink-0"
+                        className="h-12 w-12 rounded-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] p-0 flex items-center justify-center shrink-0"
                       >
                         {sendingMessage ? (
                           <Loader2 className="w-5 h-5 animate-spin" />
@@ -818,7 +818,7 @@ export default function MessagesPage() {
                                 className={cn(
                                   "max-w-[75%] rounded-2xl px-4 py-3",
                                   isMine
-                                    ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C]"
+                                    ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a]"
                                     : "bg-white/10 text-white"
                                 )}
                               >
@@ -828,7 +828,7 @@ export default function MessagesPage() {
                                 <div className="mt-2 flex items-center justify-between gap-3">
                                   <span className={cn(
                                     "text-[10px]",
-                                    isMine ? "text-[#0A0F1C]/70" : "text-white/50"
+                                    isMine ? "text-[#1a100a]/70" : "text-white/50"
                                   )}>
                                     {new Date(message.createdAt).toLocaleString("en-US", {
                                       hour: "numeric",
@@ -878,7 +878,7 @@ export default function MessagesPage() {
                       <Button
                         onClick={() => void sendMessage()}
                         disabled={sendingMessage || draft.trim().length === 0}
-                        className="h-12 w-12 rounded-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] p-0 flex items-center justify-center shrink-0"
+                        className="h-12 w-12 rounded-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] p-0 flex items-center justify-center shrink-0"
                       >
                         {sendingMessage ? (
                           <Loader2 className="w-5 h-5 animate-spin" />

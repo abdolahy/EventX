@@ -135,7 +135,7 @@ export default function CreateEventPage() {
   // Show pending approval message for unapproved orgs
   if (orgStatus.loading) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C]">
+      <div className="min-h-screen bg-[#1a100a]">
         <Navbar />
         <div className="pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
@@ -150,7 +150,7 @@ export default function CreateEventPage() {
   // Show pending message if we have org data but it's not approved
   if (orgData && !orgStatus.approved) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C]">
+      <div className="min-h-screen bg-[#1a100a]">
         <Navbar />
         <main className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
           <motion.div 
@@ -169,7 +169,7 @@ export default function CreateEventPage() {
               <Button variant="outline" onClick={() => router.push("/dashboard/org")} className="border-white/20 text-white hover:bg-white/10 rounded-full px-6">
                 Back to Org Dashboard
               </Button>
-              <Button onClick={() => router.push("/")} className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-6">
+              <Button onClick={() => router.push("/")} className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full px-6">
                 Go Home
               </Button>
             </div>
@@ -180,7 +180,7 @@ export default function CreateEventPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C]">
+    <div className="min-h-screen bg-[#1a100a]">
       <Navbar />
       
       <main className="container mx-auto px-4 py-8 pt-24 max-w-5xl">
@@ -201,7 +201,7 @@ export default function CreateEventPage() {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex items-start gap-4">
               <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center shadow-lg shadow-[#FFD700]/20">
-                <Sparkles className="h-8 w-8 text-[#0A0F1C]" />
+                <Sparkles className="h-8 w-8 text-[#1a100a]" />
               </div>
               <div>
                 <h1 className="text-3xl md:text-4xl font-bold text-white">Create New Event</h1>
@@ -551,7 +551,7 @@ export default function CreateEventPage() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full py-6 text-lg group"
+                className="flex-1 bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full py-6 text-lg group"
               >
                 {isSubmitting ? (
                   <>

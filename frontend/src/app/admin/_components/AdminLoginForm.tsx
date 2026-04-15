@@ -28,15 +28,15 @@ export function AdminLoginForm({
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+    <div className="min-h-screen bg-[#1a100a] relative overflow-hidden flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
       <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
       <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[100px]" />
 
       <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-8">
           <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center mx-auto mb-6 shadow-lg">
-            <Shield className="w-10 h-10 text-[#0A0F1C]" />
+            <Shield className="w-10 h-10 text-[#1a100a]" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-3 tracking-tight">
             Admin <span className="gradient-text">Portal</span>
@@ -78,7 +78,7 @@ export function AdminLoginForm({
           <Button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full h-12 text-base"
+            className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full h-12 text-base"
           >
             {loading ? (
               <RefreshCw className="w-5 h-5 mr-2 animate-spin" />

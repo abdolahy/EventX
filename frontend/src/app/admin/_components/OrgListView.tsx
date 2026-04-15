@@ -51,7 +51,7 @@ export function OrgListView({
               onClick={() => onFilterChange(f)}
               className={`px-4 py-2 text-sm font-medium rounded-xl transition-all ${
                 filter === f
-                  ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] shadow-lg"
+                  ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] shadow-lg"
                   : "text-white/70 hover:text-white hover:bg-white/10"
               }`}
             >

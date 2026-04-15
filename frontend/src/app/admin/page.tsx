@@ -517,8 +517,8 @@ export default function AdminPage() {
   const refreshing = activeTab === "organizations" ? orgsLoading : moderationLoading;
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+    <div className="min-h-screen bg-[#1a100a] relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
       <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-[#FFD700]/5 rounded-full blur-[120px]" />
 
       <AdminHeader
@@ -617,8 +617,8 @@ export default function AdminPage() {
 
 function FullscreenSpinner() {
   return (
-    <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+    <div className="min-h-screen bg-[#1a100a] relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
       <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
       <div className="relative z-10 flex items-center justify-center min-h-screen">
         <RefreshCw className="w-8 h-8 animate-spin text-[#FFD700]" />
@@ -645,7 +645,7 @@ function TabButton({
       onClick={onClick}
       className={
         active
-          ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full"
+          ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full"
           : "border-white/20 text-white hover:bg-white/10 rounded-full"
       }
     >

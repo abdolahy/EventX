@@ -25,7 +25,7 @@ export default function DashboardPage() {
   }, [user, loading, router]);
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
+    <div className="min-h-screen bg-[#1a100a] flex flex-col">
       <Navbar />
       <main className="flex-1 pt-32 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">

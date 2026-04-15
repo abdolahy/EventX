@@ -34,8 +34,8 @@ export function OrgDetailView({
   onViewEvent,
 }: Props) {
   return (
-    <div className="min-h-screen bg-[#0A0F1C] text-white relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
+    <div className="min-h-screen bg-[#1a100a] text-white relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
       <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-[#FFD700]/5 rounded-full blur-[120px]" />
 
       <AdminSubHeader

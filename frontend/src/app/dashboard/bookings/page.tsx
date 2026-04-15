@@ -58,7 +58,7 @@ export default function BookingsPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C]">
+      <div className="min-h-screen bg-[#1a100a]">
         <Navbar />
         <div className="pt-24 pb-16">
           <div className="container mx-auto flex items-center justify-center min-h-[60vh]">
@@ -76,7 +76,7 @@ export default function BookingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C]">
+    <div className="min-h-screen bg-[#1a100a]">
       <Navbar />
 
       <div className="pt-24 pb-16">
@@ -95,7 +95,7 @@ export default function BookingsPage() {
               <p className="text-white/60 mt-1">Manage and view your event bookings</p>
             </div>
             <Link href="/events">
-              <Button className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] font-bold">
+              <Button className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold">
                 <Plus className="h-4 w-4 mr-2" />
                 Browse Events
               </Button>
@@ -127,7 +127,7 @@ export default function BookingsPage() {
                   event!
                 </p>
                 <Link href="/events">
-                  <Button className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] font-bold">
+                  <Button className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold">
                     Browse Events
                   </Button>
                 </Link>
@@ -198,7 +198,7 @@ export default function BookingsPage() {
 
                       <div className="flex gap-2">
                         <Link href={`/bookings/${booking.id}`}>
-                          <Button className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] font-bold">
+                          <Button className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold">
                             View Details
                           </Button>
                         </Link>

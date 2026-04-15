@@ -92,7 +92,7 @@ export default function ProfilePage() {
 
   if (loading || profileLoading) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
+      <div className="min-h-screen bg-[#1a100a] flex flex-col">
         <Navbar />
         <main className="flex-1 pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
@@ -106,7 +106,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
+    <div className="min-h-screen bg-[#1a100a] flex flex-col">
       <Navbar />
       
       <main className="flex-1 pt-24 pb-16 px-4">
@@ -128,7 +128,7 @@ export default function ProfilePage() {
 
             <div className="flex items-start gap-4">
               <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center shadow-lg shadow-[#FFD700]/20">
-                <UserRound className="h-8 w-8 text-[#0A0F1C]" />
+                <UserRound className="h-8 w-8 text-[#1a100a]" />
               </div>
               <div>
                 <h1 className="text-3xl font-bold text-white">My Profile</h1>
@@ -222,7 +222,7 @@ export default function ProfilePage() {
               <Button 
                 onClick={() => void handleSave()} 
                 disabled={saving}
-                className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-8 h-12 group"
+                className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full px-8 h-12 group"
               >
                 {saving ? (
                   <Loader2 className="w-5 h-5 animate-spin" />

@@ -22,7 +22,7 @@ export function AdminHeader({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center shadow-lg">
-              <Shield className="w-7 h-7 text-[#0A0F1C]" />
+              <Shield className="w-7 h-7 text-[#1a100a]" />
             </div>
             <div>
               <h1 className="text-3xl font-bold text-white tracking-tight">

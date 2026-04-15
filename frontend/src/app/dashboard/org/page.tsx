@@ -182,7 +182,7 @@ export default function OrgDashboard() {
   // Show loading while auth is loading OR while redirecting non-organizers
   if (loading || authLoading || !user?.isOrganizer) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C]">
+      <div className="min-h-screen bg-[#1a100a]">
         <Navbar />
         <div className="pt-24 text-center text-white/60">Loading...</div>
       </div>
@@ -195,7 +195,7 @@ export default function OrgDashboard() {
   if (!orgProfile || orgProfile.approvalStatus !== "APPROVED") {
     const isNewSignup = !orgProfile;
     return (
-      <div className="min-h-screen bg-[#0A0F1C]">
+      <div className="min-h-screen bg-[#1a100a]">
         <Navbar />
         <main className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
           <div className="rounded-3xl glass-card p-12 text-center">
@@ -228,7 +228,7 @@ export default function OrgDashboard() {
               <Button variant="outline" onClick={() => router.push("/")} className="border-white/20 text-white hover:bg-white/10">
                 Back to Home
               </Button>
-              <Button onClick={() => window.location.reload()} className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold">
+              <Button onClick={() => window.location.reload()} className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold">
                 Check Status
               </Button>
             </div>
@@ -245,7 +245,7 @@ export default function OrgDashboard() {
   const totalAttendees = events.reduce((acc, e) => acc + ((e.max_attendees ?? 0) - e.remaining), 0);
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C]">
+    <div className="min-h-screen bg-[#1a100a]">
       <Navbar />
       <main className="container mx-auto px-4 py-8 pt-24 max-w-6xl">
         {/* Hero Header */}
@@ -260,7 +260,7 @@ export default function OrgDashboard() {
           <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div className="flex items-start gap-4">
               <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center shadow-lg shadow-[#FFD700]/20">
-                <Building2 className="h-8 w-8 text-[#0A0F1C]" />
+                <Building2 className="h-8 w-8 text-[#1a100a]" />
               </div>
               <div>
                 <h1 className="text-3xl font-bold text-white">{orgProfile?.name || "Organization"}</h1>
@@ -272,7 +272,7 @@ export default function OrgDashboard() {
             <div className="flex gap-3">
               <Button 
                 onClick={() => router.push("/dashboard/events/create")}
-                className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-6"
+                className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full px-6"
               >
                 <PlusCircle className="w-4 h-4 mr-2" />
                 Create Event
@@ -321,13 +321,13 @@ export default function OrgDashboard() {
               className={cn(
                 "flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all",
                 activeTab === "events"
-                  ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C]"
+                  ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a]"
                   : "text-white/60 hover:text-white"
               )}
             >
               <CalendarDays className="w-4 h-4" />
               Events
-              <Badge variant="secondary" className="ml-1 bg-[#0A0F1C]/20 text-[#0A0F1C] text-[10px]">
+              <Badge variant="secondary" className="ml-1 bg-[#1a100a]/20 text-[#1a100a] text-[10px]">
                 {events.length}
               </Badge>
             </button>
@@ -336,7 +336,7 @@ export default function OrgDashboard() {
               className={cn(
                 "flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all",
                 activeTab === "members"
-                  ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C]"
+                  ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a]"
                   : "text-white/60 hover:text-white"
               )}
             >
@@ -369,7 +369,7 @@ export default function OrgDashboard() {
                   <p className="text-white/60 mb-6">Create your first event to get started</p>
                   <Button 
                     onClick={() => router.push("/dashboard/events/create")}
-                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-8"
+                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full px-8"
                   >
                     <PlusCircle className="w-4 h-4 mr-2" />
                     Create Event
