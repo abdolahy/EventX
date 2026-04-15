@@ -1,22 +1,32 @@
 import type { ComponentProps } from "react";
-import { DSIcon } from "@/UI/icons";
 import { cn } from "@/lib/utils";
+import { OriginalLoader } from "./OriginalLoader";
 
 type DSLoaderProps = ComponentProps<"div"> & {
   label?: string;
+  size?: "sm" | "md" | "lg" | "xl";
 };
 
-export function DSLoader({ className, label = "Loading...", ...props }: DSLoaderProps) {
+const sizeClasses = {
+  sm: "w-3 h-3",
+  md: "w-4 h-4",
+  lg: "w-6 h-6",
+  xl: "w-10 h-10"
+};
+
+export function DSLoader({ className, label = "Loading...", size = "md", ...props }: DSLoaderProps) {
   return (
     <div
       data-slot="ds-loader"
-      className={cn("flex items-center justify-center gap-2 text-muted-foreground", className)}
+      className={cn("flex items-center justify-center gap-3 text-muted-foreground", className)}
       role="status"
       aria-live="polite"
       {...props}
     >
-      <DSIcon name="loader" className="animate-spin" />
-      <span className="text-sm">{label}</span>
+      <div className={cn("text-sky-400", sizeClasses[size])}>
+        <OriginalLoader />
+      </div>
+      {label && <span className="text-sm">{label}</span>}
     </div>
   );
 }

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loader</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+    }
+
+    #loader {
+      width: min(56vmin, 240px);
+      aspect-ratio: 1;
+      color: #919aad;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <svg id="loader" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+    <g id="group">
+      <path
+        id="path"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        opacity="0.1"
+      ></path>
+    </g>
+  </svg>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    const config = {
+      rotate: true,
+      particleCount: 64,
+      trailSpan: 0.38,
+      durationMs: 4600,
+      rotationDurationMs: 28000,
+      pulseDurationMs: 4200,
+      strokeWidth: 5.5,
+      baseRadius: 7,
+      detailAmplitude: 3,
+      petalCount: 7,
+      curveScale: 3.9,
+      point(progress, detailScale) {
+        const t = progress * Math.PI * 2;
+        const petals = Math.round(this.petalCount);
+        const x =
+          this.baseRadius * Math.cos(t) -
+          this.detailAmplitude * detailScale * Math.cos(petals * t);
+        const y =
+          this.baseRadius * Math.sin(t) -
+          this.detailAmplitude * detailScale * Math.sin(petals * t);
+
+        return {
+          x: 50 + x * this.curveScale,
+          y: 50 + y * this.curveScale,
+        };
+      },
+    };
+
+    const group = document.querySelector("#group");
+    const path = document.querySelector("#path");
+
+    path.setAttribute("stroke-width", String(config.strokeWidth));
+
+    const particles = Array.from({ length: config.particleCount }, () => {
+      const circle = document.createElementNS(SVG_NS, "circle");
+      circle.setAttribute("fill", "currentColor");
+      group.appendChild(circle);
+      return circle;
+    });
+
+    function normalizeProgress(progress) {
+      return ((progress % 1) + 1) % 1;
+    }
+
+    function getDetailScale(time) {
+      const pulseProgress = (time % config.pulseDurationMs) / config.pulseDurationMs;
+      const pulseAngle = pulseProgress * Math.PI * 2;
+      return 0.52 + ((Math.sin(pulseAngle + 0.55) + 1) / 2) * 0.48;
+    }
+
+    function getRotation(time) {
+      if (!config.rotate) {
+        return 0;
+      }
+
+      return -((time % config.rotationDurationMs) / config.rotationDurationMs) * 360;
+    }
+
+    function buildPath(detailScale, steps = 480) {
+      return Array.from({ length: steps + 1 }, (_, index) => {
+        const point = config.point(index / steps, detailScale);
+        return `${index === 0 ? "M" : "L"} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`;
+      }).join(" ");
+    }
+
+    function getParticle(index, progress, detailScale) {
+      const tailOffset = index / (config.particleCount - 1);
+      const point = config.point(
+        normalizeProgress(progress - tailOffset * config.trailSpan),
+        detailScale
+      );
+      const fade = Math.pow(1 - tailOffset, 0.56);
+
+      return {
+        x: point.x,
+        y: point.y,
+        radius: 0.9 + fade * 2.7,
+        opacity: 0.04 + fade * 0.96,
+      };
+    }
+
+    const startedAt = performance.now();
+
+    function render(now) {
+      const time = now - startedAt;
+      const progress = (time % config.durationMs) / config.durationMs;
+      const detailScale = getDetailScale(time);
+
+      group.setAttribute("transform", `rotate(${getRotation(time)} 50 50)`);
+      path.setAttribute("d", buildPath(detailScale));
+
+      particles.forEach((node, index) => {
+        const particle = getParticle(index, progress, detailScale);
+        node.setAttribute("cx", particle.x.toFixed(2));
+        node.setAttribute("cy", particle.y.toFixed(2));
+        node.setAttribute("r", particle.radius.toFixed(2));
+        node.setAttribute("opacity", particle.opacity.toFixed(3));
+      });
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
