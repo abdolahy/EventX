@@ -1,3 +1,7 @@
+// Typography scale for the DS: font families, sizes, weights, and
+// line heights. Components pick from these instead of hard-coding
+// numbers so the whole app can be retuned from one file.
+
 export const dsTypography = {
   fontFamily: {
     sans: "'Inter', system-ui, sans-serif",

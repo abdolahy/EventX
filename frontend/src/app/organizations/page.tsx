@@ -1,5 +1,12 @@
 "use client";
 
+// Public directory of approved organizations.
+//
+// Lists every org the admin has approved, filterable by search term
+// and ordered by name. The signed-in user's memberships are fetched in
+// parallel so each row can render a "Requested / Member / Join" badge
+// without a second round-trip.
+
 import { useEffect, useState } from "react";
 import { organizationsApi, type OrganizationProfile } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";

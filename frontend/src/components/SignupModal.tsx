@@ -1,5 +1,12 @@
 "use client";
 
+// Signup modal used by the landing / navbar flow.
+//
+// Handles two account types (regular user vs. organization) inside a
+// single form; the extra "organization name / description" fields only
+// render for the "org" variant. Organizations land in a PENDING state
+// and must be approved by an admin before they can publish events.
+
 import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

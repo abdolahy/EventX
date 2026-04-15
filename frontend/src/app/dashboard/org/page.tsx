@@ -1,5 +1,13 @@
 "use client";
 
+// Organization owner's dashboard.
+//
+// Shows the org's events (published + drafts), membership requests
+// waiting for approval, the current member roster with leave/kick
+// actions, and quick links to create a new event. If the user isn't
+// an org owner (or the org is still pending admin approval) we bounce
+// them out to the regular dashboard instead.
+
 import { useEffect, useState } from "react";
 import { eventsApi, organizationsApi, type BackendEvent, type PublicUserProfile } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";

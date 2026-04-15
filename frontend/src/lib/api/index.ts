@@ -1,3 +1,7 @@
+// Barrel for the `@/lib/api` module. Consumers import everything from
+// here (`import { eventsApi, type BackendEvent } from "@/lib/api"`)
+// so the individual files can be reorganised without a refactor.
+
 export * from "./client";
 export * from "./types";
 export * from "./auth";

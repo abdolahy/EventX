@@ -1,3 +1,8 @@
+// Semantic colour tokens for both themes. Values are HSL triplets so
+// Tailwind's `hsl(var(--color-x))` pattern can plug them straight into
+// CSS variables. Add new entries to BOTH theme objects so we never
+// leak a "missing variable" glitch when the user toggles themes.
+
 export const dsColors = {
   light: {
     background: "30 25% 98%",

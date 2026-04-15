@@ -1,3 +1,8 @@
+// Direct messaging endpoints: send a message, fetch the thread between
+// two users, and list the inbox (one row per unique conversation for
+// the calling user). Real-time delivery happens over a separate socket
+// — this module is only for the REST fallback / initial hydration.
+
 import { apiFetch } from "./client";
 import type {
   DirectConversationSummary,

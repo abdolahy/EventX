@@ -1,3 +1,7 @@
+// Event endpoints: public listing, organizer listing, tag facets,
+// CRUD, publish/cancel transitions, and the recommendation surface
+// (For You feed + action tracking that trains the model).
+
 import { apiFetch } from "./client";
 import type { BackendEvent } from "./types";
 

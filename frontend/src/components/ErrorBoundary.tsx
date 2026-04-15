@@ -13,8 +13,16 @@ interface State {
 }
 
 /**
- * Global Error Boundary
- * Catches React errors and displays a fallback UI
+ * Global Error Boundary.
+ *
+ * Rendered once at the top of the provider tree so any uncaught render
+ * error anywhere in the app falls through to this fallback instead of
+ * producing a blank white page. In development we also dump the stack
+ * inside a collapsible <details> block; in production only the error
+ * message is shown to the user.
+ *
+ * Class component (not a hook) because React's error boundary contract
+ * still requires `componentDidCatch` / `getDerivedStateFromError`.
  */
 export class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {

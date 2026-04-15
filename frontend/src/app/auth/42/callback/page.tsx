@@ -1,5 +1,13 @@
 "use client";
 
+// OAuth callback landing page for the "Sign in with 42" flow.
+//
+// The 42 OAuth server redirects here with either a set of tokens in
+// the query string (success) or an `error` / `error_description`
+// pair. We pull the tokens out, hand them to the API client, and
+// bounce the user into the dashboard. Wrapped in <Suspense> because
+// `useSearchParams` requires it in the Next.js app router.
+
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { setTokens, clearTokens } from "@/lib/api";

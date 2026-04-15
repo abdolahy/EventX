@@ -1,5 +1,10 @@
 "use client";
 
+// Reusable event card rendered in grids (events page, dashboard, For You
+// recommendations). Accepts the `BackendEvent` shape directly and adds
+// a `featured` flag that bumps the card size / emphasis. The card is a
+// Link to `/events/[id]`, so the whole surface is clickable.
+
 import Image from "next/image";
 import Link from "next/link";
 import { Calendar, MapPin, Users } from "lucide-react";

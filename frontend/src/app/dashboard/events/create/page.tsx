@@ -1,5 +1,13 @@
 "use client";
 
+// "Create event" form for organization owners.
+//
+// react-hook-form + zod gives us both the UX of controlled inputs and
+// the type-safe schema. The schema encodes real business rules
+// (endTime must be after startTime, capacity positive, physical
+// events require a location, etc.) so the submit handler can trust
+// its input and only needs to deal with the API call result.
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";

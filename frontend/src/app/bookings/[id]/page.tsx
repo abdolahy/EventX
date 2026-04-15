@@ -1,5 +1,12 @@
 "use client";
 
+// Individual booking / ticket page.
+//
+// Shows the event info the user booked, a QR code "pass" generated
+// client-side from the booking id, and the Cancel button. The QR
+// encodes just the booking id so it stays valid even if the network
+// is unreliable at the door.
+
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";

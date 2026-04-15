@@ -1,3 +1,7 @@
+// Site-wide footer. Purely static — brand blurb, three link columns,
+// a copyright line with the current year, and legal pages. Rendered
+// at the bottom of most pages via the landing barrel import.
+
 import Link from "next/link";
 
 const Footer = () => {

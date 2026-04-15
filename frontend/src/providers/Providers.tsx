@@ -1,5 +1,12 @@
 "use client";
 
+// Top-level client provider tree, mounted once from `app/layout.tsx`.
+// Order matters here: ErrorBoundary wraps everything so a render crash
+// inside any provider still renders a fallback; react-query sits above
+// AuthProvider because the auth context clears the query cache on
+// signOut; TooltipProvider is placed last so every route gets shadcn
+// tooltips without having to remember to wrap them individually.
+
 import { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";

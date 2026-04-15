@@ -1,5 +1,13 @@
 "use client";
 
+// Public organization profile page.
+//
+// Shows the org's header, a grid of its events, and the member list.
+// Visitors who aren't a member see a "Request to join" button, pending
+// requesters see "Requested", existing members see "Leave". The three
+// relations (org, events, members) are fetched in parallel so the
+// initial paint is a single waterfall step.
+
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {

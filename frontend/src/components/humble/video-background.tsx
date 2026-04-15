@@ -1,5 +1,10 @@
 "use client";
 
+// Full-bleed looping video background used by the landing hero.
+// Cycles through a small playlist of muted MP4s, cross-fading between
+// them, and falls back to a static poster on browsers/devices that
+// refuse autoplay (iOS in low-power mode, etc.).
+
 import { useRef, useState, useCallback, useEffect } from "react";
 
 const VIDEOS = [

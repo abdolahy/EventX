@@ -1,3 +1,11 @@
+// Next.js root layout. Everything in the app is wrapped by this file.
+//
+// Kept intentionally tiny: we declare metadata + the <html>/<body>
+// shell and hand off to `<Providers>` for the real work (react-query,
+// auth, error boundary, toaster, tooltips). `suppressHydrationWarning`
+// is set because we force `data-theme="dark"` server-side and the
+// theme switcher may adjust it client-side.
+
 import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "@/providers/Providers";

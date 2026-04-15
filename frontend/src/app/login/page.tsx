@@ -1,5 +1,11 @@
 "use client";
 
+// Dedicated login route. This is functionally similar to `LoginModal`
+// but lives at its own URL so deep links from emails / the 42 OAuth
+// callback / the banned-user screen can bring users straight to a
+// full-page login view. A signed-in user who lands here gets redirected
+// back to the dashboard.
+
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";

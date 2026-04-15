@@ -1,3 +1,8 @@
+// "Humble" card — the marketing-landing counterpart to the generic
+// shadcn card. Exported as a compound component (Card, CardHeader,
+// CardTitle, CardDescription) so pages can compose the same spacing
+// without each one re-implementing the glass-card look.
+
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 

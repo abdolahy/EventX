@@ -1,5 +1,10 @@
 "use client";
 
+// Full-page signup form for regular (non-organization) users. The modal
+// variant in `SignupModal.tsx` covers the same API call, but this route
+// exists so the signup flow has a shareable deep-link URL and users who
+// bounced off the marketing page can return directly to it.
+
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";

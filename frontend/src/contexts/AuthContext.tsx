@@ -1,5 +1,16 @@
 "use client";
 
+// Global authentication state.
+//
+// Exposes the current `user`, a `loading` flag that callers can use to
+// avoid flashing logged-out UI during the initial `authApi.me()` check,
+// a `signOut` helper that clears tokens and the react-query cache, and
+// a convenience `isBanned` boolean derived from the user object.
+//
+// The provider runs `authApi.me()` exactly once on mount — token refresh
+// on expiry is handled transparently inside `lib/api/client.ts`, so we
+// don't need a polling effect here.
+
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { authApi, clearTokens, type BackendUser } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";

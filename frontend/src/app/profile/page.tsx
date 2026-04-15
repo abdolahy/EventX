@@ -1,5 +1,12 @@
 "use client";
 
+// Signed-in user's own profile page.
+//
+// Editable: username, first/last name, interests. Read-only: email,
+// account type, a quick activity summary (recent events, bookings).
+// Organization accounts get redirected to /dashboard/org instead of
+// seeing this page — it's strictly for regular user accounts.
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Navbar, Footer } from "@/components/landing";

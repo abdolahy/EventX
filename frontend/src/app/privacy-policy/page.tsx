@@ -1,5 +1,9 @@
 "use client";
 
+// Static Privacy Policy page. Same shape as the Cookies and Terms
+// pages — navbar, animated content sections, footer. Update the copy
+// here when the backend changes what data it collects or retains.
+
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
 import { Shield, Lock, Eye, Database, Share2, Bell } from "lucide-react";

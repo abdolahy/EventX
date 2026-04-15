@@ -1,5 +1,13 @@
 "use client";
 
+// Public "/events" browse page.
+//
+// Features: keyword search, category tabs (All / For You / PUBLIC /
+// PRIVATE), tag chips with facet counts, date / sort controls. The
+// "For You" tab is the recommendation endpoint and is only enabled
+// once the user is signed in. URL query params drive all filtering so
+// the page state is shareable and survives reloads.
+
 import { useState, Suspense, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Search, SlidersHorizontal, Calendar, ChevronDown, Sparkles, Loader } from "lucide-react";

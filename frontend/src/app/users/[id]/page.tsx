@@ -1,5 +1,13 @@
 "use client";
 
+// Public profile page for any user.
+//
+// Shows the target user's basic info, their organized events (if any),
+// a DM button that takes the viewer into the direct-message thread,
+// and a "Report" action that posts into the reports API. The viewer
+// can't see their *own* profile here — they'll be redirected to the
+// editable `/profile` page instead.
+
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {

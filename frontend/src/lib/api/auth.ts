@@ -1,3 +1,7 @@
+// Auth endpoints: signup, password login, "me" (current user), and manual
+// token refresh. Note that `client.ts` handles refresh transparently on
+// 401 — consumers should rarely need to call `authApi.refresh` directly.
+
 import { apiFetch } from "./client";
 import type { AuthResponse, BackendUser } from "./types";
 

@@ -1,3 +1,8 @@
+// "Humble" button — an intentionally stripped-back button variant
+// used on the marketing landing page. Separate from the shadcn Button
+// in `components/ui/button.tsx` because the landing page wanted a
+// distinct visual language (no pill shape, purpose-based colour).
+
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 

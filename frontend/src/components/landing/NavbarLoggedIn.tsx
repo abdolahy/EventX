@@ -1,5 +1,12 @@
 "use client";
 
+// Main navbar shown when a user is authenticated.
+//
+// Responsibilities: primary site nav, the notifications dropdown
+// (polled via react-query every 30s), the profile menu with sign-out,
+// and a responsive mobile drawer. Organization owners and admins get
+// extra menu entries conditionally based on `user.role`.
+
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Menu, X, LogOut, User, Bell, ChevronDown } from "lucide-react";

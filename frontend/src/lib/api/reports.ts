@@ -1,3 +1,8 @@
+// User-facing "report" endpoints — the three places where a normal
+// user can flag content (comments, DMs, other users). The response's
+// `alreadyReported` flag lets the UI show "you've already reported
+// this" instead of duplicating the report.
+
 import { apiFetch } from "./client";
 
 export const reportsApi = {

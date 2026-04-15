@@ -1,5 +1,9 @@
 "use client";
 
+// Static Cookie Policy page. Purely marketing/legal content — no data
+// fetching, no forms, no state. Framer Motion is only used for the
+// subtle "fade in on scroll" polish.
+
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
 import { Cookie, Settings, Info, ShieldCheck, Clock, Trash2 } from "lucide-react";

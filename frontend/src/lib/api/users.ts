@@ -1,3 +1,7 @@
+// User endpoints: the calling user's own profile (me + updates), the
+// public profile of any other user, and the interest taxonomy used by
+// onboarding / recommendations.
+
 import { apiFetch } from "./client";
 import type {
   BackendUser,

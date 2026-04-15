@@ -1,5 +1,12 @@
 "use client";
 
+// Full-screen "your account is banned" fallback.
+//
+// Rendered wherever the app detects `user.isBanned` — currently from
+// the root layout so the ban takes effect the moment the user's profile
+// hydrates, regardless of which route they tried to land on. The only
+// interaction offered is sign-out; everything else is static content.
+
 import { Button } from "@/components/ui/button";
 import { Ban, AlertTriangle, Mail, LogOut } from "lucide-react";
 import { motion } from "framer-motion";

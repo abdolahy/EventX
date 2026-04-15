@@ -1,5 +1,14 @@
 "use client";
 
+// Direct messages (inbox + open conversation) page.
+//
+// Split view: left pane lists the user's conversations (one entry per
+// counterpart); right pane shows the currently-selected thread with
+// an input box. Inbox and thread are polled by react-query — there's
+// no websocket in this route, we just refresh on an interval while the
+// tab is visible. The URL carries the `?with=` counterpart so a
+// conversation link is shareable.
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Navbar, Footer } from "@/components/landing";

@@ -1,3 +1,8 @@
+// Hand-drawn inline SVG icons used on the marketing landing page.
+// Kept inline (rather than sourced from lucide-react) so the landing
+// hero renders without a second network request and so we can style
+// each path independently with Tailwind.
+
 import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;

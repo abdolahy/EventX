@@ -1,5 +1,12 @@
 "use client";
 
+// Post-signup interest picker.
+//
+// New users are redirected here after signup/first login so they can
+// pick interests that seed the recommendation model. The submit call
+// flips `user.onboardingCompleted` on the backend — AuthContext then
+// stops redirecting to this page on subsequent logins.
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Navbar, Footer } from "@/components/landing";

@@ -1,5 +1,13 @@
 "use client";
 
+// Regular user's dashboard: the events they've booked.
+//
+// Two tabs — upcoming vs. past — driven by comparing the event's
+// startTime to "now". Each row links into the detail page where the
+// user can cancel or download their booking pass. Recommendations are
+// also surfaced here so the page still feels populated when a user
+// has no bookings yet.
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";

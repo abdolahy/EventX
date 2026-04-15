@@ -1,3 +1,8 @@
+// Shared type definitions that describe the shape of responses from
+// the Evento backend. These types are intentionally close to the
+// backend's Prisma models (prefixed "Backend*") so that a schema change
+// shows up as a compile error in every consumer at once.
+
 export interface BackendUser {
   id: string;
   email: string;

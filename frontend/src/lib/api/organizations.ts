@@ -1,3 +1,12 @@
+// Organization endpoints. Covers three distinct surfaces:
+//   - public browsing: listApproved / getById / getMembers
+//   - membership lifecycle: requestJoin / leave / approveRequest / rejectRequest
+//   - organization owner self-service: me / updateMine / org-wide chat
+// Note: the admin approval flow (listPending / review) is *not* used by
+// the trimmed admin panel — that panel uses adminApi.reviewOrganization
+// instead — but these methods are kept because `dashboard/org/page.tsx`
+// still calls them for the owner's own perspective.
+
 import { apiFetch } from "./client";
 import type {
   OrganizationMembership,

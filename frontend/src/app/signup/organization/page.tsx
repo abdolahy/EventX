@@ -1,5 +1,11 @@
 "use client";
 
+// Full-page signup form for organization accounts. Collects the extra
+// name/description fields the admin panel needs to review the request.
+// On submit the new org lands in PENDING state — the user is signed in
+// immediately, but the "publish events" flows stay gated until an
+// admin approves the organization from the admin dashboard.
+
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";

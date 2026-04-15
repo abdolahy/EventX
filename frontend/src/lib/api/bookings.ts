@@ -1,3 +1,7 @@
+// Booking endpoints: reserve a spot on an event, list bookings by event
+// or user, and the confirm/cancel state transitions. List endpoints
+// unwrap the `{ data }` envelope so callers get a plain array.
+
 import { apiFetch } from "./client";
 import type { BackendBooking } from "./types";
 

@@ -1,5 +1,11 @@
 "use client";
 
+// Modal-style login form used by the landing page navbar and various
+// "login required" prompts. Supports both the email/password flow and
+// the 42 OAuth redirect, locks the page scroll while open, and pushes
+// the user into `/onboarding/interests` on their very first login so
+// they can't skip the recommendation-profile step.
+
 import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +28,8 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Lock the page behind the modal while it's open — restore on close so
+  // we don't leave the body frozen if a parent unmounts the modal.
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";

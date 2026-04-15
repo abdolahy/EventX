@@ -1,3 +1,7 @@
+// Notification endpoints: paginated list, unread badge count, and the
+// two read-state mutations. The JWT identifies the calling user on the
+// backend, so none of these methods take a userId parameter.
+
 import { apiFetch } from "./client";
 import type { BackendNotification } from "./types";
 

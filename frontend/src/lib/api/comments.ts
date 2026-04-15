@@ -1,3 +1,8 @@
+// Comment endpoints for an event's thread: paginated list, create,
+// delete, edit, and up/down/clear voting. Passing `userId` to `listByEvent`
+// lets the backend pre-compute each comment's `userVote` so the UI can
+// highlight the logged-in user's own votes without a second call.
+
 import { apiFetch } from "./client";
 import type { BackendComment, CommentsListResponse } from "./types";
 

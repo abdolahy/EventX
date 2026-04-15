@@ -1,5 +1,10 @@
 "use client";
 
+// Public-facing navbar used when no one is signed in. Main purpose is
+// to surface the Login / Sign up modals; both are rendered through a
+// React portal so their fixed-position backdrops escape any
+// `transform` ancestors in the landing page.
+
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";

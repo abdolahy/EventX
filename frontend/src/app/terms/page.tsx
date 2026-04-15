@@ -1,5 +1,9 @@
 "use client";
 
+// Static Terms of Service page. Long-form legal content rendered as
+// animated sections. Paired with `cookies/page.tsx` and
+// `privacy-policy/page.tsx` under the "legal" footer group.
+
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
 import { Scale, FileText, Users, Calendar, AlertCircle, CheckCircle } from "lucide-react";

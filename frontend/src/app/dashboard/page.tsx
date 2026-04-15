@@ -1,5 +1,13 @@
 "use client";
 
+// Generic "/dashboard" router.
+//
+// This page has no UI of its own — it inspects the signed-in user's
+// role and forwards them to the correct home: organization owners go
+// to /dashboard/org, regular users to /dashboard/bookings. If the
+// auth check is still loading we show a spinner instead of flashing
+// the wrong route.
+
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
