@@ -1,91 +1,49 @@
-SHELL := /bin/bash
+COMPOSE = docker compose
 
-BACKEND_DIR := backend
-FRONTEND_DIR := frontend
-MODERATION_DIR := moderation
-RECOMMENDATION_DIR := recommendation
+.DEFAULT_GOAL := help
 
-PYTHON ?= python3
-NPM ?= npm
+.PHONY: help up down build rebuild clean fclean re start stop restart logs ps pull prune
 
-COMPOSE_CMD := $(shell if docker compose version >/dev/null 2>&1; then echo "docker compose"; else echo "docker-compose"; fi)
+help: ## Show available commands
+	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage: make <target>\n\nTargets:\n"} /^[a-zA-Z_-]+:.*##/ {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-.PHONY: help all install install-backend install-frontend install-moderation install-recommendation \
-	compile build build-backend build-frontend build-python docker-build up down restart up-web down-web restart-web logs-web studio clean
+up: ## Start containers in detached mode
+	$(COMPOSE) up -d
 
-help:
-	@echo "Available targets:"
-	@echo "  make install              Install dependencies for all services"
-	@echo "  make build                Build backend + frontend + compile python"
-	@echo "  make compile              Alias of build"
-	@echo "  make docker-build         Build all Docker images from docker-compose.yml"
-	@echo "  make up                   Start all containers"
-	@echo "  make down                 Stop all containers"
-	@echo "  make restart              Restart all containers"
-	@echo "  make up-web               Start website stack + Prisma Studio (postgres, redis, backend, frontend)"
-	@echo "  make down-web             Stop website stack + Prisma Studio"
-	@echo "  make restart-web          Restart website stack + Prisma Studio"
-	@echo "  make logs-web             Tail backend/frontend logs"
-	@echo "  make studio               Open Prisma Studio in browser (http://localhost:5555)"
-	@echo "  make clean                Remove build artifacts"
-	@echo "  make all                  install + build + docker-build"
+down: ## Stop and remove containers (keep volumes/images)
+	$(COMPOSE) down
 
-all: install build docker-build
+build: ## Build or rebuild service images
+	$(COMPOSE) build
 
-install: install-backend install-frontend install-moderation install-recommendation
+rebuild: ## Rebuild images without cache
+	$(COMPOSE) build --no-cache
 
-install-backend:
-	cd $(BACKEND_DIR) && $(NPM) ci
+start: ## Start existing stopped containers
+	$(COMPOSE) start
 
-install-frontend:
-	cd $(FRONTEND_DIR) && $(NPM) install
+stop: ## Stop running containers
+	$(COMPOSE) stop
 
-install-moderation:
-	$(PYTHON) -m pip install -r $(MODERATION_DIR)/requirements.txt
+restart: ## Restart running containers
+	$(COMPOSE) restart
 
-install-recommendation:
-	$(PYTHON) -m pip install -r $(RECOMMENDATION_DIR)/requirements.txt
+logs: ## Follow logs for all services
+	$(COMPOSE) logs -f --tail=150
 
-compile: build
+ps: ## List container status
+	$(COMPOSE) ps
 
-build: build-backend build-frontend build-python
+pull: ## Pull latest images from registries
+	$(COMPOSE) pull
 
-build-backend:
-	cd $(BACKEND_DIR) && $(NPM) run build
+clean: ## Alias of down
+	$(COMPOSE) down
 
-build-frontend:
-	cd $(FRONTEND_DIR) && $(NPM) run build
+fclean: ## Down + remove volumes, local images and orphans
+	$(COMPOSE) down --volumes --remove-orphans --rmi local
 
-build-python:
-	$(PYTHON) -m compileall -q $(MODERATION_DIR) $(RECOMMENDATION_DIR)
+prune: ## Remove unused Docker resources
+	docker system prune -f
 
-docker-build:
-	$(COMPOSE_CMD) build
-
-up:
-	$(COMPOSE_CMD) up -d
-
-down:
-	$(COMPOSE_CMD) down
-
-restart: down up
-
-up-web:
-	$(COMPOSE_CMD) up -d postgres redis backend frontend prisma-studio
-
-down-web:
-	$(COMPOSE_CMD) stop frontend backend redis postgres prisma-studio
-
-restart-web: down-web up-web
-
-logs-web:
-	$(COMPOSE_CMD) logs -f backend frontend
-
-studio:
-	@echo "Opening Prisma Studio at http://localhost:5555"
-	@sleep 2 && open http://localhost:5555 2>/dev/null || xdg-open http://localhost:5555 2>/dev/null || echo "Open your browser to http://localhost:5555"
-
-clean:
-	rm -rf $(BACKEND_DIR)/dist
-	rm -rf $(FRONTEND_DIR)/.next
-	find $(MODERATION_DIR) $(RECOMMENDATION_DIR) -type d -name "__pycache__" -prune -exec rm -rf {} +
+re: fclean build up ## Full reset: clean, build, then up
