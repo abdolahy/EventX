@@ -69,6 +69,8 @@ export default function MessagesPage() {
   const [activeTab, setActiveTab] = useState<"direct" | "org">("direct");
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const orgMessagesEndRef = useRef<HTMLDivElement | null>(null);
+  const orgInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -246,6 +248,15 @@ export default function MessagesPage() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  // Only scroll org chat when new messages arrive (not when typing)
+  const prevOrgMessagesLength = useRef(orgMessages.length);
+  useEffect(() => {
+    if (orgMessages.length > prevOrgMessagesLength.current) {
+      orgMessagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+    prevOrgMessagesLength.current = orgMessages.length;
+  }, [orgMessages]);
 
   const activePeer = useMemo(() => {
     if (!activePeerId) {
@@ -714,13 +725,14 @@ export default function MessagesPage() {
                         );
                       })
                     )}
-                    <div ref={messagesEndRef} />
+                    <div ref={orgMessagesEndRef} />
                   </div>
 
                   {/* Org Input Area */}
                   <div className="px-6 py-4 border-t border-white/10">
                     <div className="flex items-center gap-3">
                       <Input
+                        ref={orgInputRef}
                         value={draft}
                         onChange={(event) => setDraft(event.target.value)}
                         placeholder="Type a message to your organization..."
