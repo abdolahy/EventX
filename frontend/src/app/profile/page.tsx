@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { usersApi } from "@/lib/api";
+import { usersApi, eventsApi, bookingsApi } from "@/lib/api";
+import type { BackendEvent, BackendBooking } from "@/lib/api";
 import { toast } from "sonner";
 import { 
   ArrowLeft, Loader2, Save, UserRound, Mail, AtSign, 
-  Sparkles, Shield, Calendar, ChevronRight
+  Sparkles, Shield, Calendar, ChevronRight, Ticket, Building2
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -25,6 +26,9 @@ export default function ProfilePage() {
   const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
+  const [hostedEvents, setHostedEvents] = useState<BackendEvent[]>([]);
+  const [attendedEvents, setAttendedEvents] = useState<BackendBooking[]>([]);
+  const [eventsLoading, setEventsLoading] = useState(true);
 
   useEffect(() => {
     if (loading) return;
@@ -57,7 +61,28 @@ export default function ProfilePage() {
       }
     };
 
+    const loadUserEvents = async () => {
+      if (!user) return;
+      setEventsLoading(true);
+      try {
+        if (user.isOrganizer) {
+          // Load hosted events for organizers
+          const events = await eventsApi.listByOrganizer(user.id);
+          if (!cancelled) setHostedEvents(events);
+        } else {
+          // Load attended events for regular users
+          const bookings = await bookingsApi.listByUser(user.id);
+          if (!cancelled) setAttendedEvents(bookings);
+        }
+      } catch {
+        // Silently fail - events are optional
+      } finally {
+        if (!cancelled) setEventsLoading(false);
+      }
+    };
+
     void loadProfile();
+    void loadUserEvents();
 
     return () => {
       cancelled = true;
@@ -265,6 +290,106 @@ export default function ProfilePage() {
               )}
             </div>
           </motion.div>
+
+          {/* Hosted Events - Only for Organizers */}
+          {user?.isOrganizer && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="mt-6 rounded-3xl glass-card border border-white/10 p-6"
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
+                  <Building2 className="w-5 h-5 text-[#FFD700]" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-white">Hosted Events</h3>
+                  <p className="text-xs text-white/50">
+                    {eventsLoading ? "Loading..." : `${hostedEvents.length} events created`}
+                  </p>
+                </div>
+              </div>
+              
+              {!eventsLoading && hostedEvents.length === 0 ? (
+                <p className="text-white/40 text-sm">No events created yet. Go to your dashboard to create your first event!</p>
+              ) : (
+                <div className="space-y-3">
+                  {hostedEvents.slice(0, 3).map((event) => (
+                    <div key={event.id} className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+                      <div>
+                        <p className="text-white font-medium text-sm">{event.title}</p>
+                        <p className="text-white/40 text-xs">{new Date(event.startTime).toLocaleDateString()}</p>
+                      </div>
+                      <Badge variant="outline" className={event.status === "PUBLISHED" ? "border-emerald-500/50 text-emerald-400" : "border-amber-500/50 text-amber-400"}>
+                        {event.status}
+                      </Badge>
+                    </div>
+                  ))}
+                  {hostedEvents.length > 3 && (
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => router.push("/dashboard/org")}
+                      className="w-full border-white/20 text-white hover:bg-white/10"
+                    >
+                      View all {hostedEvents.length} events
+                    </Button>
+                  )}
+                </div>
+              )}
+            </motion.div>
+          )}
+
+          {/* Attended Events - Only for Regular Users */}
+          {!user?.isOrganizer && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="mt-6 rounded-3xl glass-card border border-white/10 p-6"
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
+                  <Ticket className="w-5 h-5 text-[#FFD700]" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-white">Attended Events</h3>
+                  <p className="text-xs text-white/50">
+                    {eventsLoading ? "Loading..." : `${attendedEvents.length} bookings`}
+                  </p>
+                </div>
+              </div>
+              
+              {!eventsLoading && attendedEvents.length === 0 ? (
+                <p className="text-white/40 text-sm">No events attended yet. Browse events to start booking!</p>
+              ) : (
+                <div className="space-y-3">
+                  {attendedEvents.slice(0, 3).map((booking) => (
+                    <div key={booking.id} className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+                      <div>
+                        <p className="text-white font-medium text-sm">Event ID: {booking.eventId.slice(0, 8)}...</p>
+                        <p className="text-white/40 text-xs">{new Date(booking.createdAt).toLocaleDateString()}</p>
+                      </div>
+                      <Badge variant="outline" className={booking.status === "CONFIRMED" ? "border-emerald-500/50 text-emerald-400" : booking.status === "PENDING" ? "border-amber-500/50 text-amber-400" : "border-red-500/50 text-red-400"}>
+                        {booking.status}
+                      </Badge>
+                    </div>
+                  ))}
+                  {attendedEvents.length > 3 && (
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => router.push("/dashboard/bookings")}
+                      className="w-full border-white/20 text-white hover:bg-white/10"
+                    >
+                      View all {attendedEvents.length} bookings
+                    </Button>
+                  )}
+                </div>
+              )}
+            </motion.div>
+          )}
         </div>
       </main>
       <Footer />
