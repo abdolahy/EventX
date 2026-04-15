@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Menu, X } from "lucide-react";
 import { SignupModal } from "@/components/SignupModal";
 import { LoginModal } from "@/components/LoginModal";
@@ -141,8 +142,14 @@ const NavbarLoggedOut = () => {
           </div>
         )}
       </div>
-      {showSignup && <SignupModal onClose={() => setShowSignup(false)} onSwitchToLogin={() => setShowLogin(true)} />}
-      {showLogin && <LoginModal onClose={() => setShowLogin(false)} onSwitchToSignup={() => setShowSignup(true)} />}
+      {showSignup && typeof document !== "undefined" && createPortal(
+        <SignupModal onClose={() => setShowSignup(false)} onSwitchToLogin={() => setShowLogin(true)} />,
+        document.body
+      )}
+      {showLogin && typeof document !== "undefined" && createPortal(
+        <LoginModal onClose={() => setShowLogin(false)} onSwitchToSignup={() => setShowSignup(true)} />,
+        document.body
+      )}
     </nav>
   );
 };
