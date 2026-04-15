@@ -461,11 +461,12 @@ export class CommentsService {
       this.configService.get<string>('MODERATION_SERVICE_URL')?.trim();
 
     if (!serviceUrl) {
-      this.logger.error(
-        'MODERATION_SERVICE_URL not configured — comment will be flagged for review',
+      this.logger.warn(
+        'MODERATION_SERVICE_URL not configured — skipping moderation, comment allowed through',
       );
-      // Fail closed - flag for manual review when moderation is not configured
-      return { flagged: true, reason: 'Moderation system not configured - manual review required' };
+      // Fail open — let the comment through when moderation is not set up.
+      // Admins can still review via the moderation panel.
+      return { flagged: false, reason: null };
     }
 
     const timeoutCandidate = Number(
@@ -493,11 +494,11 @@ export class CommentsService {
       clearTimeout(timer);
 
       if (!response.ok) {
-        this.logger.error(
-          `Moderation service returned HTTP ${response.status} - flagging for review`,
+        this.logger.warn(
+          `Moderation service returned HTTP ${response.status} — skipping, comment allowed through`,
         );
-        // Fail closed - flag when service returns error
-        return { flagged: true, reason: `Moderation service error (${response.status}) - manual review required` };
+        // Fail open — a 5xx from the moderation service should not delete user content.
+        return { flagged: false, reason: null };
       }
 
       const data = (await response.json()) as Record<string, unknown>;
@@ -519,9 +520,10 @@ export class CommentsService {
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      this.logger.error(`Moderation service unreachable: ${message} - flagging for review`);
-      // Fail closed - flag when service is unreachable (timeout, connection refused, etc)
-      return { flagged: true, reason: `Moderation service unavailable (${message}) - manual review required` };
+      this.logger.warn(`Moderation service unreachable: ${message} — comment allowed through`);
+      // Fail open — when the service is temporarily down (startup, timeout, network),
+      // let the comment through rather than silently deleting user content.
+      return { flagged: false, reason: null };
     }
   }
 

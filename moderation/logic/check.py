@@ -182,31 +182,45 @@ def sentence(text) -> bool:
 	"""
 	Evaluates a full sentence using the trained LogisticRegression model.
 	Returns True if the sentence is allowed (clean), False if it is blocked (offensive).
+	Falls back to allowing the comment if the model cannot be loaded or trained.
 	"""
 	vec, mod = get_model()
-	if vec is None or mod is None:
-		# If the model isn't trained yet, train it and set vec, mod
-		preprocessing(text)
-		vec, mod = get_model()
-		# return True
-		
-	cleaned = clean_tweet(text)
-	X_test = vec.transform([cleaned])
-	prediction = mod.predict(X_test)[0]
-	if prediction == 0:
-		print("Into the prediction")
-		for word in cleaned.split():
-			if not one_word(word):
-				# print("Found clean word in sentence, allowing: ", word)
-				# print("Original sentence: ", text)
-				write_toFeedback(cleaned, "1", FEEDBACK)
-				retrain_if_threshold_reached(cleaned)
-				return False
 
-	new_prediction = retrain_if_threshold_reached(cleaned)
-	if new_prediction is not None:
-		return new_prediction == 0
-	return prediction == 0
+	if vec is None or mod is None:
+		# Try to train from civil comments data if available.
+		try:
+			preprocessing(text)
+			vec, mod = get_model()
+		except Exception:
+			# No training data available — allow the comment through.
+			# The model needs to be trained separately.
+			return True
+
+	# Still no model after training attempt — allow through.
+	if vec is None or mod is None:
+		return True
+
+	try:
+		cleaned = clean_tweet(text)
+		X_test = vec.transform([cleaned])
+		prediction = mod.predict(X_test)[0]
+
+		# Model says clean (0) — double-check individual words against the blocklist.
+		if prediction == 0:
+			for word in cleaned.split():
+				if not one_word(word):
+					write_toFeedback(cleaned, "1", FEEDBACK)
+					retrain_if_threshold_reached(cleaned)
+					return False
+
+		new_prediction = retrain_if_threshold_reached(cleaned)
+		if new_prediction is not None:
+			return new_prediction == 0
+		return prediction == 0
+
+	except Exception:
+		# Any unexpected model error — allow through rather than blocking content.
+		return True
 
 def preprocessing(text):
 	'''
