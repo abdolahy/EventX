@@ -89,6 +89,7 @@ export class EventsService {
     type?: string;
     page?: number;
     limit?: number;
+    userId?: string;
   }) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
@@ -98,6 +99,7 @@ export class EventsService {
     if (query.type) where.type = query.type;
     if (query.tag) where.tags = { some: { tag: query.tag } };
 
+    // Fetch events with organizer info
     const [events, total] = await this.prisma.$transaction([
       this.prisma.event.findMany({
         where,
@@ -106,14 +108,42 @@ export class EventsService {
         orderBy: { startTime: 'asc' },
         include: {
           tags: true,
-          organizer: { select: { id: true, firstName: true, lastName: true } },
+          organizer: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              organizationProfile: { select: { id: true } },
+            },
+          },
         },
       }),
       this.prisma.event.count({ where }),
     ]);
 
+    // Filter private events - only show to organization members
+    let filteredEvents = events;
+    if (query.userId) {
+      // Get user's organization memberships
+      const memberships = await this.prisma.organizationMembership.findMany({
+        where: { userId: query.userId, status: 'APPROVED' },
+        select: { organizationId: true },
+      });
+      const memberOrgIds = new Set(memberships.map((m) => m.organizationId));
+
+      filteredEvents = events.filter((event) => {
+        if (event.type === 'PUBLIC') return true;
+        // For private events, check if user is member of organizer's organization
+        const orgId = event.organizer.organizationProfile?.id;
+        return orgId ? memberOrgIds.has(orgId) : false;
+      });
+    } else {
+      // No user - only show public events
+      filteredEvents = events.filter((event) => event.type === 'PUBLIC');
+    }
+
     return {
-      data: events,
+      data: filteredEvents,
       meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
     };
   }

@@ -18,6 +18,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { OrganizerGuard } from '../auth/guards/organizer.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
 @ApiTags('Events')
 @Controller('events')
@@ -33,22 +34,24 @@ export class EventsController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'List published events (with optional filters)' })
+  @ApiOperation({ summary: 'List published events (with optional filters). Private events only visible to organization members.' })
   @ApiQuery({ name: 'tag', required: false, description: 'Filter by tag' })
   @ApiQuery({ name: 'type', required: false, enum: ['PUBLIC', 'PRIVATE'] })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
-  findAll(
+  async findAll(
     @Query('tag') tag?: string,
     @Query('type') type?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
+    @CurrentUser() user?: any,
   ) {
     return this.eventsService.findAll({
       tag,
       type,
       page: page ? parseInt(page, 10) : undefined,
       limit: limit ? parseInt(limit, 10) : undefined,
+      userId: user?.id,
     });
   }
 
