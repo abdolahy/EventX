@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -24,6 +24,11 @@
   --color-danger: #d78787;
   --color-focus: #dbb88b;
   --shadow-soft: 0 14px 34px rgba(0, 0, 0, 0.35);
+  --font-inter: "Inter";
+  --font-space-grotesk: "Space Grotesk";
+  --font-heading: "Playfair Display";
+  --font-paragraph: "Source Sans 3";
+  --font-page: "DM Sans";
 
   /* Legacy tokens kept for other pages */
   --bg-dark: #0A0F1C;
