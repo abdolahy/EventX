@@ -43,9 +43,6 @@ const NavbarLoggedOut = () => {
               >
                 Evento
               </span>
-              <span className="text-[10px] uppercase tracking-[0.15em] text-[var(--color-text-muted)] hidden sm:block">
-                Premium event platform
-              </span>
             </div>
           </Link>
 
