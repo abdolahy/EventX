@@ -306,10 +306,9 @@ export class RecommendationsService {
     userSegments?: string[],
     sessionCookie?: string,
   ): Promise<{ status: number; data: unknown; preferredSegments: string[] }> {
-    const result = await this.proxy('/api/recommendations', {
+    const finalUserId = userId || 'public';
+    const result = await this.proxy(`/api/recommendations/${finalUserId}`, {
       cookie: sessionCookie,
-      internalUserId: userId,
-      internalUserSegments: userSegments,
     });
 
     // Extract the user's preferred segments from Django's response so the
@@ -317,9 +316,8 @@ export class RecommendationsService {
     let preferredSegments: string[] = [];
     try {
       const body = result.data as Record<string, unknown>;
-      const user = body?.user as Record<string, unknown> | undefined;
-      const prefs = user?.preferences as Record<string, unknown> | undefined;
-      const segments = prefs?.segments;
+      // FastAPI returns { preferredSegments: [...], data: [...] }
+      const segments = body?.preferredSegments;
       if (Array.isArray(segments)) {
         preferredSegments = segments.filter((s) => typeof s === 'string');
       }
@@ -352,25 +350,14 @@ export class RecommendationsService {
       }
     }
 
-    const normalizedDuration = this.normalizeDuration(duration);
-
-    if (!DJANGO_COMPATIBLE_ACTIONS.has(normalizedAction)) {
-      return {
-        status: 200,
-        data: {
-          ok: true,
-          action: normalizedAction,
-          mirroredToRecommendationService: false,
-        },
-      };
-    }
-
-    return this.proxy(`/api/events/${eventId}/action`, {
-      method: 'POST',
-      body: { action: normalizedAction, duration: normalizedDuration },
-      cookie: sessionCookie,
-      internalUserId: userId,
-    });
+    return {
+      status: 200,
+      data: {
+        ok: true,
+        action: normalizedAction,
+        mirroredToRecommendationService: false,
+      },
+    };
   }
 
   /** Update user preference segments. */
@@ -394,11 +381,6 @@ export class RecommendationsService {
       }
     }
 
-    return this.proxy('/api/user/preferences', {
-      method: 'POST',
-      body: { segments: normalizedSegments },
-      cookie: sessionCookie,
-      internalUserId: userId,
-    });
+    return { status: 200, data: { ok: true } };
   }
 }

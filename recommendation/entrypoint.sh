@@ -1,11 +1,6 @@
 #!/bin/sh
 set -e
 
-echo "Creating data directories..."
-mkdir -p /app/data /app/www
+echo "Starting FastAPI recommendation service..."
+exec uvicorn app:app --host 0.0.0.0 --port 8000
 
-echo "Seeding data if needed..."
-python seed_data.py
-
-echo "Starting recommendation service..."
-exec python main.py runserver 0.0.0.0:8000

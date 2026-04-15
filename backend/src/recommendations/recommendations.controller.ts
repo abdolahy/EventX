@@ -64,36 +64,42 @@ export class RecommendationsController {
       }
     }
 
-    // Step 2 — call Django (server-to-server, no session cookie needed).
-    const djangoResult = await this.recommendationsService.getRecommendations(
+    // Step 2 — call FastAPI recommendation service.
+    const recommendationResult = await this.recommendationsService.getRecommendations(
       userId,
       userSegments,
     );
 
-    // If the recommendation service itself failed, fall back gracefully.
-    if (djangoResult.status >= 500) {
+    // If the recommendation service failed or returned nothing, fall back.
+    if (recommendationResult.status >= 500 || !recommendationResult.data) {
       return this.fallbackEvents(res, userId);
     }
 
-    // Step 3 — combine Django's computed segments with the user's own interests.
-    const allSegments = [
-      ...new Set([...djangoResult.preferredSegments, ...userSegments]),
-    ];
+    const body = recommendationResult.data as Record<string, any>;
+    const events = body.data;
 
-    // Step 4 — query PostgreSQL for matching events.
-    if (allSegments.length > 0) {
-      try {
-        const events = await this.fetchEventsByTags(allSegments, userId);
-        if (events.length > 0) {
-          return res.status(200).json({ data: events });
-        }
-      } catch {
-        // Fall through to fallback.
-      }
+    if (!Array.isArray(events) || events.length === 0) {
+      return this.fallbackEvents(res, userId);
     }
 
-    // Step 5 — no segments or no matching events → return general public events.
-    return this.fallbackEvents(res, userId);
+    // Step 3 — Filter private events
+    if (userId) {
+      const memberships = await this.prisma.organizationMembership.findMany({
+        where: { userId, status: 'APPROVED' },
+        select: { organizationId: true },
+      });
+      const memberOrgIds = new Set(memberships.map((m) => m.organizationId));
+
+      const filtered = events.filter((event) => {
+        if (event.type === 'PUBLIC') return true;
+        const orgId = event.organizer?.organizationProfile?.id;
+        return orgId ? memberOrgIds.has(orgId) : false;
+      });
+      return res.status(200).json({ data: filtered });
+    }
+
+    const filtered = events.filter((e) => e.type === 'PUBLIC');
+    return res.status(200).json({ data: filtered });
   }
 
   /** Fetch published PostgreSQL events whose tags overlap with the given segments. */
