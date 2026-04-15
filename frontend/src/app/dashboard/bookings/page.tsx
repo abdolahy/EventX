@@ -3,11 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { bookingsApi, eventsApi, type BackendBooking, type BackendEvent } from "@/lib/api";
+import { bookingsApi, eventsApi, type BackendEvent } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { toast } from "sonner";
 import {
   ArrowLeft,
   Calendar,
@@ -123,7 +122,10 @@ export default function BookingsPage() {
               <div className="p-12 text-center">
                 <Ticket className="h-12 w-12 text-white/30 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold text-white mb-2">No Bookings Yet</h3>
-                <p className="text-white/60 mb-6">You haven't booked any events yet. Explore and book your first event!</p>
+                <p className="text-white/60 mb-6">
+                  You haven&apos;t booked any events yet. Explore and book your first
+                  event!
+                </p>
                 <Link href="/events">
                   <Button className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] font-bold">
                     Browse Events

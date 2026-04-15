@@ -17,7 +17,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import {
   ArrowLeft,
-  BadgeCheck,
   CalendarDays,
   Flag,
   Loader2,
@@ -108,16 +107,6 @@ export default function UserProfilePage() {
       month: "long",
       day: "numeric",
       year: "numeric",
-    });
-  };
-
-  const formatEventDate = (value: string) => {
-    return new Date(value).toLocaleString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
     });
   };
 

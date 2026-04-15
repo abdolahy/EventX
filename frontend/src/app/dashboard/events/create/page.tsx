@@ -12,17 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { 
-  Calendar, Clock, MapPin, Users, Tag, ArrowLeft, Building2, 
+  Calendar, MapPin, Users, Tag, ArrowLeft, Building2, 
   Sparkles, Globe, Lock, Zap, Plus, Loader2, ChevronRight, X
 } from "lucide-react";
 import Link from "next/link";
@@ -42,7 +35,8 @@ const eventSchema = z.object({
   tags: z.array(z.string()).default([]),
 });
 
-type EventFormData = z.infer<typeof eventSchema>;
+type EventFormValues = z.input<typeof eventSchema>;
+type EventFormData = z.output<typeof eventSchema>;
 
 export default function CreateEventPage() {
   const router = useRouter();
@@ -50,12 +44,10 @@ export default function CreateEventPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
-  const [suggestedTags, setSuggestedTags] = useState<{ tag: string; count: number }[]>([]);
   const [interests, setInterests] = useState<{ id: string; name: string }[]>([]);
 
-  // Fetch suggested tags and interests on mount
+  // Fetch platform interests on mount
   useEffect(() => {
-    eventsApi.listTags().then(setSuggestedTags).catch(() => {});
     usersApi.listInterests().then(setInterests).catch(() => {});
   }, []);
 
@@ -85,8 +77,8 @@ export default function CreateEventPage() {
     setValue,
     watch,
     formState: { errors },
-  } = useForm<any>({
-    resolver: zodResolver(eventSchema) as any,
+  } = useForm<EventFormValues, unknown, EventFormData>({
+    resolver: zodResolver(eventSchema),
     defaultValues: {
       type: "PUBLIC",
       locationType: "PHYSICAL",
@@ -111,7 +103,7 @@ export default function CreateEventPage() {
     setValue("tags", newTags);
   };
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: EventFormData) => {
     if (!user) {
       toast.error("You must be logged in to create an event");
       return;

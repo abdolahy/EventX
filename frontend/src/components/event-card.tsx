@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { Calendar, MapPin, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,11 +13,8 @@ interface EventCardProps extends Omit<BackendEvent, 'status' | 'tags'> {
 export function EventCard({
   id,
   title,
-  description,
   imageUrl,
-  type,
   startTime,
-  endTime,
   locationType,
   location,
   capacity,
@@ -36,10 +34,6 @@ export function EventCard({
     minute: "2-digit",
   });
 
-  // Calculate spots taken vs total
-  const spotsTaken = capacity !== null && remainingCapacity !== null 
-    ? capacity - remainingCapacity 
-    : 0;
   const spotsAvailable = remainingCapacity ?? capacity ?? null;
 
   // Get organizer name
@@ -59,9 +53,12 @@ export function EventCard({
     >
       {/* Image Container */}
       <div className="relative h-48 overflow-hidden">
-        <img
+        <Image
           src={imageUrl || "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=600&fit=crop"}
           alt={title}
+          fill
+          sizes="(min-width: 1024px) 24rem, (min-width: 768px) 50vw, 100vw"
+          unoptimized
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-surface)] via-[var(--color-surface)]/30 to-transparent" />

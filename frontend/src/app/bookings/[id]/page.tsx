@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { bookingsApi, eventsApi, type BackendBooking, type BackendEvent } from "@/lib/api";
@@ -223,7 +224,14 @@ export default function BookingDetailsPage() {
               <div className="flex flex-col items-center gap-4">
                 {qrDataUrl ? (
                   <>
-                    <img src={qrDataUrl} alt="QR Code" className="w-64 h-64 bg-white p-2 rounded-lg" />
+                    <Image
+                      src={qrDataUrl}
+                      alt="QR Code"
+                      width={256}
+                      height={256}
+                      unoptimized
+                      className="w-64 h-64 bg-white p-2 rounded-lg"
+                    />
                     <Button
                       onClick={downloadQRCode}
                       className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#0A0F1C] font-bold"

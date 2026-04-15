@@ -176,7 +176,8 @@ export default function OnboardingInterestsPage() {
               <span className="gradient-text">Interested In?</span>
             </h1>
             <p className="text-xl text-white/60 max-w-2xl mx-auto mb-4">
-              Select 3-5 topics that excite you. We'll use this to recommend events you'll love.
+              Select 3-5 topics that excite you. We&apos;ll use this to recommend
+              events you&apos;ll love.
             </p>
             <div className="flex items-center justify-center gap-3">
               <Badge 

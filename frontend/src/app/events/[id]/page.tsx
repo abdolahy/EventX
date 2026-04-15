@@ -23,7 +23,6 @@ import {
   UserPlus,
   Check,
   Loader2,
-  Clock,
   Trash2,
   MessageSquare,
   Reply,
@@ -775,15 +774,6 @@ export default function EventDetailsPage() {
         )}
       </div>
     );
-  };
-
-  const getEventColor = (type: string) => {
-    const colors: Record<string, string> = {
-      PUBLIC: "hsl(160 45% 92%)",
-      PRIVATE: "hsl(12 65% 92%)",
-      general: "hsl(0 0% 93%)",
-    };
-    return colors[type] || colors.general;
   };
 
   const getEventEmoji = (type: string) => {

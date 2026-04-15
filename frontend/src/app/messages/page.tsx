@@ -19,10 +19,9 @@ import {
 import { toast } from "sonner";
 import { 
   ArrowLeft, Flag, Loader2, MessageSquare, Send, 
-  Building2, Users, ChevronRight, MoreVertical, Search,
-  CheckCheck, Clock
+  Building2, Users, MoreVertical
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 type ChatRoom = {
@@ -346,9 +345,7 @@ export default function MessagesPage() {
       try {
         const rooms = await organizationsApi.getMyChatRooms();
         setChatRooms(rooms);
-        if (rooms.length > 0 && !activeOrgId) {
-          setActiveOrgId(rooms[0].id);
-        }
+        setActiveOrgId((currentActiveOrgId) => currentActiveOrgId ?? rooms[0]?.id ?? null);
       } catch (err: unknown) {
         console.error("Failed to load chat rooms:", err);
       }

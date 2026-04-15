@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { organizationsApi, type OrganizationProfile } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
-import { Building2, Users, ChevronRight, Search, Loader2, Clock, CheckCircle, UserPlus } from "lucide-react";
+import { Building2, Users, Search, Loader2, Clock, CheckCircle, UserPlus } from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,6 @@ export default function OrganizationsPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [organizations, setOrganizations] = useState<OrgWithMembership[]>([]);
-  const [myMemberships, setMyMemberships] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [showSignup, setShowSignup] = useState(false);
@@ -42,7 +41,6 @@ export default function OrganizationsPage() {
               acc[m.organizationId] = m.status;
               return acc;
             }, {} as Record<string, string>);
-            setMyMemberships(membershipsMap);
           } catch {
             // Ignore error
           }
@@ -77,9 +75,6 @@ export default function OrganizationsPage() {
       (org.description || "").toLowerCase().includes(q)
     );
   });
-
-  // Check if user is already a member of any organization
-  const isMemberOfAnyOrg = Object.values(myMemberships).some(status => status === "APPROVED");
 
   if (loading || authLoading) {
     return (

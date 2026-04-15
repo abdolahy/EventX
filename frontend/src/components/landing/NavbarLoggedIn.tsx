@@ -4,14 +4,13 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Menu, X, LogOut, User, LayoutDashboard, Bell, ChevronDown } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { notificationsApi } from "@/lib/api";
+import { notificationsApi, type BackendNotification } from "@/lib/api";
 import { toast } from "sonner";
 
 const NavbarLoggedIn = () => {
   const { user, signOut } = useAuth();
-  const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -28,12 +27,12 @@ const NavbarLoggedIn = () => {
   }, []);
 
   // Fetch unread notifications
-  const { data: notificationsData = [] } = useQuery({
+  const { data: notificationsData = [] } = useQuery<BackendNotification[]>({
     queryKey: ["notifications", user?.id],
     queryFn: async () => {
       try {
         const notifications = await notificationsApi.list();
-        return Array.isArray(notifications) ? notifications.filter((n: any) => !n.isRead) : [];
+        return notifications.filter((notification) => !notification.isRead);
       } catch (error) {
         console.error('Failed to fetch notifications:', error);
         return [];
@@ -177,7 +176,7 @@ const NavbarLoggedIn = () => {
                 <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto surface rounded-2xl shadow-lg z-50">
                   {notificationsData && notificationsData.length > 0 ? (
                     <div className="divide-y divide-[var(--color-border)]">
-                      {notificationsData.map((notification: any) => (
+                      {notificationsData.map((notification) => (
                         <button
                           key={notification.id}
                           onClick={() => handleMarkNotificationRead(notification.id)}
@@ -303,7 +302,7 @@ const NavbarLoggedIn = () => {
                 <div className="bg-[var(--color-danger)]/10 border border-[var(--color-danger)]/20 rounded-xl p-3">
                   <p className="text-xs font-medium text-[var(--color-danger)] mb-2">Notifications ({unreadCount})</p>
                   <div className="space-y-2 max-h-32 overflow-y-auto">
-                    {notificationsData?.slice(0, 3).map((notification: any) => (
+                    {notificationsData?.slice(0, 3).map((notification) => (
                       <div key={notification.id} className="text-xs text-[var(--color-text-muted)] break-words">
                         {notification.title}: {notification.message}
                       </div>

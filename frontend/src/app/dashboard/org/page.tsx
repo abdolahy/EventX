@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { CalendarDays, MapPin, Users, Check, X, UserPlus, Building2, PlusCircle, Trash2, Loader2, Clock, ArrowRight, Zap, Calendar, Ticket, TrendingUp, CalendarX, Ban, AlertTriangle, Globe } from "lucide-react";
+import { CalendarDays, MapPin, Users, Check, X, Building2, PlusCircle, Trash2, Loader2, Clock, ArrowRight, Calendar, Ticket, TrendingUp, CalendarX, Globe } from "lucide-react";
 import { Navbar } from "@/components/landing";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -51,8 +51,8 @@ export default function OrgDashboard() {
 
     const loadOrgData = async () => {
       try {
-        const [allEvents, orgData] = await Promise.all([
-          eventsApi.list().catch(() => []),
+        const [organizerEvents, orgData] = await Promise.all([
+          eventsApi.listByOrganizer(user.id).catch(() => []),
           organizationsApi.me().catch((err) => {
             console.error("Failed to fetch org profile:", err);
             toast.error("Could not load organization profile");
@@ -64,28 +64,29 @@ export default function OrgDashboard() {
           setOrgProfile({ name: orgData.name, description: orgData.description, approvalStatus: orgData.approvalStatus });
         }
         
-        const myEvents = (allEvents || []).filter((e: BackendEvent) => e.organizerId === user.id);
-
-        const mapped: OrgEvent[] = myEvents.map((e: BackendEvent) => ({
-          id: e.id,
-          title: e.title,
-          description: e.description,
-          location: e.location,
-          event_date: e.startTime,
-          event_type: e.type,
-          max_attendees: e.capacity,
-          remaining: e.remainingCapacity ?? 0,
+        const mapped: OrgEvent[] = (organizerEvents || []).map((event: BackendEvent) => ({
+          id: event.id,
+          title: event.title,
+          description: event.description,
+          location: event.location,
+          event_date: event.startTime,
+          event_type: event.type,
+          max_attendees: event.capacity,
+          remaining: event.remainingCapacity ?? 0,
+          status: event.status,
         }));
 
         let requests: MemberRequest[] = [];
         let orgMembers: Array<{ id: string; role: string; joinedAt: string; user: PublicUserProfile }> = [];
-        try {
-          [requests, orgMembers] = await Promise.all([
-            organizationsApi.getMyOrgRequests(),
-            organizationsApi.me().then(o => organizationsApi.getMembers(o.id)).catch(() => []),
-          ]);
-        } catch {
-          // Ignore
+        if (orgData) {
+          try {
+            [requests, orgMembers] = await Promise.all([
+              organizationsApi.getMyOrgRequests(),
+              organizationsApi.getMembers(orgData.id).catch(() => []),
+            ]);
+          } catch {
+            // Ignore membership panel errors without blocking the dashboard
+          }
         }
 
         if (!cancelled) {
@@ -206,9 +207,21 @@ export default function OrgDashboard() {
             </h1>
             <p className="text-white/60 mb-6 max-w-md mx-auto">
               {isNewSignup ? (
-                <>Your organization <strong className="text-white">{user?.firstName || "your account"}</strong> has been created and is pending admin approval. Once approved, you'll be able to create and manage events.</>
+                <>
+                  Your organization{" "}
+                  <strong className="text-white">
+                    {user?.firstName || "your account"}
+                  </strong>{" "}
+                  has been created and is pending admin approval. Once approved,
+                  you&apos;ll be able to create and manage events.
+                </>
               ) : (
-                <>Your organization <strong className="text-white">{orgProfile?.name}</strong> is pending admin approval. Once approved, you'll be able to create and manage events.</>
+                <>
+                  Your organization{" "}
+                  <strong className="text-white">{orgProfile?.name}</strong> is
+                  pending admin approval. Once approved, you&apos;ll be able to
+                  create and manage events.
+                </>
               )}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -230,7 +243,6 @@ export default function OrgDashboard() {
 
   // Calculate stats
   const totalAttendees = events.reduce((acc, e) => acc + ((e.max_attendees ?? 0) - e.remaining), 0);
-  const totalCapacity = events.reduce((acc, e) => acc + (e.max_attendees ?? 0), 0);
 
   return (
     <div className="min-h-screen bg-[#0A0F1C]">

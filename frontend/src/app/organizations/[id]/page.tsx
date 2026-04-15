@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { organizationsApi, eventsApi, type OrganizationProfile, type BackendEvent } from "@/lib/api";
+import {
+  organizationsApi,
+  eventsApi,
+  type OrganizationProfile,
+  type BackendEvent,
+  type PublicUserProfile,
+} from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,17 +18,9 @@ import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
 import { SignupModal } from "@/components/SignupModal";
 
-interface OrgMember {
-  id: string;
-  firstName: string;
-  lastName: string;
-  username: string | null;
-  email: string;
-}
-
 interface OrgDetail extends OrganizationProfile {
   events: BackendEvent[];
-  members: OrgMember[];
+  members: PublicUserProfile[];
   isMember?: boolean;
   membershipStatus?: "PENDING" | "APPROVED" | null;
 }
@@ -42,14 +40,13 @@ export default function OrganizationDetailPage() {
 
     const loadOrg = async () => {
       try {
-        // Load org profile
         const orgData = await organizationsApi.getById(id);
-        
-        // Load org events
-        const allEvents = await eventsApi.list();
-        const orgEvents = allEvents.filter((e: BackendEvent & { organizationId?: string }) => e.organizationId === id);
-        
-        // Load memberships to check if user is member
+
+        const [orgEvents, orgMembers] = await Promise.all([
+          eventsApi.listByOrganizer(orgData.userId).catch(() => []),
+          organizationsApi.getMembers(id).catch(() => []),
+        ]);
+
         let isMember = false;
         let membershipStatus: "PENDING" | "APPROVED" | null = null;
         
@@ -70,12 +67,12 @@ export default function OrganizationDetailPage() {
           setOrg({
             ...orgData,
             events: orgEvents,
-            members: [], // TODO: Load members if API available
+            members: orgMembers.map((member) => member.user),
             isMember,
             membershipStatus,
           });
         }
-      } catch (err) {
+      } catch {
         toast.error("Failed to load organization");
       } finally {
         if (!cancelled) setLoading(false);

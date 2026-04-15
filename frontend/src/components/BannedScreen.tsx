@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Ban, Shield, AlertTriangle, Mail, LogOut } from "lucide-react";
+import { Ban, AlertTriangle, Mail, LogOut } from "lucide-react";
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/landing";
 
@@ -39,7 +39,7 @@ export function BannedScreen({ onSignOut, userName }: BannedScreenProps) {
               
               {/* Title */}
               <h1 className="text-4xl md:text-5xl font-black text-white mb-4 tracking-tight">
-                <span className="text-red-500">YOU'RE</span> BANNED
+                <span className="text-red-500">ACCOUNT</span> BANNED
               </h1>
               
               {/* User greeting */}
