@@ -10,6 +10,7 @@ import {
   Navbar,
   Footer,
 } from "@/components/landing";
+import { SignupModal } from "@/components/SignupModal";
 
 /* ─── Countdown ─── */
 
@@ -103,6 +104,8 @@ function StatPill({ value, label }: { value: string; label: string }) {
 /* ─── Main Page ─── */
 
 export default function Home() {
+  const [showSignup, setShowSignup] = useState(false);
+
   return (
     <div className="relative min-h-screen overflow-x-hidden">
       {/* Video Background */}
@@ -154,11 +157,14 @@ export default function Home() {
                     <ArrowRightIcon className="ml-1 h-4 w-4" />
                   </HumbleButton>
                 </Link>
-                <Link href="/signup">
-                  <HumbleButton purpose="neutral" size="lg" className="rounded-full px-7 text-base bg-[var(--color-surface)]/50 backdrop-blur-sm">
-                    Join Community
-                  </HumbleButton>
-                </Link>
+                <HumbleButton
+                  purpose="neutral"
+                  size="lg"
+                  className="rounded-full px-7 text-base bg-[var(--color-surface)]/50 backdrop-blur-sm"
+                  onClick={() => setShowSignup(true)}
+                >
+                  Join Community
+                </HumbleButton>
               </div>
 
               {/* Feature pills */}
@@ -254,6 +260,9 @@ export default function Home() {
       <div className="relative z-10">
         <Footer />
       </div>
+
+      {/* Signup Modal */}
+      {showSignup && <SignupModal onClose={() => setShowSignup(false)} />}
     </div>
   );
 }
