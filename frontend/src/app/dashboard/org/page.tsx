@@ -242,7 +242,13 @@ export default function OrgDashboard() {
   }
 
   // Calculate stats
-  const totalAttendees = events.reduce((acc, e) => acc + ((e.max_attendees ?? 0) - e.remaining), 0);
+  const totalAttendees = events.reduce((acc, e) => {
+    // If capacity is set, calculate booked spots; otherwise assume 0
+    if (e.max_attendees != null) {
+      return acc + (e.max_attendees - e.remaining);
+    }
+    return acc;
+  }, 0);
 
   return (
     <div className="min-h-screen bg-[#1a100a]">
