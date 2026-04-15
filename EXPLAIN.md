@@ -1,12 +1,12 @@
-# UBook — Complete Project Explanation Guide
+# Evento — Complete Project Explanation Guide
 
-This document explains **everything** about the UBook project: how it works, what each part does, and how to explain it to anyone (evaluators, teammates, etc.).
+This document explains **everything** about the Evento project: how it works, what each part does, and how to explain it to anyone (evaluators, teammates, etc.).
 
 ---
 
-## 1. What Is UBook?
+## 1. What Is Evento?
 
-UBook is an **event management platform** for university students. Think of it like Eventbrite but for campus events.
+Evento is an **event management platform** for university students. Think of it like Eventbrite but for campus events.
 
 - **Students** can browse events, book spots, comment, and chat
 - **Organizers** can create and manage events, approve bookings
@@ -547,9 +547,9 @@ Backend ──HTTP GET/POST──► Recommendation (recommendation:8000/api/*)
 
 | Email | Password | Role |
 |-------|----------|------|
-| `admin@ubook.com` | `Admin@1234` | Super Admin |
-| `alice@ubook.com` | `User@1234` | Organizer (approved) |
-| `bob@ubook.com` | `User@1234` | Regular User |
+| `admin@evento.com` | `Admin@1234` | Super Admin |
+| `alice@evento.com` | `User@1234` | Organizer (approved) |
+| `bob@evento.com` | `User@1234` | Regular User |
 
 **Admin Panel:** `https://localhost:8443/admin`
 - Username: `Mr.Bit`, Password: `password123`
@@ -561,7 +561,7 @@ Backend ──HTTP GET/POST──► Recommendation (recommendation:8000/api/*)
 
 1. **Start:** `docker compose up -d` → wait 30s → all services healthy
 2. **Access:** `https://localhost:8443` (accept self-signed cert warning)
-3. **Login as admin:** `admin@ubook.com` / `Admin@1234`
+3. **Login as admin:** `admin@evento.com` / `Admin@1234`
 4. **Create an event:** Go to dashboard → "Create Event" → fill form → Publish
 5. **Book an event:** Login as bob → browse events → click "Book"
 6. **Test moderation:** Post a comment with offensive text → auto-deleted

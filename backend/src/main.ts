@@ -40,8 +40,8 @@ async function bootstrap() {
 
   // Swagger
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('UBook API')
-    .setDescription('UBook — Multi-user event platform')
+    .setTitle('Evento API')
+    .setDescription('Evento — Multi-user event platform')
     .setVersion('0.1.0')
     .addBearerAuth()
     .build();
