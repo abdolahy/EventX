@@ -167,7 +167,6 @@ services:
     restart: unless-stopped
     ports:
       - "8443:8443"
-      - "8080:80"
     depends_on:
       frontend:
         condition: service_healthy
