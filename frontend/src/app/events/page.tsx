@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, Suspense, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Search, SlidersHorizontal, Calendar, ChevronDown, Sparkles, Loader } from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
 import { EventCard } from "@/components/event-card";
 import { cn } from "@/lib/utils";
 import { eventsApi, type BackendEvent } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 
 const categories = ["All", "For You", "PUBLIC", "PRIVATE"];
 const dateRanges = ["Any Date", "Today", "This Week", "This Month", "Next Month"];
@@ -14,6 +15,8 @@ const sortOptions = ["Recommended", "Date", "Price: Low to High", "Price: High t
 
 function EventsPageContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const initialCategory = searchParams.get("category") || "All";
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -27,13 +30,21 @@ function EventsPageContent() {
 
   // Fetch events from API
   useEffect(() => {
+    // Wait for auth state to resolve before deciding what to fetch.
+    if (authLoading) return;
+
     const fetchEvents = async () => {
       try {
         setLoading(true);
         setError(null);
-        
-        // If "For You" is selected, fetch recommendations
+
         if (selectedCategory === "For You") {
+          // "For You" requires a logged-in user — the backend will 401 otherwise.
+          if (!user) {
+            setError("login_required");
+            setEvents([]);
+            return;
+          }
           const data = await eventsApi.getRecommendations();
           setEvents(data || []);
         } else {
@@ -48,8 +59,8 @@ function EventsPageContent() {
       }
     };
 
-    fetchEvents();
-  }, [selectedCategory]);
+    void fetchEvents();
+  }, [selectedCategory, user, authLoading]);
 
   // Filter events (skip type filter for "For You" as recommendations are already personalized)
   const filteredEvents = events.filter((event) => {
@@ -211,6 +222,28 @@ function EventsPageContent() {
                   Loading events...
                 </p>
               </div>
+            </div>
+          ) : error === "login_required" ? (
+            // "For You" requires auth — show a friendly prompt instead of an error.
+            <div className="text-center py-20">
+              <div className="h-20 w-20 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="h-8 w-8 text-[var(--color-accent)]" />
+              </div>
+              <h3
+                className="text-xl font-bold text-[var(--color-text)] mb-2"
+                style={{ fontFamily: "var(--font-heading), serif" }}
+              >
+                Log in for personalised picks
+              </h3>
+              <p className="text-[var(--color-text-muted)] mb-6" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+                We use your interests to recommend events made for you.
+              </p>
+              <button
+                onClick={() => router.push("/login")}
+                className="h-10 px-6 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold hover:bg-[var(--color-accent-strong)] transition-all cursor-pointer"
+              >
+                Log In
+              </button>
             </div>
           ) : error ? (
             <div className="text-center py-20">

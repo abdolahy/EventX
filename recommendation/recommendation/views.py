@@ -114,7 +114,11 @@ def event_action(request, event_id):
         return JsonResponse({"error": "Unsupported action."}, status=400)
 
     users_payload = load_users_payload()
-    user = _current_user(request, users_payload)
+    internal_user_id = request.META.get("HTTP_X_INTERNAL_USER_ID", "").strip()
+    if internal_user_id:
+        user = _get_or_create_internal_user(users_payload, internal_user_id)
+    else:
+        user = _current_user(request, users_payload)
     if not user:
         return JsonResponse({"error": "Authentication required."}, status=401)
 
@@ -140,7 +144,11 @@ def update_preferences(request):
         return JsonResponse({"error": "Segments must be a list."}, status=400)
 
     users_payload = load_users_payload()
-    user = _current_user(request, users_payload)
+    internal_user_id = request.META.get("HTTP_X_INTERNAL_USER_ID", "").strip()
+    if internal_user_id:
+        user = _get_or_create_internal_user(users_payload, internal_user_id)
+    else:
+        user = _current_user(request, users_payload)
     if not user:
         return JsonResponse({"error": "Authentication required."}, status=401)
 
@@ -152,12 +160,61 @@ def update_preferences(request):
     return JsonResponse({"user": public_user(user)})
 
 
+def _get_or_create_internal_user(users_payload, user_id, segments=None):
+    """
+    Find a user by ID, or create a minimal stub for them.
+    Called when the NestJS backend sends X-Internal-User-Id — no session needed.
+    `segments` is an optional list of interest strings seeded from the main app.
+    """
+    user = get_user_by_id(users_payload, user_id)
+    if user:
+        # If the caller provided fresh segments, keep them in sync.
+        if segments:
+            user.setdefault("preferences", {})["segments"] = segments
+            save_users_payload(users_payload)
+        return user
+
+    # First visit: create a stub user with whatever segments we know.
+    new_user = {
+        "id": user_id,
+        "username": user_id,
+        "name": user_id,
+        "password": "",
+        "countryCode": "",
+        "city": "",
+        "preferences": {"segments": segments or [], "genres": []},
+        "history": {
+            "viewedEventIds": {},
+            "likedEventIds": [],
+            "savedEventIds": [],
+            "dismissedEventIds": [],
+            "dislikedEventIds": [],
+            "attendedEventIds": [],
+        },
+        "recommendedEventIds": [],
+        "nextRecommendation": None,
+    }
+    users_payload["users"].append(new_user)
+    save_users_payload(users_payload)
+    return new_user
+
+
 @require_GET
 def recommend_view(request):
     from logic import recommend, getEventVocabulary
 
     users_payload = load_users_payload()
-    user = _current_user(request, users_payload)
+
+    # Trusted server-to-server call from the NestJS backend.
+    # The backend sends X-Internal-User-Id so we skip session cookies entirely.
+    internal_user_id = request.META.get("HTTP_X_INTERNAL_USER_ID", "").strip()
+    if internal_user_id:
+        raw_segments = request.META.get("HTTP_X_INTERNAL_USER_SEGMENTS", "")
+        segments = [s.strip() for s in raw_segments.split(",") if s.strip()]
+        user = _get_or_create_internal_user(users_payload, internal_user_id, segments or None)
+    else:
+        user = _current_user(request, users_payload)
+
     if not user:
         return JsonResponse({"error": "Authentication required."}, status=401)
 

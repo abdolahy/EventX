@@ -38,6 +38,9 @@ export class RecommendationsService {
       method?: string;
       body?: Record<string, unknown>;
       cookie?: string;
+      // Trusted server-to-server headers — bypasses Django session auth.
+      internalUserId?: string;
+      internalUserSegments?: string[];
     } = {},
   ): Promise<{ status: number; data: unknown; setCookie?: string }> {
     if (!this.serviceUrl) {
@@ -53,6 +56,13 @@ export class RecommendationsService {
       };
       if (options.cookie) {
         headers['Cookie'] = options.cookie;
+      }
+      // Identify the user server-to-server so Django skips its own session check.
+      if (options.internalUserId) {
+        headers['X-Internal-User-Id'] = options.internalUserId;
+      }
+      if (options.internalUserSegments?.length) {
+        headers['X-Internal-User-Segments'] = options.internalUserSegments.join(',');
       }
 
       const response = await fetch(`${this.serviceUrl}${path}`, {
@@ -93,31 +103,68 @@ export class RecommendationsService {
     });
   }
 
-  /** Get personalized recommendations for the logged-in user. */
-  async getRecommendations(sessionCookie: string) {
-    return this.proxy('/api/recommendations', { cookie: sessionCookie });
+  /**
+   * Get personalized recommendations for the logged-in user.
+   * When userId is provided the backend talks to Django server-to-server
+   * (no browser session cookie required). userSegments seeds the user's
+   * taste profile in Django on first visit.
+   */
+  async getRecommendations(
+    userId?: string,
+    userSegments?: string[],
+    sessionCookie?: string,
+  ): Promise<{ status: number; data: unknown; preferredSegments: string[] }> {
+    const result = await this.proxy('/api/recommendations', {
+      cookie: sessionCookie,
+      internalUserId: userId,
+      internalUserSegments: userSegments,
+    });
+
+    // Extract the user's preferred segments from Django's response so the
+    // NestJS controller can use them to filter real PostgreSQL events.
+    let preferredSegments: string[] = [];
+    try {
+      const body = result.data as Record<string, unknown>;
+      const user = body?.user as Record<string, unknown> | undefined;
+      const prefs = user?.preferences as Record<string, unknown> | undefined;
+      const segments = prefs?.segments;
+      if (Array.isArray(segments)) {
+        preferredSegments = segments.filter((s) => typeof s === 'string');
+      }
+    } catch {
+      // Non-critical — fall through with empty segments.
+    }
+
+    return { ...result, preferredSegments };
   }
 
   /** Record an event action (view, like, dislike, attend). */
   async eventAction(
     eventId: string,
     action: string,
-    sessionCookie: string,
+    userId?: string,
+    sessionCookie?: string,
     duration?: number,
   ) {
     return this.proxy(`/api/events/${eventId}/action`, {
       method: 'POST',
       body: { action, duration: duration ?? 0 },
       cookie: sessionCookie,
+      internalUserId: userId,
     });
   }
 
   /** Update user preference segments. */
-  async updatePreferences(segments: string[], sessionCookie: string) {
+  async updatePreferences(
+    segments: string[],
+    userId?: string,
+    sessionCookie?: string,
+  ) {
     return this.proxy('/api/user/preferences', {
       method: 'POST',
       body: { segments },
       cookie: sessionCookie,
+      internalUserId: userId,
     });
   }
 }
