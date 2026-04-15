@@ -118,7 +118,7 @@ export default function PrivacyPolicyPage() {
               </div>
               <p className="text-white/70 leading-relaxed">
                 We may update this privacy policy from time to time. We will notify you of any 
-                changes by posting the new policy on this page and updating the "Last updated" date. 
+                changes by posting the new policy on this page and updating the &quot;Last updated&quot; date. 
                 You are advised to review this policy periodically for any changes.
               </p>
             </section>

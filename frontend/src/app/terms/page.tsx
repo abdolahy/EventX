@@ -87,8 +87,8 @@ export default function TermsPage() {
               </div>
               <p className="text-white/70 leading-relaxed">
                 When you book an event through our platform, you agree to comply with the event 
-                organizer's terms and conditions. All bookings are subject to availability and 
-                confirmation. Cancellations must be made in accordance with the organizer's 
+                organizer&apos;s terms and conditions. All bookings are subject to availability and 
+                confirmation. Cancellations must be made in accordance with the organizer&apos;s 
                 cancellation policy. We are not responsible for event cancellations or changes 
                 made by organizers.
               </p>

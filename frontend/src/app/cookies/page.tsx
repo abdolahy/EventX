@@ -121,7 +121,7 @@ export default function CookiePolicyPage() {
               </div>
               <p className="text-white/70 leading-relaxed">
                 Most web browsers allow you to control cookies through their settings. 
-                You can usually find these settings in the "Options" or "Preferences" menu 
+                You can usually find these settings in the &quot;Options&quot; or &quot;Preferences&quot; menu 
                 of your browser. You can delete existing cookies and configure your browser 
                 to reject new cookies. Note that disabling cookies may affect your experience 
                 on our platform.
