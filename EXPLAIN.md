@@ -29,7 +29,7 @@ UBook is an **event management platform** for university students. Think of it l
                     ┌──────────┐ ┌──────────┐ ┌──────────┐
                     │ Frontend │ │ Backend  │ │   Chat   │
                     │ Next.js  │ │ NestJS   │ │  NestJS  │
-                    │ :3000    │ │ :4000    │ │  :4001   │
+                    │ :8443   │ │ :4000    │ │  :4001   │
                     └──────────┘ └────┬─────┘ └────┬─────┘
                                       │            │
                             ┌─────────┼────────────┼──────────┐
