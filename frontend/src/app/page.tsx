@@ -132,12 +132,6 @@ export default function Home() {
             {/* Left Column */}
             <div className="text-center lg:text-left">
               {/* Badge */}
-              <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)]/40 backdrop-blur-md px-4 py-2">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--color-accent)]" />
-                <span className="text-sm text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
-                  Premium Event Platform
-                </span>
-              </div>
 
               {/* Heading */}
               <h1

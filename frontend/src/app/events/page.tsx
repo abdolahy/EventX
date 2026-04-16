@@ -19,7 +19,7 @@ import { useAuth } from "@/contexts/AuthContext";
 
 const categories = ["All", "For You", "PUBLIC", "PRIVATE"];
 const dateRanges = ["Any Date", "Today", "This Week", "This Month", "Next Month"];
-const sortOptions = ["Recommended", "Date", "Price: Low to High", "Price: High to Low"];
+const sortOptions = ["Date", "Price: Low to High", "Price: High to Low"];
 
 function EventsPageContent() {
   const searchParams = useSearchParams();
@@ -30,7 +30,7 @@ function EventsPageContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedDate, setSelectedDate] = useState("Any Date");
-  const [selectedSort, setSelectedSort] = useState("Recommended");
+  const [selectedSort, setSelectedSort] = useState("Date");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [events, setEvents] = useState<BackendEvent[]>([]);
   const [loading, setLoading] = useState(true);
