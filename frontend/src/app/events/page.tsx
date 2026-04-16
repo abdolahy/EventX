@@ -10,7 +10,7 @@
 
 import { useState, Suspense, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Search, SlidersHorizontal, Calendar, ChevronDown, Sparkles, Loader } from "lucide-react";
+import { Search, SlidersHorizontal, Sparkles, Loader } from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
 import { EventCard } from "@/components/event-card";
 import { cn } from "@/lib/utils";
@@ -18,8 +18,6 @@ import { eventsApi, type BackendEvent } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 
 const categories = ["All", "For You", "PUBLIC", "PRIVATE"];
-const dateRanges = ["Any Date", "Today", "This Week", "This Month", "Next Month"];
-const sortOptions = ["Date", "Price: Low to High", "Price: High to Low"];
 
 function EventsPageContent() {
   const searchParams = useSearchParams();
@@ -29,8 +27,6 @@ function EventsPageContent() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [selectedDate, setSelectedDate] = useState("Any Date");
-  const [selectedSort, setSelectedSort] = useState("Date");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [events, setEvents] = useState<BackendEvent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -84,11 +80,10 @@ function EventsPageContent() {
   const clearFilters = () => {
     setSearchQuery("");
     setSelectedCategory("All");
-    setSelectedDate("Any Date");
   };
 
   const hasActiveFilters =
-    searchQuery || selectedCategory !== "All" || selectedDate !== "Any Date";
+    searchQuery || selectedCategory !== "All";
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
@@ -153,27 +148,6 @@ function EventsPageContent() {
               </button>
             ))}
 
-            {/* Date dropdown as a pill */}
-            <div className="relative">
-              <button
-                className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:border-[var(--color-accent)]/40 transition-all cursor-pointer"
-              >
-                <Calendar className="h-3.5 w-3.5" />
-                <select
-                  value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                  className="bg-transparent text-sm font-semibold focus:outline-none cursor-pointer appearance-none pr-4 text-[var(--color-text-muted)]"
-                  style={{ fontFamily: "var(--font-paragraph), sans-serif" }}
-                >
-                  {dateRanges.map((range) => (
-                    <option key={range} value={range} className="bg-[var(--color-surface)] text-[var(--color-text)]">
-                      {range}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="h-3.5 w-3.5 -ml-2" />
-              </button>
-            </div>
 
             {/* Clear filters */}
             {hasActiveFilters && (
@@ -194,20 +168,6 @@ function EventsPageContent() {
             <p className="text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
               Showing <span className="text-[var(--color-text)] font-semibold">{filteredEvents.length}</span> events
             </p>
-            <div className="flex items-center gap-2">
-              <select
-                value={selectedSort}
-                onChange={(e) => setSelectedSort(e.target.value)}
-                className="bg-transparent text-sm text-[var(--color-text)] font-semibold border-none focus:outline-none cursor-pointer appearance-none pr-1"
-                style={{ fontFamily: "var(--font-paragraph), sans-serif" }}
-              >
-                {sortOptions.map((opt) => (
-                  <option key={opt} value={opt} className="bg-[var(--color-surface)] text-[var(--color-text)]">
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
 
           {/* Mobile Filter Toggle */}
