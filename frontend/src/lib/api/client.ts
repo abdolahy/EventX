@@ -17,7 +17,14 @@ const EDGE_ENDPOINT_HINT =
 const SSR_API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://backend:4000/api/v1";
 
-export const API_URL = SSR_API_URL;
+function getBrowserApiUrl(): string {
+  if (typeof window === "undefined") return SSR_API_URL;
+  const { protocol, hostname, port } = window.location;
+  const currentPort = port ? `:${port}` : "";
+  return `${protocol}//${hostname}${currentPort}/api/v1`;
+}
+
+export const API_URL = getBrowserApiUrl();
 
 function getApiBaseCandidates(): string[] {
   if (typeof window === "undefined") {

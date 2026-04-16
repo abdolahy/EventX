@@ -116,10 +116,6 @@ services:
     restart: unless-stopped
     expose:
       - "3000"
-    volumes:
-      - ./frontend/src:/app/src
-      - ./frontend/public:/app/public
-      - ./frontend/next.config.ts:/app/next.config.ts:ro
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO- http://frontend:3000 || exit 1" ]
       interval: 10s

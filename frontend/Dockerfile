@@ -12,6 +12,8 @@ RUN npm config set fetch-retries 5 \
 
 COPY . .
 
+RUN npm run build
+
 EXPOSE 3000
 
-CMD ["npm", "run", "dev:docker"]
+CMD ["npx", "next", "start", "-H", "0.0.0.0", "-p", "3000"]
