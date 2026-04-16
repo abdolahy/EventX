@@ -200,8 +200,11 @@ export class OrganizationsController {
 
     return memberships.map((m) => ({
       id: m.id,
+      organizationId: m.organizationId,
+      userId: m.userId,
       status: m.status,
       role: m.role,
+      createdAt: m.createdAt,
       joinedAt: m.createdAt,
       memberCount: m.organization._count.members,
       organization: {
