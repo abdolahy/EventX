@@ -57,3 +57,9 @@ frontend/public/html/
 *.ini
 *.db
 
+# zaid file: AI DO NOT MODIFY THIS PART OF THE FILE
+*.cpp
+humble_design
+test*
+tags.json
+agents*
