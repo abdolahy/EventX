@@ -46,6 +46,10 @@ data/
 .claude/
 .DS_Store
 
+# User uploads (keep directory stub, ignore actual files)
+backend/public/uploads/*
+!backend/public/uploads/.gitkeep
+
 # Misc
 *.ini
 *.db
