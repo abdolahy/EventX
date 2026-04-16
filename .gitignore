@@ -49,13 +49,4 @@ data/
 # Misc
 *.ini
 *.db
-agents*
-test*
-fill_disk_random.cpp
-fill
-humble_design
-EVENTS_TABLE_DETAILS.md
 
-# Generated directories
-recommendation/generator/
-recommendation/api/
