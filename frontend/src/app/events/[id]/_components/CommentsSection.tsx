@@ -151,16 +151,16 @@ export function CommentsSection({ eventId }: Props) {
     setSubmitting(true);
     try {
       const created = await commentsApi.create({ eventId, userId: user.id, content });
-      setComments((prev) => [{ ...created, replies: [] }, ...prev]);
       setCommentText("");
-      // Moderation may soft-delete the comment server-side; reflect that in the toast.
+      // Moderation may soft-delete the comment server-side; don't add it to the list if flagged.
       if (created.isDeleted || created.content === "Delete comment") {
-        toast.info(
+        toast.error(
           created.moderationReason
-            ? `Comment removed by moderation: ${created.moderationReason}`
-            : "Comment removed by moderation",
+            ? `Comment removed: ${created.moderationReason}`
+            : "Your comment was removed by moderation",
         );
       } else {
+        setComments((prev) => [{ ...created, replies: [] }, ...prev]);
         toast.success("Comment posted");
       }
     } catch (err) {
@@ -178,17 +178,18 @@ export function CommentsSection({ eventId }: Props) {
     setReplySubmitting(true);
     try {
       const created = await commentsApi.create({ eventId, userId: user.id, content, parentId });
-      setComments((prev) => addReplyToTree(prev, parentId, created));
-      setExpandedThreads((prev) => ({ ...prev, [parentId]: true }));
       setReplyText("");
       setReplyingToId(null);
+      // Moderation may soft-delete the reply server-side; don't add it to the list if flagged.
       if (created.isDeleted || created.content === "Delete comment") {
-        toast.info(
+        toast.error(
           created.moderationReason
-            ? `Reply removed by moderation: ${created.moderationReason}`
-            : "Reply removed by moderation",
+            ? `Reply removed: ${created.moderationReason}`
+            : "Your reply was removed by moderation",
         );
       } else {
+        setComments((prev) => addReplyToTree(prev, parentId, created));
+        setExpandedThreads((prev) => ({ ...prev, [parentId]: true }));
         toast.success("Reply posted");
       }
     } catch (err) {
@@ -333,6 +334,22 @@ export function CommentsSection({ eventId }: Props) {
     setExpandedThreads((prev) => ({ ...prev, [commentId]: true }));
   };
 
+  // Filter out deleted comments that have no replies (completely hide them)
+  const filterDeletedComments = (commentList: BackendComment[]): BackendComment[] => {
+    return commentList
+      .map((comment) => {
+        // Recursively filter replies first
+        const filteredReplies = comment.replies ? filterDeletedComments(comment.replies) : [];
+        return { ...comment, replies: filteredReplies };
+      })
+      .filter((comment) => {
+        const isDeleted = Boolean(comment.isDeleted) || comment.content === "Delete comment";
+        const hasReplies = (comment.replies?.length ?? 0) > 0;
+        // Keep the comment if it's not deleted, OR if it has replies (to preserve thread structure)
+        return !isDeleted || hasReplies;
+      });
+  };
+
   const renderComment = (comment: BackendComment, depth = 0) => {
     const isDeleted = Boolean(comment.isDeleted) || comment.content === "Delete comment";
     const canManage = Boolean(user && comment.userId === user.id && !isDeleted);
@@ -344,6 +361,41 @@ export function CommentsSection({ eventId }: Props) {
     const userVote = comment.userVote ?? 0;
     const voteLoading = Boolean(votingIds[comment.id]);
     const reportLoading = Boolean(reportingIds[comment.id]);
+
+    // For deleted comments with replies, show a minimal placeholder
+    if (isDeleted && hasReplies) {
+      return (
+        <div
+          key={comment.id}
+          className={`${depth > 0 ? "mt-3" : ""} rounded-xl border border-white/10 bg-white/5 p-4`}
+        >
+          <p className="text-sm text-white/40 italic">[Comment removed]</p>
+          <div className="mt-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-7 px-2 text-xs"
+              onClick={() => toggleThread(comment.id)}
+            >
+              {threadExpanded
+                ? "Hide replies"
+                : `Show ${replies.length} repl${replies.length === 1 ? "y" : "ies"}`}
+            </Button>
+          </div>
+          {threadExpanded && (
+            <div className="mt-3 pl-4 border-l border-border">
+              {replies.map((reply) => renderComment(reply, depth + 1))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // Skip rendering deleted comments without replies entirely
+    if (isDeleted) {
+      return null;
+    }
 
     return (
       <div
@@ -366,11 +418,9 @@ export function CommentsSection({ eventId }: Props) {
             <p className="text-xs text-white/40">{formatCommentDate(comment.createdAt)}</p>
           </div>
           <div className="flex items-center gap-1">
-            {!isDeleted && (
-              <Button size="sm" variant="ghost" onClick={() => openReplyEditor(comment.id)}>
-                <Reply className="w-4 h-4" /> Reply
-              </Button>
-            )}
+            <Button size="sm" variant="ghost" onClick={() => openReplyEditor(comment.id)}>
+              <Reply className="w-4 h-4" /> Reply
+            </Button>
             {canManage && !isEditing && (
               <Button
                 size="icon-sm"
@@ -422,67 +472,59 @@ export function CommentsSection({ eventId }: Props) {
             </div>
           </div>
         ) : (
-          <p
-            className={`mt-2 text-sm whitespace-pre-wrap break-words ${
-              isDeleted ? "text-white/40 italic" : "text-white/85"
-            }`}
-          >
+          <p className="mt-2 text-sm whitespace-pre-wrap break-words text-white/85">
             {comment.content}
           </p>
         )}
 
         <div className="mt-2 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-1">
-            {!isDeleted && (
-              <>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  className={`h-7 px-2 text-xs ${userVote === 1 ? "text-emerald-600" : ""}`}
-                  onClick={() => handleVote(comment.id, 1)}
-                  disabled={voteLoading}
-                >
-                  {voteLoading ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <ThumbsUp className="w-3.5 h-3.5" />
-                  )}
-                </Button>
-                <span className="text-xs font-medium text-muted-foreground min-w-6 text-center">
-                  {voteScore}
-                </span>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  className={`h-7 px-2 text-xs ${userVote === -1 ? "text-rose-600" : ""}`}
-                  onClick={() => handleVote(comment.id, -1)}
-                  disabled={voteLoading}
-                >
-                  {voteLoading ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <ThumbsDown className="w-3.5 h-3.5" />
-                  )}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  className="h-7 px-2 text-xs"
-                  onClick={() => handleReport(comment.id)}
-                  disabled={reportLoading}
-                >
-                  {reportLoading ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Flag className="w-3.5 h-3.5" />
-                  )}{" "}
-                  Report
-                </Button>
-              </>
-            )}
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className={`h-7 px-2 text-xs ${userVote === 1 ? "text-emerald-600" : ""}`}
+              onClick={() => handleVote(comment.id, 1)}
+              disabled={voteLoading}
+            >
+              {voteLoading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <ThumbsUp className="w-3.5 h-3.5" />
+              )}
+            </Button>
+            <span className="text-xs font-medium text-muted-foreground min-w-6 text-center">
+              {voteScore}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className={`h-7 px-2 text-xs ${userVote === -1 ? "text-rose-600" : ""}`}
+              onClick={() => handleVote(comment.id, -1)}
+              disabled={voteLoading}
+            >
+              {voteLoading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <ThumbsDown className="w-3.5 h-3.5" />
+              )}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-7 px-2 text-xs"
+              onClick={() => handleReport(comment.id)}
+              disabled={reportLoading}
+            >
+              {reportLoading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Flag className="w-3.5 h-3.5" />
+              )}{" "}
+              Report
+            </Button>
           </div>
 
           {hasReplies && (
@@ -500,7 +542,7 @@ export function CommentsSection({ eventId }: Props) {
           )}
         </div>
 
-        {!isDeleted && replyingToId === comment.id && (
+        {replyingToId === comment.id && (
           <div className="mt-3 space-y-2">
             <textarea
               value={replyText}
@@ -578,13 +620,13 @@ export function CommentsSection({ eventId }: Props) {
         <div className="py-6 flex items-center justify-center text-white/60">
           <Loader2 className="w-4 h-4 animate-spin" />
         </div>
-      ) : comments.length === 0 ? (
+      ) : filterDeletedComments(comments).length === 0 ? (
         <p className="text-sm text-white/50 text-center py-6">
           No comments yet. Be the first to comment.
         </p>
       ) : (
         <>
-          <div className="space-y-3">{comments.map((comment) => renderComment(comment))}</div>
+          <div className="space-y-3">{filterDeletedComments(comments).map((comment) => renderComment(comment))}</div>
 
           {hasNextPage && (
             <div className="mt-4 flex justify-center">
