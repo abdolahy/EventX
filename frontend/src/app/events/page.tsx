@@ -8,7 +8,7 @@
 // once the user is signed in. URL query params drive all filtering so
 // the page state is shareable and survives reloads.
 
-import { useState, Suspense, useEffect } from "react";
+import { useState, Suspense, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Search, SlidersHorizontal, Sparkles, Loader } from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
@@ -18,6 +18,7 @@ import { eventsApi, type BackendEvent } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 
 const categories = ["All", "For You", "PUBLIC", "PRIVATE"];
+const PAGE_SIZE = 12;
 
 function EventsPageContent() {
   const searchParams = useSearchParams();
@@ -30,41 +31,155 @@ function EventsPageContent() {
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [events, setEvents] = useState<BackendEvent[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
-  // Fetch events from API
+  const getListType = useCallback(
+    (): "PUBLIC" | "PRIVATE" | undefined => {
+      if (selectedCategory === "PUBLIC" || selectedCategory === "PRIVATE") {
+        return selectedCategory;
+      }
+      return undefined;
+    },
+    [selectedCategory],
+  );
+
+  const appendUniqueEvents = useCallback((incoming: BackendEvent[]) => {
+    setEvents((current) => {
+      const seen = new Set(current.map((event) => event.id));
+      const merged = [...current];
+      for (const event of incoming) {
+        if (seen.has(event.id)) continue;
+        seen.add(event.id);
+        merged.push(event);
+      }
+      return merged;
+    });
+  }, []);
+
+  // Fetch first page or recommendation batch when category/auth changes.
   useEffect(() => {
-    // Wait for auth state to resolve before deciding what to fetch.
     if (authLoading) return;
+
+    let cancelled = false;
 
     const fetchEvents = async () => {
       try {
         setLoading(true);
+        setLoadingMore(false);
         setError(null);
+        setPage(1);
 
         if (selectedCategory === "For You") {
-          // "For You" requires a logged-in user — the backend will 401 otherwise.
           if (!user) {
             setError("login_required");
             setEvents([]);
+            setHasMore(false);
             return;
           }
+
           const data = await eventsApi.getRecommendations();
+          if (cancelled) return;
           setEvents(data || []);
+          setHasMore(false);
         } else {
-          const data = await eventsApi.list();
-          setEvents(data || []);
+          const response = await eventsApi.list({
+            page: 1,
+            limit: PAGE_SIZE,
+            type: getListType(),
+          });
+          if (cancelled) return;
+
+          const initial = response.data || [];
+          setEvents(initial);
+          if (response.meta) {
+            setHasMore(response.meta.page < response.meta.totalPages);
+          } else {
+            setHasMore(initial.length >= PAGE_SIZE);
+          }
         }
       } catch (err) {
+        if (cancelled) return;
         setError(err instanceof Error ? err.message : "Failed to fetch events");
         setEvents([]);
+        setHasMore(false);
       } finally {
+        if (cancelled) return;
         setLoading(false);
       }
     };
 
     void fetchEvents();
-  }, [selectedCategory, user, authLoading]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedCategory, user, authLoading, getListType]);
+
+  const loadMoreEvents = useCallback(async () => {
+    if (
+      selectedCategory === "For You" ||
+      authLoading ||
+      loading ||
+      loadingMore ||
+      !hasMore
+    ) {
+      return;
+    }
+
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const response = await eventsApi.list({
+        page: nextPage,
+        limit: PAGE_SIZE,
+        type: getListType(),
+      });
+
+      appendUniqueEvents(response.data || []);
+      setPage(nextPage);
+
+      if (response.meta) {
+        setHasMore(nextPage < response.meta.totalPages);
+      } else {
+        setHasMore((response.data || []).length >= PAGE_SIZE);
+      }
+    } catch {
+      setHasMore(false);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [
+    selectedCategory,
+    authLoading,
+    loading,
+    loadingMore,
+    hasMore,
+    page,
+    getListType,
+    appendUniqueEvents,
+  ]);
+
+  useEffect(() => {
+    if (selectedCategory === "For You") return;
+    const marker = loadMoreRef.current;
+    if (!marker) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          void loadMoreEvents();
+        }
+      },
+      { rootMargin: "220px 0px" },
+    );
+
+    observer.observe(marker);
+    return () => observer.disconnect();
+  }, [selectedCategory, loadMoreEvents]);
 
   // Filter events (skip type filter for "For You" as recommendations are already personalized)
   const filteredEvents = events.filter((event) => {
@@ -229,10 +344,32 @@ function EventsPageContent() {
               </p>
             </div>
           ) : filteredEvents.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {filteredEvents.map((event) => (
-                <EventCard key={event.id} {...event} />
-              ))}
+            <div>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {filteredEvents.map((event) => (
+                  <EventCard key={event.id} {...event} />
+                ))}
+              </div>
+
+              {selectedCategory !== "For You" && (
+                <div ref={loadMoreRef} className="py-10 flex items-center justify-center">
+                  {loadingMore ? (
+                    <div className="flex items-center gap-2 text-[var(--color-text-muted)]">
+                      <Loader className="h-4 w-4 animate-spin" />
+                      <span style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+                        Loading more events...
+                      </span>
+                    </div>
+                  ) : !hasMore ? (
+                    <p
+                      className="text-sm text-[var(--color-text-muted)]"
+                      style={{ fontFamily: "var(--font-paragraph), sans-serif" }}
+                    >
+                      You&apos;ve reached the end of the list.
+                    </p>
+                  ) : null}
+                </div>
+              )}
             </div>
           ) : (
             <div className="text-center py-20">

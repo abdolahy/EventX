@@ -1,164 +1,319 @@
-import json
+import hashlib
+import re
+from typing import Dict, Iterable, Set
 
-# Try to import from generator, fall back to defaults if not available
-try:
-    from generator.generate import types, category, sub_category
-except ImportError:
-    # Default event types and categories when generator is not available
-    types = {
-        "conference": "Conference",
-        "seminar": "Seminar",
-        "workshop": "Workshop",
-        "meetup": "Meetup",
-        "webinar": "Webinar",
-        "hackathon": "Hackathon",
-        "networking": "Networking",
-        "concert": "Concert",
-        "exhibition": "Exhibition",
-        "festival": "Festival",
-    }
-    category = {
-        "technology": "Technology",
-        "business": "Business",
-        "arts": "Arts & Culture",
-        "sports": "Sports & Fitness",
-        "music": "Music",
-        "food": "Food & Drink",
-        "education": "Education",
-        "health": "Health & Wellness",
-        "community": "Community",
-        "entertainment": "Entertainment",
-    }
-    sub_category = {
-        "technology": ["AI", "Machine Learning", "Web Development", "Mobile", "Cloud", "DevOps", "Cybersecurity", "Data Science", "Blockchain"],
-        "business": ["Startups", "Marketing", "Finance", "Leadership", "Entrepreneurship", "Sales", "HR", "Strategy"],
-        "arts": ["Photography", "Painting", "Sculpture", "Film", "Theater", "Dance", "Design", "Fashion"],
-        "sports": ["Running", "Yoga", "CrossFit", "Swimming", "Cycling", "Basketball", "Football", "Tennis"],
-        "music": ["Rock", "Jazz", "Classical", "Electronic", "Hip Hop", "Pop", "Indie", "Folk"],
-        "food": ["Cooking", "Wine Tasting", "Baking", "Vegan", "BBQ", "Coffee", "Cocktails"],
-        "education": ["Languages", "Science", "History", "Literature", "Philosophy", "Mathematics"],
-        "health": ["Mental Health", "Nutrition", "Meditation", "Fitness", "Wellness"],
-        "community": ["Volunteering", "Social Impact", "Environment", "Charity"],
-        "entertainment": ["Gaming", "Comedy", "Magic", "Trivia", "Escape Rooms"],
-    }
+TOKEN_CLEAN_RE = re.compile(r"[^a-z0-9&\s]+")
+SPACE_RE = re.compile(r"\s+")
 
-# Interaction weights for recommendation scoring
-WEIGHT_LIKED = 3
-WEIGHT_ATTENDED = 4
-WEIGHT_VIEWED = 1
-WEIGHT_DISLIKED = -3
-WEIGHT_EXPLICIT_PREFERENCE = 5
-WEIGHT_DISLIKED_GENRE = -5
+SEGMENT_ALIASES: Dict[str, Set[str]] = {
+    "technology": {
+        "tech",
+        "coding",
+        "software",
+        "developer",
+        "ai",
+        "machine",
+        "learning",
+        "data",
+        "blockchain",
+        "devops",
+        "cybersecurity",
+        "hackathon",
+        "networking",
+    },
+    "sports": {
+        "sport",
+        "fitness",
+        "football",
+        "soccer",
+        "basketball",
+        "tennis",
+        "running",
+        "rugby",
+        "yoga",
+        "cycling",
+    },
+    "music": {
+        "concert",
+        "live",
+        "performance",
+        "rock",
+        "pop",
+        "jazz",
+        "classical",
+        "electronic",
+        "reggae",
+        "hip",
+        "hop",
+    },
+    "art": {
+        "arts",
+        "culture",
+        "theatre",
+        "theater",
+        "dance",
+        "design",
+        "gallery",
+        "painting",
+        "photography",
+        "opera",
+    },
+    "science": {"science", "research", "biotech", "innovation", "stem"},
+    "business": {
+        "startup",
+        "entrepreneurship",
+        "finance",
+        "marketing",
+        "leadership",
+        "sales",
+        "strategy",
+        "networking",
+    },
+    "health": {
+        "health",
+        "wellness",
+        "fitness",
+        "nutrition",
+        "mental",
+        "meditation",
+        "mindfulness",
+    },
+    "travel": {"travel", "adventure", "tour", "backpacking", "aviation"},
+    "food": {"food", "drink", "cooking", "baking", "bbq", "wine", "coffee"},
+    "gaming": {"gaming", "games", "esports", "competition"},
+    "education": {
+        "education",
+        "learning",
+        "workshop",
+        "seminar",
+        "lecture",
+        "training",
+    },
+    "fashion": {"fashion", "design", "style", "runway"},
+}
 
-def normalize_word(item: str) -> str:
-    res = ''.join([i for i in item if i.isalpha() or i.isspace() or i == '&'])
-    return res.lower()
+WEIGHT_SEGMENT = 5.0
+WEIGHT_LIKED = 12.0
+WEIGHT_ATTENDED = 14.0
+WEIGHT_SAVED = 8.0
+WEIGHT_VIEWED = 0.9
+WEIGHT_VIEW_DURATION = 0.8
+WEIGHT_DISLIKED = 16.0
+WEIGHT_DISMISSED = 12.0
+MIN_RELEVANCE_SCORE = 0.05
 
-def getEventVocabulary(events_data: list) -> dict:
-    seen = []
 
-    # 1. Collect genres from the events
+def normalize_text(value: str) -> str:
+    if not value:
+        return ""
+    cleaned = TOKEN_CLEAN_RE.sub(" ", value.lower())
+    return SPACE_RE.sub(" ", cleaned).strip()
+
+
+def tokenize(value: str) -> Set[str]:
+    normalized = normalize_text(value)
+    if not normalized:
+        return set()
+    return {part for part in normalized.split(" ") if len(part) >= 2}
+
+
+def safe_int(value) -> int:
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def add_weight(weights: Dict[str, float], tokens: Iterable[str], amount: float) -> None:
+    if amount == 0:
+        return
+    for token in tokens:
+        weights[token] = weights.get(token, 0.0) + amount
+
+
+def expand_segment_tokens(segment: str) -> Set[str]:
+    normalized_segment = normalize_text(segment)
+    if not normalized_segment:
+        return set()
+
+    tokens = tokenize(normalized_segment)
+    expanded = set(tokens)
+
+    for alias_key, alias_values in SEGMENT_ALIASES.items():
+        alias_tokens = tokenize(alias_key)
+        if (
+            alias_key == normalized_segment
+            or alias_key in normalized_segment
+            or normalized_segment in alias_key
+            or not tokens.isdisjoint(alias_tokens)
+        ):
+            expanded.update(alias_values)
+
+    return expanded
+
+
+def extract_event_tokens(event: dict) -> Set[str]:
+    tokens = set()
+
+    for field in ("title", "description", "type", "locationType", "location", "genre"):
+        value = event.get(field)
+        if isinstance(value, str):
+            tokens.update(tokenize(value))
+
+    tags = event.get("tags")
+    if isinstance(tags, list):
+        for tag_entry in tags:
+            if isinstance(tag_entry, dict):
+                tag_value = tag_entry.get("tag")
+            else:
+                tag_value = tag_entry
+            if isinstance(tag_value, str):
+                tokens.update(tokenize(tag_value))
+
+    return tokens
+
+
+def build_user_profile(user_segments: list, user_interactions: list, events_data: list):
+    event_tokens_by_id: Dict[str, Set[str]] = {}
     for event in events_data:
-        genre = event.get("genre")
-        if genre and genre not in seen:
-            seen.append(genre)
-
-    # 2. Add event type values (Conference, Seminar, etc.)
-    for value in types.values():
-        if value not in seen:
-            seen.append(value)
-
-    # 3. Add sub-category values
-    for subcats in sub_category.values():
-        for item in subcats:
-            norm = normalize_word(item)
-            if norm not in seen:
-                seen.append(norm)
-
-    # Build indexed vocabulary dict
-    vocabulary = {}
-    for index, genre in enumerate(seen):
-        vocabulary[genre] = index
-
-    return vocabulary
-
-
-def buildUserProfile(user_segments: list, user_interactions: list, events_data: list) -> dict:
-    '''
-    Build the user profile based on database records.
-    user_segments: list of strings (genres/segments)
-    user_interactions: list of dicts {"eventId": "...", "isLiked": bool, "isDisliked": bool, "isAttended": bool, "viewCount": int}
-    events_data: list of dicts {"id": "...", "genre": "..."}
-    '''
-    profile = {}
-    
-    # 1. Add explicit segments
-    for seg in user_segments:
-        profile[seg] = profile.get(seg, 0) + WEIGHT_EXPLICIT_PREFERENCE
-        
-    # Build a map of event_id -> event for fast lookup
-    event_by_id = {str(event.get("id")): event for event in events_data if event.get("id")}
-    
-    # 2. Process interactions
-    for interaction in user_interactions:
-        event_id = str(interaction.get("eventId"))
-        event = event_by_id.get(event_id)
-        if not event:
+        event_id = str(event.get("id") or "").strip()
+        if not event_id:
             continue
-            
-        genre = event.get("genre")
-        if not genre:
+        event_tokens_by_id[event_id] = extract_event_tokens(event)
+
+    positive_weights: Dict[str, float] = {}
+    negative_weights: Dict[str, float] = {}
+    event_feedback: Dict[str, dict] = {}
+
+    for segment in user_segments or []:
+        if not isinstance(segment, str):
             continue
-            
-        if interaction.get("isLiked"):
-            profile[genre] = profile.get(genre, 0) + WEIGHT_LIKED
-            
-        if interaction.get("isDisliked"):
-            profile[genre] = profile.get(genre, 0) + WEIGHT_DISLIKED
-            
-        if interaction.get("isAttended"):
-            profile[genre] = profile.get(genre, 0) + WEIGHT_ATTENDED
-            
-        if interaction.get("viewCount", 0) > 0:
-            profile[genre] = profile.get(genre, 0) + WEIGHT_VIEWED
+        segment_tokens = expand_segment_tokens(segment)
+        add_weight(positive_weights, segment_tokens, WEIGHT_SEGMENT)
 
-    return profile
+    for interaction in user_interactions or []:
+        if not isinstance(interaction, dict):
+            continue
+
+        event_id = str(interaction.get("eventId") or "").strip()
+        if not event_id:
+            continue
+
+        event_tokens = event_tokens_by_id.get(event_id, set())
+
+        is_liked = bool(interaction.get("isLiked"))
+        is_disliked = bool(interaction.get("isDisliked"))
+        is_saved = bool(interaction.get("isSaved"))
+        is_dismissed = bool(interaction.get("isDismissed"))
+        is_attended = bool(interaction.get("isAttended"))
+        view_count = max(0, safe_int(interaction.get("viewCount")))
+        view_duration_seconds = max(0, safe_int(interaction.get("viewDurationSeconds")))
+
+        if event_tokens:
+            if is_liked:
+                add_weight(positive_weights, event_tokens, WEIGHT_LIKED)
+            if is_attended:
+                add_weight(positive_weights, event_tokens, WEIGHT_ATTENDED)
+            if is_saved:
+                add_weight(positive_weights, event_tokens, WEIGHT_SAVED)
+            if view_count > 0:
+                add_weight(positive_weights, event_tokens, min(5, view_count) * WEIGHT_VIEWED)
+            if view_duration_seconds > 0:
+                duration_points = min(5.0, (view_duration_seconds / 60.0) * WEIGHT_VIEW_DURATION)
+                add_weight(positive_weights, event_tokens, duration_points)
+            if is_disliked:
+                add_weight(negative_weights, event_tokens, WEIGHT_DISLIKED)
+            if is_dismissed:
+                add_weight(negative_weights, event_tokens, WEIGHT_DISMISSED)
+
+        event_feedback[event_id] = {
+            "isLiked": is_liked,
+            "isDisliked": is_disliked,
+            "isSaved": is_saved,
+            "isDismissed": is_dismissed,
+            "isAttended": is_attended,
+            "viewCount": view_count,
+        }
+
+    return {
+        "positive": positive_weights,
+        "negative": negative_weights,
+        "feedback": event_feedback,
+        "eventTokens": event_tokens_by_id,
+    }
 
 
-def l2_normalize(vector: list) -> list:
-    magnitude = sum(x ** 2 for x in vector) ** 0.5
-    if magnitude == 0:
-        return vector
-    return [x / magnitude for x in vector]
+def stable_jitter(user_id: str, event_id: str) -> float:
+    digest = hashlib.sha256(f"{user_id}:{event_id}".encode("utf-8")).digest()
+    value = int.from_bytes(digest[:4], "big") / 4294967295.0
+    return value * 0.0005
 
 
-def buildVectors(user_segments, user_interactions, events_data, vocabulary):
-    userProfile = buildUserProfile(user_segments, user_interactions, events_data)
-    vectorList = [max(0, userProfile.get(key, 0)) for key in vocabulary]
-    normalized = l2_normalize(vectorList)
-    return normalized
+def score_event(event_id: str, event_tokens: Set[str], profile: dict, user_id: str) -> float:
+    positive = profile["positive"]
+    negative = profile["negative"]
+    feedback = profile["feedback"].get(event_id)
+
+    if event_tokens:
+        positive_score = sum(positive.get(token, 0.0) for token in event_tokens)
+        negative_score = sum(negative.get(token, 0.0) for token in event_tokens)
+        score = positive_score - (negative_score * 1.2)
+        score = score / max(1.0, len(event_tokens) ** 0.35)
+    else:
+        score = 0.0
+
+    if feedback:
+        if feedback.get("isDisliked") or feedback.get("isDismissed"):
+            score -= 35.0
+        if feedback.get("isLiked"):
+            score += 7.0
+        if feedback.get("isAttended"):
+            score += 10.0
+        if feedback.get("isSaved"):
+            score += 5.0
+        score -= min(3.0, feedback.get("viewCount", 0) * 0.2)
+
+    if not profile["positive"] and not profile["negative"]:
+        score += len(event_tokens) * 0.01
+
+    return score + stable_jitter(user_id, event_id)
 
 
-def scoreEvent(event, user_vector, vocabulary):
-    score = 0
-    for tag in [event.get("genre"), event.get("segment")]:
-        if tag and tag in vocabulary:
-            score += user_vector[vocabulary[tag]]
-    return score
-
-
-def recommend(user_segments, user_interactions, events_data):
-    """Return the top-20 event IDs with their scores."""
+def recommend(
+    user_segments,
+    user_interactions,
+    events_data,
+    user_id="public",
+    limit=20,
+    min_score_threshold=MIN_RELEVANCE_SCORE,
+):
+    """Return top event IDs ordered by personalized score."""
     if not events_data:
         return {}
 
-    vocabulary = getEventVocabulary(events_data)
-    userVector = buildVectors(user_segments, user_interactions, events_data, vocabulary)
+    profile = build_user_profile(user_segments, user_interactions, events_data)
+    has_personalization_signal = bool(profile["positive"] or profile["negative"])
 
     events_scores = {}
     for event in events_data:
-        score = scoreEvent(event, userVector, vocabulary)
-        events_scores[str(event.get("id"))] = score
+        event_id = str(event.get("id") or "").strip()
+        if not event_id:
+            continue
+        event_tokens = profile["eventTokens"].get(event_id, set())
+        score = score_event(event_id, event_tokens, profile, user_id)
 
-    sorted_items = sorted(events_scores.items(), key=lambda x: x[1], reverse=True)
-    return dict(sorted_items[:20])
+        # When we have explicit profile/interaction signals, drop low-score filler events.
+        if has_personalization_signal and score < min_score_threshold:
+            continue
+
+        events_scores[event_id] = score
+
+    if not events_scores:
+        return {}
+
+    sorted_items = sorted(
+        events_scores.items(),
+        key=lambda item: (item[1], item[0]),
+        reverse=True,
+    )
+    return dict(sorted_items[: max(1, limit)])

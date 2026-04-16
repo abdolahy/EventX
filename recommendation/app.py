@@ -1,8 +1,10 @@
 import os
 import psycopg2
+from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 from psycopg2.extras import RealDictCursor
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 from src.logic import recommend
 
 app = FastAPI(title="Event Recommendation Service")
@@ -15,13 +17,53 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# ── Prometheus metrics ──────────────────────────────────
+Instrumentator(
+    should_group_status_codes=True,
+    should_group_untemplated=True,
+    excluded_handlers=["/api/health"],
+    env_var_name="ENABLE_METRICS",
+).instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
+
 DATABASE_URL = os.environ.get("DATABASE_URL")
+
+
+def normalize_database_url_for_psycopg2(database_url: str) -> str:
+    """Adapt Prisma-style DATABASE_URL query params for psycopg2."""
+    parsed = urlsplit(database_url)
+    query_pairs = parse_qsl(parsed.query, keep_blank_values=True)
+
+    schema = None
+    options = None
+    filtered_pairs = []
+
+    for key, value in query_pairs:
+        key_lower = key.lower()
+        if key_lower == "schema" and value and schema is None:
+            schema = value
+            continue
+        if key_lower == "options":
+            options = value
+            continue
+        filtered_pairs.append((key, value))
+
+    if schema:
+        search_path_option = f"-c search_path={schema}"
+        options = f"{options} {search_path_option}" if options else search_path_option
+
+    if options:
+        filtered_pairs.append(("options", options))
+
+    # libpq does not treat '+' as a space in options; force '%20' encoding.
+    normalized_query = urlencode(filtered_pairs, doseq=True, quote_via=quote)
+    return urlunsplit((parsed.scheme, parsed.netloc, parsed.path, normalized_query, parsed.fragment))
 
 def get_db_connection():
     if not DATABASE_URL:
         # Fallback or error
         raise ValueError("DATABASE_URL environment variable is not set")
-    return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
+    normalized_database_url = normalize_database_url_for_psycopg2(DATABASE_URL)
+    return psycopg2.connect(normalized_database_url, cursor_factory=RealDictCursor)
 
 @app.get("/api/health")
 def health_check():
@@ -50,7 +92,10 @@ def get_recommendations(user_id: str):
                 SELECT event_id as "eventId", 
                        is_liked as "isLiked", 
                        is_disliked as "isDisliked", 
-                       view_count as "viewCount"
+                       is_saved as "isSaved",
+                       is_dismissed as "isDismissed",
+                       view_count as "viewCount",
+                       view_duration_seconds as "viewDurationSeconds"
                 FROM user_event_interactions 
                 WHERE user_id = %s
             """, (user_id,))
@@ -80,7 +125,10 @@ def get_recommendations(user_id: str):
                         "eventId": event_id,
                         "isLiked": False,
                         "isDisliked": False,
+                        "isSaved": False,
+                        "isDismissed": False,
                         "viewCount": 0,
+                        "viewDurationSeconds": 0,
                         "isAttended": True
                     })
 
@@ -138,7 +186,12 @@ def get_recommendations(user_id: str):
                 events_data.append(event_dict)
 
         # 4. Compute recommendations using logic.py
-        scored_events = recommend(user_segments, interactions_list, events_data)
+        scored_events = recommend(
+            user_segments,
+            interactions_list,
+            events_data,
+            user_id=user_id,
+        )
 
         # 5. Extract top events sorted by score
         top_event_ids = list(scored_events.keys())

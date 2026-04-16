@@ -5,10 +5,26 @@
 import { apiFetch } from "./client";
 import type { BackendEvent } from "./types";
 
+type EventsListResponse = {
+  data: BackendEvent[];
+  meta?: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+};
+
 export const eventsApi = {
-  async list() {
-    const response = await apiFetch<{ data: BackendEvent[] }>("/events");
-    return response.data;
+  async list(params?: { page?: number; limit?: number; type?: "PUBLIC" | "PRIVATE"; tag?: string }) {
+    const query = new URLSearchParams();
+    if (params?.page) query.set("page", String(params.page));
+    if (params?.limit) query.set("limit", String(params.limit));
+    if (params?.type) query.set("type", params.type);
+    if (params?.tag) query.set("tag", params.tag);
+
+    const suffix = query.toString() ? `?${query.toString()}` : "";
+    return apiFetch<EventsListResponse>(`/events${suffix}`);
   },
 
   async listByOrganizer(organizerId: string) {

@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
 import { usersApi, type InterestOption } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Check, Loader2, Search, Sparkles, ArrowRight } from "lucide-react";
 
@@ -48,6 +49,9 @@ export default function OnboardingInterestsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [loadingInterests, setLoadingInterests] = useState(true);
   const [saving, setSaving] = useState(false);
+  const canContinue =
+    selectedInterestIds.length >= MIN_SELECTIONS &&
+    selectedInterestIds.length <= MAX_SELECTIONS;
 
   useEffect(() => {
     if (loading) {
@@ -169,7 +173,7 @@ export default function OnboardingInterestsPage() {
       <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[100px]" />
       
       <Navbar />
-      <main className="flex-1 pt-24 pb-16 px-4 relative z-10">
+      <main className="flex-1 pt-24 pb-28 px-4 relative z-10">
         <div className="container mx-auto max-w-5xl">
           {/* Hero Header */}
           <div className="text-center mb-12">
@@ -254,13 +258,28 @@ export default function OnboardingInterestsPage() {
             </div>
           )}
 
-          {/* Continue Button */}
-          <div className="flex justify-center">
+          {!canContinue && (
+            <p className="text-center text-white/50 text-sm">
+              Pick at least {MIN_SELECTIONS} interests to continue.
+            </p>
+          )}
+        </div>
+      </main>
+
+      <div
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-40 transition-transform duration-300",
+          canContinue || saving ? "translate-y-0" : "translate-y-full",
+        )}
+        style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0px)" }}
+      >
+        <div className="mx-auto max-w-5xl px-4 pb-4">
+          <div className="rounded-2xl border border-white/15 bg-[#0b1222]/85 backdrop-blur-xl p-3 shadow-xl shadow-black/30">
             <Button
               type="button"
-              disabled={saving || selectedInterestIds.length < MIN_SELECTIONS}
+              disabled={saving || !canContinue}
               onClick={() => void submitInterests(selectedInterestIds)}
-              className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full px-12 py-6 text-lg disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-[var(--color-accent)]/20"
+              className="w-full h-12 bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saving ? (
                 <>
@@ -276,7 +295,7 @@ export default function OnboardingInterestsPage() {
             </Button>
           </div>
         </div>
-      </main>
+      </div>
       <Footer />
     </div>
   );

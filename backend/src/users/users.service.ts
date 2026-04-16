@@ -138,6 +138,41 @@ export class UsersService {
           interestId,
         })),
       });
+
+      const selectedInterests = await this.prisma.interest.findMany({
+        where: { id: { in: dto.interestIds } },
+        select: { name: true },
+      });
+
+      const preferredSegments = Array.from(
+        new Set(
+          selectedInterests
+            .map((interest) => interest.name.trim())
+            .filter((name) => name.length > 0),
+        ),
+      );
+
+      await this.prisma.userRecommendationProfile.upsert({
+        where: { userId },
+        create: {
+          userId,
+          preferredSegments,
+        },
+        update: {
+          preferredSegments,
+        },
+      });
+    } else {
+      await this.prisma.userRecommendationProfile.upsert({
+        where: { userId },
+        create: {
+          userId,
+          preferredSegments: [],
+        },
+        update: {
+          preferredSegments: [],
+        },
+      });
     }
 
     // Mark onboarding as completed

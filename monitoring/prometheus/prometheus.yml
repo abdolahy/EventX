@@ -31,7 +31,7 @@ scrape_configs:
       - targets: ["recommendation:8000"]
         labels:
           service: recommendation
-          tech: django
+          tech: fastapi
 
   # ── Infrastructure Exporters ───────────────────────────────
 
