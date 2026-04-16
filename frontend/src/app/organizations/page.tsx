@@ -32,6 +32,9 @@ export default function OrganizationsPage() {
   const [showSignup, setShowSignup] = useState(false);
 
   useEffect(() => {
+    // Wait for auth to finish loading before fetching membership status
+    if (authLoading) return;
+
     let cancelled = false;
 
     const loadData = async () => {
@@ -72,7 +75,7 @@ export default function OrganizationsPage() {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, authLoading]);
 
   const filteredOrgs = organizations.filter((org) => {
     const q = search.toLowerCase();

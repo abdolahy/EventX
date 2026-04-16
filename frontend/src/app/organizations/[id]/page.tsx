@@ -44,6 +44,9 @@ export default function OrganizationDetailPage() {
   const [showSignup, setShowSignup] = useState(false);
 
   useEffect(() => {
+    // Wait for auth to finish loading before fetching membership status
+    if (authLoading) return;
+
     let cancelled = false;
 
     const loadOrg = async () => {
@@ -92,7 +95,7 @@ export default function OrganizationDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [id, user]);
+  }, [id, user, authLoading]);
 
   const handleJoin = async () => {
     if (!user) {
