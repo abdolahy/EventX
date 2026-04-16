@@ -50,6 +50,9 @@ data/
 backend/public/uploads/*
 !backend/public/uploads/.gitkeep
 
+# Dev scratch / prototypes
+frontend/public/html/
+
 # Misc
 *.ini
 *.db
