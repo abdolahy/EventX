@@ -34,8 +34,8 @@
   --bg-dark: #0A0F1C;
   --bg-gradient-start: #0d1220;
   --bg-gradient-end: #1a0f2e;
-  --primary-yellow: #FFD700;
-  --primary-orange: #FF6B35;
+  --primary-yellow: var(--color-accent);
+  --primary-orange: var(--color-accent-strong);
   --accent-blue: #00D9FF;
   --accent-purple: #A855F7;
   --background: 220 30% 4%;

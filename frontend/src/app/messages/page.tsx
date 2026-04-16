@@ -34,11 +34,11 @@ export default function MessagesPage() {
 
   if (dm.loading || dm.loadingInbox) {
     return (
-      <div className="min-h-screen bg-[#1a100a] flex flex-col">
+      <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
         <Navbar />
         <main className="flex-1 pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-10 h-10 text-[#FFD700] animate-spin" />
+            <Loader2 className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
             <p className="text-white/60">Loading conversations...</p>
           </div>
         </main>
@@ -48,7 +48,7 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a100a] flex flex-col">
+    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
       <Navbar />
       
       <main className="flex-1 pt-24 pb-10 px-4">
@@ -61,8 +61,8 @@ export default function MessagesPage() {
           >
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div className="flex items-start gap-4">
-                <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center shadow-lg shadow-[#FFD700]/20">
-                  <MessageSquare className="h-7 w-7 text-[#1a100a]" />
+                <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20">
+                  <MessageSquare className="h-7 w-7 text-[var(--color-accent-contrast)]" />
                 </div>
                 <div>
                   <h1 className="text-3xl font-bold text-white">Messages</h1>
@@ -96,7 +96,7 @@ export default function MessagesPage() {
                     className={cn(
                       "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
                       activeTab === "direct" 
-                        ? "text-[#FFD700] border-b-2 border-[#FFD700] bg-white/5" 
+                        ? "text-[var(--color-accent)] border-b-2 border-[var(--color-accent)] bg-white/5" 
                         : "text-white/50 hover:text-white hover:bg-white/5"
                     )}
                   >
@@ -109,7 +109,7 @@ export default function MessagesPage() {
                     className={cn(
                       "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
                       activeTab === "org" 
-                        ? "text-[#FFD700] border-b-2 border-[#FFD700] bg-white/5" 
+                        ? "text-[var(--color-accent)] border-b-2 border-[var(--color-accent)] bg-white/5" 
                         : "text-white/50 hover:text-white hover:bg-white/5"
                     )}
                   >
@@ -168,8 +168,8 @@ export default function MessagesPage() {
                 />
               ) : activeTab === "org" ? (
                 <div className="flex-1 flex flex-col items-center justify-center px-4 py-16">
-                  <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mb-6">
-                    <Building2 className="h-10 w-10 text-[#FFD700]" />
+                  <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mb-6">
+                    <Building2 className="h-10 w-10 text-[var(--color-accent)]" />
                   </div>
                   <h3 className="text-xl font-bold text-white mb-2">Select an organization</h3>
                   <p className="text-sm text-white/50 text-center max-w-sm">
@@ -178,8 +178,8 @@ export default function MessagesPage() {
                 </div>
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center px-4 py-16">
-                  <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mb-6">
-                    <MessageSquare className="h-10 w-10 text-[#FFD700]" />
+                  <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mb-6">
+                    <MessageSquare className="h-10 w-10 text-[var(--color-accent)]" />
                   </div>
                   <h3 className="text-xl font-bold text-white mb-2">Select a conversation</h3>
                   <p className="text-sm text-white/50 text-center max-w-sm">

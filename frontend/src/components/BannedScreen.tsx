@@ -19,7 +19,7 @@ interface BannedScreenProps {
 
 export function BannedScreen({ onSignOut, userName }: BannedScreenProps) {
   return (
-    <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
+    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
       <Navbar />
       
       <main className="flex-1 flex items-center justify-center p-4 pt-20">

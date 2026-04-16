@@ -38,7 +38,7 @@ export function OrgListView({
       <Header count={organizations.length} filter={filter} onFilterChange={onFilterChange} />
 
       {loading ? (
-        <EmptyState icon={<RefreshCw className="w-8 h-8 animate-spin text-[#FFD700] mx-auto mb-2" />}>
+        <EmptyState icon={<RefreshCw className="w-8 h-8 animate-spin text-[var(--color-accent)] mx-auto mb-2" />}>
           <p className="text-sm text-white/60">Loading organizations...</p>
         </EmptyState>
       ) : organizations.length === 0 ? (
@@ -73,7 +73,7 @@ function Header({
   return (
     <div className="flex items-center justify-between mb-6">
       <div className="flex items-center gap-3">
-        <Building2 className="w-6 h-6 text-[#FFD700]" />
+        <Building2 className="w-6 h-6 text-[var(--color-accent)]" />
         <h2 className="text-2xl font-bold text-white">Organizations</h2>
         <span className="text-sm text-white/60">({count})</span>
       </div>
@@ -84,7 +84,7 @@ function Header({
             onClick={() => onFilterChange(f)}
             className={`px-4 py-2 text-sm font-medium rounded-xl transition-all ${
               filter === f
-                ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] shadow-lg"
+                ? "bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] shadow-lg"
                 : "text-white/70 hover:text-white hover:bg-white/10"
             }`}
           >

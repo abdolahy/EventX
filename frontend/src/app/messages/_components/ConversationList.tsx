@@ -25,11 +25,11 @@ export function ConversationList({ conversations, activePeerId, onSelect, showHe
         <div className="p-4 border-b border-white/10">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-white flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#FFD700]" />
+              <Users className="w-4 h-4 text-[var(--color-accent)]" />
               Conversations
             </h2>
             {conversations.length > 0 && (
-              <Badge variant="outline" className="border-[#FFD700]/50 text-[#FFD700] text-xs">
+              <Badge variant="outline" className="border-[var(--color-accent)]/50 text-[var(--color-accent)] text-xs">
                 {conversations.length}
               </Badge>
             )}
@@ -60,14 +60,14 @@ export function ConversationList({ conversations, activePeerId, onSelect, showHe
                 className={cn(
                   "w-full text-left p-4 transition-all hover:bg-white/5",
                   activePeerId === conversation.peer.id
-                    ? "bg-white/10 border-l-2 border-[#FFD700]"
+                    ? "bg-white/10 border-l-2 border-[var(--color-accent)]"
                     : "border-l-2 border-transparent"
                 )}
                 onClick={() => onSelect(conversation.peer.id)}
               >
                 <div className="flex items-start gap-3">
-                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center shrink-0">
-                    <span className="text-sm font-bold text-[#FFD700]">
+                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
+                    <span className="text-sm font-bold text-[var(--color-accent)]">
                       {conversation.peer.firstName?.[0] || conversation.peer.username?.[0] || "U"}
                     </span>
                   </div>

@@ -144,10 +144,10 @@ export default function EventDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#1a100a]">
+      <div className="min-h-screen bg-[var(--color-bg)]">
         <Navbar />
         <div className="pt-24 flex items-center justify-center min-h-[60vh]">
-          <Loader2 className="w-6 h-6 animate-spin text-[#FFD700]" />
+          <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent)]" />
         </div>
       </div>
     );
@@ -155,7 +155,7 @@ export default function EventDetailsPage() {
 
   if (!event) {
     return (
-      <div className="min-h-screen bg-[#1a100a]">
+      <div className="min-h-screen bg-[var(--color-bg)]">
         <Navbar />
         <div className="pt-24 text-center">
           <p className="text-white/60 text-sm">Event not found</p>
@@ -178,11 +178,11 @@ export default function EventDetailsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#1a100a] flex flex-col relative overflow-hidden">
+    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
       {/* Decorative background — purely visual, no behavior. */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e] pointer-events-none" />
-      <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] bg-[#FFD700]/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 -right-32 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220] to-[#1a0f2e] pointer-events-none" />
+      <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] bg-[var(--color-accent)]/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-1/4 -right-32 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[120px] pointer-events-none" />
 
       <Navbar />
       <main className="flex-1 pt-24 pb-16 relative z-10">
@@ -190,7 +190,7 @@ export default function EventDetailsPage() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-8">
             <button
               onClick={() => router.push("/events")}
-              className="flex items-center gap-1.5 text-sm text-white/60 hover:text-[#FFD700] transition-colors"
+              className="flex items-center gap-1.5 text-sm text-white/60 hover:text-[var(--color-accent)] transition-colors"
             >
               <ArrowLeft className="w-4 h-4" /> Back to events
             </button>

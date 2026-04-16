@@ -29,8 +29,8 @@ export function AdminHeader({
       <div className="container mx-auto px-4 py-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center shadow-lg">
-              <Shield className="w-7 h-7 text-[#1a100a]" />
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg">
+              <Shield className="w-7 h-7 text-[var(--color-accent-contrast)]" />
             </div>
             <div>
               <h1 className="text-3xl font-bold text-white tracking-tight">
@@ -38,7 +38,7 @@ export function AdminHeader({
               </h1>
               <p className="text-sm text-white/60">
                 Logged in as{" "}
-                <span className="font-medium text-[#FFD700]">{adminUsername}</span>
+                <span className="font-medium text-[var(--color-accent)]">{adminUsername}</span>
               </p>
             </div>
           </div>

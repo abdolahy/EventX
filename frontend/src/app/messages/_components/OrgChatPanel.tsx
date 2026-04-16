@@ -36,8 +36,8 @@ export function OrgChatPanel({
       {/* Org Chat Header */}
       <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
-            <Building2 className="w-5 h-5 text-[#FFD700]" />
+          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
+            <Building2 className="w-5 h-5 text-[var(--color-accent)]" />
           </div>
           <div>
             <p className="font-semibold text-white">{org.name}</p>
@@ -52,7 +52,7 @@ export function OrgChatPanel({
       <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 min-h-[400px] max-h-[500px]">
         {loadingConversation ? (
           <div className="py-12 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#FFD700]" />
+            <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent)]" />
           </div>
         ) : messages.length === 0 ? (
           <div className="py-12 text-center">
@@ -86,18 +86,18 @@ export function OrgChatPanel({
                     className={cn(
                       "max-w-[75%] rounded-2xl px-4 py-3",
                       isMine
-                        ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a]"
+                        ? "bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)]"
                         : "bg-white/10 text-white"
                     )}
                   >
                     {!isMine && (
-                      <p className="text-xs font-medium text-[#FFD700] mb-1">
+                      <p className="text-xs font-medium text-[var(--color-accent)] mb-1">
                         {message.user.firstName} {message.user.lastName}
                       </p>
                     )}
                     <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
                     <div className="mt-1">
-                      <span className={cn("text-[10px]", isMine ? "text-[#1a100a]/70" : "text-white/50")}>
+                      <span className={cn("text-[10px]", isMine ? "text-[var(--color-accent-contrast)]/70" : "text-white/50")}>
                         {new Date(message.createdAt).toLocaleString("en-US", {
                           hour: "numeric", minute: "2-digit",
                         })}
@@ -121,7 +121,7 @@ export function OrgChatPanel({
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Type a message to your organization..."
             maxLength={2000}
-            className="flex-1 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-full h-12 px-5 focus:border-[#FFD700] focus:ring-[#FFD700]/20"
+            className="flex-1 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-full h-12 px-5 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -132,7 +132,7 @@ export function OrgChatPanel({
           <Button
             onClick={() => void onSend()}
             disabled={sendingMessage || draft.trim().length === 0}
-            className="h-12 w-12 rounded-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] p-0 flex items-center justify-center shrink-0"
+            className="h-12 w-12 rounded-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] p-0 flex items-center justify-center shrink-0"
           >
             {sendingMessage ? (
               <Loader2 className="w-5 h-5 animate-spin" />

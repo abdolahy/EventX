@@ -144,11 +144,11 @@ export default function CreateEventPage() {
   // Show pending approval message for unapproved orgs
   if (orgStatus.loading) {
     return (
-      <div className="min-h-screen bg-[#1a100a]">
+      <div className="min-h-screen bg-[var(--color-bg)]">
         <Navbar />
         <div className="pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-10 h-10 text-[#FFD700] animate-spin" />
+            <Loader2 className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
             <p className="text-white/60">Loading...</p>
           </div>
         </div>
@@ -159,7 +159,7 @@ export default function CreateEventPage() {
   // Show pending message if we have org data but it's not approved
   if (orgData && !orgStatus.approved) {
     return (
-      <div className="min-h-screen bg-[#1a100a]">
+      <div className="min-h-screen bg-[var(--color-bg)]">
         <Navbar />
         <main className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
           <motion.div 
@@ -167,8 +167,8 @@ export default function CreateEventPage() {
             animate={{ opacity: 1, y: 0 }}
             className="rounded-3xl glass-card p-12 text-center border border-white/10"
           >
-            <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mx-auto mb-6">
-              <Building2 className="h-10 w-10 text-[#FFD700]" />
+            <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mx-auto mb-6">
+              <Building2 className="h-10 w-10 text-[var(--color-accent)]" />
             </div>
             <h1 className="text-3xl font-bold text-white mb-4">Organization Pending Approval</h1>
             <p className="text-white/60 mb-6 max-w-md mx-auto">
@@ -178,7 +178,7 @@ export default function CreateEventPage() {
               <Button variant="outline" onClick={() => router.push("/dashboard/org")} className="border-white/20 text-white hover:bg-white/10 rounded-full px-6">
                 Back to Org Dashboard
               </Button>
-              <Button onClick={() => router.push("/")} className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full px-6">
+              <Button onClick={() => router.push("/")} className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full px-6">
                 Go Home
               </Button>
             </div>
@@ -189,7 +189,7 @@ export default function CreateEventPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a100a]">
+    <div className="min-h-screen bg-[var(--color-bg)]">
       <Navbar />
       
       <main className="container mx-auto px-4 py-8 pt-24 max-w-5xl">
@@ -201,7 +201,7 @@ export default function CreateEventPage() {
         >
           <Link
             href="/dashboard/org"
-            className="inline-flex items-center text-sm text-white/50 hover:text-[#FFD700] transition-colors mb-6"
+            className="inline-flex items-center text-sm text-white/50 hover:text-[var(--color-accent)] transition-colors mb-6"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Organization
@@ -209,8 +209,8 @@ export default function CreateEventPage() {
           
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex items-start gap-4">
-              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center shadow-lg shadow-[#FFD700]/20">
-                <Sparkles className="h-8 w-8 text-[#1a100a]" />
+              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20">
+                <Sparkles className="h-8 w-8 text-[var(--color-accent-contrast)]" />
               </div>
               <div>
                 <h1 className="text-3xl md:text-4xl font-bold text-white">Create New Event</h1>
@@ -230,20 +230,20 @@ export default function CreateEventPage() {
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             {/* Event Name Section */}
             <section className="space-y-4">
-              <div className="flex items-center gap-2 text-[#FFD700] mb-2">
+              <div className="flex items-center gap-2 text-[var(--color-accent)] mb-2">
                 <Zap className="w-5 h-5" />
                 <span className="text-sm font-semibold uppercase tracking-wide">Event Details</span>
               </div>
               
               <div className="space-y-2">
                 <Label htmlFor="title" className="text-white/80">
-                  Event Title <span className="text-[#FF6B35]">*</span>
+                  Event Title <span className="text-[var(--color-accent-strong)]">*</span>
                 </Label>
                 <Input
                   id="title"
                   placeholder="Give your event a catchy name"
                   {...register("title")}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[#FFD700] focus:ring-[#FFD700]/20"
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
                 />
                 {errors.title && (
                   <p className="text-sm text-red-400">{String(errors.title.message)}</p>
@@ -257,7 +257,7 @@ export default function CreateEventPage() {
                   placeholder="Tell people what your event is about..."
                   rows={4}
                   {...register("description")}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl focus:border-[#FFD700] focus:ring-[#FFD700]/20 resize-none"
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20 resize-none"
                 />
               </div>
             </section>
@@ -266,7 +266,7 @@ export default function CreateEventPage() {
 
             {/* Event Type Section */}
             <section className="space-y-4">
-              <div className="flex items-center gap-2 text-[#FFD700] mb-2">
+              <div className="flex items-center gap-2 text-[var(--color-accent)] mb-2">
                 <Globe className="w-5 h-5" />
                 <span className="text-sm font-semibold uppercase tracking-wide">Visibility</span>
               </div>
@@ -295,7 +295,7 @@ export default function CreateEventPage() {
 
             {/* Date & Time Section */}
             <section className="space-y-4">
-              <div className="flex items-center gap-2 text-[#FFD700] mb-2">
+              <div className="flex items-center gap-2 text-[var(--color-accent)] mb-2">
                 <Calendar className="w-5 h-5" />
                 <span className="text-sm font-semibold uppercase tracking-wide">Date & Time</span>
               </div>
@@ -303,13 +303,13 @@ export default function CreateEventPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="startTime" className="text-white/80">
-                    Start Time <span className="text-[#FF6B35]">*</span>
+                    Start Time <span className="text-[var(--color-accent-strong)]">*</span>
                   </Label>
                   <Input
                     id="startTime"
                     type="datetime-local"
                     {...register("startTime")}
-                    className="bg-white/5 border-white/10 text-white rounded-xl h-12 focus:border-[#FFD700] focus:ring-[#FFD700]/20 [color-scheme:dark]"
+                    className="bg-white/5 border-white/10 text-white rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20 [color-scheme:dark]"
                   />
                   {errors.startTime && (
                     <p className="text-sm text-red-400">{String(errors.startTime.message)}</p>
@@ -324,7 +324,7 @@ export default function CreateEventPage() {
                     id="endTime"
                     type="datetime-local"
                     {...register("endTime")}
-                    className="bg-white/5 border-white/10 text-white rounded-xl h-12 focus:border-[#FFD700] focus:ring-[#FFD700]/20 [color-scheme:dark]"
+                    className="bg-white/5 border-white/10 text-white rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20 [color-scheme:dark]"
                   />
                 </div>
               </div>
@@ -334,7 +334,7 @@ export default function CreateEventPage() {
 
             {/* Location Section */}
             <section className="space-y-4">
-              <div className="flex items-center gap-2 text-[#FFD700] mb-2">
+              <div className="flex items-center gap-2 text-[var(--color-accent)] mb-2">
                 <MapPin className="w-5 h-5" />
                 <span className="text-sm font-semibold uppercase tracking-wide">Location</span>
               </div>
@@ -371,7 +371,7 @@ export default function CreateEventPage() {
                       : "e.g., Conference Hall B, 123 Main Street"
                   }
                   {...register("location")}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[#FFD700] focus:ring-[#FFD700]/20"
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
                 />
               </div>
             </section>
@@ -380,7 +380,7 @@ export default function CreateEventPage() {
 
             {/* Capacity & Tags Section */}
             <section className="space-y-4">
-              <div className="flex items-center gap-2 text-[#FFD700] mb-2">
+              <div className="flex items-center gap-2 text-[var(--color-accent)] mb-2">
                 <Users className="w-5 h-5" />
                 <span className="text-sm font-semibold uppercase tracking-wide">Capacity & Tags</span>
               </div>
@@ -396,7 +396,7 @@ export default function CreateEventPage() {
                     min={1}
                     placeholder="Leave empty for unlimited"
                     {...register("capacity")}
-                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[#FFD700] focus:ring-[#FFD700]/20"
+                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
                   />
                 </div>
 
@@ -414,7 +414,7 @@ export default function CreateEventPage() {
                           addTag();
                         }
                       }}
-                      className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[#FFD700] focus:ring-[#FFD700]/20"
+                      className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
                     />
                     <Button 
                       type="button" 
@@ -433,7 +433,7 @@ export default function CreateEventPage() {
                   {tags.map((tag) => (
                     <Badge
                       key={tag}
-                      className="bg-[#FFD700]/20 text-[#FFD700] border-[#FFD700]/30 hover:bg-[#FFD700]/30 cursor-pointer px-3 py-1"
+                      className="bg-[var(--color-accent)]/20 text-[var(--color-accent)] border-[var(--color-accent)]/30 hover:bg-[var(--color-accent)]/30 cursor-pointer px-3 py-1"
                       onClick={() => removeTag(tag)}
                     >
                       {tag} <X className="w-3 h-3 ml-1 inline" />
@@ -460,7 +460,7 @@ export default function CreateEventPage() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full py-6 text-lg group"
+                className="flex-1 bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full py-6 text-lg group"
               >
                 {isSubmitting ? (
                   <>

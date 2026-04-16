@@ -44,11 +44,11 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#0A0F1C] relative overflow-hidden flex items-center justify-center p-4">
+        <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden flex items-center justify-center p-4">
           {/* Background Effects */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F1C] via-[#0d1220] to-[#1a0f2e]" />
-          <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
-          <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[100px]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220] to-[#1a0f2e]" />
+          <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
+          <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[100px]" />
           
           {/* Error Card */}
           <div className="relative z-10 glass-card rounded-3xl border border-white/10 p-8 max-w-md text-center">
@@ -67,7 +67,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="flex gap-3 justify-center">
               <button
                 onClick={() => window.location.reload()}
-                className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-6 py-3"
+                className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-6 py-3"
               >
                 Reload Page
               </button>

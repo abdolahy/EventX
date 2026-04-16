@@ -407,7 +407,7 @@ export function CommentsSection({ eventId }: Props) {
             {comment.userId ? (
               <button
                 type="button"
-                className="text-sm font-semibold text-white hover:text-[#FFD700] transition-colors"
+                className="text-sm font-semibold text-white hover:text-[var(--color-accent)] transition-colors"
                 onClick={() => goToUserProfile(comment.userId)}
               >
                 {comment.username}
@@ -454,7 +454,7 @@ export function CommentsSection({ eventId }: Props) {
             <textarea
               value={editText}
               onChange={(e) => setEditText(e.target.value)}
-              className="w-full min-h-20 rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-white/30 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#FFD700]/40"
+              className="w-full min-h-20 rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-white/30 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40"
               maxLength={1000}
               disabled={editSubmitting}
             />
@@ -548,7 +548,7 @@ export function CommentsSection({ eventId }: Props) {
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
               placeholder={`Reply to ${comment.username}...`}
-              className="w-full min-h-16 rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-white/30 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#FFD700]/40"
+              className="w-full min-h-16 rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-white/30 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40"
               maxLength={1000}
               disabled={replySubmitting}
             />
@@ -590,7 +590,7 @@ export function CommentsSection({ eventId }: Props) {
   return (
     <div className="rounded-3xl glass-card border border-white/10 p-6 sm:p-8">
       <h3 className="text-lg font-bold text-white mb-5 flex items-center gap-2">
-        <MessageSquare className="w-5 h-5 text-[#FFD700]" />
+        <MessageSquare className="w-5 h-5 text-[var(--color-accent)]" />
         Comments
       </h3>
 
@@ -599,7 +599,7 @@ export function CommentsSection({ eventId }: Props) {
           value={commentText}
           onChange={(e) => setCommentText(e.target.value)}
           placeholder={user ? "Share your thoughts..." : "Log in to write a comment"}
-          className="w-full min-h-24 rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-white/30 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#FFD700]/40"
+          className="w-full min-h-24 rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-white/30 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40"
           maxLength={1000}
           disabled={submitting}
         />
@@ -609,7 +609,7 @@ export function CommentsSection({ eventId }: Props) {
             size="sm"
             onClick={handleSubmit}
             disabled={submitting || commentText.trim().length === 0}
-            className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold rounded-full px-5"
+            className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold rounded-full px-5"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Post Comment"}
           </Button>

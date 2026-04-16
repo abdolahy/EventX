@@ -178,14 +178,14 @@ export default function OrganizationDetailPage() {
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-4">
-                <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center shrink-0">
-                  <Building2 className="w-8 h-8 text-[#FFD700]" />
+                <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
+                  <Building2 className="w-8 h-8 text-[var(--color-accent)]" />
                 </div>
                 <div>
                   <div className="flex items-center gap-3 mb-2">
                     <h1 className="text-3xl font-bold text-white">{org.name}</h1>
                     {isOwner && (
-                      <Badge className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] border-0">
+                      <Badge className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] border-0">
                         Owner
                       </Badge>
                     )}
@@ -205,7 +205,7 @@ export default function OrganizationDetailPage() {
                   <p className="text-white/60 max-w-xl">{org.description || "No description available"}</p>
                   <div className="flex items-center gap-4 text-sm text-white/50 mt-4">
                     <span className="flex items-center gap-1.5">
-                      <Users className="w-4 h-4 text-[#FFD700]" />
+                      <Users className="w-4 h-4 text-[var(--color-accent)]" />
                       {org.memberCount || 0} members
                     </span>
                     <span>Created {new Date(org.createdAt).toLocaleDateString()}</span>
@@ -217,7 +217,7 @@ export default function OrganizationDetailPage() {
               {!user ? (
                 <Button
                   onClick={() => setShowSignup(true)}
-                  className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold"
+                  className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
                 >
                   <UserPlus className="w-4 h-4 mr-2" />
                   Sign Up to Join
@@ -225,14 +225,14 @@ export default function OrganizationDetailPage() {
               ) : isOwner ? (
                 <Button
                   onClick={() => router.push("/dashboard/org")}
-                  className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold"
+                  className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
                 >
                   Manage Organization
                 </Button>
               ) : org.membershipStatus === "APPROVED" ? (
                 <Button
                   onClick={() => router.push("/dashboard")}
-                  className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold"
+                  className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
                 >
                   Go to Dashboard
                 </Button>
@@ -245,7 +245,7 @@ export default function OrganizationDetailPage() {
                 <Button
                   onClick={handleJoin}
                   disabled={joining}
-                  className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold"
+                  className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
                 >
                   {joining ? (
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -268,8 +268,8 @@ export default function OrganizationDetailPage() {
               className="glass-card rounded-3xl border border-white/10 p-6"
             >
               <div className="flex items-center gap-3 mb-6">
-                <div className="h-10 w-10 rounded-xl bg-[#FFD700]/20 flex items-center justify-center">
-                  <Calendar className="w-5 h-5 text-[#FFD700]" />
+                <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
+                  <Calendar className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-white">Upcoming Events</h2>

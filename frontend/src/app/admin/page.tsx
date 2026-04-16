@@ -188,7 +188,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a100a] relative overflow-hidden">
+    <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
       <Backdrop />
 
       <AdminHeader
@@ -217,8 +217,8 @@ export default function AdminPage() {
 function Backdrop() {
   return (
     <>
-      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
-      <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-[#FFD700]/5 rounded-full blur-[120px]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/5 rounded-full blur-[120px]" />
     </>
   );
 }
@@ -227,11 +227,11 @@ function Backdrop() {
 // something while we talk to the backend.
 function FullscreenSpinner() {
   return (
-    <div className="min-h-screen bg-[#1a100a] relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
-      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
+    <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
       <div className="relative z-10 flex items-center justify-center min-h-screen">
-        <RefreshCw className="w-8 h-8 animate-spin text-[#FFD700]" />
+        <RefreshCw className="w-8 h-8 animate-spin text-[var(--color-accent)]" />
       </div>
     </div>
   );

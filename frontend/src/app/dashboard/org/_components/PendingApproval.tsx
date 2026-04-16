@@ -15,12 +15,12 @@ export function PendingApproval({ orgName, userName }: Props) {
   const isNewSignup = !orgName;
 
   return (
-    <div className="min-h-screen bg-[#1a100a]">
+    <div className="min-h-screen bg-[var(--color-bg)]">
       <Navbar />
       <main className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
         <div className="rounded-3xl glass-card p-12 text-center">
-          <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mx-auto mb-6">
-            <Clock className="h-10 w-10 text-[#FFD700]" />
+          <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mx-auto mb-6">
+            <Clock className="h-10 w-10 text-[var(--color-accent)]" />
           </div>
           <h1 className="text-3xl font-bold text-white mb-4">
             {isNewSignup ? "Organization Registration Successful" : "Awaiting Approval"}
@@ -46,7 +46,7 @@ export function PendingApproval({ orgName, userName }: Props) {
             <Button variant="outline" onClick={() => router.push("/")} className="border-white/20 text-white hover:bg-white/10">
               Back to Home
             </Button>
-            <Button onClick={() => window.location.reload()} className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold">
+            <Button onClick={() => window.location.reload()} className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold">
               Check Status
             </Button>
           </div>

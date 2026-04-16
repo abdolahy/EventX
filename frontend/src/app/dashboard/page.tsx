@@ -33,11 +33,11 @@ export default function DashboardPage() {
   }, [user, loading, router]);
 
   return (
-    <div className="min-h-screen bg-[#1a100a] flex flex-col">
+    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
       <Navbar />
       <main className="flex-1 pt-32 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-10 h-10 text-[#FFD700] animate-spin" />
+          <Loader2 className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
           <p className="text-white/60">Loading...</p>
         </div>
       </main>

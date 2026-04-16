@@ -34,8 +34,8 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
       className="rounded-2xl glass-card border border-white/10 p-5 flex items-center justify-between"
     >
       <div className="flex items-center gap-3">
-        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
-          <span className="text-lg font-bold text-[#FFD700]">
+        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
+          <span className="text-lg font-bold text-[var(--color-accent)]">
             {request.user.firstName?.[0] || request.user.username?.[0] || "U"}
           </span>
         </div>
@@ -83,8 +83,8 @@ export function MemberCard({ member, index }: MemberProps) {
       transition={{ delay: index * 0.03 }}
       className="rounded-2xl glass-card border border-white/10 p-4 flex items-center gap-4"
     >
-      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center shrink-0">
-        <span className="text-lg font-bold text-[#FFD700]">
+      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
+        <span className="text-lg font-bold text-[var(--color-accent)]">
           {member.user.firstName?.[0] || member.user.username?.[0] || "U"}
         </span>
       </div>
@@ -95,7 +95,7 @@ export function MemberCard({ member, index }: MemberProps) {
       <Badge className={cn(
         "text-[10px] font-bold",
         member.role === "OWNER"
-          ? "bg-[#FFD700]/20 text-[#FFD700] border-[#FFD700]/30"
+          ? "bg-[var(--color-accent)]/20 text-[var(--color-accent)] border-[var(--color-accent)]/30"
           : "bg-white/10 text-white/60 border-white/20"
       )}>
         {member.role}
@@ -109,8 +109,8 @@ export function MemberCard({ member, index }: MemberProps) {
 export function EmptyMembersState() {
   return (
     <div className="rounded-3xl glass-card p-16 text-center border-dashed border-white/20">
-      <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mx-auto mb-6">
-        <Users className="h-10 w-10 text-[#FFD700]" />
+      <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mx-auto mb-6">
+        <Users className="h-10 w-10 text-[var(--color-accent)]" />
       </div>
       <h3 className="text-xl font-bold text-white mb-2">No members yet</h3>
       <p className="text-white/60">Members will appear here once they join your organization</p>

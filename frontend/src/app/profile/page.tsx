@@ -124,11 +124,11 @@ export default function ProfilePage() {
 
   if (loading || profileLoading) {
     return (
-      <div className="min-h-screen bg-[#1a100a] flex flex-col">
+      <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
         <Navbar />
         <main className="flex-1 pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-10 h-10 text-[#FFD700] animate-spin" />
+            <Loader2 className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
             <p className="text-white/60">Loading profile...</p>
           </div>
         </main>
@@ -138,7 +138,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a100a] flex flex-col">
+    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
       <Navbar />
       
       <main className="flex-1 pt-24 pb-16 px-4">
@@ -159,8 +159,8 @@ export default function ProfilePage() {
             </Button>
 
             <div className="flex items-start gap-4">
-              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center shadow-lg shadow-[#FFD700]/20">
-                <UserRound className="h-8 w-8 text-[#1a100a]" />
+              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20">
+                <UserRound className="h-8 w-8 text-[var(--color-accent-contrast)]" />
               </div>
               <div>
                 <h1 className="text-3xl font-bold text-white">My Profile</h1>
@@ -177,7 +177,7 @@ export default function ProfilePage() {
             className="rounded-3xl glass-card border border-white/10 p-8"
           >
             {/* Section Header */}
-            <div className="flex items-center gap-2 text-[#FFD700] mb-6">
+            <div className="flex items-center gap-2 text-[var(--color-accent)] mb-6">
               <Sparkles className="w-5 h-5" />
               <span className="text-sm font-semibold uppercase tracking-wide">Personal Information</span>
             </div>
@@ -186,7 +186,7 @@ export default function ProfilePage() {
               {/* Email */}
               <div className="sm:col-span-2">
                 <label className="text-sm font-medium text-white/80 flex items-center gap-2 mb-2">
-                  <Mail className="w-4 h-4 text-[#FFD700]" />
+                  <Mail className="w-4 h-4 text-[var(--color-accent)]" />
                   Email Address
                 </label>
                 <Input 
@@ -200,12 +200,12 @@ export default function ProfilePage() {
               {/* First Name */}
               <div>
                 <label className="text-sm font-medium text-white/80 mb-2 block">
-                  First Name <span className="text-[#FF6B35]">*</span>
+                  First Name <span className="text-[var(--color-accent-strong)]">*</span>
                 </label>
                 <Input
                   value={firstName}
                   onChange={(event) => setFirstName(event.target.value)}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[#FFD700] focus:ring-[#FFD700]/20"
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
                   maxLength={100}
                   placeholder="Your first name"
                 />
@@ -214,12 +214,12 @@ export default function ProfilePage() {
               {/* Last Name */}
               <div>
                 <label className="text-sm font-medium text-white/80 mb-2 block">
-                  Last Name <span className="text-[#FF6B35]">*</span>
+                  Last Name <span className="text-[var(--color-accent-strong)]">*</span>
                 </label>
                 <Input
                   value={lastName}
                   onChange={(event) => setLastName(event.target.value)}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[#FFD700] focus:ring-[#FFD700]/20"
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
                   maxLength={100}
                   placeholder="Your last name"
                 />
@@ -228,7 +228,7 @@ export default function ProfilePage() {
               {/* Username */}
               <div className="sm:col-span-2">
                 <label className="text-sm font-medium text-white/80 flex items-center gap-2 mb-2">
-                  <AtSign className="w-4 h-4 text-[#FFD700]" />
+                  <AtSign className="w-4 h-4 text-[var(--color-accent)]" />
                   Username <span className="text-white/40">(Optional)</span>
                 </label>
                 <div className="relative">
@@ -236,7 +236,7 @@ export default function ProfilePage() {
                   <Input
                     value={username}
                     onChange={(event) => setUsername(event.target.value)}
-                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 pl-10 focus:border-[#FFD700] focus:ring-[#FFD700]/20"
+                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 pl-10 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
                     maxLength={30}
                     placeholder="username"
                   />
@@ -254,7 +254,7 @@ export default function ProfilePage() {
               <Button 
                 onClick={() => void handleSave()} 
                 disabled={saving}
-                className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full px-8 h-12 group"
+                className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full px-8 h-12 group"
               >
                 {saving ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -277,8 +277,8 @@ export default function ProfilePage() {
             className="mt-6 rounded-3xl glass-card border border-white/10 p-6"
           >
             <div className="flex items-center gap-3 mb-4">
-              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
-                <Calendar className="w-5 h-5 text-[#FFD700]" />
+              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
+                <Calendar className="w-5 h-5 text-[var(--color-accent)]" />
               </div>
               <div>
                 <h3 className="font-semibold text-white">Account Information</h3>
@@ -287,7 +287,7 @@ export default function ProfilePage() {
             </div>
             
             <div className="flex items-center gap-3">
-              <Badge variant="outline" className="border-[#FFD700]/50 text-[#FFD700]">
+              <Badge variant="outline" className="border-[var(--color-accent)]/50 text-[var(--color-accent)]">
                 {user?.role === "ADMIN" ? "Administrator" : user?.isOrganizer ? "Event Organizer" : "Regular User"}
               </Badge>
               {user?.isOrganizer && (
@@ -307,8 +307,8 @@ export default function ProfilePage() {
               className="mt-6 rounded-3xl glass-card border border-white/10 p-6"
             >
               <div className="flex items-center gap-3 mb-4">
-                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
-                  <Building2 className="w-5 h-5 text-[#FFD700]" />
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
+                  <Building2 className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-white">Hosted Events</h3>
@@ -357,8 +357,8 @@ export default function ProfilePage() {
               className="mt-6 rounded-3xl glass-card border border-white/10 p-6"
             >
               <div className="flex items-center gap-3 mb-4">
-                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
-                  <Ticket className="w-5 h-5 text-[#FFD700]" />
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
+                  <Ticket className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-white">Attended Events</h3>

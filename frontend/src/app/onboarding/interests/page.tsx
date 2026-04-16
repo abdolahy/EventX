@@ -151,10 +151,10 @@ export default function OnboardingInterestsPage() {
 
   if (loading || loadingInterests) {
     return (
-      <div className="min-h-screen bg-[#1a100a] flex flex-col">
+      <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
         <Navbar />
         <main className="flex-1 pt-24 flex items-center justify-center">
-          <Loader2 className="h-5 w-5 animate-spin text-[#FFD700]" />
+          <Loader2 className="h-5 w-5 animate-spin text-[var(--color-accent)]" />
         </main>
         <Footer />
       </div>
@@ -162,11 +162,11 @@ export default function OnboardingInterestsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a100a] flex flex-col relative overflow-hidden">
+    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
       {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
-      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
-      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[100px]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
+      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[100px]" />
       
       <Navbar />
       <main className="flex-1 pt-24 pb-16 px-4 relative z-10">
@@ -174,7 +174,7 @@ export default function OnboardingInterestsPage() {
           {/* Hero Header */}
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6">
-              <Sparkles className="h-4 w-4 text-[#FFD700] animate-pulse" />
+              <Sparkles className="h-4 w-4 text-[var(--color-accent)] animate-pulse" />
               <span className="text-sm text-white/80">Personalize Your Experience</span>
             </div>
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
@@ -189,13 +189,13 @@ export default function OnboardingInterestsPage() {
             <div className="flex items-center justify-center gap-3">
               <Badge 
                 className={selectedInterestIds.length >= MIN_SELECTIONS
-                  ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] border-0 text-base px-4 py-2" 
+                  ? "bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] border-0 text-base px-4 py-2" 
                   : "bg-white/5 text-white/60 border-white/10 text-base px-4 py-2"}
               >
                 {selectedInterestIds.length}/{MAX_SELECTIONS} selected
               </Badge>
               {selectedInterestIds.length >= MIN_SELECTIONS && (
-                <span className="text-sm text-[#FFD700]">✓ Ready to continue</span>
+                <span className="text-sm text-[var(--color-accent)]">✓ Ready to continue</span>
               )}
             </div>
           </div>
@@ -229,21 +229,21 @@ export default function OnboardingInterestsPage() {
                     onClick={() => toggleSelection(interest.id)}
                     className={`group relative p-6 rounded-2xl transition-all duration-300 ${
                       selected
-                        ? "bg-gradient-to-br from-[#FFD700] to-[#FF6B35] scale-105 shadow-lg shadow-[#FFD700]/20"
+                        ? "bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] scale-105 shadow-lg shadow-[var(--color-accent)]/20"
                         : "bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20"
                     }`}
                   >
                     <div className="flex flex-col items-center gap-3">
                       {selected && (
                         <div className="absolute top-2 right-2">
-                          <Check className="h-5 w-5 text-[#1a100a]" />
+                          <Check className="h-5 w-5 text-[var(--color-accent-contrast)]" />
                         </div>
                       )}
                       <div className={`text-3xl transition-transform group-hover:scale-110 ${selected ? "" : "grayscale"}`}>
                         {getInterestEmoji(interest.name)}
                       </div>
                       <span className={`font-semibold text-center ${
-                        selected ? "text-[#1a100a]" : "text-white"
+                        selected ? "text-[var(--color-accent-contrast)]" : "text-white"
                       }`}>
                         {interest.name}
                       </span>
@@ -260,7 +260,7 @@ export default function OnboardingInterestsPage() {
               type="button"
               disabled={saving || selectedInterestIds.length < MIN_SELECTIONS}
               onClick={() => void submitInterests(selectedInterestIds)}
-              className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full px-12 py-6 text-lg disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-[#FFD700]/20"
+              className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full px-12 py-6 text-lg disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-[var(--color-accent)]/20"
             >
               {saving ? (
                 <>

@@ -51,11 +51,11 @@ export function VideoBackground() {
       />
 
       {/* Dark overlay for text readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a]/80 via-[#1a100a]/60 to-[#1a100a]/90" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)]/80 via-[var(--color-bg)]/60 to-[var(--color-bg)]/90" />
 
       {/* Warm accent radial glow */}
-      <div className="absolute top-[15%] left-[10%] h-[400px] w-[400px] rounded-full bg-[#c2905f]/8 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[10%] right-[8%] h-[350px] w-[350px] rounded-full bg-[#e0b184]/6 blur-[100px] pointer-events-none" />
+      <div className="absolute top-[15%] left-[10%] h-[400px] w-[400px] rounded-full bg-[var(--color-accent)]/8 blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[10%] right-[8%] h-[350px] w-[350px] rounded-full bg-[var(--color-accent-strong)]/6 blur-[100px] pointer-events-none" />
 
       {/* Subtle noise/grain texture overlay */}
       <div

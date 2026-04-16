@@ -20,7 +20,7 @@ export function OptionCard({ icon: Icon, iconColor, title, description, selected
       className={cn(
         "flex items-start gap-4 p-5 rounded-2xl border-2 transition-all text-left",
         selected
-          ? "border-[#FFD700] bg-[#FFD700]/10"
+          ? "border-[var(--color-accent)] bg-[var(--color-accent)]/10"
           : "border-white/10 bg-white/5 hover:border-white/20"
       )}
     >

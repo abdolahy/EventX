@@ -36,7 +36,7 @@ export function EventBookingCard({ isBooked, isFull, actionLoading, onBook, onCa
           size="lg"
           onClick={onBook}
           disabled={actionLoading || isFull}
-          className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full py-6 text-lg"
+          className="w-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full py-6 text-lg"
         >
           {actionLoading ? (
             <Loader2 className="w-5 h-5 animate-spin" />

@@ -65,7 +65,7 @@ function OAuth42CallbackInner() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#1a100a] flex items-center justify-center px-4">
+      <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -79,7 +79,7 @@ function OAuth42CallbackInner() {
             <p className="text-white/60 mb-6">{error}</p>
             <Button
               onClick={() => router.push("/login")}
-              className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full py-6 text-lg"
+              className="w-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full py-6 text-lg"
             >
               Back to Login
             </Button>
@@ -90,7 +90,7 @@ function OAuth42CallbackInner() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a100a] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

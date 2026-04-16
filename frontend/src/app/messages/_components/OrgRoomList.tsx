@@ -37,20 +37,20 @@ export function OrgRoomList({ chatRooms, activeOrgId, onSelect }: Props) {
               className={cn(
                 "w-full text-left p-4 transition-all hover:bg-white/5",
                 activeOrgId === room.id
-                  ? "bg-white/10 border-l-2 border-[#FFD700]"
+                  ? "bg-white/10 border-l-2 border-[var(--color-accent)]"
                   : "border-l-2 border-transparent"
               )}
               onClick={() => onSelect(room.id)}
             >
               <div className="flex items-start gap-3">
-                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center shrink-0">
-                  <Building2 className="w-5 h-5 text-[#FFD700]" />
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
+                  <Building2 className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-medium text-white truncate">{room.name}</p>
                     {room.isOwner && (
-                      <Badge variant="outline" className="text-[10px] border-[#FFD700]/50 text-[#FFD700] px-1 py-0">
+                      <Badge variant="outline" className="text-[10px] border-[var(--color-accent)]/50 text-[var(--color-accent)] px-1 py-0">
                         Owner
                       </Badge>
                     )}

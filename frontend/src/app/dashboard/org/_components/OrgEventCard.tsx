@@ -70,7 +70,7 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
-      className="group rounded-2xl glass-card border border-white/10 p-5 hover:border-[#FFD700]/30 transition-all cursor-pointer"
+      className="group rounded-2xl glass-card border border-white/10 p-5 hover:border-[var(--color-accent)]/30 transition-all cursor-pointer"
       onClick={() => router.push(`/events/${event.id}`)}
     >
       <div className="flex items-start justify-between mb-3">
@@ -127,14 +127,14 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
 
       <div className="space-y-2 text-sm text-white/60">
         <div className="flex items-center gap-2">
-          <Calendar className="w-4 h-4 text-[#FFD700]" />
+          <Calendar className="w-4 h-4 text-[var(--color-accent)]" />
           {new Date(event.event_date).toLocaleDateString(undefined, {
             month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
           })}
         </div>
         {event.location && (
           <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-[#FFD700]" />
+            <MapPin className="w-4 h-4 text-[var(--color-accent)]" />
             <span className="line-clamp-1">{event.location}</span>
           </div>
         )}
@@ -147,7 +147,7 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
             {(event.max_attendees ?? 0) - event.remaining} / {event.max_attendees ?? "∞"}
           </span>
         </div>
-        <div className="flex items-center gap-1 text-[#FFD700] text-sm font-medium">
+        <div className="flex items-center gap-1 text-[var(--color-accent)] text-sm font-medium">
           View <ArrowRight className="w-4 h-4" />
         </div>
       </div>

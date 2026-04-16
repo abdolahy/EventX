@@ -31,8 +31,8 @@ export function EventInfoGrid({ event, rsvpCount }: Props) {
       <div className="rounded-3xl glass-card border border-white/10 p-6 sm:p-8 mb-6">
         <div className="grid sm:grid-cols-2 gap-5">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FFD700]/10 border border-[#FFD700]/20 flex items-center justify-center shrink-0">
-              <CalendarDays className="w-5 h-5 text-[#FFD700]" />
+            <div className="w-10 h-10 rounded-xl bg-[var(--color-accent)]/10 border border-[var(--color-accent)]/20 flex items-center justify-center shrink-0">
+              <CalendarDays className="w-5 h-5 text-[var(--color-accent)]" />
             </div>
             <div>
               <p className="text-sm font-semibold text-white">{formatDate(event.event_date)}</p>
@@ -44,15 +44,15 @@ export function EventInfoGrid({ event, rsvpCount }: Props) {
           </div>
           {event.location && (
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#FF6B35]/10 border border-[#FF6B35]/20 flex items-center justify-center shrink-0">
-                <MapPin className="w-5 h-5 text-[#FF6B35]" />
+              <div className="w-10 h-10 rounded-xl bg-[var(--color-accent-strong)]/10 border border-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
+                <MapPin className="w-5 h-5 text-[var(--color-accent-strong)]" />
               </div>
               <p className="text-sm font-semibold text-white mt-1.5">{event.location}</p>
             </div>
           )}
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FFD700]/10 border border-[#FFD700]/20 flex items-center justify-center shrink-0">
-              <Users className="w-5 h-5 text-[#FFD700]" />
+            <div className="w-10 h-10 rounded-xl bg-[var(--color-accent)]/10 border border-[var(--color-accent)]/20 flex items-center justify-center shrink-0">
+              <Users className="w-5 h-5 text-[var(--color-accent)]" />
             </div>
             <div>
               <p className="text-sm font-semibold text-white">
@@ -69,11 +69,11 @@ export function EventInfoGrid({ event, rsvpCount }: Props) {
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FF6B35]/10 border border-[#FF6B35]/20 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--color-accent-strong)]/10 border border-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
               {event.is_private ? (
-                <Lock className="w-5 h-5 text-[#FF6B35]" />
+                <Lock className="w-5 h-5 text-[var(--color-accent-strong)]" />
               ) : (
-                <Globe className="w-5 h-5 text-[#FF6B35]" />
+                <Globe className="w-5 h-5 text-[var(--color-accent-strong)]" />
               )}
             </div>
             <p className="text-sm font-semibold text-white mt-1.5">
@@ -88,7 +88,7 @@ export function EventInfoGrid({ event, rsvpCount }: Props) {
           <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden border border-white/10">
             <div
               className={`h-full rounded-full transition-all duration-700 ${
-                isFull ? "bg-red-500" : "bg-gradient-to-r from-[#FFD700] to-[#FF6B35]"
+                isFull ? "bg-red-500" : "bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)]"
               }`}
               style={{
                 width: `${Math.min((rsvpCount / event.max_attendees!) * 100, 100)}%`,

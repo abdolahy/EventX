@@ -154,12 +154,12 @@ export default function UserProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#1a100a] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
-        <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
+      <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220] to-[#1a0f2e]" />
+        <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
         <Navbar />
         <div className="relative z-10 pt-24 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-[#FFD700]" />
+          <Loader2 className="w-8 h-8 animate-spin text-[var(--color-accent)]" />
         </div>
       </div>
     );
@@ -167,14 +167,14 @@ export default function UserProfilePage() {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-[#1a100a] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220] to-[#1a0f2e]" />
         <Navbar />
         <div className="relative z-10 pt-24 text-center">
           <p className="text-white/60">User profile not found</p>
           <Button 
             onClick={() => router.push("/events")}
-            className="mt-4 bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold"
+            className="mt-4 bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold"
           >
             <ArrowLeft className="w-4 h-4 mr-2" /> Back to Events
           </Button>
@@ -184,11 +184,11 @@ export default function UserProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a100a] flex flex-col relative overflow-hidden">
+    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
       {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#1a100a] via-[#0d1220] to-[#1a0f2e]" />
-      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#FFD700]/10 rounded-full blur-[120px]" />
-      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#FF6B35]/10 rounded-full blur-[100px]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
+      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[100px]" />
       
       <Navbar />
       <main className="flex-1 pt-20 pb-16 relative z-10">
@@ -215,7 +215,7 @@ export default function UserProfilePage() {
             <div className="flex flex-col sm:flex-row sm:items-start gap-6">
               {/* Avatar */}
               <div className="shrink-0">
-                <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-[#FFD700]/30 to-[#FF6B35]/30 flex items-center justify-center border border-white/20">
+                <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-[var(--color-accent)]/30 to-[var(--color-accent-strong)]/30 flex items-center justify-center border border-white/20">
                   <span className="text-3xl font-bold text-white">{initials}</span>
                 </div>
               </div>
@@ -227,7 +227,7 @@ export default function UserProfilePage() {
                     {profile.firstName} {profile.lastName}
                   </h1>
                   {profile.isOrganizer && (
-                    <Badge className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] border-0 font-semibold">
+                    <Badge className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] border-0 font-semibold">
                       <Crown className="w-3 h-3 mr-1" />
                       Organizer
                     </Badge>
@@ -240,11 +240,11 @@ export default function UserProfilePage() {
 
                 <div className="flex flex-wrap items-center gap-4 text-sm text-white/50">
                   <span className="flex items-center gap-1.5">
-                    <CalendarDays className="w-4 h-4 text-[#FFD700]" />
+                    <CalendarDays className="w-4 h-4 text-[var(--color-accent)]" />
                     Joined {formatDate(profile.createdAt)}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-[#FF6B35]" />
+                    <Sparkles className="w-4 h-4 text-[var(--color-accent-strong)]" />
                     {profile.interests.length} interests
                   </span>
                 </div>
@@ -255,7 +255,7 @@ export default function UserProfilePage() {
                 <div className="flex flex-col gap-2 sm:ml-auto">
                   <Button
                     onClick={() => router.push(`/messages?userId=${profile.id}`)}
-                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold"
+                    className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
                   >
                     <MessageSquare className="w-4 h-4 mr-2" />
                     Message
@@ -281,14 +281,14 @@ export default function UserProfilePage() {
             {profile.interests.length > 0 && (
               <div className="mt-6 pt-6 border-t border-white/10">
                 <h3 className="text-sm font-semibold text-white/70 mb-3 flex items-center gap-2">
-                  <UserRound className="w-4 h-4 text-[#FFD700]" />
+                  <UserRound className="w-4 h-4 text-[var(--color-accent)]" />
                   Interests
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {profile.interests.map((entry) => (
                     <span
                       key={entry.id}
-                      className="px-3 py-1.5 rounded-full bg-white/10 text-white/80 text-sm border border-white/10 hover:border-[#FFD700]/30 transition-colors"
+                      className="px-3 py-1.5 rounded-full bg-white/10 text-white/80 text-sm border border-white/10 hover:border-[var(--color-accent)]/30 transition-colors"
                     >
                       {entry.interest.name}
                     </span>
@@ -306,8 +306,8 @@ export default function UserProfilePage() {
             className="glass-card rounded-3xl border border-white/10 p-6"
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="h-10 w-10 rounded-xl bg-[#FFD700]/20 flex items-center justify-center">
-                <Calendar className="w-5 h-5 text-[#FFD700]" />
+              <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
+                <Calendar className="w-5 h-5 text-[var(--color-accent)]" />
               </div>
               <div>
                 <h2 className="text-xl font-bold text-white">Hosted Events</h2>
@@ -335,7 +335,7 @@ export default function UserProfilePage() {
                   <div
                     key={event.id}
                     onClick={() => router.push(`/events/${event.id}`)}
-                    className="bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-colors cursor-pointer border border-white/5 hover:border-[#FFD700]/30"
+                    className="bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-colors cursor-pointer border border-white/5 hover:border-[var(--color-accent)]/30"
                   >
                     <h3 className="text-sm font-medium text-white mb-2 line-clamp-1">{event.title}</h3>
                     <div className="flex items-center gap-3 text-xs text-white/50">

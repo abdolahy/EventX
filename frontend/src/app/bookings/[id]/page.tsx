@@ -122,12 +122,12 @@ export default function BookingDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#1a100a]">
+      <div className="min-h-screen bg-[var(--color-bg)]">
         <Navbar />
         <div className="pt-24 pb-16">
           <div className="container mx-auto px-4 flex items-center justify-center min-h-[60vh]">
             <div className="flex flex-col items-center gap-4">
-              <Loader2 className="h-8 w-8 text-[#FFD700] animate-spin" />
+              <Loader2 className="h-8 w-8 text-[var(--color-accent)] animate-spin" />
               <p className="text-white/60">Loading booking details...</p>
             </div>
           </div>
@@ -139,7 +139,7 @@ export default function BookingDetailsPage() {
 
   if (error || !booking || !event) {
     return (
-      <div className="min-h-screen bg-[#1a100a]">
+      <div className="min-h-screen bg-[var(--color-bg)]">
         <Navbar />
         <div className="pt-24 pb-16">
           <div className="container mx-auto px-4">
@@ -160,7 +160,7 @@ export default function BookingDetailsPage() {
                   <p className="text-white/60 mb-6">{error || "Booking not found"}</p>
                   <Button
                     onClick={() => router.push("/dashboard")}
-                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold"
+                    className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold"
                   >
                     Go to Dashboard
                   </Button>
@@ -180,7 +180,7 @@ export default function BookingDetailsPage() {
   const isCancelled = booking.status === "CANCELLED";
 
   return (
-    <div className="min-h-screen bg-[#1a100a]">
+    <div className="min-h-screen bg-[var(--color-bg)]">
       <Navbar />
 
       <div className="pt-24 pb-16">
@@ -241,7 +241,7 @@ export default function BookingDetailsPage() {
                     />
                     <Button
                       onClick={downloadQRCode}
-                      className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold"
+                      className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold"
                     >
                       <Download className="h-4 w-4 mr-2" />
                       Download QR Code
@@ -262,7 +262,7 @@ export default function BookingDetailsPage() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex items-start gap-3">
-                  <Calendar className="h-5 w-5 text-[#FFD700] mt-0.5 shrink-0" />
+                  <Calendar className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
                   <div>
                     <p className="text-white/60 text-sm">Date</p>
                     <p className="text-white font-semibold">
@@ -277,7 +277,7 @@ export default function BookingDetailsPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Clock className="h-5 w-5 text-[#FFD700] mt-0.5 shrink-0" />
+                  <Clock className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
                   <div>
                     <p className="text-white/60 text-sm">Time</p>
                     <p className="text-white font-semibold">
@@ -301,7 +301,7 @@ export default function BookingDetailsPage() {
 
               {event.location && (
                 <div className="flex items-start gap-3">
-                  <MapPin className="h-5 w-5 text-[#FFD700] mt-0.5 shrink-0" />
+                  <MapPin className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
                   <div>
                     <p className="text-white/60 text-sm">Location</p>
                     <p className="text-white font-semibold">{event.location}</p>
@@ -311,7 +311,7 @@ export default function BookingDetailsPage() {
 
               {event.locationType && (
                 <div className="flex items-start gap-3">
-                  <Users className="h-5 w-5 text-[#FFD700] mt-0.5 shrink-0" />
+                  <Users className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
                   <div>
                     <p className="text-white/60 text-sm">Event Type</p>
                     <p className="text-white font-semibold capitalize">{event.locationType}</p>
@@ -358,7 +358,7 @@ export default function BookingDetailsPage() {
             <div className="flex gap-4">
               <Button
                 onClick={() => router.push(`/events/${event.id}`)}
-                className="flex-1 bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold"
+                className="flex-1 bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold"
               >
                 View Event
               </Button>

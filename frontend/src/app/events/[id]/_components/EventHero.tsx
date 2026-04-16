@@ -43,7 +43,7 @@ export function EventHero({
       }
     >
       <div className="p-8 sm:p-12 min-h-[260px] flex flex-col justify-end">
-        <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mb-5 bg-gradient-to-br from-[#FFD700]/30 to-[#FF6B35]/30 border border-white/20 text-white backdrop-blur-sm">
+        <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mb-5 bg-gradient-to-br from-[var(--color-accent)]/30 to-[var(--color-accent-strong)]/30 border border-white/20 text-white backdrop-blur-sm">
           {eventEmoji(event.event_type)}
         </div>
 
@@ -56,7 +56,7 @@ export function EventHero({
           {event.organizer_id ? (
             <button
               type="button"
-              className="font-semibold text-[#FFD700] hover:text-[#FF6B35] transition-colors"
+              className="font-semibold text-[var(--color-accent)] hover:text-[var(--color-accent-strong)] transition-colors"
               onClick={() => onOrganizerClick(event.organizer_id!)}
             >
               {event.organizer_name || "Unknown"}
@@ -74,7 +74,7 @@ export function EventHero({
             <Button
               onClick={onPublish}
               disabled={publishLoading}
-              className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full px-6"
+              className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full px-6"
             >
               {publishLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Publish Event"}
             </Button>

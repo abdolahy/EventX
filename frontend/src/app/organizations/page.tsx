@@ -117,7 +117,7 @@ export default function OrganizationsPage() {
             className="text-center mb-12"
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6">
-              <Building2 className="h-4 w-4 text-[#FFD700]" />
+              <Building2 className="h-4 w-4 text-[var(--color-accent)]" />
               <span className="text-sm text-white/80">Discover Communities</span>
             </div>
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
@@ -163,7 +163,7 @@ export default function OrganizationsPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1, duration: 0.5 }}
                   onClick={() => !user ? setShowSignup(true) : router.push(`/organizations/${org.id}`)}
-                  className="glass-card rounded-3xl border border-white/10 p-6 hover:border-[#FFD700]/30 transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+                  className="glass-card rounded-3xl border border-white/10 p-6 hover:border-[var(--color-accent)]/30 transition-all duration-300 hover:scale-[1.02] cursor-pointer"
                 >
                   <div className="flex flex-col gap-4">
                     <div className="flex items-start justify-between gap-4">
@@ -188,7 +188,7 @@ export default function OrganizationsPage() {
                         </p>
                         <div className="flex items-center gap-4 text-xs text-white/50">
                           <span className="flex items-center gap-1.5">
-                            <Users className="w-4 h-4 text-[#FFD700]" />
+                            <Users className="w-4 h-4 text-[var(--color-accent)]" />
                             {org.memberCount || 0} members
                           </span>
                           <span>Created {new Date(org.createdAt).toLocaleDateString()}</span>
@@ -198,12 +198,12 @@ export default function OrganizationsPage() {
 
                     <div className="flex justify-end">
                       {!user ? (
-                        <Button size="sm" onClick={(e) => { e.stopPropagation(); setShowSignup(true); }} className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full">
+                        <Button size="sm" onClick={(e) => { e.stopPropagation(); setShowSignup(true); }} className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full">
                           <UserPlus className="w-4 h-4 mr-2" />
                           Join
                         </Button>
                       ) : org.userId === user.id ? (
-                        <Badge className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] border-0">Owner</Badge>
+                        <Badge className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] border-0">Owner</Badge>
                       ) : org.membershipStatus === "APPROVED" ? (
                         <Button 
                           size="sm" 

@@ -39,8 +39,8 @@ export function InterestTagPicker({ interests, tags, onAdd }: Props) {
   return (
     <div className="pt-4">
       <div className="flex items-center gap-2 mb-4">
-        <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
-          <Tag className="w-4 h-4 text-[#FFD700]" />
+        <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
+          <Tag className="w-4 h-4 text-[var(--color-accent)]" />
         </div>
         <div>
           <p className="text-sm font-semibold text-white">Popular Categories</p>
@@ -57,12 +57,12 @@ export function InterestTagPicker({ interests, tags, onAdd }: Props) {
               type="button"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="group flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-[#FFD700]/50 hover:bg-[#FFD700]/10 transition-all text-left"
+              className="group flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-accent)]/10 transition-all text-left"
               onClick={() => onAdd(interest.name)}
             >
               <span className="text-xl group-hover:scale-110 transition-transform">{emoji}</span>
               <span className="text-sm text-white/80 font-medium truncate">{interest.name}</span>
-              <Plus className="w-4 h-4 text-[#FFD700] opacity-0 group-hover:opacity-100 transition-opacity ml-auto shrink-0" />
+              <Plus className="w-4 h-4 text-[var(--color-accent)] opacity-0 group-hover:opacity-100 transition-opacity ml-auto shrink-0" />
             </motion.button>
           );
         })}

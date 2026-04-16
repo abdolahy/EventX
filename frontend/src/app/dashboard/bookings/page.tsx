@@ -66,11 +66,11 @@ export default function BookingsPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#1a100a]">
+      <div className="min-h-screen bg-[var(--color-bg)]">
         <Navbar />
         <div className="pt-24 pb-16">
           <div className="container mx-auto flex items-center justify-center min-h-[60vh]">
-            <Loader2 className="h-8 w-8 text-[#FFD700] animate-spin" />
+            <Loader2 className="h-8 w-8 text-[var(--color-accent)] animate-spin" />
           </div>
         </div>
         <Footer />
@@ -84,7 +84,7 @@ export default function BookingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a100a]">
+    <div className="min-h-screen bg-[var(--color-bg)]">
       <Navbar />
 
       <div className="pt-24 pb-16">
@@ -103,7 +103,7 @@ export default function BookingsPage() {
               <p className="text-white/60 mt-1">Manage and view your event bookings</p>
             </div>
             <Link href="/events">
-              <Button className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold">
+              <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold">
                 <Plus className="h-4 w-4 mr-2" />
                 Browse Events
               </Button>
@@ -113,7 +113,7 @@ export default function BookingsPage() {
           {isLoading ? (
             <div className="flex items-center justify-center py-20">
               <div className="flex flex-col items-center gap-4">
-                <Loader2 className="h-8 w-8 text-[#FFD700] animate-spin" />
+                <Loader2 className="h-8 w-8 text-[var(--color-accent)] animate-spin" />
                 <p className="text-white/60">Loading bookings...</p>
               </div>
             </div>
@@ -135,7 +135,7 @@ export default function BookingsPage() {
                   event!
                 </p>
                 <Link href="/events">
-                  <Button className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold">
+                  <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold">
                     Browse Events
                   </Button>
                 </Link>
@@ -152,7 +152,7 @@ export default function BookingsPage() {
                 return (
                   <Card
                     key={booking.id}
-                    className="bg-white/5 border-white/10 hover:border-[#FFD700]/30 transition-colors overflow-hidden"
+                    className="bg-white/5 border-white/10 hover:border-[var(--color-accent)]/30 transition-colors overflow-hidden"
                   >
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between p-6 gap-4">
                       <div className="flex-1">
@@ -170,19 +170,19 @@ export default function BookingsPage() {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                           {startTime && (
                             <div className="flex items-center gap-2 text-white/70">
-                              <Calendar className="h-4 w-4 text-[#FFD700]" />
+                              <Calendar className="h-4 w-4 text-[var(--color-accent)]" />
                               {startTime.toLocaleDateString()}
                             </div>
                           )}
                           {startTime && (
                             <div className="flex items-center gap-2 text-white/70">
-                              <Clock className="h-4 w-4 text-[#FFD700]" />
+                              <Clock className="h-4 w-4 text-[var(--color-accent)]" />
                               {startTime.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
                             </div>
                           )}
                           {event?.location && (
                             <div className="flex items-center gap-2 text-white/70">
-                              <MapPin className="h-4 w-4 text-[#FFD700]" />
+                              <MapPin className="h-4 w-4 text-[var(--color-accent)]" />
                               {event.location}
                             </div>
                           )}
@@ -206,7 +206,7 @@ export default function BookingsPage() {
 
                       <div className="flex gap-2">
                         <Link href={`/bookings/${booking.id}`}>
-                          <Button className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a] font-bold">
+                          <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold">
                             View Details
                           </Button>
                         </Link>

@@ -177,7 +177,7 @@ export default function OrgDashboard() {
   // Show loading while auth is loading OR while redirecting non-organizers
   if (loading || authLoading || !user?.isOrganizer) {
     return (
-      <div className="min-h-screen bg-[#1a100a]">
+      <div className="min-h-screen bg-[var(--color-bg)]">
         <Navbar />
         <div className="pt-24 text-center text-white/60">Loading...</div>
       </div>
@@ -190,7 +190,7 @@ export default function OrgDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a100a]">
+    <div className="min-h-screen bg-[var(--color-bg)]">
       <Navbar />
       <main className="container mx-auto px-4 py-8 pt-24 max-w-6xl">
         {/* Hero Header */}
@@ -200,12 +200,12 @@ export default function OrgDashboard() {
           className="mb-8 rounded-3xl glass-card p-8 md:p-10 relative overflow-hidden"
         >
           {/* Background gradient decoration */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[#FFD700]/10 to-[#FF6B35]/10 rounded-full blur-3xl" />
+          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[var(--color-accent)]/10 to-[var(--color-accent-strong)]/10 rounded-full blur-3xl" />
           
           <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div className="flex items-start gap-4">
-              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center shadow-lg shadow-[#FFD700]/20">
-                <Building2 className="h-8 w-8 text-[#1a100a]" />
+              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20">
+                <Building2 className="h-8 w-8 text-[var(--color-accent-contrast)]" />
               </div>
               <div>
                 <h1 className="text-3xl font-bold text-white">{orgProfile?.name || "Organization"}</h1>
@@ -217,7 +217,7 @@ export default function OrgDashboard() {
             <div className="flex gap-3">
               <Button 
                 onClick={() => router.push("/dashboard/events/create")}
-                className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full px-6"
+                className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full px-6"
               >
                 <PlusCircle className="w-4 h-4 mr-2" />
                 Create Event
@@ -236,13 +236,13 @@ export default function OrgDashboard() {
               className={cn(
                 "flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all",
                 activeTab === "events"
-                  ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a]"
+                  ? "bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)]"
                   : "text-white/60 hover:text-white"
               )}
             >
               <CalendarDays className="w-4 h-4" />
               Events
-              <Badge variant="secondary" className="ml-1 bg-[#1a100a]/20 text-[#1a100a] text-[10px]">
+              <Badge variant="secondary" className="ml-1 bg-[var(--color-bg)]/20 text-[var(--color-accent-contrast)] text-[10px]">
                 {events.length}
               </Badge>
             </button>
@@ -251,7 +251,7 @@ export default function OrgDashboard() {
               className={cn(
                 "flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all",
                 activeTab === "members"
-                  ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a]"
+                  ? "bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)]"
                   : "text-white/60 hover:text-white"
               )}
             >
@@ -277,14 +277,14 @@ export default function OrgDashboard() {
             >
               {upcomingEvents.length === 0 && pastEvents.length === 0 ? (
                 <div className="rounded-3xl glass-card p-16 text-center">
-                  <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mx-auto mb-6">
-                    <Calendar className="h-10 w-10 text-[#FFD700]" />
+                  <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mx-auto mb-6">
+                    <Calendar className="h-10 w-10 text-[var(--color-accent)]" />
                   </div>
                   <h3 className="text-xl font-bold text-white mb-2">No events yet</h3>
                   <p className="text-white/60 mb-6">Create your first event to get started</p>
                   <Button 
                     onClick={() => router.push("/dashboard/events/create")}
-                    className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold rounded-full px-8"
+                    className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full px-8"
                   >
                     <PlusCircle className="w-4 h-4 mr-2" />
                     Create Event
@@ -296,7 +296,7 @@ export default function OrgDashboard() {
                     <section>
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="text-lg font-semibold text-white">Upcoming Events</h3>
-                        <Badge variant="outline" className="border-[#FFD700]/50 text-[#FFD700]">
+                        <Badge variant="outline" className="border-[var(--color-accent)]/50 text-[var(--color-accent)]">
                           {upcomingEvents.length} events
                         </Badge>
                       </div>
@@ -383,7 +383,7 @@ export default function OrgDashboard() {
               <section>
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-white">Current Members</h3>
-                  <Badge variant="outline" className="border-[#FFD700]/50 text-[#FFD700]">
+                  <Badge variant="outline" className="border-[var(--color-accent)]/50 text-[var(--color-accent)]">
                     {members.length} members
                   </Badge>
                 </div>
