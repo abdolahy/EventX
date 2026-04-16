@@ -125,7 +125,7 @@ export default function PrivacyPolicyPage() {
 
             <section className="pt-4 border-t border-white/10">
               <p className="text-white/50 text-sm">
-                If you have any questions about this Privacy Policy, please contact us at privacy@evento.com
+                If you have any questions about this Privacy Policy, please contact us at privacy@ubook.com
               </p>
             </section>
           </motion.div>
