@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 export interface AdminCredentials {
@@ -8,6 +8,7 @@ export interface AdminCredentials {
 
 @Injectable()
 export class AdminService {
+  private readonly logger = new Logger(AdminService.name);
   private admins: AdminCredentials[] = [];
 
   constructor(private configService: ConfigService) {
@@ -29,7 +30,7 @@ export class AdminService {
     const adminsEnv = this.configService.get<string>('SUPER_ADMINS', '');
     
     if (!adminsEnv) {
-      console.warn('No SUPER_ADMINS configured in environment');
+      this.logger.warn('No SUPER_ADMINS configured in environment');
       return;
     }
 
@@ -56,7 +57,7 @@ export class AdminService {
       })
       .filter((admin): admin is AdminCredentials => Boolean(admin));
 
-    console.log(`Loaded ${this.admins.length} super admin(s)`);
+    this.logger.log(`Loaded ${this.admins.length} super admin(s)`);
   }
 
   getAdminUsernames(): string[] {

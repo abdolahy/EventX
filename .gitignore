@@ -9,6 +9,7 @@ coverage/
 .next/
 dist/
 build/
+*.tsbuildinfo
 
 # Docker
 docker-data/
@@ -25,6 +26,7 @@ env/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+*.egg-info/
 
 # Jupyter
 .ipynb_checkpoints/
@@ -33,36 +35,27 @@ env/
 *.log
 *.tmp
 
-# Python packaging
-*.egg-info/
-
 # Moderation data (large CSVs + retrained models)
 data/
 *v2.pkl
 *.csv
 
-# IDE
+# IDE / OS
 .vscode/
 .idea/
 .claude/
-
-# Build artifacts
-*.tsbuildinfo
-*.db
+.DS_Store
 
 # Misc
 *.ini
-
-agents.md
-test*
-
-EVENTS_TABLE_DETAILS.md
-
-recommendation/generator/
-recommendation/api/
-
+*.db
 agents*
 test*
 fill_disk_random.cpp
 fill
 humble_design
+EVENTS_TABLE_DETAILS.md
+
+# Generated directories
+recommendation/generator/
+recommendation/api/
