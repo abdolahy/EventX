@@ -1,0 +1,119 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import type { PublicUserProfile } from "@/lib/api";
+import { Check, X, Loader2, Users } from "lucide-react";
+import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
+
+export interface MemberRequest {
+  id: string;
+  user: PublicUserProfile;
+  requestedAt: string;
+}
+
+// --- Join Request Card ---
+
+type RequestProps = {
+  request: MemberRequest;
+  index: number;
+  actionLoading: string | null;
+  onAction: (id: string, action: "approve" | "reject") => void;
+};
+
+export function JoinRequestCard({ request, index, actionLoading, onAction }: RequestProps) {
+  const isLoading = actionLoading === request.id;
+
+  return (
+    <motion.div
+      key={request.id}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.05 }}
+      className="rounded-2xl glass-card border border-white/10 p-5 flex items-center justify-between"
+    >
+      <div className="flex items-center gap-3">
+        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
+          <span className="text-lg font-bold text-[#FFD700]">
+            {request.user.firstName?.[0] || request.user.username?.[0] || "U"}
+          </span>
+        </div>
+        <div>
+          <p className="font-medium text-white">{request.user.firstName} {request.user.lastName}</p>
+          <p className="text-sm text-white/50">@{request.user.username || request.user.id.slice(0, 8)}</p>
+        </div>
+      </div>
+      <div className="flex gap-2">
+        <Button
+          size="sm"
+          onClick={() => onAction(request.id, "approve")}
+          disabled={isLoading}
+          className="bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border-0"
+        >
+          {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onAction(request.id, "reject")}
+          disabled={isLoading}
+          className="border-white/10 text-white/60 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30"
+        >
+          <X className="w-4 h-4" />
+        </Button>
+      </div>
+    </motion.div>
+  );
+}
+
+// --- Member Card ---
+
+type MemberProps = {
+  member: { id: string; role: string; joinedAt: string; user: PublicUserProfile };
+  index: number;
+};
+
+export function MemberCard({ member, index }: MemberProps) {
+  return (
+    <motion.div
+      key={member.id}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.03 }}
+      className="rounded-2xl glass-card border border-white/10 p-4 flex items-center gap-4"
+    >
+      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center shrink-0">
+        <span className="text-lg font-bold text-[#FFD700]">
+          {member.user.firstName?.[0] || member.user.username?.[0] || "U"}
+        </span>
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="font-medium text-white truncate">{member.user.firstName} {member.user.lastName}</p>
+        <p className="text-sm text-white/50 truncate">@{member.user.username || member.user.id.slice(0, 8)}</p>
+      </div>
+      <Badge className={cn(
+        "text-[10px] font-bold",
+        member.role === "OWNER"
+          ? "bg-[#FFD700]/20 text-[#FFD700] border-[#FFD700]/30"
+          : "bg-white/10 text-white/60 border-white/20"
+      )}>
+        {member.role}
+      </Badge>
+    </motion.div>
+  );
+}
+
+// --- Empty Members State ---
+
+export function EmptyMembersState() {
+  return (
+    <div className="rounded-3xl glass-card p-16 text-center border-dashed border-white/20">
+      <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mx-auto mb-6">
+        <Users className="h-10 w-10 text-[#FFD700]" />
+      </div>
+      <h3 className="text-xl font-bold text-white mb-2">No members yet</h3>
+      <p className="text-white/60">Members will appear here once they join your organization</p>
+    </div>
+  );
+}

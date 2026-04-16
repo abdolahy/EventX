@@ -23,13 +23,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { 
-  Calendar, MapPin, Users, Tag, ArrowLeft, Building2, 
-  Sparkles, Globe, Lock, Zap, Plus, Loader2, ChevronRight, X
+  Calendar, MapPin, Users, ArrowLeft, Building2, 
+  Sparkles, Globe, Lock, Zap, Loader2, ChevronRight, X, Plus
 } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/landing";
-import { cn } from "@/lib/utils";
+import { InterestTagPicker } from "./_components/InterestTagPicker";
+import { OptionCard } from "./_components/OptionCard";
 
 const eventSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
@@ -271,43 +272,22 @@ export default function CreateEventPage() {
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <button
-                  type="button"
+                <OptionCard
+                  icon={Globe}
+                  iconColor="bg-emerald-500/20 text-emerald-400"
+                  title="Public Event"
+                  description="Visible to everyone on the platform"
+                  selected={watch("type") === "PUBLIC"}
                   onClick={() => setValue("type", "PUBLIC")}
-                  className={cn(
-                    "flex items-start gap-4 p-5 rounded-2xl border-2 transition-all text-left",
-                    watch("type") === "PUBLIC"
-                      ? "border-[#FFD700] bg-[#FFD700]/10"
-                      : "border-white/10 bg-white/5 hover:border-white/20"
-                  )}
-                >
-                  <div className="h-12 w-12 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
-                    <Globe className="h-6 w-6 text-emerald-400" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-white">Public Event</h4>
-                    <p className="text-sm text-white/50 mt-1">Visible to everyone on the platform</p>
-                  </div>
-                </button>
-                
-                <button
-                  type="button"
+                />
+                <OptionCard
+                  icon={Lock}
+                  iconColor="bg-purple-500/20 text-purple-400"
+                  title="Private Event"
+                  description="Invite-only, hidden from public"
+                  selected={watch("type") === "PRIVATE"}
                   onClick={() => setValue("type", "PRIVATE")}
-                  className={cn(
-                    "flex items-start gap-4 p-5 rounded-2xl border-2 transition-all text-left",
-                    watch("type") === "PRIVATE"
-                      ? "border-[#FFD700] bg-[#FFD700]/10"
-                      : "border-white/10 bg-white/5 hover:border-white/20"
-                  )}
-                >
-                  <div className="h-12 w-12 rounded-xl bg-purple-500/20 flex items-center justify-center shrink-0">
-                    <Lock className="h-6 w-6 text-purple-400" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-white">Private Event</h4>
-                    <p className="text-sm text-white/50 mt-1">Invite-only, hidden from public</p>
-                  </div>
-                </button>
+                />
               </div>
             </section>
             
@@ -360,43 +340,22 @@ export default function CreateEventPage() {
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <button
-                  type="button"
+                <OptionCard
+                  icon={MapPin}
+                  iconColor="bg-blue-500/20 text-blue-400"
+                  title="Physical Location"
+                  description="In-person event at a venue"
+                  selected={locationType === "PHYSICAL"}
                   onClick={() => setValue("locationType", "PHYSICAL")}
-                  className={cn(
-                    "flex items-center gap-4 p-5 rounded-2xl border-2 transition-all text-left",
-                    locationType === "PHYSICAL"
-                      ? "border-[#FFD700] bg-[#FFD700]/10"
-                      : "border-white/10 bg-white/5 hover:border-white/20"
-                  )}
-                >
-                  <div className="h-12 w-12 rounded-xl bg-blue-500/20 flex items-center justify-center shrink-0">
-                    <MapPin className="h-6 w-6 text-blue-400" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-white">Physical Location</h4>
-                    <p className="text-sm text-white/50 mt-1">In-person event at a venue</p>
-                  </div>
-                </button>
-                
-                <button
-                  type="button"
+                />
+                <OptionCard
+                  icon={Zap}
+                  iconColor="bg-cyan-500/20 text-cyan-400"
+                  title="Online / Virtual"
+                  description="Remote event via video call"
+                  selected={locationType === "ONLINE"}
                   onClick={() => setValue("locationType", "ONLINE")}
-                  className={cn(
-                    "flex items-center gap-4 p-5 rounded-2xl border-2 transition-all text-left",
-                    locationType === "ONLINE"
-                      ? "border-[#FFD700] bg-[#FFD700]/10"
-                      : "border-white/10 bg-white/5 hover:border-white/20"
-                  )}
-                >
-                  <div className="h-12 w-12 rounded-xl bg-cyan-500/20 flex items-center justify-center shrink-0">
-                    <Zap className="h-6 w-6 text-cyan-400" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-white">Online / Virtual</h4>
-                    <p className="text-sm text-white/50 mt-1">Remote event via video call</p>
-                  </div>
-                </button>
+                />
               </div>
 
               <div className="space-y-2 pt-2">
@@ -483,73 +442,15 @@ export default function CreateEventPage() {
                 </div>
               )}
               
-              {/* Platform Interests */}
-              {interests.length > 0 && (
-                <div className="pt-4">
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
-                      <Tag className="w-4 h-4 text-[#FFD700]" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-white">Popular Categories</p>
-                      <p className="text-xs text-white/50">Click to add relevant tags</p>
-                    </div>
-                  </div>
-                  
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                    {interests
-                      .filter((i) => !tags.includes(i.name))
-                      .map((interest) => {
-                        const emojiMap: Record<string, string> = {
-                          technology: "💻",
-                          sports: "⚽",
-                          music: "🎵",
-                          art: "🎨",
-                          science: "🔬",
-                          business: "💼",
-                          health: "💪",
-                          travel: "✈️",
-                          food: "🍕",
-                          gaming: "🎮",
-                          education: "📚",
-                          fashion: "👗",
-                          photography: "📷",
-                          movies: "🎬",
-                          books: "📖",
-                          fitness: "🏋️",
-                          design: "✨",
-                          marketing: "📈",
-                          finance: "💰",
-                          environment: "🌱",
-                        };
-                        const emoji = emojiMap[interest.name.toLowerCase()] || "⭐";
-                        
-                        return (
-                          <motion.button
-                            key={interest.id}
-                            type="button"
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
-                            className="group flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-[#FFD700]/50 hover:bg-[#FFD700]/10 transition-all text-left"
-                            onClick={() => {
-                              const newTags = [...tags, interest.name];
-                              setTags(newTags);
-                              setValue("tags", newTags);
-                            }}
-                          >
-                            <span className="text-xl group-hover:scale-110 transition-transform">
-                              {emoji}
-                            </span>
-                            <span className="text-sm text-white/80 font-medium truncate">
-                              {interest.name}
-                            </span>
-                            <Plus className="w-4 h-4 text-[#FFD700] opacity-0 group-hover:opacity-100 transition-opacity ml-auto shrink-0" />
-                          </motion.button>
-                        );
-                      })}
-                  </div>
-                </div>
-              )}
+              <InterestTagPicker
+                interests={interests}
+                tags={tags}
+                onAdd={(name) => {
+                  const newTags = [...tags, name];
+                  setTags(newTags);
+                  setValue("tags", newTags);
+                }}
+              />
             </section>
             
             <div className="border-t border-white/10" />

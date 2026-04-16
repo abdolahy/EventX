@@ -1,0 +1,238 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  messagesApi,
+  reportsApi,
+  usersApi,
+  type DirectConversationSummary,
+  type DirectMessage,
+  type DirectMessageUser,
+} from "@/lib/api";
+import { toast } from "sonner";
+
+export function useDirectMessages() {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  const [requestedPeerId, setRequestedPeerId] = useState<string | null>(null);
+  const [conversations, setConversations] = useState<DirectConversationSummary[]>([]);
+  const [activePeerId, setActivePeerId] = useState<string | null>(null);
+  const [fallbackPeer, setFallbackPeer] = useState<DirectMessageUser | null>(null);
+  const [messages, setMessages] = useState<DirectMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [loadingInbox, setLoadingInbox] = useState(true);
+  const [loadingConversation, setLoadingConversation] = useState(false);
+  const [sendingMessage, setSendingMessage] = useState(false);
+  const [reportingMessageIds, setReportingMessageIds] = useState<Record<string, boolean>>({});
+
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  // Read ?with= from URL on mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    setRequestedPeerId(params.get("userId"));
+  }, []);
+
+  // Redirect unauthenticated users
+  useEffect(() => {
+    if (loading) return;
+    if (!user) {
+      router.push("/login");
+    }
+  }, [user, loading, router]);
+
+  // Load inbox
+  useEffect(() => {
+    if (loading || !user) return;
+    let cancelled = false;
+
+    const loadInbox = async () => {
+      setLoadingInbox(true);
+      try {
+        const inbox = await messagesApi.listInbox(user.id);
+        if (cancelled) return;
+        setConversations(inbox.data);
+        const initialPeerId = requestedPeerId ?? inbox.data[0]?.peer.id ?? null;
+        setActivePeerId(initialPeerId);
+      } catch (err: unknown) {
+        if (!cancelled) {
+          setConversations([]);
+          setActivePeerId(requestedPeerId ?? null);
+          toast.error(err instanceof Error ? err.message : "Failed to load inbox");
+        }
+      } finally {
+        if (!cancelled) setLoadingInbox(false);
+      }
+    };
+
+    void loadInbox();
+    return () => { cancelled = true; };
+  }, [user, loading, router, requestedPeerId]);
+
+  // Poll inbox
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+
+    const refreshInbox = async () => {
+      try {
+        const inbox = await messagesApi.listInbox(user.id);
+        if (!cancelled) setConversations(inbox.data);
+      } catch {
+        // no-op
+      }
+    };
+
+    const intervalId = window.setInterval(() => void refreshInbox(), 6000);
+    return () => { cancelled = true; window.clearInterval(intervalId); };
+  }, [user]);
+
+  // Load fallback peer profile
+  useEffect(() => {
+    if (!activePeerId) { setFallbackPeer(null); return; }
+    const existing = conversations.find((c) => c.peer.id === activePeerId);
+    if (existing) { setFallbackPeer(null); return; }
+
+    let cancelled = false;
+    const loadPeer = async () => {
+      try {
+        const profile = await usersApi.getPublic(activePeerId);
+        if (!cancelled) {
+          setFallbackPeer({
+            id: profile.id,
+            firstName: profile.firstName,
+            lastName: profile.lastName,
+            username: profile.username,
+          });
+        }
+      } catch {
+        if (!cancelled) setFallbackPeer(null);
+      }
+    };
+
+    void loadPeer();
+    return () => { cancelled = true; };
+  }, [activePeerId, conversations]);
+
+  // Load + poll conversation
+  useEffect(() => {
+    if (!user || !activePeerId) { setMessages([]); return; }
+    let cancelled = false;
+
+    const loadConversation = async (silent = false) => {
+      if (!silent) setLoadingConversation(true);
+      try {
+        const response = await messagesApi.listConversation({
+          userId: user.id,
+          otherUserId: activePeerId,
+          limit: 150,
+        });
+        if (!cancelled) setMessages(response.data);
+      } catch (err: unknown) {
+        if (!cancelled && !silent) {
+          setMessages([]);
+          toast.error(err instanceof Error ? err.message : "Failed to load conversation");
+        }
+      } finally {
+        if (!cancelled && !silent) setLoadingConversation(false);
+      }
+    };
+
+    void loadConversation();
+    const intervalId = window.setInterval(() => void loadConversation(true), 2500);
+    return () => { cancelled = true; window.clearInterval(intervalId); };
+  }, [activePeerId, user]);
+
+  // Auto-scroll
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const activePeer = useMemo(() => {
+    if (!activePeerId) return null;
+    const existing = conversations.find((c) => c.peer.id === activePeerId);
+    return existing?.peer ?? fallbackPeer;
+  }, [activePeerId, conversations, fallbackPeer]);
+
+  const sendMessage = async () => {
+    const content = draft.trim();
+    if (!user || !activePeerId || !content) return;
+
+    setSendingMessage(true);
+    try {
+      const created = await messagesApi.send({
+        senderId: user.id,
+        receiverId: activePeerId,
+        content,
+      });
+
+      setMessages((prev) => [...prev, created]);
+      setDraft("");
+
+      const peer = created.senderId === user.id ? created.receiver : created.sender;
+      const summary: DirectConversationSummary = {
+        peer,
+        lastMessage: {
+          id: created.id,
+          senderId: created.senderId,
+          receiverId: created.receiverId,
+          content: created.content,
+          createdAt: created.createdAt,
+        },
+      };
+
+      setConversations((prev) => {
+        const rest = prev.filter((c) => c.peer.id !== peer.id);
+        return [summary, ...rest];
+      });
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to send message");
+    } finally {
+      setSendingMessage(false);
+    }
+  };
+
+  const reportMessage = async (messageId: string) => {
+    if (!user) { router.push("/login"); return; }
+    const reason = window.prompt("Why are you reporting this message?");
+    if (!reason || !reason.trim()) return;
+
+    setReportingMessageIds((prev) => ({ ...prev, [messageId]: true }));
+    try {
+      const report = await reportsApi.reportMessage(messageId, {
+        reporterUserId: user.id,
+        reason: reason.trim(),
+      });
+      toast[report.alreadyReported ? "info" : "success"](
+        report.alreadyReported ? "You already reported this message" : "Message reported",
+      );
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to report message");
+    } finally {
+      setReportingMessageIds((prev) => ({ ...prev, [messageId]: false }));
+    }
+  };
+
+  return {
+    user,
+    loading,
+    conversations,
+    activePeerId,
+    setActivePeerId,
+    activePeer,
+    messages,
+    draft,
+    setDraft,
+    loadingInbox,
+    loadingConversation,
+    sendingMessage,
+    reportingMessageIds,
+    messagesEndRef,
+    sendMessage,
+    reportMessage,
+  };
+}

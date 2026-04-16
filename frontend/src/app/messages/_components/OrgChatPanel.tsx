@@ -1,0 +1,147 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import type { ChatRoom, OrgMessage } from "../_hooks/useOrgChat";
+import { Building2, Loader2, MessageSquare, Send } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+type Props = {
+  org: ChatRoom;
+  messages: OrgMessage[];
+  loadingConversation: boolean;
+  draft: string;
+  setDraft: (v: string) => void;
+  sendingMessage: boolean;
+  onSend: () => void;
+  currentUserId: string | undefined;
+  messagesEndRef: React.RefObject<HTMLDivElement | null>;
+  inputRef: React.RefObject<HTMLInputElement | null>;
+};
+
+export function OrgChatPanel({
+  org,
+  messages,
+  loadingConversation,
+  draft,
+  setDraft,
+  sendingMessage,
+  onSend,
+  currentUserId,
+  messagesEndRef,
+  inputRef,
+}: Props) {
+  return (
+    <>
+      {/* Org Chat Header */}
+      <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
+            <Building2 className="w-5 h-5 text-[#FFD700]" />
+          </div>
+          <div>
+            <p className="font-semibold text-white">{org.name}</p>
+            <p className="text-xs text-white/50">
+              {org.memberCount} member{org.memberCount !== 1 ? "s" : ""}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Org Messages */}
+      <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 min-h-[400px] max-h-[500px]">
+        {loadingConversation ? (
+          <div className="py-12 flex items-center justify-center">
+            <Loader2 className="w-6 h-6 animate-spin text-[#FFD700]" />
+          </div>
+        ) : messages.length === 0 ? (
+          <div className="py-12 text-center">
+            <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+              <MessageSquare className="w-8 h-8 text-white/30" />
+            </div>
+            <p className="text-sm text-white/50">No messages yet.</p>
+            <p className="text-xs text-white/30 mt-1">Be the first to send a message!</p>
+          </div>
+        ) : (
+          messages.map((message, i) => {
+            const isMine = currentUserId === message.user.id;
+            const showDate =
+              i === 0 ||
+              new Date(message.createdAt).toDateString() !==
+                new Date(messages[i - 1].createdAt).toDateString();
+
+            return (
+              <div key={message.id}>
+                {showDate && (
+                  <div className="flex justify-center my-4">
+                    <span className="text-xs text-white/30 bg-white/5 px-3 py-1 rounded-full">
+                      {new Date(message.createdAt).toLocaleDateString(undefined, {
+                        weekday: "long", month: "short", day: "numeric",
+                      })}
+                    </span>
+                  </div>
+                )}
+                <div className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
+                  <div
+                    className={cn(
+                      "max-w-[75%] rounded-2xl px-4 py-3",
+                      isMine
+                        ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a]"
+                        : "bg-white/10 text-white"
+                    )}
+                  >
+                    {!isMine && (
+                      <p className="text-xs font-medium text-[#FFD700] mb-1">
+                        {message.user.firstName} {message.user.lastName}
+                      </p>
+                    )}
+                    <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
+                    <div className="mt-1">
+                      <span className={cn("text-[10px]", isMine ? "text-[#1a100a]/70" : "text-white/50")}>
+                        {new Date(message.createdAt).toLocaleString("en-US", {
+                          hour: "numeric", minute: "2-digit",
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+        <div ref={messagesEndRef} />
+      </div>
+
+      {/* Org Input Area */}
+      <div className="px-6 py-4 border-t border-white/10">
+        <div className="flex items-center gap-3">
+          <Input
+            ref={inputRef}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder="Type a message to your organization..."
+            maxLength={2000}
+            className="flex-1 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-full h-12 px-5 focus:border-[#FFD700] focus:ring-[#FFD700]/20"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                void onSend();
+              }
+            }}
+          />
+          <Button
+            onClick={() => void onSend()}
+            disabled={sendingMessage || draft.trim().length === 0}
+            className="h-12 w-12 rounded-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] p-0 flex items-center justify-center shrink-0"
+          >
+            {sendingMessage ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <Send className="w-5 h-5" />
+            )}
+          </Button>
+        </div>
+      </div>
+    </>
+  );
+}

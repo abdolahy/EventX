@@ -7,33 +7,31 @@
 //  - try a same-origin fallback base when the primary base fails, so the
 //    dev setup (nginx on 8443 or direct on 8080) works without config.
 
-// User-facing hint shown when every candidate base URL fails — points
-// developers at the commands that start the stack instead of leaving them
-// guessing at a generic "network error".
 const EDGE_ENDPOINT_HINT =
-  "Start the web stack with `make up-web` and use https://localhost:8443 or http://localhost:8080.";
+  "Make sure the web stack is running and reachable from this device.";
 
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "https://localhost:8443/api/v1";
+// Build-time fallback, only used during SSR when no window is available.
+// In the browser we always derive the base from window.location so the app
+// works on localhost, a LAN IP, or any other host the user types — no
+// hardcoded origin, no rebuild required.
+const SSR_API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://backend:4000/api/v1";
 
-// Returns the ordered list of API base URLs to try. The configured base
-// always comes first; if we're in the browser and the current origin is a
-// different host/port, we append a "same-origin" fallback so that e.g.
-// hitting the app at https://localhost:8443 still works when API_URL is
-// pointing at a different dev port.
+export const API_URL = SSR_API_URL;
+
 function getApiBaseCandidates(): string[] {
-  const bases = [API_URL];
-
-  if (typeof window !== "undefined") {
-    const { protocol, hostname, port } = window.location;
-    const currentPort = port ? `:${port}` : "";
-    const sameOriginApi = `${protocol}//${hostname}${currentPort}/api/v1`;
-
-    if (!bases.includes(sameOriginApi)) {
-      bases.push(sameOriginApi);
-    }
+  if (typeof window === "undefined") {
+    return [SSR_API_URL];
   }
 
+  const { protocol, hostname, port } = window.location;
+  const currentPort = port ? `:${port}` : "";
+  const sameOrigin = `${protocol}//${hostname}${currentPort}/api/v1`;
+
+  const bases = [sameOrigin];
+  if (process.env.NEXT_PUBLIC_API_URL && !bases.includes(process.env.NEXT_PUBLIC_API_URL)) {
+    bases.push(process.env.NEXT_PUBLIC_API_URL);
+  }
   return bases;
 }
 

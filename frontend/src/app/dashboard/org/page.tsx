@@ -15,28 +15,15 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { CalendarDays, MapPin, Users, Check, X, Building2, PlusCircle, Trash2, Loader2, Clock, ArrowRight, Calendar, Ticket, TrendingUp, CalendarX, Globe } from "lucide-react";
+import { CalendarDays, Users, Building2, PlusCircle, Calendar } from "lucide-react";
 import { Navbar } from "@/components/landing";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-interface OrgEvent {
-  id: string;
-  title: string;
-  description: string | null;
-  location: string | null;
-  event_date: string;
-  event_type: string;
-  max_attendees: number | null;
-  remaining: number;
-  status?: string;
-}
-
-interface MemberRequest {
-  id: string;
-  user: PublicUserProfile;
-  requestedAt: string;
-}
+import { OrgEventCard, type OrgEvent } from "./_components/OrgEventCard";
+import { JoinRequestCard, MemberCard, EmptyMembersState, type MemberRequest } from "./_components/MemberCards";
+import { OrgStats } from "./_components/OrgStats";
+import { PendingApproval } from "./_components/PendingApproval";
 
 export default function OrgDashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -198,65 +185,9 @@ export default function OrgDashboard() {
   }
 
   // Show pending approval screen if org is missing or not yet approved.
-  // Guarding on anything other than APPROVED prevents the main dashboard
-  // from flashing when the /me fetch fails or returns a non-approved profile.
   if (!orgProfile || orgProfile.approvalStatus !== "APPROVED") {
-    const isNewSignup = !orgProfile;
-    return (
-      <div className="min-h-screen bg-[#1a100a]">
-        <Navbar />
-        <main className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
-          <div className="rounded-3xl glass-card p-12 text-center">
-            <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mx-auto mb-6">
-              <Clock className="h-10 w-10 text-[#FFD700]" />
-            </div>
-            <h1 className="text-3xl font-bold text-white mb-4">
-              {isNewSignup ? "Organization Registration Successful" : "Awaiting Approval"}
-            </h1>
-            <p className="text-white/60 mb-6 max-w-md mx-auto">
-              {isNewSignup ? (
-                <>
-                  Your organization{" "}
-                  <strong className="text-white">
-                    {user?.firstName || "your account"}
-                  </strong>{" "}
-                  has been created and is pending admin approval. Once approved,
-                  you&apos;ll be able to create and manage events.
-                </>
-              ) : (
-                <>
-                  Your organization{" "}
-                  <strong className="text-white">{orgProfile?.name}</strong> is
-                  pending admin approval. Once approved, you&apos;ll be able to
-                  create and manage events.
-                </>
-              )}
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="outline" onClick={() => router.push("/")} className="border-white/20 text-white hover:bg-white/10">
-                Back to Home
-              </Button>
-              <Button onClick={() => window.location.reload()} className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] font-bold">
-                Check Status
-              </Button>
-            </div>
-            <p className="text-sm text-white/40 mt-8">
-              {isNewSignup ? "Please wait while an admin reviews your application. This usually takes 1-2 business days." : "This usually takes 1-2 business days. Contact support if you need assistance."}
-            </p>
-          </div>
-        </main>
-      </div>
-    );
+    return <PendingApproval orgName={orgProfile?.name} userName={user?.firstName} />;
   }
-
-  // Calculate stats
-  const totalAttendees = events.reduce((acc, e) => {
-    // If capacity is set, calculate booked spots; otherwise assume 0
-    if (e.max_attendees != null) {
-      return acc + (e.max_attendees - e.remaining);
-    }
-    return acc;
-  }, 0);
 
   return (
     <div className="min-h-screen bg-[#1a100a]">
@@ -294,37 +225,7 @@ export default function OrgDashboard() {
             </div>
           </div>
 
-          {/* Stats Row */}
-          <div className="relative z-10 mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-              <div className="flex items-center gap-2 text-white/60 text-sm mb-1">
-                <Calendar className="w-4 h-4" />
-                Total Events
-              </div>
-              <p className="text-2xl font-bold text-white">{events.length}</p>
-            </div>
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-              <div className="flex items-center gap-2 text-white/60 text-sm mb-1">
-                <TrendingUp className="w-4 h-4" />
-                Upcoming
-              </div>
-              <p className="text-2xl font-bold text-white">{upcomingEvents.length}</p>
-            </div>
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-              <div className="flex items-center gap-2 text-white/60 text-sm mb-1">
-                <Ticket className="w-4 h-4" />
-                Total Bookings
-              </div>
-              <p className="text-2xl font-bold text-white">{totalAttendees}</p>
-            </div>
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-              <div className="flex items-center gap-2 text-white/60 text-sm mb-1">
-                <Users className="w-4 h-4" />
-                Members
-              </div>
-              <p className="text-2xl font-bold text-white">{members.length}</p>
-            </div>
-          </div>
+          <OrgStats events={events} upcomingCount={upcomingEvents.length} memberCount={members.length} />
         </motion.div>
 
         {/* Modern Tab Navigation */}
@@ -401,112 +302,16 @@ export default function OrgDashboard() {
                       </div>
                       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                         {upcomingEvents.map((event, i) => (
-                          <motion.div
+                          <OrgEventCard
                             key={event.id}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: i * 0.05 }}
-                            className="group rounded-2xl glass-card border border-white/10 p-5 hover:border-[#FFD700]/30 transition-all cursor-pointer"
-                            onClick={() => router.push(`/events/${event.id}`)}
-                          >
-                            <div className="flex items-start justify-between mb-3">
-                              <div className="flex gap-2">
-                                <Badge className={cn(
-                                  "text-[10px] font-bold",
-                                  event.event_type === "PUBLIC" 
-                                    ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" 
-                                    : "bg-purple-500/20 text-purple-400 border-purple-500/30"
-                                )}>
-                                  {event.event_type}
-                                </Badge>
-                                {event.status === 'DRAFT' && (
-                                  <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 text-[10px] font-bold">
-                                    Draft
-                                  </Badge>
-                                )}
-                                {event.status === 'PUBLISHED' && (
-                                  <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 text-[10px] font-bold">
-                                    Published
-                                  </Badge>
-                                )}
-                                {event.status === 'CANCELLED' && (
-                                  <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-[10px] font-bold">
-                                    Cancelled
-                                  </Badge>
-                                )}
-                              </div>
-                              <div className="flex gap-1">
-                                {event.status === 'DRAFT' && (
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      void handlePublishEvent(event.id);
-                                    }}
-                                    disabled={actionLoading === event.id}
-                                    className="p-2 rounded-xl bg-gradient-to-br from-emerald-500/20 to-green-500/20 text-emerald-400 hover:from-emerald-500/30 hover:to-green-500/30 border border-emerald-500/30 transition-all"
-                                    title="Publish event"
-                                  >
-                                    <Globe className="w-4 h-4" />
-                                  </button>
-                                )}
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleCancelEvent(event.id, event.title);
-                                  }}
-                                  disabled={actionLoading === event.id || event.status === 'CANCELLED'}
-                                  className="p-2 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 text-amber-400 hover:from-amber-500/30 hover:to-orange-500/30 border border-amber-500/30 transition-all opacity-0 group-hover:opacity-100"
-                                  title="Cancel event"
-                                >
-                                  <CalendarX className="w-4 h-4" />
-                                </button>
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleDeleteEvent(event.id);
-                                  }}
-                                  disabled={actionLoading === event.id}
-                                  className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
-                                  title="Delete event"
-                                >
-                                  {actionLoading === event.id ? (
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                  ) : (
-                                    <Trash2 className="w-4 h-4" />
-                                  )}
-                                </button>
-                              </div>
-                            </div>
-                            <h4 className="font-semibold text-white mb-2 line-clamp-1">{event.title}</h4>
-                            <p className="text-sm text-white/50 mb-4 line-clamp-2">{event.description || "No description"}</p>
-                            
-                            <div className="space-y-2 text-sm text-white/60">
-                              <div className="flex items-center gap-2">
-                                <Calendar className="w-4 h-4 text-[#FFD700]" />
-                                {new Date(event.event_date).toLocaleDateString(undefined, { 
-                                  month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" 
-                                })}
-                              </div>
-                              {event.location && (
-                                <div className="flex items-center gap-2">
-                                  <MapPin className="w-4 h-4 text-[#FFD700]" />
-                                  <span className="line-clamp-1">{event.location}</span>
-                                </div>
-                              )}
-                            </div>
-                            
-                            <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
-                              <div className="flex items-center gap-2 text-sm">
-                                <Ticket className="w-4 h-4 text-white/40" />
-                                <span className="text-white/60">
-                                  {(event.max_attendees ?? 0) - event.remaining} / {event.max_attendees ?? "∞"}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-1 text-[#FFD700] text-sm font-medium">
-                                View <ArrowRight className="w-4 h-4" />
-                              </div>
-                            </div>
-                          </motion.div>
+                            event={event}
+                            index={i}
+                            actionLoading={actionLoading}
+                            variant="upcoming"
+                            onPublish={handlePublishEvent}
+                            onCancel={handleCancelEvent}
+                            onDelete={handleDeleteEvent}
+                          />
                         ))}
                       </div>
                     </section>
@@ -522,42 +327,16 @@ export default function OrgDashboard() {
                       </div>
                       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                         {pastEvents.map((event, i) => (
-                          <motion.div
+                          <OrgEventCard
                             key={event.id}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: i * 0.05 }}
-                            className="group rounded-2xl bg-white/5 border border-white/5 p-5 hover:border-white/10 transition-all opacity-70 hover:opacity-100 cursor-pointer"
-                            onClick={() => router.push(`/events/${event.id}`)}
-                          >
-                            <div className="flex items-start justify-between mb-3">
-                              <Badge variant="secondary" className="text-[10px] bg-white/10 text-white/60">
-                                {event.event_type}
-                              </Badge>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleDeleteEvent(event.id);
-                                }}
-                                disabled={actionLoading === event.id}
-                                className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-                                title="Delete event"
-                              >
-                                {actionLoading === event.id ? (
-                                  <Loader2 className="w-4 h-4 animate-spin" />
-                                ) : (
-                                  <Trash2 className="w-4 h-4" />
-                                )}
-                              </button>
-                            </div>
-                            <h4 className="font-medium text-white/80 mb-2 line-clamp-1">{event.title}</h4>
-                            <div className="flex items-center gap-2 text-sm text-white/50">
-                              <Calendar className="w-4 h-4" />
-                              {new Date(event.event_date).toLocaleDateString(undefined, { 
-                                month: "short", day: "numeric" 
-                              })}
-                            </div>
-                          </motion.div>
+                            event={event}
+                            index={i}
+                            actionLoading={actionLoading}
+                            variant="past"
+                            onPublish={handlePublishEvent}
+                            onCancel={handleCancelEvent}
+                            onDelete={handleDeleteEvent}
+                          />
                         ))}
                       </div>
                     </section>
@@ -588,44 +367,13 @@ export default function OrgDashboard() {
                   </div>
                   <div className="grid gap-3 md:grid-cols-2">
                     {memberRequests.map((req, i) => (
-                      <motion.div
+                      <JoinRequestCard
                         key={req.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.05 }}
-                        className="rounded-2xl glass-card border border-white/10 p-5 flex items-center justify-between"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
-                            <span className="text-lg font-bold text-[#FFD700]">
-                              {req.user.firstName?.[0] || req.user.username?.[0] || "U"}
-                            </span>
-                          </div>
-                          <div>
-                            <p className="font-medium text-white">{req.user.firstName} {req.user.lastName}</p>
-                            <p className="text-sm text-white/50">@{req.user.username || req.user.id.slice(0, 8)}</p>
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            onClick={() => handleMemberAction(req.id, "approve")}
-                            disabled={actionLoading === req.id}
-                            className="bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border-0"
-                          >
-                            {actionLoading === req.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleMemberAction(req.id, "reject")}
-                            disabled={actionLoading === req.id}
-                            className="border-white/10 text-white/60 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30"
-                          >
-                            <X className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </motion.div>
+                        request={req}
+                        index={i}
+                        actionLoading={actionLoading}
+                        onAction={handleMemberAction}
+                      />
                     ))}
                   </div>
                 </section>
@@ -640,41 +388,11 @@ export default function OrgDashboard() {
                   </Badge>
                 </div>
                 {members.length === 0 ? (
-                  <div className="rounded-3xl glass-card p-16 text-center border-dashed border-white/20">
-                    <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center mx-auto mb-6">
-                      <Users className="h-10 w-10 text-[#FFD700]" />
-                    </div>
-                    <h3 className="text-xl font-bold text-white mb-2">No members yet</h3>
-                    <p className="text-white/60">Members will appear here once they join your organization</p>
-                  </div>
+                  <EmptyMembersState />
                 ) : (
                   <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                     {members.map((member, i) => (
-                      <motion.div
-                        key={member.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.03 }}
-                        className="rounded-2xl glass-card border border-white/10 p-4 flex items-center gap-4"
-                      >
-                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center shrink-0">
-                          <span className="text-lg font-bold text-[#FFD700]">
-                            {member.user.firstName?.[0] || member.user.username?.[0] || "U"}
-                          </span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-white truncate">{member.user.firstName} {member.user.lastName}</p>
-                          <p className="text-sm text-white/50 truncate">@{member.user.username || member.user.id.slice(0, 8)}</p>
-                        </div>
-                        <Badge className={cn(
-                          "text-[10px] font-bold",
-                          member.role === "OWNER" 
-                            ? "bg-[#FFD700]/20 text-[#FFD700] border-[#FFD700]/30"
-                            : "bg-white/10 text-white/60 border-white/20"
-                        )}>
-                          {member.role}
-                        </Badge>
-                      </motion.div>
+                      <MemberCard key={member.id} member={member} index={i} />
                     ))}
                   </div>
                 )}

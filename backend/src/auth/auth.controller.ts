@@ -60,21 +60,31 @@ export class AuthController {
 
   // ── 42 Network OAuth ────────────────────────────────────
 
+  private resolveFrontendUrl(req: any): string {
+    const configured = this.configService.get<string>('FRONTEND_URL');
+    if (configured) return configured;
+    const proto =
+      (req?.headers?.['x-forwarded-proto'] as string | undefined) ||
+      (req?.protocol as string | undefined) ||
+      'http';
+    const host = req?.headers?.host as string | undefined;
+    return host ? `${proto}://${host}` : 'http://localhost:8080';
+  }
+
   @Get('42')
   @ApiOperation({ summary: 'Initiate 42 Network OAuth login' })
-  async login42(@Res() res: Response) {
-    // Check if OAuth is properly configured
+  async login42(@Req() req: any, @Res() res: Response) {
     const clientID = this.configService.get<string>('OAUTH_42_CLIENT_ID');
     const clientSecret = this.configService.get<string>('OAUTH_42_CLIENT_SECRET');
-    
+
     const isConfigured = clientID && clientSecret &&
                          clientID !== 'your_42_client_id' &&
                          clientSecret !== 'your_42_client_secret' &&
                          clientID !== 'your-42-client-id' &&
                          clientSecret !== 'your-42-client-secret';
-    
+
     if (!isConfigured) {
-      const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'https://localhost:8443';
+      const frontendUrl = this.resolveFrontendUrl(req);
       const errorMessage = encodeURIComponent('42 OAuth is not configured. Please set OAUTH_42_CLIENT_ID and OAUTH_42_CLIENT_SECRET in the backend environment.');
       return res.redirect(`${frontendUrl}/auth/42/callback?error=${errorMessage}`);
     }
@@ -101,9 +111,8 @@ export class AuthController {
     }
 
     const tokenResponse = await this.authService.generateTokens(req.user);
-    
-    // Redirect to frontend callback page with tokens as query params
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'https://localhost:8443';
+
+    const frontendUrl = this.resolveFrontendUrl(req);
     const redirectUrl = `${frontendUrl}/auth/42/callback?accessToken=${encodeURIComponent(tokenResponse.accessToken)}&refreshToken=${encodeURIComponent(tokenResponse.refreshToken)}`;
     
     return { url: redirectUrl };

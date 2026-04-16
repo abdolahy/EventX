@@ -1,0 +1,176 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { type DirectMessage, type DirectMessageUser } from "@/lib/api";
+import { Flag, Loader2, MessageSquare, MoreVertical, Send } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { formatName } from "./ConversationList";
+
+type Props = {
+  peer: DirectMessageUser;
+  messages: DirectMessage[];
+  loadingConversation: boolean;
+  draft: string;
+  setDraft: (v: string) => void;
+  sendingMessage: boolean;
+  onSend: () => void;
+  reportingMessageIds: Record<string, boolean>;
+  onReport: (messageId: string) => void;
+  currentUserId: string | undefined;
+  messagesEndRef: React.RefObject<HTMLDivElement | null>;
+};
+
+export function DirectChatPanel({
+  peer,
+  messages,
+  loadingConversation,
+  draft,
+  setDraft,
+  sendingMessage,
+  onSend,
+  reportingMessageIds,
+  onReport,
+  currentUserId,
+  messagesEndRef,
+}: Props) {
+  const router = useRouter();
+
+  return (
+    <>
+      {/* Chat Header */}
+      <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 flex items-center justify-center">
+            <span className="text-sm font-bold text-[#FFD700]">
+              {peer.firstName?.[0] || peer.username?.[0] || "U"}
+            </span>
+          </div>
+          <div>
+            <p className="font-semibold text-white">{formatName(peer)}</p>
+            <button
+              type="button"
+              className="text-xs text-[#FFD700] hover:underline"
+              onClick={() => router.push(`/users/${peer.id}`)}
+            >
+              View profile
+            </button>
+          </div>
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-white/50 hover:text-white"
+          onClick={() => router.push(`/users/${peer.id}`)}
+        >
+          <MoreVertical className="w-4 h-4" />
+        </Button>
+      </div>
+
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 min-h-[400px] max-h-[500px]">
+        {loadingConversation ? (
+          <div className="py-12 flex items-center justify-center">
+            <Loader2 className="w-6 h-6 animate-spin text-[#FFD700]" />
+          </div>
+        ) : messages.length === 0 ? (
+          <div className="py-12 text-center">
+            <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+              <MessageSquare className="w-8 h-8 text-white/30" />
+            </div>
+            <p className="text-sm text-white/50">No messages yet.</p>
+            <p className="text-xs text-white/30 mt-1">Start the conversation!</p>
+          </div>
+        ) : (
+          messages.map((message, i) => {
+            const isMine = currentUserId === message.senderId;
+            const reporting = Boolean(reportingMessageIds[message.id]);
+            const showDate =
+              i === 0 ||
+              new Date(message.createdAt).toDateString() !==
+                new Date(messages[i - 1].createdAt).toDateString();
+
+            return (
+              <div key={message.id}>
+                {showDate && (
+                  <div className="flex justify-center my-4">
+                    <span className="text-xs text-white/30 bg-white/5 px-3 py-1 rounded-full">
+                      {new Date(message.createdAt).toLocaleDateString(undefined, {
+                        weekday: "long", month: "short", day: "numeric",
+                      })}
+                    </span>
+                  </div>
+                )}
+                <div className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
+                  <div
+                    className={cn(
+                      "max-w-[75%] rounded-2xl px-4 py-3",
+                      isMine
+                        ? "bg-gradient-to-r from-[#FFD700] to-[#FF6B35] text-[#1a100a]"
+                        : "bg-white/10 text-white"
+                    )}
+                  >
+                    <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
+                    <div className="mt-2 flex items-center justify-between gap-3">
+                      <span className={cn("text-[10px]", isMine ? "text-[#1a100a]/70" : "text-white/50")}>
+                        {new Date(message.createdAt).toLocaleString("en-US", {
+                          hour: "numeric", minute: "2-digit",
+                        })}
+                      </span>
+                      {!isMine && (
+                        <button
+                          onClick={() => onReport(message.id)}
+                          disabled={reporting}
+                          className="text-[10px] text-white/40 hover:text-red-400 transition-colors flex items-center gap-1"
+                        >
+                          {reporting ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Flag className="w-3 h-3" />
+                          )}
+                          Report
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+        <div ref={messagesEndRef} />
+      </div>
+
+      {/* Input Area */}
+      <div className="px-6 py-4 border-t border-white/10">
+        <div className="flex items-center gap-3">
+          <Input
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder="Type a message..."
+            maxLength={2000}
+            className="flex-1 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-full h-12 px-5 focus:border-[#FFD700] focus:ring-[#FFD700]/20"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                void onSend();
+              }
+            }}
+          />
+          <Button
+            onClick={() => void onSend()}
+            disabled={sendingMessage || draft.trim().length === 0}
+            className="h-12 w-12 rounded-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#1a100a] p-0 flex items-center justify-center shrink-0"
+          >
+            {sendingMessage ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <Send className="w-5 h-5" />
+            )}
+          </Button>
+        </div>
+      </div>
+    </>
+  );
+}
