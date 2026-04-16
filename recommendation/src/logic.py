@@ -1,5 +1,46 @@
 import json
-from generator.generate import types, category, sub_category
+
+# Try to import from generator, fall back to defaults if not available
+try:
+    from generator.generate import types, category, sub_category
+except ImportError:
+    # Default event types and categories when generator is not available
+    types = {
+        "conference": "Conference",
+        "seminar": "Seminar",
+        "workshop": "Workshop",
+        "meetup": "Meetup",
+        "webinar": "Webinar",
+        "hackathon": "Hackathon",
+        "networking": "Networking",
+        "concert": "Concert",
+        "exhibition": "Exhibition",
+        "festival": "Festival",
+    }
+    category = {
+        "technology": "Technology",
+        "business": "Business",
+        "arts": "Arts & Culture",
+        "sports": "Sports & Fitness",
+        "music": "Music",
+        "food": "Food & Drink",
+        "education": "Education",
+        "health": "Health & Wellness",
+        "community": "Community",
+        "entertainment": "Entertainment",
+    }
+    sub_category = {
+        "technology": ["AI", "Machine Learning", "Web Development", "Mobile", "Cloud", "DevOps", "Cybersecurity", "Data Science", "Blockchain"],
+        "business": ["Startups", "Marketing", "Finance", "Leadership", "Entrepreneurship", "Sales", "HR", "Strategy"],
+        "arts": ["Photography", "Painting", "Sculpture", "Film", "Theater", "Dance", "Design", "Fashion"],
+        "sports": ["Running", "Yoga", "CrossFit", "Swimming", "Cycling", "Basketball", "Football", "Tennis"],
+        "music": ["Rock", "Jazz", "Classical", "Electronic", "Hip Hop", "Pop", "Indie", "Folk"],
+        "food": ["Cooking", "Wine Tasting", "Baking", "Vegan", "BBQ", "Coffee", "Cocktails"],
+        "education": ["Languages", "Science", "History", "Literature", "Philosophy", "Mathematics"],
+        "health": ["Mental Health", "Nutrition", "Meditation", "Fitness", "Wellness"],
+        "community": ["Volunteering", "Social Impact", "Environment", "Charity"],
+        "entertainment": ["Gaming", "Comedy", "Magic", "Trivia", "Escape Rooms"],
+    }
 
 # Interaction weights for recommendation scoring
 WEIGHT_LIKED = 3

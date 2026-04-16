@@ -31,6 +31,40 @@ LOOKALIKE_GROUPS = {
 	"z": z_la,
 }
 
+# Hardcoded blocklist of offensive words (normalized form)
+# These will be blocked regardless of ML model availability
+OFFENSIVE_WORDS = {
+	"fuck", "fucking", "fucked", "fucker", "fuckers", "fucks",
+	"shit", "shits", "shitty", "bullshit",
+	"ass", "asshole", "assholes",
+	"bitch", "bitches", "bitchy",
+	"damn", "damned", "dammit",
+	"crap", "crappy",
+	"dick", "dicks", "dickhead",
+	"cock", "cocks",
+	"pussy", "pussies",
+	"cunt", "cunts",
+	"bastard", "bastards",
+	"whore", "whores",
+	"slut", "sluts",
+	"nigga", "niggas", "nigger", "niggers", "nigg",
+	"faggot", "faggots", "fag", "fags",
+	"retard", "retards", "retarded",
+	"idiot", "idiots",
+	"stupid",
+	"dumb", "dumbass",
+	"moron", "morons",
+	"loser", "losers",
+	"trash",
+	"garbage",
+	"hate", "hater", "haters",
+	"kill", "killing",
+	"die", "dies", "dying",
+	"rape", "raped", "rapist",
+	"piss", "pissed",
+	"wtf", "stfu", "gtfo", "lmfao",
+}
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 CIVIL_COMMENTS_DIR = os.path.join(DATA_DIR, "civil_comments")
@@ -121,16 +155,31 @@ def save_feedback(text: str, original_result: str):
 	retrain_if_threshold_reached(normalized_text)
 
 def check_text(text: str) -> bool:
-	# Placeholder for actual moderation logic
-	# For demonstration, let's assume any text containing "bad" is not ok
-	# words = sentence.split()
-	# word_count = len(words)
-	text = normalize_lookalikes(text.lower())
-	if (len(text.split()) == 1):
-		return one_word(text)
-	else:
-		return sentence(text)
-	return True
+	"""
+	Check if text is allowed (True) or should be blocked (False).
+	Uses a multi-layer approach:
+	1. Check against hardcoded blocklist (fastest, most reliable)
+	2. For single words, also check CSV blocklist if available
+	3. For sentences, use ML model if available
+	"""
+	normalized = normalize_lookalikes(text.lower())
+	words = normalized.split()
+	
+	# Layer 1: Check each word against hardcoded blocklist
+	for word in words:
+		# Remove punctuation from word for matching
+		clean_word = ''.join(c for c in word if c.isalnum())
+		if clean_word in OFFENSIVE_WORDS:
+			return False
+	
+	# Layer 2: For single words, also check CSV if available
+	if len(words) == 1:
+		if not one_word(normalized):
+			return False
+		return True
+	
+	# Layer 3: For sentences, use ML model
+	return sentence(normalized)
 
 
 def normalize_lookalikes(text: str) -> str:
@@ -182,7 +231,7 @@ def sentence(text) -> bool:
 	"""
 	Evaluates a full sentence using the trained LogisticRegression model.
 	Returns True if the sentence is allowed (clean), False if it is blocked (offensive).
-	Falls back to allowing the comment if the model cannot be loaded or trained.
+	Falls back to blocklist check if the model cannot be loaded.
 	"""
 	vec, mod = get_model()
 
@@ -192,11 +241,12 @@ def sentence(text) -> bool:
 			preprocessing(text)
 			vec, mod = get_model()
 		except Exception:
-			# No training data available — allow the comment through.
-			# The model needs to be trained separately.
+			# No training data available — fall back to blocklist check only.
+			# The hardcoded blocklist was already checked in check_text(),
+			# so if we reach here, the text passed that check.
 			return True
 
-	# Still no model after training attempt — allow through.
+	# Still no model after training attempt — text already passed blocklist check.
 	if vec is None or mod is None:
 		return True
 
