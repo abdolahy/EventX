@@ -11,7 +11,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, ShieldCheck, Ban } from "lucide-react";
 import { toast } from "sonner";
 
 import { eventsApi, bookingsApi, type BackendBooking } from "@/lib/api";
@@ -37,6 +37,7 @@ export default function EventDetailsPage() {
   const [bookingId, setBookingId] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [publishLoading, setPublishLoading] = useState(false);
+  const [cancelLoading, setCancelLoading] = useState(false);
 
   // Load the event + figure out if the viewer already has an active booking.
   useEffect(() => {
@@ -129,6 +130,22 @@ export default function EventDetailsPage() {
     setActionLoading(false);
   };
 
+  const handleAdminCancel = async () => {
+    if (!event) return;
+    if (!window.confirm(`Cancel "${event.title}"? This will cancel all bookings and notify attendees.`)) {
+      return;
+    }
+    setCancelLoading(true);
+    try {
+      await eventsApi.cancel(event.id);
+      setEvent((prev) => (prev ? { ...prev, status: "CANCELLED" } : prev));
+      toast.success("Event cancelled");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to cancel event");
+    }
+    setCancelLoading(false);
+  };
+
   const handlePublish = async () => {
     if (!event) return;
     setPublishLoading(true);
@@ -176,6 +193,8 @@ export default function EventDetailsPage() {
   const isOrganizerViewingDraft = Boolean(
     user && event.organizer_id === user.id && event.status === "DRAFT",
   );
+  const isAdmin = user?.role === "SUPER_ADMIN";
+  const canAdminCancel = isAdmin && event.status === "PUBLISHED";
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
@@ -208,6 +227,35 @@ export default function EventDetailsPage() {
               onPublish={handlePublish}
               onOrganizerClick={(organizerId) => router.push(`/users/${organizerId}`)}
             />
+
+            {isAdmin && (
+              <div className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 px-4 py-3">
+                <span className="flex items-center gap-2 text-sm text-rose-200">
+                  <ShieldCheck className="w-4 h-4" />
+                  Admin tools
+                </span>
+                {canAdminCancel ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleAdminCancel}
+                    disabled={cancelLoading}
+                    className="border-rose-500/40 text-rose-200 hover:bg-rose-500/10"
+                  >
+                    {cancelLoading ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Ban className="w-4 h-4 mr-1.5" />
+                    )}
+                    Cancel event
+                  </Button>
+                ) : (
+                  <span className="text-xs text-white/50">
+                    Event is {event.status.toLowerCase()}
+                  </span>
+                )}
+              </div>
+            )}
 
             <EventInfoGrid event={event} rsvpCount={rsvpCount} />
 

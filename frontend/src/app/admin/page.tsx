@@ -12,7 +12,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RefreshCw } from "lucide-react";
-import { adminApi, API_URL, type AdminOrganization } from "@/lib/api";
+import { adminApi, API_URL, setTokens, type AdminOrganization } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 import { AdminHeader } from "./_components/AdminHeader";
 import { AdminLoginForm } from "./_components/AdminLoginForm";
 import { OrgListView } from "./_components/OrgListView";
@@ -24,6 +25,7 @@ const ADMIN_STORAGE_KEY = "adminUsername";
 
 export default function AdminPage() {
   const router = useRouter();
+  const { refreshUser } = useAuth();
 
   // --- Auth / session state ------------------------------------------------
   const [loading, setLoading] = useState(false);
@@ -119,12 +121,24 @@ export default function AdminPage() {
     }
     setLoading(true);
     try {
-      const { success, username: resolved } = await adminApi.login(username, password);
-      if (!success) throw new Error("Invalid admin credentials");
+      const response = await adminApi.login(username, password);
+      if (!response.success) throw new Error("Invalid admin credentials");
+      const resolved = response.username;
       setAdminUsername(resolved);
       setIsAdmin(true);
       localStorage.setItem(ADMIN_STORAGE_KEY, resolved);
       toast.success(`Welcome, ${resolved}!`);
+
+      // If the backend returned JWT tokens for the matching SUPER_ADMIN user,
+      // log the admin into the regular app session and drop them at /events
+      // so they can browse with full admin affordances inline.
+      if (response.accessToken && response.refreshToken) {
+        setTokens(response.accessToken, response.refreshToken);
+        await refreshUser();
+        router.push("/events");
+        return;
+      }
+
       await loadOrganizations(resolved);
     } catch (error) {
       console.error("Admin login failed:", error);
