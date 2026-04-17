@@ -91,17 +91,30 @@ export class RecommendationsController {
     );
 
     if (recommendationResult.status >= 400) {
-      return this.fallbackEvents(res, userId);
+      return res.status(503).json({
+        data: [],
+        error: 'Recommendation service is temporarily unavailable.',
+      });
     }
 
     const payload = recommendationResult.data as Record<string, unknown> | undefined;
+
+    // The Python recommendation service already returns properly scored &
+    // filtered events from PostgreSQL. If it gave us events, trust them.
+    const directEvents = Array.isArray(payload?.data) ? payload.data : [];
+    if (directEvents.length > 0) {
+      return res.status(200).json({ data: directEvents });
+    }
+
+    // The service returned no events — check if we at least have segments
+    // to attempt a tag-based fallback query ourselves.
     const recommendationIds = this.extractRecommendationIds(payload);
     const preferenceSegments = [
       ...new Set([...recommendationResult.preferredSegments, ...userSegments]),
     ];
 
     if (preferenceSegments.length === 0 && recommendationIds.length === 0) {
-      return this.fallbackEvents(res, userId);
+      return res.status(200).json({ data: [] });
     }
 
     const ranked = await this.fetchEventsByTags(
@@ -109,10 +122,6 @@ export class RecommendationsController {
       userId,
       recommendationIds,
     );
-
-    if (ranked.length === 0) {
-      return res.status(200).json({ data: [] });
-    }
 
     return res.status(200).json({ data: ranked });
   }

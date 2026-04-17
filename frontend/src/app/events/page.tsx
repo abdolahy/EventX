@@ -10,7 +10,8 @@
 
 import { useState, Suspense, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Search, SlidersHorizontal, Sparkles, Loader } from "lucide-react";
+import { Search, SlidersHorizontal, Sparkles, AlertTriangle } from "lucide-react";
+import { OriginalLoader } from "@/UI/components/feedback/OriginalLoader";
 import { Navbar, Footer } from "@/components/landing";
 import { EventCard } from "@/components/event-card";
 import { cn } from "@/lib/utils";
@@ -81,10 +82,19 @@ function EventsPageContent() {
             return;
           }
 
-          const data = await eventsApi.getRecommendations();
-          if (cancelled) return;
-          setEvents(data || []);
-          setHasMore(false);
+          try {
+            const data = await eventsApi.getRecommendations();
+            if (cancelled) return;
+            setEvents(data || []);
+            setHasMore(false);
+          } catch {
+            if (cancelled) return;
+            // Recommendation service is down or errored — surface it clearly.
+            setError("recommendation_unavailable");
+            setEvents([]);
+            setHasMore(false);
+            return;
+          }
         } else {
           const response = await eventsApi.list({
             page: 1,
@@ -101,9 +111,9 @@ function EventsPageContent() {
             setHasMore(initial.length >= PAGE_SIZE);
           }
         }
-      } catch (err) {
+      } catch (err2) {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Failed to fetch events");
+        setError(err2 instanceof Error ? err2.message : "Failed to fetch events");
         setEvents([]);
         setHasMore(false);
       } finally {
@@ -300,7 +310,9 @@ function EventsPageContent() {
           {loading ? (
             <div className="flex items-center justify-center py-20">
               <div className="flex flex-col items-center gap-4">
-                <Loader className="h-8 w-8 text-[var(--color-accent)] animate-spin" />
+                <div className="h-16 w-16 text-[var(--color-accent)]">
+                  <OriginalLoader />
+                </div>
                 <p className="text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
                   Loading events...
                 </p>
@@ -326,6 +338,27 @@ function EventsPageContent() {
                 className="h-10 px-6 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold hover:bg-[var(--color-accent-strong)] transition-all cursor-pointer"
               >
                 Log In
+              </button>
+            </div>
+          ) : error === "recommendation_unavailable" ? (
+            <div className="text-center py-20">
+              <div className="h-20 w-20 rounded-full bg-[var(--color-warning,var(--color-accent))]/10 flex items-center justify-center mx-auto mb-4">
+                <AlertTriangle className="h-8 w-8 text-[var(--color-warning,var(--color-accent))]" />
+              </div>
+              <h3
+                className="text-xl font-bold text-[var(--color-text)] mb-2"
+                style={{ fontFamily: "var(--font-heading), serif" }}
+              >
+                Something went wrong
+              </h3>
+              <p className="text-[var(--color-text-muted)] mb-6" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+                We couldn&apos;t load your personalised recommendations right now. Please try again later.
+              </p>
+              <button
+                onClick={() => setSelectedCategory("All")}
+                className="h-10 px-6 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold hover:bg-[var(--color-accent-strong)] transition-all cursor-pointer"
+              >
+                Browse All Events
               </button>
             </div>
           ) : error ? (
@@ -355,7 +388,9 @@ function EventsPageContent() {
                 <div ref={loadMoreRef} className="py-10 flex items-center justify-center">
                   {loadingMore ? (
                     <div className="flex items-center gap-2 text-[var(--color-text-muted)]">
-                      <Loader className="h-4 w-4 animate-spin" />
+                      <div className="h-4 w-4 text-[var(--color-text-muted)]">
+                        <OriginalLoader />
+                      </div>
                       <span style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
                         Loading more events...
                       </span>
