@@ -67,9 +67,17 @@ export function ConversationList({ conversations, activePeerId, onSelect, showHe
               >
                 <div className="flex items-start gap-3">
                   <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
-                    <span className="text-sm font-bold text-[var(--color-accent)]">
-                      {conversation.peer.firstName?.[0] || conversation.peer.username?.[0] || "U"}
-                    </span>
+                    {conversation.peer.avatarUrl ? (
+                      <img
+                        src={conversation.peer.avatarUrl}
+                        alt={`${conversation.peer.firstName} ${conversation.peer.lastName} avatar`}
+                        className="h-full w-full rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-sm font-bold text-[var(--color-accent)]">
+                        {conversation.peer.firstName?.[0] || conversation.peer.username?.[0] || "U"}
+                      </span>
+                    )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-white truncate">

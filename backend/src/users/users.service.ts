@@ -1,22 +1,76 @@
 import {
   Injectable,
+  Logger,
   NotFoundException,
+  OnModuleInit,
 } from '@nestjs/common';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateInterestsDto } from './dto/update-interests.dto';
+import { generateDefaultAvatarUrl } from './generate-default-avatar';
 
 @Injectable()
-export class UsersService {
+export class UsersService implements OnModuleInit {
+  private readonly logger = new Logger(UsersService.name);
+
   constructor(private readonly prisma: PrismaService) {}
+
+  async onModuleInit() {
+    await this.backfillMissingAvatars();
+  }
+
+  private async backfillMissingAvatars(batchSize = 200) {
+    let totalUpdated = 0;
+
+    while (true) {
+      const usersWithoutAvatar = await this.prisma.user.findMany({
+        where: {
+          OR: [{ avatarUrl: null }, { avatarUrl: '' }],
+        },
+        select: {
+          id: true,
+          username: true,
+          email: true,
+        },
+        take: batchSize,
+      });
+
+      if (usersWithoutAvatar.length === 0) {
+        break;
+      }
+
+      await this.prisma.$transaction(
+        usersWithoutAvatar.map((entry) => {
+          const avatarSeed = entry.username?.trim() || entry.email;
+          return this.prisma.user.update({
+            where: { id: entry.id },
+            data: {
+              avatarUrl: generateDefaultAvatarUrl(avatarSeed),
+            },
+          });
+        }),
+      );
+
+      totalUpdated += usersWithoutAvatar.length;
+
+      if (usersWithoutAvatar.length < batchSize) {
+        break;
+      }
+    }
+
+    if (totalUpdated > 0) {
+      this.logger.log(`Backfilled avatars for ${totalUpdated} existing users`);
+    }
+  }
 
   async create(data: {
     email: string;
     password?: string | null;
     firstName: string;
     lastName: string;
+    avatarUrl?: string | null;
     isOrganizer?: boolean;
     username?: string;
     organizationName?: string;
@@ -32,6 +86,14 @@ export class UsersService {
       isOrganizer: data.isOrganizer ?? false,
       onboardingCompleted: false,
     };
+
+    const normalizedAvatarUrl = data.avatarUrl?.trim();
+    if (normalizedAvatarUrl) {
+      userData.avatarUrl = normalizedAvatarUrl;
+    } else {
+      const avatarSeed = data.username?.trim() || data.email;
+      userData.avatarUrl = generateDefaultAvatarUrl(avatarSeed);
+    }
 
     if (data.oauthProvider) {
       userData.oauthProvider = data.oauthProvider;
@@ -277,6 +339,7 @@ export class UsersService {
         username: true,
         firstName: true,
         lastName: true,
+        avatarUrl: true,
         isOrganizer: true,
         createdAt: true,
         interests: {

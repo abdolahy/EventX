@@ -35,9 +35,17 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
     >
       <div className="flex items-center gap-3">
         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
-          <span className="text-lg font-bold text-[var(--color-accent)]">
-            {request.user.firstName?.[0] || request.user.username?.[0] || "U"}
-          </span>
+          {request.user.avatarUrl ? (
+            <img
+              src={request.user.avatarUrl}
+              alt={`${request.user.firstName} ${request.user.lastName} avatar`}
+              className="h-full w-full rounded-full object-cover"
+            />
+          ) : (
+            <span className="text-lg font-bold text-[var(--color-accent)]">
+              {request.user.firstName?.[0] || request.user.username?.[0] || "U"}
+            </span>
+          )}
         </div>
         <div>
           <p className="font-medium text-white">{request.user.firstName} {request.user.lastName}</p>
@@ -84,9 +92,17 @@ export function MemberCard({ member, index }: MemberProps) {
       className="rounded-2xl glass-card border border-white/10 p-4 flex items-center gap-4"
     >
       <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
-        <span className="text-lg font-bold text-[var(--color-accent)]">
-          {member.user.firstName?.[0] || member.user.username?.[0] || "U"}
-        </span>
+        {member.user.avatarUrl ? (
+          <img
+            src={member.user.avatarUrl}
+            alt={`${member.user.firstName} ${member.user.lastName} avatar`}
+            className="h-full w-full rounded-full object-cover"
+          />
+        ) : (
+          <span className="text-lg font-bold text-[var(--color-accent)]">
+            {member.user.firstName?.[0] || member.user.username?.[0] || "U"}
+          </span>
+        )}
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-medium text-white truncate">{member.user.firstName} {member.user.lastName}</p>

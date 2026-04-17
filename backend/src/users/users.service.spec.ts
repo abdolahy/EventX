@@ -71,13 +71,14 @@ describe('UsersService', () => {
       });
 
       expect(prisma.user.create).toHaveBeenCalledWith({
-        data: {
+        data: expect.objectContaining({
           email: 'john@example.com',
           password: 'hashed',
           firstName: 'John',
           lastName: 'Doe',
           isOrganizer: false,
-        },
+          avatarUrl: expect.stringContaining('data:image/svg+xml;utf8,'),
+        }),
         include: {
           organizationProfile: true,
         },

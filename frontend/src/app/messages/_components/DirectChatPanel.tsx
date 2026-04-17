@@ -43,9 +43,17 @@ export function DirectChatPanel({
       <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
-            <span className="text-sm font-bold text-[var(--color-accent)]">
-              {peer.firstName?.[0] || peer.username?.[0] || "U"}
-            </span>
+            {peer.avatarUrl ? (
+              <img
+                src={peer.avatarUrl}
+                alt={`${peer.firstName} ${peer.lastName} avatar`}
+                className="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              <span className="text-sm font-bold text-[var(--color-accent)]">
+                {peer.firstName?.[0] || peer.username?.[0] || "U"}
+              </span>
+            )}
           </div>
           <div>
             <p className="font-semibold text-white">{formatName(peer)}</p>

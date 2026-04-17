@@ -6,7 +6,7 @@
 // full-page login view. A signed-in user who lands here gets redirected
 // back to the dashboard.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,17 +30,26 @@ export default function LoginPage() {
   const [bannedUserName, setBannedUserName] = useState<string | null>(null);
   const [showSignup, setShowSignup] = useState(false);
 
-  // Redirect if already logged in
-  if (user && !bannedUserName) {
+  // Redirect authenticated users outside of active login submission.
+  useEffect(() => {
+    if (!user || bannedUserName || loading) {
+      return;
+    }
+
+    if (!user.onboardingCompleted) {
+      router.replace("/onboarding/interests");
+      return;
+    }
+
     const target =
       user.role === "SUPER_ADMIN"
         ? "/admin"
         : user.isOrganizer
           ? "/dashboard/org"
           : "/events";
-    router.push(target);
-    return null;
-  }
+
+    router.replace(target);
+  }, [bannedUserName, loading, router, user]);
 
   const isValidEmail = (value: string) => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);

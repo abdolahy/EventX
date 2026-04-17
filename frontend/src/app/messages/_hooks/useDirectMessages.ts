@@ -107,6 +107,7 @@ export function useDirectMessages() {
             firstName: profile.firstName,
             lastName: profile.lastName,
             username: profile.username,
+            avatarUrl: profile.avatarUrl,
           });
         }
       } catch {

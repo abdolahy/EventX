@@ -5,7 +5,7 @@
 // exists so the signup flow has a shareable deep-link URL and users who
 // bounced off the marketing page can return directly to it.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,11 +28,23 @@ export default function SignupUserPage() {
   const [loading, setLoading] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
-  // Redirect if already logged in
-  if (user) {
-    router.push("/events");
-    return null;
-  }
+  useEffect(() => {
+    if (!user || loading) {
+      return;
+    }
+
+    if (!user.onboardingCompleted) {
+      router.replace("/onboarding/interests");
+      return;
+    }
+
+    if (user.role === "SUPER_ADMIN") {
+      router.replace("/admin");
+      return;
+    }
+
+    router.replace(user.isOrganizer ? "/dashboard/org" : "/events");
+  }, [loading, router, user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -10,7 +10,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { setTokens, clearTokens } from "@/lib/api";
+import { authApi, setTokens, clearTokens } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
 import { Loader2, AlertCircle } from "lucide-react";
@@ -54,7 +54,24 @@ function OAuth42CallbackInner() {
         setTokens(accessToken, refreshToken);
         await refreshUser();
 
-        // Redirect based on onboarding status
+        // Pull a fresh user snapshot and route like the normal login flow.
+        const me = await authApi.me();
+
+        if (!me.onboardingCompleted) {
+          router.replace("/onboarding/interests");
+          return;
+        }
+
+        if (me.role === "SUPER_ADMIN") {
+          router.replace("/admin");
+          return;
+        }
+
+        if (me.isOrganizer) {
+          router.replace("/dashboard/org");
+          return;
+        }
+
         router.replace("/events");
       } catch (err) {
         console.error("OAuth callback error:", err);

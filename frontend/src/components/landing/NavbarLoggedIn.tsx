@@ -211,7 +211,15 @@ const NavbarLoggedIn = () => {
                 className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] transition-colors text-sm font-medium"
               >
                 <div className="h-6 w-6 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center text-xs font-bold text-[var(--color-accent-contrast)]">
-                  {user?.firstName?.[0]?.toUpperCase() || "U"}
+                  {user?.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt="Profile avatar"
+                      className="h-full w-full rounded-full object-cover"
+                    />
+                  ) : (
+                    <span>{user?.firstName?.[0]?.toUpperCase() || "U"}</span>
+                  )}
                 </div>
                 <span className="hidden sm:inline">{user?.firstName || "User"}</span>
                 <ChevronDown className="h-4 w-4 text-[var(--color-text-muted)]" />

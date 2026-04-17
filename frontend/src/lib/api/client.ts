@@ -20,6 +20,13 @@ const SSR_API_URL =
 function getBrowserApiUrl(): string {
   if (typeof window === "undefined") return SSR_API_URL;
   const { protocol, hostname, port } = window.location;
+
+  // In this stack, HTTP on :8080 redirects API requests to HTTPS on :8443.
+  // Hitting HTTPS directly avoids cross-origin redirect side effects on auth headers.
+  if (protocol === "http:" && port === "8080") {
+    return `https://${hostname}:8443/api/v1`;
+  }
+
   const currentPort = port ? `:${port}` : "";
   return `${protocol}//${hostname}${currentPort}/api/v1`;
 }
@@ -31,11 +38,16 @@ function getApiBaseCandidates(): string[] {
     return [SSR_API_URL];
   }
 
+  const preferredBase = getBrowserApiUrl();
   const { protocol, hostname, port } = window.location;
   const currentPort = port ? `:${port}` : "";
   const sameOrigin = `${protocol}//${hostname}${currentPort}/api/v1`;
 
-  const bases = [sameOrigin];
+  const bases = [preferredBase];
+  if (!bases.includes(sameOrigin)) {
+    bases.push(sameOrigin);
+  }
+
   if (process.env.NEXT_PUBLIC_API_URL && !bases.includes(process.env.NEXT_PUBLIC_API_URL)) {
     bases.push(process.env.NEXT_PUBLIC_API_URL);
   }

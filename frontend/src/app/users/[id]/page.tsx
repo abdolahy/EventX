@@ -216,7 +216,15 @@ export default function UserProfilePage() {
               {/* Avatar */}
               <div className="shrink-0">
                 <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-[var(--color-accent)]/30 to-[var(--color-accent-strong)]/30 flex items-center justify-center border border-white/20">
-                  <span className="text-3xl font-bold text-white">{initials}</span>
+                  {profile.avatarUrl ? (
+                    <img
+                      src={profile.avatarUrl}
+                      alt={`${profile.firstName} ${profile.lastName} avatar`}
+                      className="h-full w-full rounded-2xl object-cover"
+                    />
+                  ) : (
+                    <span className="text-3xl font-bold text-white">{initials}</span>
+                  )}
                 </div>
               </div>
 

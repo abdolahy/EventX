@@ -9,6 +9,7 @@ export interface BackendUser {
   username?: string | null;
   firstName: string;
   lastName: string;
+  avatarUrl?: string | null;
   role: string;
   isOrganizer: boolean;
   isBanned?: boolean;
@@ -77,6 +78,7 @@ export interface PublicUserProfile {
   username: string | null;
   firstName: string;
   lastName: string;
+  avatarUrl?: string | null;
   isOrganizer: boolean;
   createdAt: string;
   interests: Array<{
@@ -109,6 +111,7 @@ export interface DirectMessageUser {
   firstName: string;
   lastName: string;
   username: string | null;
+  avatarUrl?: string | null;
 }
 
 export interface DirectMessage {

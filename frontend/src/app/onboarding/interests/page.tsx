@@ -48,6 +48,7 @@ export default function OnboardingInterestsPage() {
   const [selectedInterestIds, setSelectedInterestIds] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loadingInterests, setLoadingInterests] = useState(true);
+  const [recoveringSession, setRecoveringSession] = useState(false);
   const [saving, setSaving] = useState(false);
   const canContinue =
     selectedInterestIds.length >= MIN_SELECTIONS &&
@@ -59,6 +60,21 @@ export default function OnboardingInterestsPage() {
     }
 
     if (!user) {
+      const hasAccessToken =
+        typeof window !== "undefined" && Boolean(localStorage.getItem("accessToken"));
+
+      if (hasAccessToken && !recoveringSession) {
+        setRecoveringSession(true);
+        void refreshUser().finally(() => {
+          setRecoveringSession(false);
+        });
+        return;
+      }
+
+      if (recoveringSession) {
+        return;
+      }
+
       router.replace("/login");
       return;
     }
@@ -97,7 +113,7 @@ export default function OnboardingInterestsPage() {
     return () => {
       cancelled = true;
     };
-  }, [loading, router, user]);
+  }, [loading, recoveringSession, refreshUser, router, user]);
 
   const filteredInterests = useMemo(() => {
     const normalized = searchTerm.trim().toLowerCase();
@@ -157,7 +173,7 @@ export default function OnboardingInterestsPage() {
     }
   };
 
-  if (loading || loadingInterests) {
+  if (loading || loadingInterests || recoveringSession) {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
         <Navbar />
