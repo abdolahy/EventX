@@ -218,8 +218,12 @@ async function main() {
   console.log(`  ✓ Booking: Bob → ${event2.title} (PENDING)`);
 
   // ── 7) Sample Notifications ───────────────────────────
-  await prisma.notification.create({
-    data: {
+  const SEED_NOTIF_1 = '00000000-0000-4000-a000-000000000011';
+  await prisma.notification.upsert({
+    where: { id: SEED_NOTIF_1 },
+    update: {},
+    create: {
+      id: SEED_NOTIF_1,
       userId: user2.id,
       type: 'BOOKING_CONFIRMED',
       title: 'Booking Confirmed',

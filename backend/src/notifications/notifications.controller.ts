@@ -35,19 +35,19 @@ export class NotificationsController {
   @Get()
   @ApiOperation({ summary: 'List user notifications (newest first)' })
   list(@CurrentUser() user: any, @Query() query: ListNotificationsQueryDto) {
-    return this.notificationsService.listByUser(user.sub, query);
+    return this.notificationsService.listByUser(user.id, query);
   }
 
   @Get('unread-count')
   @ApiOperation({ summary: 'Get unread notification count for user' })
   unreadCount(@CurrentUser() user: any) {
-    return this.notificationsService.unreadCount(user.sub);
+    return this.notificationsService.unreadCount(user.id);
   }
 
   @Patch('read-all')
   @ApiOperation({ summary: 'Mark all notifications as read for user' })
   markAllAsRead(@CurrentUser() user: any) {
-    return this.notificationsService.markAllAsRead(user.sub);
+    return this.notificationsService.markAllAsRead(user.id);
   }
 
   @Patch(':id/read')
@@ -56,6 +56,6 @@ export class NotificationsController {
     @CurrentUser() user: any,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.notificationsService.markAsRead(id, user.sub);
+    return this.notificationsService.markAsRead(id, user.id);
   }
 }
