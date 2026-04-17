@@ -25,7 +25,19 @@ const ADMIN_STORAGE_KEY = "adminUsername";
 
 export default function AdminPage() {
   const router = useRouter();
-  const { refreshUser } = useAuth();
+  const { user, loading: authLoading, refreshUser } = useAuth();
+
+  // If the visitor is already signed in as a SUPER_ADMIN (regular JWT
+  // session), send them straight into the normal app. The admin-only
+  // dashboard is no longer the destination for admins — they get admin
+  // affordances inline on the regular pages.
+  useEffect(() => {
+    if (authLoading) return;
+    if (user?.role === "SUPER_ADMIN") {
+      localStorage.removeItem(ADMIN_STORAGE_KEY);
+      router.replace("/events");
+    }
+  }, [authLoading, user, router]);
 
   // --- Auth / session state ------------------------------------------------
   const [loading, setLoading] = useState(false);
@@ -124,14 +136,13 @@ export default function AdminPage() {
       const response = await adminApi.login(username, password);
       if (!response.success) throw new Error("Invalid admin credentials");
       const resolved = response.username;
-      setAdminUsername(resolved);
-      setIsAdmin(true);
-      localStorage.setItem(ADMIN_STORAGE_KEY, resolved);
       toast.success(`Welcome, ${resolved}!`);
 
       // If the backend returned JWT tokens for the matching SUPER_ADMIN user,
       // log the admin into the regular app session and drop them at /events
-      // so they can browse with full admin affordances inline.
+      // so they can browse with full admin affordances inline. We skip the
+      // legacy adminUsername localStorage key on this path so reloads don't
+      // bounce them back to the admin-only dashboard.
       if (response.accessToken && response.refreshToken) {
         setTokens(response.accessToken, response.refreshToken);
         await refreshUser();
@@ -139,6 +150,9 @@ export default function AdminPage() {
         return;
       }
 
+      setAdminUsername(resolved);
+      setIsAdmin(true);
+      localStorage.setItem(ADMIN_STORAGE_KEY, resolved);
       await loadOrganizations(resolved);
     } catch (error) {
       console.error("Admin login failed:", error);
