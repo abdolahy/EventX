@@ -11,6 +11,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { setTokens, clearTokens } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
 import { Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ export default function OAuth42CallbackPage() {
 function OAuth42CallbackInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { refreshUser } = useAuth();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -48,11 +50,12 @@ function OAuth42CallbackInner() {
           return;
         }
 
-        // Store tokens
+        // Store tokens and refresh user state
         setTokens(accessToken, refreshToken);
+        await refreshUser();
 
-        // Redirect to events page
-        router.push("/events");
+        // Redirect based on onboarding status
+        router.replace("/events");
       } catch (err) {
         console.error("OAuth callback error:", err);
         setError("An unexpected error occurred. Please try again.");
@@ -61,7 +64,7 @@ function OAuth42CallbackInner() {
     };
 
     authenticate();
-  }, [searchParams, router]);
+  }, [searchParams, router, refreshUser]);
 
   if (error) {
     return (
