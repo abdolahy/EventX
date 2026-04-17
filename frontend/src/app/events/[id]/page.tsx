@@ -208,7 +208,7 @@ export default function EventDetailsPage() {
         <div className="container mx-auto px-4 max-w-3xl">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-8">
             <button
-              onClick={() => router.push("/events")}
+              onClick={() => router.back()}
               className="flex items-center gap-1.5 text-sm text-white/60 hover:text-[var(--color-accent)] transition-colors"
             >
               <ArrowLeft className="w-4 h-4" /> Back to events

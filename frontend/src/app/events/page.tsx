@@ -27,7 +27,7 @@ function EventsPageContent() {
   const { user, loading: authLoading } = useAuth();
   const initialCategory = searchParams.get("category") || "All";
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [events, setEvents] = useState<BackendEvent[]>([]);
@@ -37,6 +37,16 @@ function EventsPageContent() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
+
+  // Keep URL in sync with filters so Back navigation restores them.
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (selectedCategory !== "All") params.set("category", selectedCategory);
+    if (searchQuery) params.set("q", searchQuery);
+    const qs = params.toString();
+    const newUrl = qs ? `/events?${qs}` : "/events";
+    window.history.replaceState(window.history.state, "", newUrl);
+  }, [selectedCategory, searchQuery]);
 
   const getListType = useCallback(
     (): "PUBLIC" | "PRIVATE" | undefined => {

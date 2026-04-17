@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Menu, X, LogOut, User, Bell, ChevronDown } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { notificationsApi, type BackendNotification } from "@/lib/api";
 import { toast } from "sonner";
@@ -19,6 +19,7 @@ import { toast } from "sonner";
 const NavbarLoggedIn = () => {
   const { user, signOut } = useAuth();
   const pathname = usePathname();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -239,6 +240,7 @@ const NavbarLoggedIn = () => {
                     onClick={() => {
                       setProfileOpen(false);
                       signOut();
+                      router.push("/");
                     }}
                     className="w-full flex items-center gap-3 px-4 py-3 text-[var(--color-danger)] hover:bg-[var(--color-surface-soft)] transition-colors border-t border-[var(--color-border)] text-sm"
                   >
@@ -324,6 +326,7 @@ const NavbarLoggedIn = () => {
                   onClick={() => {
                     setMobileOpen(false);
                     signOut();
+                    router.push("/");
                   }}
                   className="w-full h-10 rounded-full border border-[var(--color-border)] text-[var(--color-text)] text-sm font-semibold hover:bg-[var(--color-surface-soft)] transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
