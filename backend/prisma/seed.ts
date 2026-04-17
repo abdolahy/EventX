@@ -57,6 +57,23 @@ async function main() {
   });
   console.log(`  ✓ SUPER_ADMIN: ${admin.email} (password: Admin@1234)`);
 
+  // ── 2b) SUPER_ADMIN user (mrbit) ──────────────────────
+  const mrbitPassword = await bcrypt.hash('password123', 12);
+  const mrbit = await prisma.user.upsert({
+    where: { email: 'mrbit@evento.com' },
+    update: {},
+    create: {
+      email: 'mrbit@evento.com',
+      password: mrbitPassword,
+      firstName: 'Mr',
+      lastName: 'Bit',
+      role: UserRole.SUPER_ADMIN,
+      onboardingCompleted: true,
+      isOrganizer: true,
+    },
+  });
+  console.log(`  ✓ SUPER_ADMIN: ${mrbit.email} (password: password123)`);
+
   // ── 3) Normal user 1 (organizer) ──────────────────────
   const user1Password = await bcrypt.hash('User@1234', 12);
   const user1 = await prisma.user.upsert({
