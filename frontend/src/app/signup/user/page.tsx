@@ -26,6 +26,7 @@ export default function SignupUserPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   // Redirect if already logged in
   if (user) {
@@ -35,6 +36,10 @@ export default function SignupUserPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!acceptedTerms) {
+      toast.error("You must accept the Terms & Conditions and Privacy Policy");
+      return;
+    }
     if (!fullName.trim() || !username.trim() || !email.trim() || !password.trim()) {
       toast.error("Please fill in all fields");
       return;
@@ -162,11 +167,32 @@ export default function SignupUserPage() {
                   className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
                 />
               </div>
+
+              {/* Terms & Conditions Checkbox */}
+              <div className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  id="terms-user"
+                  checked={acceptedTerms}
+                  onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-[var(--color-border)] bg-[var(--color-bg)]/60 accent-[var(--color-accent)] cursor-pointer shrink-0"
+                />
+                <label htmlFor="terms-user" className="text-xs text-[var(--color-text-muted)] leading-relaxed cursor-pointer">
+                  I agree to the{" "}
+                  <Link href="/terms" target="_blank" className="text-[var(--color-accent)] hover:underline font-semibold">
+                    Terms &amp; Conditions
+                  </Link>{" "}
+                  and{" "}
+                  <Link href="/privacy-policy" target="_blank" className="text-[var(--color-accent)] hover:underline font-semibold">
+                    Privacy Policy
+                  </Link>
+                </label>
+              </div>
             </div>
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !acceptedTerms}
               className="w-full h-12 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold text-lg hover:bg-[var(--color-accent-strong)] transition-all mt-8 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {loading ? "Creating account..." : "Create Account"}
