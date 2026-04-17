@@ -25,11 +25,40 @@ export class EventsService {
       where: { id },
       include: {
         tags: true,
-        organizer: { select: { id: true, firstName: true, lastName: true } },
+        organizer: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            organizationProfile: { select: { id: true } },
+          },
+        },
       },
     });
     if (!event) throw new NotFoundException('Event not found');
     return event;
+  }
+
+  private async canViewPrivateEvent(
+    event: { organizerId: string; organizer: { organizationProfile: { id: string } | null } },
+    viewer?: { id: string; role?: string },
+  ): Promise<boolean> {
+    if (!viewer) return false;
+    if (viewer.role === 'SUPER_ADMIN') return true;
+    if (event.organizerId === viewer.id) return true;
+
+    const orgId = event.organizer.organizationProfile?.id;
+    if (!orgId) return false;
+
+    const membership = await this.prisma.organizationMembership.findFirst({
+      where: {
+        organizationId: orgId,
+        userId: viewer.id,
+        status: 'APPROVED',
+      },
+      select: { id: true },
+    });
+    return Boolean(membership);
   }
 
   // ─── Create ───────────────────────────────────────────────────────────────
@@ -90,16 +119,20 @@ export class EventsService {
     page?: number;
     limit?: number;
     userId?: string;
+    userRole?: string;
   }) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
     const skip = (page - 1) * limit;
 
-    const where: any = { status: 'PUBLISHED' };
+    // Restrict private events at the DB level so pagination + totals stay correct.
+    const where: any = {
+      status: 'PUBLISHED',
+      AND: [await this.buildVisibilityClause(query.userId, query.userRole)],
+    };
     if (query.type) where.type = query.type;
     if (query.tag) where.tags = { some: { tag: query.tag } };
 
-    // Fetch events with organizer info
     const [events, total] = await this.prisma.$transaction([
       this.prisma.event.findMany({
         where,
@@ -121,30 +154,39 @@ export class EventsService {
       this.prisma.event.count({ where }),
     ]);
 
-    // Filter private events - only show to organization members
-    let filteredEvents = events;
-    if (query.userId) {
-      // Get user's organization memberships
-      const memberships = await this.prisma.organizationMembership.findMany({
-        where: { userId: query.userId, status: 'APPROVED' },
-        select: { organizationId: true },
-      });
-      const memberOrgIds = new Set(memberships.map((m) => m.organizationId));
+    return {
+      data: events,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
+  }
 
-      filteredEvents = events.filter((event) => {
-        if (event.type === 'PUBLIC') return true;
-        // For private events, check if user is member of organizer's organization
-        const orgId = event.organizer.organizationProfile?.id;
-        return orgId ? memberOrgIds.has(orgId) : false;
-      });
-    } else {
-      // No user - only show public events
-      filteredEvents = events.filter((event) => event.type === 'PUBLIC');
-    }
+  /**
+   * Prisma `where` fragment restricting private events to those the viewer can
+   * see: public to everyone; private only if viewer is SUPER_ADMIN, the
+   * organizer, or an APPROVED member of the organizer's organization.
+   */
+  private async buildVisibilityClause(userId?: string, userRole?: string) {
+    if (userRole === 'SUPER_ADMIN') return {};
+
+    if (!userId) return { type: 'PUBLIC' as const };
+
+    const memberships = await this.prisma.organizationMembership.findMany({
+      where: { userId, status: 'APPROVED' },
+      select: { organizationId: true },
+    });
+    const memberOrgIds = memberships.map((m) => m.organizationId);
 
     return {
-      data: filteredEvents,
-      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+      OR: [
+        { type: 'PUBLIC' as const },
+        { organizerId: userId },
+        {
+          type: 'PRIVATE' as const,
+          organizer: {
+            organizationProfile: { id: { in: memberOrgIds } },
+          },
+        },
+      ],
     };
   }
 
@@ -171,7 +213,10 @@ export class EventsService {
     return { data: events, meta: { total: events.length } };
   }
 
-  async findPublishedByOrganizer(organizerId: string) {
+  async findPublishedByOrganizer(
+    organizerId: string,
+    viewer?: { id: string; role?: string },
+  ) {
     const organizer = await this.prisma.user.findUnique({
       where: { id: organizerId },
       select: { id: true },
@@ -185,11 +230,19 @@ export class EventsService {
       where: {
         organizerId,
         status: 'PUBLISHED',
+        AND: [await this.buildVisibilityClause(viewer?.id, viewer?.role)],
       },
       orderBy: { startTime: 'asc' },
       include: {
         tags: true,
-        organizer: { select: { id: true, firstName: true, lastName: true } },
+        organizer: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            organizationProfile: { select: { id: true } },
+          },
+        },
       },
     });
 
@@ -202,8 +255,15 @@ export class EventsService {
     };
   }
 
-  async findOne(id: string) {
-    return this.findEventOrThrow(id);
+  async findOne(id: string, viewer?: { id: string; role?: string }) {
+    const event = await this.findEventOrThrow(id);
+
+    if (event.type === 'PRIVATE' && !(await this.canViewPrivateEvent(event, viewer))) {
+      // Hide existence of private events from non-members.
+      throw new NotFoundException('Event not found');
+    }
+
+    return event;
   }
 
   // ─── Update ───────────────────────────────────────────────────────────────
