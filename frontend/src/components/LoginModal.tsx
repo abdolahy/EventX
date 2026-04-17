@@ -46,10 +46,6 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
       toast.error("Please fill in all fields");
       return;
     }
-    if (!isValidEmail(normalizedEmail)) {
-      toast.error("Please enter a valid email address");
-      return;
-    }
 
     setLoading(true);
     try {
@@ -120,10 +116,10 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-[var(--color-text)] font-semibold text-sm">Email</Label>
+            <Label className="text-[var(--color-text)] font-semibold text-sm">Email or Username</Label>
             <Input
-              type="email"
-              placeholder="you@example.com"
+              type="text"
+              placeholder="you@example.com or username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-11 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"

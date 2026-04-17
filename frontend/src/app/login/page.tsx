@@ -99,13 +99,6 @@ export default function LoginPage() {
       return;
     }
 
-    if (!isValidEmail(normalizedEmail)) {
-      const error = "Please enter a valid email address. Admins should use /admin.";
-      setFormError(error);
-      toast.error(error);
-      return;
-    }
-
     await handleLogin(normalizedEmail, password);
   };
 
@@ -163,10 +156,10 @@ export default function LoginPage() {
             {/* Fields */}
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="email" className="text-[var(--color-text)] font-semibold text-sm">Email</Label>
+                <Label htmlFor="email" className="text-[var(--color-text)] font-semibold text-sm">Email or Username</Label>
                 <Input
                   id="email"
-                  type="email"
+                  type="text"
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

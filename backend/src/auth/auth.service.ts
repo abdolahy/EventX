@@ -104,7 +104,12 @@ export class AuthService {
   }
 
   async login(dto: LoginDto): Promise<TokenResponse> {
-    const user = await this.usersService.findByEmail(dto.email);
+    // Try to find user by email first, then by username
+    let user = await this.usersService.findByEmail(dto.email);
+    if (!user) {
+      user = await this.usersService.findByUsername(dto.email);
+    }
+    
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
