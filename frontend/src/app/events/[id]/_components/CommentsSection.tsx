@@ -352,7 +352,10 @@ export function CommentsSection({ eventId }: Props) {
 
   const renderComment = (comment: BackendComment, depth = 0) => {
     const isDeleted = Boolean(comment.isDeleted) || comment.content === "Delete comment";
-    const canManage = Boolean(user && comment.userId === user.id && !isDeleted);
+    const isAuthor = Boolean(user && comment.userId === user.id);
+    const isAdmin = user?.role === "SUPER_ADMIN";
+    const canManage = Boolean(user && isAuthor && !isDeleted);
+    const canAdminDelete = Boolean(user && isAdmin && !isAuthor && !isDeleted);
     const isEditing = editingId === comment.id;
     const replies = comment.replies ?? [];
     const hasReplies = replies.length > 0;
@@ -438,6 +441,23 @@ export function CommentsSection({ eventId }: Props) {
                 onClick={() => handleDelete(comment.id)}
                 disabled={deletingId === comment.id}
                 aria-label="Delete comment"
+              >
+                {deletingId === comment.id ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Trash2 className="w-4 h-4" />
+                )}
+              </Button>
+            )}
+            {canAdminDelete && (
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                className="text-rose-400 hover:text-rose-300 hover:bg-rose-500/10"
+                onClick={() => handleDelete(comment.id)}
+                disabled={deletingId === comment.id}
+                aria-label="Delete comment (admin)"
+                title="Delete as admin"
               >
                 {deletingId === comment.id ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

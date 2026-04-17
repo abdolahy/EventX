@@ -12,7 +12,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RefreshCw } from "lucide-react";
-import { adminApi, API_URL, type AdminOrganization } from "@/lib/api";
+import { adminApi, API_URL, setTokens, type AdminOrganization } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 import { AdminHeader } from "./_components/AdminHeader";
 import { AdminLoginForm } from "./_components/AdminLoginForm";
 import { OrgListView } from "./_components/OrgListView";
@@ -24,6 +25,19 @@ const ADMIN_STORAGE_KEY = "adminUsername";
 
 export default function AdminPage() {
   const router = useRouter();
+  const { user, loading: authLoading, refreshUser } = useAuth();
+
+  // If the visitor is already signed in as a SUPER_ADMIN (regular JWT
+  // session), send them straight into the normal app. The admin-only
+  // dashboard is no longer the destination for admins — they get admin
+  // affordances inline on the regular pages.
+  useEffect(() => {
+    if (authLoading) return;
+    if (user?.role === "SUPER_ADMIN") {
+      localStorage.removeItem(ADMIN_STORAGE_KEY);
+      router.replace("/events");
+    }
+  }, [authLoading, user, router]);
 
   // --- Auth / session state ------------------------------------------------
   const [loading, setLoading] = useState(false);
@@ -119,12 +133,26 @@ export default function AdminPage() {
     }
     setLoading(true);
     try {
-      const { success, username: resolved } = await adminApi.login(username, password);
-      if (!success) throw new Error("Invalid admin credentials");
+      const response = await adminApi.login(username, password);
+      if (!response.success) throw new Error("Invalid admin credentials");
+      const resolved = response.username;
+      toast.success(`Welcome, ${resolved}!`);
+
+      // If the backend returned JWT tokens for the matching SUPER_ADMIN user,
+      // log the admin into the regular app session and drop them at /events
+      // so they can browse with full admin affordances inline. We skip the
+      // legacy adminUsername localStorage key on this path so reloads don't
+      // bounce them back to the admin-only dashboard.
+      if (response.accessToken && response.refreshToken) {
+        setTokens(response.accessToken, response.refreshToken);
+        await refreshUser();
+        router.push("/events");
+        return;
+      }
+
       setAdminUsername(resolved);
       setIsAdmin(true);
       localStorage.setItem(ADMIN_STORAGE_KEY, resolved);
-      toast.success(`Welcome, ${resolved}!`);
       await loadOrganizations(resolved);
     } catch (error) {
       console.error("Admin login failed:", error);

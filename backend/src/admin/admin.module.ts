@@ -9,10 +9,11 @@ import { CommentsModule } from '../comments/comments.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { MessagesModule } from '../messages/messages.module';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
   imports: [
-    ConfigModule, 
+    ConfigModule,
     OrganizationsModule,
     UsersModule,
     EventsModule,
@@ -20,6 +21,7 @@ import { MessagesModule } from '../messages/messages.module';
     MessagesModule,
     PrismaModule,
     NotificationsModule,
+    AuthModule,
   ],
   controllers: [AdminController],
   providers: [AdminService],

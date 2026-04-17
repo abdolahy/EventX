@@ -380,7 +380,11 @@ export class CommentsService {
     };
   }
 
-  async remove(commentId: string, requesterUserId?: string) {
+  async remove(
+    commentId: string,
+    requesterUserId?: string,
+    requesterRole?: string,
+  ) {
     if (!requesterUserId) {
       throw new BadRequestException('userId query parameter is required');
     }
@@ -394,9 +398,15 @@ export class CommentsService {
       throw new NotFoundException('Comment not found');
     }
 
-    if (comment.userId !== requesterUserId) {
+    const isAdmin = requesterRole === 'SUPER_ADMIN';
+    if (!isAdmin && comment.userId !== requesterUserId) {
       throw new ForbiddenException('You can only delete your own comments');
     }
+
+    // DeletedComment.userId tracks the comment's original author so that
+    // moderation tooling can aggregate deletions per offender — match the
+    // admin path in admin.controller.ts#deleteComment.
+    const originalAuthorId = comment.userId ?? requesterUserId;
 
     await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       await tx.eventComment.update({
@@ -409,12 +419,12 @@ export class CommentsService {
       await tx.deletedComment.upsert({
         where: { commentId },
         update: {
-          userId: requesterUserId,
+          userId: originalAuthorId,
           deletedAt: new Date(),
         },
         create: {
           commentId,
-          userId: requesterUserId,
+          userId: originalAuthorId,
         },
       });
     });

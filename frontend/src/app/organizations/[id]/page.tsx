@@ -21,7 +21,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Building2, Users, ArrowLeft, Calendar, UserPlus, Loader2, CheckCircle, Clock, MapPin } from "lucide-react";
+import { Building2, Users, ArrowLeft, Calendar, UserPlus, Loader2, CheckCircle, Clock, MapPin, Ban, ShieldCheck } from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
 import { SignupModal } from "@/components/SignupModal";
@@ -42,6 +42,7 @@ export default function OrganizationDetailPage() {
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
   const [showSignup, setShowSignup] = useState(false);
+  const [cancellingEventId, setCancellingEventId] = useState<string | null>(null);
 
   useEffect(() => {
     // Wait for auth to finish loading before fetching membership status
@@ -116,8 +117,34 @@ export default function OrganizationDetailPage() {
   };
 
   const isOwner = user?.id === org?.userId;
+  const isAdmin = user?.role === "SUPER_ADMIN";
   const upcomingEvents = org?.events.filter(e => new Date(e.startTime) >= new Date()) || [];
   const pastEvents = org?.events.filter(e => new Date(e.startTime) < new Date()) || [];
+
+  const handleAdminCancelEvent = async (eventId: string, title: string) => {
+    if (!window.confirm(`Cancel "${title}"? Attendees will be notified and bookings cancelled.`)) {
+      return;
+    }
+    setCancellingEventId(eventId);
+    try {
+      await eventsApi.cancel(eventId);
+      toast.success("Event cancelled");
+      setOrg((prev) =>
+        prev
+          ? {
+              ...prev,
+              events: prev.events.map((e) =>
+                e.id === eventId ? { ...e, status: "CANCELLED" } : e,
+              ),
+            }
+          : prev,
+      );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to cancel event");
+    } finally {
+      setCancellingEventId(null);
+    }
+  };
 
   if (loading || authLoading) {
     return (
@@ -199,6 +226,12 @@ export default function OrganizationDetailPage() {
                       <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30">
                         <Clock className="w-3 h-3 mr-1" />
                         Pending
+                      </Badge>
+                    )}
+                    {isAdmin && !isOwner && (
+                      <Badge className="bg-rose-500/20 text-rose-200 border-rose-500/30">
+                        <ShieldCheck className="w-3 h-3 mr-1" />
+                        Admin view
                       </Badge>
                     )}
                   </div>
@@ -283,27 +316,66 @@ export default function OrganizationDetailPage() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {upcomingEvents.slice(0, 5).map((event) => (
-                    <div
-                      key={event.id}
-                      onClick={() => router.push(`/events/${event.id}`)}
-                      className="bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-colors cursor-pointer"
-                    >
-                      <h3 className="text-sm font-medium text-white mb-1">{event.title}</h3>
-                      <div className="flex items-center gap-3 text-xs text-white/50">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          {new Date(event.startTime).toLocaleDateString()}
-                        </span>
-                        {event.location && (
-                          <span className="flex items-center gap-1">
-                            <MapPin className="w-3 h-3" />
-                            {event.location}
-                          </span>
+                  {upcomingEvents.slice(0, 5).map((event) => {
+                    const cancelled = event.status === "CANCELLED";
+                    const canAdminCancel = isAdmin && !cancelled;
+                    return (
+                      <div
+                        key={event.id}
+                        className={`bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-colors ${cancelled ? "opacity-60" : ""}`}
+                      >
+                        <div
+                          onClick={() => router.push(`/events/${event.id}`)}
+                          className="cursor-pointer"
+                        >
+                          <h3 className="text-sm font-medium text-white mb-1 flex items-center gap-2">
+                            {event.title}
+                            {cancelled && (
+                              <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/30">
+                                Cancelled
+                              </span>
+                            )}
+                          </h3>
+                          <div className="flex items-center gap-3 text-xs text-white/50">
+                            <span className="flex items-center gap-1">
+                              <Calendar className="w-3 h-3" />
+                              {new Date(event.startTime).toLocaleDateString()}
+                            </span>
+                            {event.location && (
+                              <span className="flex items-center gap-1">
+                                <MapPin className="w-3 h-3" />
+                                {event.location}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        {canAdminCancel && (
+                          <div className="mt-3 flex items-center justify-end">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void handleAdminCancelEvent(event.id, event.title);
+                              }}
+                              disabled={cancellingEventId === event.id}
+                              className="h-7 px-2 text-xs border-rose-500/40 text-rose-200 hover:bg-rose-500/10"
+                              title="Cancel as admin"
+                            >
+                              {cancellingEventId === event.id ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <>
+                                  <Ban className="w-3.5 h-3.5 mr-1" />
+                                  Cancel
+                                </>
+                              )}
+                            </Button>
+                          </div>
                         )}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </motion.div>

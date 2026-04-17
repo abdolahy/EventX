@@ -64,6 +64,10 @@ export default function OnboardingInterestsPage() {
     }
 
     if (user.onboardingCompleted) {
+      console.log("[OnboardingInterests] User already completed onboarding, redirecting:", {
+        onboardingCompleted: user.onboardingCompleted,
+        isOrganizer: user.isOrganizer,
+      });
       router.replace(user.isOrganizer ? "/dashboard/org" : "/events");
       return;
     }

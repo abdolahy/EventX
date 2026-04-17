@@ -15,6 +15,7 @@ import { EventsService } from './events.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { OrganizerGuard } from '../auth/guards/organizer.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -34,6 +35,7 @@ export class EventsController {
   }
 
   @Get()
+  @UseGuards(OptionalJwtAuthGuard)
   @ApiOperation({ summary: 'List published events (with optional filters). Private events only visible to organization members.' })
   @ApiQuery({ name: 'tag', required: false, description: 'Filter by tag' })
   @ApiQuery({ name: 'type', required: false, enum: ['PUBLIC', 'PRIVATE'] })
@@ -52,6 +54,7 @@ export class EventsController {
       page: page ? parseInt(page, 10) : undefined,
       limit: limit ? parseInt(limit, 10) : undefined,
       userId: user?.id,
+      userRole: user?.role,
     });
   }
 
@@ -71,17 +74,26 @@ export class EventsController {
   }
 
   @Get('organizer/:organizerId')
+  @UseGuards(OptionalJwtAuthGuard)
   @ApiOperation({ summary: 'List published events by organizer' })
   findByOrganizer(
     @Param('organizerId', ParseUUIDPipe) organizerId: string,
+    @CurrentUser() user?: any,
   ) {
-    return this.eventsService.findPublishedByOrganizer(organizerId);
+    return this.eventsService.findPublishedByOrganizer(
+      organizerId,
+      user ? { id: user.id, role: user.role } : undefined,
+    );
   }
 
   @Get(':id')
+  @UseGuards(OptionalJwtAuthGuard)
   @ApiOperation({ summary: 'Get event details by ID' })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.eventsService.findOne(id);
+  findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user?: any) {
+    return this.eventsService.findOne(
+      id,
+      user ? { id: user.id, role: user.role } : undefined,
+    );
   }
 
   @Patch(':id/publish')

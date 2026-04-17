@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CommentsService } from './comments.service';
@@ -16,6 +17,8 @@ import { DeleteCommentQueryDto } from './dto/delete-comment-query.dto';
 import { ListCommentsQueryDto } from './dto/list-comments-query.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
 import { VoteCommentDto } from './dto/vote-comment.dto';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
 @ApiTags('Comments')
 @Controller()
@@ -56,11 +59,14 @@ export class CommentsController {
   }
 
   @Delete('comments/:id')
-  @ApiOperation({ summary: 'Delete a comment' })
+  @UseGuards(OptionalJwtAuthGuard)
+  @ApiOperation({ summary: 'Delete a comment (author, or any SUPER_ADMIN)' })
   remove(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() query: DeleteCommentQueryDto,
+    @CurrentUser() user?: any,
   ) {
-    return this.commentsService.remove(id, query.userId);
+    const requesterId = user?.id ?? query.userId;
+    return this.commentsService.remove(id, requesterId, user?.role);
   }
 }

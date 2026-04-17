@@ -52,24 +52,12 @@ const NavbarLoggedOut = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden items-center gap-6 lg:flex">
             <Link
               href="/events"
               className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors font-medium"
             >
               Explore Events
-            </Link>
-            <Link
-              href="/#about"
-              className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors font-medium"
-            >
-              About
-            </Link>
-            <Link
-              href="/#about"
-              className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors font-medium"
-            >
-              How It Works
             </Link>
           </div>
 
@@ -108,20 +96,6 @@ const NavbarLoggedOut = () => {
                 onClick={() => setMobileOpen(false)}
               >
                 Explore Events
-              </Link>
-              <Link
-                href="/#about"
-                className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
-                onClick={() => setMobileOpen(false)}
-              >
-                About
-              </Link>
-              <Link
-                href="/#about"
-                className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
-                onClick={() => setMobileOpen(false)}
-              >
-                How It Works
               </Link>
               <div className="pt-4 space-y-3 border-t border-[var(--color-border)]/40">
                 <button

@@ -28,13 +28,27 @@ export const adminApi = {
   // Verify admin credentials. The backend returns the resolved username so
   // the client can store the canonical form in localStorage.
   login(username: string, password: string) {
-    return apiFetch<{ success: boolean; username: string; message?: string }>(
-      "/admin/login",
-      {
-        method: "POST",
-        body: JSON.stringify({ username, password }),
-      },
-    );
+    return apiFetch<{
+      success: boolean;
+      username: string;
+      message?: string;
+      accessToken?: string;
+      refreshToken?: string;
+      user?: {
+        id: string;
+        email: string;
+        firstName: string;
+        lastName: string;
+        username: string | null;
+        role: string;
+        isOrganizer: boolean;
+        onboardingCompleted: boolean;
+        isBanned: boolean;
+      };
+    }>("/admin/login", {
+      method: "POST",
+      body: JSON.stringify({ username, password }),
+    });
   },
 
   // Fetch every organization (pending, approved, rejected). The admin

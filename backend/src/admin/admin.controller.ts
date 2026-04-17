@@ -10,6 +10,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { MessagesService } from '../messages/messages.service';
 import { Public } from '../auth/decorators/public.decorator';
+import { AuthService } from '../auth/auth.service';
 
 const MODERATION_TIMEOUT_MS_DEFAULT = 5000;
 const LEGACY_DELETED_COMMENT_PLACEHOLDER = 'Delete comment';
@@ -29,6 +30,7 @@ export class AdminController {
     private readonly notificationsService: NotificationsService,
     private readonly messagesService: MessagesService,
     private readonly configService: ConfigService,
+    private readonly authService: AuthService,
   ) {}
 
   private requireAdmin(adminUsername: string | undefined): string {
@@ -127,15 +129,30 @@ export class AdminController {
     }
 
     const isValid = this.adminService.validateAdminCredentials(username, password);
-    
+
     if (!isValid) {
       throw new UnauthorizedException('Invalid admin credentials');
     }
+
+    // Issue JWT tokens tied to the matching SUPER_ADMIN user so the admin
+    // can browse the app with the same auth context as any other user.
+    const adminUser = await this.usersService.findByUsername(username);
+    const tokens =
+      adminUser && adminUser.role === 'SUPER_ADMIN'
+        ? this.authService.generateTokens(adminUser, adminUser.isBanned ?? false)
+        : null;
 
     return {
       success: true,
       username,
       message: `Welcome, ${username}!`,
+      ...(tokens
+        ? {
+            accessToken: tokens.accessToken,
+            refreshToken: tokens.refreshToken,
+            user: tokens.user,
+          }
+        : {}),
     };
   }
 
