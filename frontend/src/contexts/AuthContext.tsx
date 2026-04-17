@@ -49,6 +49,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return;
       }
       const me = await authApi.me();
+      console.log("[AuthContext] refreshUser - fetched user:", {
+        id: me.id,
+        onboardingCompleted: me.onboardingCompleted,
+        isOrganizer: me.isOrganizer,
+      });
       setUser(me);
       setIsBanned(me.isBanned || false);
     } catch {

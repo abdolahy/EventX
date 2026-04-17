@@ -30,6 +30,7 @@ export class UsersService {
       firstName: data.firstName,
       lastName: data.lastName,
       isOrganizer: data.isOrganizer ?? false,
+      onboardingCompleted: false,
     };
 
     if (data.oauthProvider) {
