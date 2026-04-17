@@ -11,6 +11,7 @@ import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowRight, UserPlus, Building2, X } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authApi, setTokens } from "@/lib/api";
 import { toast } from "sonner";
@@ -34,6 +35,7 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
     description: "",
   });
   const [loading, setLoading] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -44,6 +46,10 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!acceptedTerms) {
+      toast.error("You must accept the Terms & Conditions and Privacy Policy");
+      return;
+    }
     if (!formData.email.trim() || !formData.password.trim()) {
       toast.error("Please fill in all required fields");
       return;
@@ -256,9 +262,30 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
             <p className="text-xs text-[var(--color-text-muted)]/60">At least 8 characters</p>
           </div>
 
+          {/* Terms & Conditions Checkbox */}
+          <div className="flex items-start gap-3 mt-2">
+            <input
+              type="checkbox"
+              id="terms-modal"
+              checked={acceptedTerms}
+              onChange={(e) => setAcceptedTerms(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-[var(--color-border)] bg-[var(--color-bg)]/60 accent-[var(--color-accent)] cursor-pointer shrink-0"
+            />
+            <label htmlFor="terms-modal" className="text-xs text-[var(--color-text-muted)] leading-relaxed cursor-pointer">
+              I agree to the{" "}
+              <Link href="/terms" target="_blank" className="text-[var(--color-accent)] hover:underline font-semibold">
+                Terms &amp; Conditions
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy-policy" target="_blank" className="text-[var(--color-accent)] hover:underline font-semibold">
+                Privacy Policy
+              </Link>
+            </label>
+          </div>
+
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !acceptedTerms}
             className="w-full h-12 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold text-base hover:bg-[var(--color-accent-strong)] transition-all mt-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer group flex items-center justify-center gap-2"
           >
             {loading ? "Creating account..." : "Create Account"}
