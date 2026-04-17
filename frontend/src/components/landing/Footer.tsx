@@ -49,22 +49,6 @@ const Footer = () => {
                   Browse Events
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/#how-it-works"
-                  className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
-                >
-                  How It Works
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#about"
-                  className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
-                >
-                  About Us
-                </Link>
-              </li>
             </ul>
           </div>
 
