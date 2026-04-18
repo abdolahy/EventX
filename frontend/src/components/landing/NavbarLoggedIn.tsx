@@ -69,17 +69,11 @@ const NavbarLoggedIn = () => {
   const isActive = (href: string) => pathname.startsWith(href);
 
   const dashboardHref =
-    user?.role === "SUPER_ADMIN"
-      ? "/admin"
-      : user?.isOrganizer
-        ? "/dashboard/org"
-        : "/dashboard/bookings";
+    user?.isOrganizer
+      ? "/dashboard/org"
+      : "/dashboard/bookings";
   const dashboardLabel =
-    user?.role === "SUPER_ADMIN"
-      ? "Admin Panel"
-      : user?.isOrganizer
-        ? "Dashboard"
-        : "My Bookings";
+    user?.isOrganizer ? "Dashboard" : "My Bookings";
 
   return (
     <nav
