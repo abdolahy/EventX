@@ -13,6 +13,7 @@ export interface BackendUser {
   role: string;
   isOrganizer: boolean;
   isBanned?: boolean;
+  isPrivate?: boolean;
   onboardingCompleted?: boolean;
   createdAt?: string;
 }

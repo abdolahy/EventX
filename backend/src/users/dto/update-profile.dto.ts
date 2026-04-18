@@ -1,4 +1,4 @@
-import { IsString, IsOptional, MaxLength, IsUrl } from 'class-validator';
+import { IsString, IsOptional, MaxLength, IsUrl, IsBoolean } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateProfileDto {
@@ -19,5 +19,10 @@ export class UpdateProfileDto {
   @IsString()
   @MaxLength(50)
   lastName?: string;
+
+  @ApiPropertyOptional({ example: false, description: 'Make profile private - only friends can view full profile' })
+  @IsOptional()
+  @IsBoolean()
+  isPrivate?: boolean;
 
 }

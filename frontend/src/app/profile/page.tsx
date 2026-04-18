@@ -36,6 +36,7 @@ export default function ProfilePage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [isPrivate, setIsPrivate] = useState(false);
   const [hostedEvents, setHostedEvents] = useState<BackendEvent[]>([]);
   const [attendedEvents, setAttendedEvents] = useState<BackendBooking[]>([]);
   const [eventsLoading, setEventsLoading] = useState(true);
@@ -61,6 +62,7 @@ export default function ProfilePage() {
         setUsername(me.username ?? "");
         setEmail(me.email ?? "");
         setAvatarUrl(getImageUrl(me.avatarUrl ?? null));
+        setIsPrivate(me.isPrivate ?? false);
       } catch (err: unknown) {
         if (!cancelled) {
           toast.error(err instanceof Error ? err.message : "Failed to load profile");
@@ -107,6 +109,7 @@ export default function ProfilePage() {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       username: username.trim() || undefined,
+      isPrivate,
     };
 
     if (!payload.firstName || !payload.lastName) {
@@ -321,6 +324,39 @@ export default function ProfilePage() {
                   />
                 </div>
                 <p className="text-xs text-white/40 mt-1">This will be your public display name</p>
+              </div>
+
+              {/* Privacy Toggle */}
+              <div className="sm:col-span-2 mt-4">
+                <label className="text-sm font-medium text-white/80 flex items-center gap-2 mb-3">
+                  <Shield className="w-4 h-4 text-[var(--color-accent)]" />
+                  Profile Privacy
+                </label>
+                <div className="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/10">
+                  <div className="flex-1">
+                    <p className="text-sm text-white font-medium">
+                      {isPrivate ? "Private Profile" : "Public Profile"}
+                    </p>
+                    <p className="text-xs text-white/50 mt-1">
+                      {isPrivate
+                        ? "Only your friends can view your full profile and events"
+                        : "Anyone can view your profile, events, and send you messages"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsPrivate(!isPrivate)}
+                    className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${
+                      isPrivate ? "bg-[var(--color-accent)]" : "bg-white/20"
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                        isPrivate ? "translate-x-6" : "translate-x-1"
+                      }`}
+                    />
+                  </button>
+                </div>
               </div>
             </div>
 

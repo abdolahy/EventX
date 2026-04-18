@@ -74,6 +74,10 @@ export class ProfileService {
       updateData.username = dto.username;
     }
 
+    if (dto.isPrivate !== undefined) {
+      updateData.isPrivate = dto.isPrivate;
+    }
+
     const updatedUser = await this.prisma.user.update({
       where: { id: userId },
       data: updateData,

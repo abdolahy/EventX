@@ -32,6 +32,7 @@ export const usersApi = {
     username?: string;
     firstName?: string;
     lastName?: string;
+    isPrivate?: boolean;
   }) {
     return apiFetch<BackendUser>("/users/me", {
       method: "PATCH",

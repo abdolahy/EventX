@@ -105,6 +105,7 @@ model User {
   isOrganizer         Boolean   @default(false) @map("is_organizer") // can create events and manage join requests
   onboardingCompleted Boolean   @default(false) @map("onboarding_completed")
   isBanned            Boolean   @default(false) @map("is_banned")
+  isPrivate           Boolean   @default(false) @map("is_private") // Profile privacy setting
   moderationScore        Int       @default(100) @map("moderation_score")
   moderationOffenseCount Int       @default(0) @map("moderation_offense_count")
   commentTimeoutUntil    DateTime? @map("comment_timeout_until")
