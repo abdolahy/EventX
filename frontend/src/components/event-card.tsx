@@ -6,7 +6,7 @@
 // Link to `/events/[id]`, so the whole surface is clickable.
 
 import Image from "next/image";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Calendar, MapPin, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type BackendEvent } from "@/lib/api";
@@ -27,6 +27,8 @@ export function EventCard({
   organizer,
   featured = false,
 }: EventCardProps) {
+  const router = useRouter();
+
   // Format dates
   const start = new Date(startTime);
   const date = start.toLocaleDateString("en-US", {
@@ -48,11 +50,17 @@ export function EventCard({
 
   const organizerInitial = organizerName.charAt(0).toUpperCase() || "O";
 
+  const handleClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    router.push(`/events/${id}`);
+  };
+
   return (
-    <Link
-      href={`/events/${id}`}
+    <div
+      onClick={handleClick}
       className={cn(
-        "group relative block rounded-2xl overflow-hidden surface transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_20px_50px_rgba(0,0,0,0.4)]",
+        "group relative block rounded-2xl overflow-hidden surface transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_20px_50px_rgba(0,0,0,0.4)] cursor-pointer",
         featured && "ring-2 ring-[var(--color-accent)]/50"
       )}
     >
@@ -140,6 +148,6 @@ export function EventCard({
           </span>
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
