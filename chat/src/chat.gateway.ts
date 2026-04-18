@@ -75,6 +75,184 @@ export class ChatGateway implements OnGatewayDisconnect {
     this.logger.log(`Client disconnected: ${client.id}`);
   }
 
+  // ========== DIRECT MESSAGE HANDLERS ==========
+
+  /**
+   * User joins a direct message room with a friend
+   * Room naming: dm_${sortedUserId1}_${sortedUserId2}
+   */
+  @SubscribeMessage('join_direct_message')
+  async handleJoinDirectMessage(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: { userId: string; friendId: string },
+  ) {
+    try {
+      const { userId, friendId } = payload;
+
+      // Create or get conversation
+      const conversation = await this.chatService.createOrGetConversation(
+        userId,
+        friendId,
+      );
+
+      // Create room name (alphabetically sorted for consistency)
+      const [user1, user2] =
+        userId < friendId ? [userId, friendId] : [friendId, userId];
+      const roomName = `dm_${user1}_${user2}`;
+
+      // Join the room
+      client.join(roomName);
+
+      // Mark all messages as read for this user
+      await this.chatService.markConversationAsRead(conversation.id, userId);
+
+      // Fetch message history
+      const history = await this.chatService.getDirectMessageHistory(
+        conversation.id,
+        20,
+      );
+
+      // Send history to client
+      client.emit('direct_message_history', {
+        conversationId: conversation.id,
+        friendId,
+        messages: history,
+      });
+
+      // Notify friend that user is online (optional)
+      this.server.to(roomName).emit('direct_message_user_online', {
+        userId,
+        timestamp: new Date(),
+      });
+
+      this.logger.log(
+        `User ${userId} joined direct message room with ${friendId}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Error joining direct message: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      client.emit('error', {
+        message: error instanceof Error ? error.message : 'Unknown error',
+      });
+    }
+  }
+
+  /**
+   * Handle direct message from one friend to another
+   */
+  @SubscribeMessage('send_direct_message')
+  async handleSendDirectMessage(
+    @ConnectedSocket() client: Socket,
+    @MessageBody()
+    payload: {
+      conversationId: string;
+      senderId: string;
+      receiverId: string;
+      content: string;
+    },
+  ) {
+    try {
+      const { conversationId, senderId, receiverId, content } = payload;
+
+      // Check moderation before saving
+      const moderationResult = await this.checkModeration(content);
+
+      if (moderationResult.flagged) {
+        client.emit('direct_message_blocked', {
+          reason: moderationResult.reason || 'Content flagged',
+        });
+        return;
+      }
+
+      // Save message to database
+      const message = await this.chatService.saveDirectMessage(
+        conversationId,
+        senderId,
+        receiverId,
+        content,
+      );
+
+      // Create room name
+      const [user1, user2] =
+        senderId < receiverId ? [senderId, receiverId] : [receiverId, senderId];
+      const roomName = `dm_${user1}_${user2}`;
+
+      // Broadcast message to both users in the room
+      this.server.to(roomName).emit('direct_message_received', {
+        id: message.id,
+        conversationId: message.conversationId,
+        senderId: message.senderId,
+        receiverId: message.receiverId,
+        content: message.content,
+        createdAt: message.createdAt,
+        isRead: message.isRead,
+      });
+
+      this.logger.log(
+        `Direct message sent from ${senderId} to ${receiverId}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Error sending direct message: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      client.emit('error', {
+        message: error instanceof Error ? error.message : 'Unknown error',
+      });
+    }
+  }
+
+  /**
+   * Handle message read receipt
+   */
+  @SubscribeMessage('mark_direct_message_read')
+  async handleMarkDirectMessageRead(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: { messageId: string; userId: string },
+  ) {
+    try {
+      const { messageId, userId } = payload;
+
+      const message = await this.chatService.markDirectMessageAsRead(
+        messageId,
+        userId,
+      );
+
+      // Notify sender that message was read
+      this.server.emit('direct_message_read', {
+        messageId: message.id,
+        readAt: new Date(),
+      });
+    } catch (error) {
+      this.logger.error(
+        `Error marking message as read: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      client.emit('error', {
+        message: error instanceof Error ? error.message : 'Unknown error',
+      });
+    }
+  }
+
+  /**
+   * Handle typing indicator
+   */
+  @SubscribeMessage('direct_message_typing')
+  handleDirectMessageTyping(
+    @ConnectedSocket() client: Socket,
+    @MessageBody()
+    payload: { userId: string; friendId: string; isTyping: boolean },
+  ) {
+    const { userId, friendId, isTyping } = payload;
+    const [user1, user2] =
+      userId < friendId ? [userId, friendId] : [friendId, userId];
+    const roomName = `dm_${user1}_${user2}`;
+
+    this.server.to(roomName).emit('direct_message_user_typing', {
+      userId,
+      isTyping,
+    });
+  }
+
   private async checkModeration(
     content: string,
   ): Promise<{ flagged: boolean; reason: string | null }> {

@@ -5,7 +5,7 @@ describe('UploadsService', () => {
   let service: UploadsService;
 
   beforeEach(() => {
-    service = new UploadsService();
+    service = new UploadsService({} as any);
   });
 
   // ─── getFileUrl ────────────────────────────────────────────

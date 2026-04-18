@@ -11,7 +11,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Building2, Loader2, MessageSquare, Users } from "lucide-react";
+import { ArrowLeft, Building2, ChevronRight, Heart, Loader2, MessageSquare, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useDirectMessages } from "./_hooks/useDirectMessages";
@@ -20,13 +20,15 @@ import { ConversationList } from "./_components/ConversationList";
 import { OrgRoomList } from "./_components/OrgRoomList";
 import { DirectChatPanel } from "./_components/DirectChatPanel";
 import { OrgChatPanel } from "./_components/OrgChatPanel";
+import { useFriendships } from "@/hooks/useFriendships";
 
 export default function MessagesPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"direct" | "org">("direct");
+  const [activeTab, setActiveTab] = useState<"direct" | "org" | "friends">("direct");
 
   const dm = useDirectMessages();
-  const org = useOrgChat(activeTab);
+  const org = useOrgChat(activeTab === "org" ? "org" : "direct");
+  const { friends, loading: friendsLoading } = useFriendships();
 
   // Shared draft: both DM and org chat write to the same input
   const draft = activeTab === "org" ? org.draft : dm.draft;
@@ -88,34 +90,51 @@ export default function MessagesPage() {
             {/* Conversations Sidebar */}
             <aside className="rounded-3xl glass-card border border-white/10 overflow-hidden">
               {/* Tab Switcher */}
-              {org.chatRooms.length > 0 && (
-                <div className="flex border-b border-white/10">
+              {(org.chatRooms.length > 0 || friends.length > 0) && (
+                <div className="flex border-b border-white/10 overflow-x-auto">
                   <button
                     type="button"
                     onClick={() => setActiveTab("direct")}
                     className={cn(
-                      "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                      activeTab === "direct" 
-                        ? "text-[var(--color-accent)] border-b-2 border-[var(--color-accent)] bg-white/5" 
+                      "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2 whitespace-nowrap",
+                      activeTab === "direct"
+                        ? "text-[var(--color-accent)] border-b-2 border-[var(--color-accent)] bg-white/5"
                         : "text-white/50 hover:text-white hover:bg-white/5"
                     )}
                   >
                     <Users className="w-4 h-4" />
                     Direct
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("org")}
-                    className={cn(
-                      "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                      activeTab === "org" 
-                        ? "text-[var(--color-accent)] border-b-2 border-[var(--color-accent)] bg-white/5" 
-                        : "text-white/50 hover:text-white hover:bg-white/5"
-                    )}
-                  >
-                    <Building2 className="w-4 h-4" />
-                    Organization
-                  </button>
+                  {friends.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("friends")}
+                      className={cn(
+                        "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2 whitespace-nowrap",
+                        activeTab === "friends"
+                          ? "text-[var(--color-accent)] border-b-2 border-[var(--color-accent)] bg-white/5"
+                          : "text-white/50 hover:text-white hover:bg-white/5"
+                      )}
+                    >
+                      <Heart className="w-4 h-4" />
+                      Friends
+                    </button>
+                  )}
+                  {org.chatRooms.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("org")}
+                      className={cn(
+                        "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2 whitespace-nowrap",
+                        activeTab === "org"
+                          ? "text-[var(--color-accent)] border-b-2 border-[var(--color-accent)] bg-white/5"
+                          : "text-white/50 hover:text-white hover:bg-white/5"
+                      )}
+                    >
+                      <Building2 className="w-4 h-4" />
+                      Organization
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -124,7 +143,7 @@ export default function MessagesPage() {
                   conversations={dm.conversations}
                   activePeerId={dm.activePeerId}
                   onSelect={dm.setActivePeerId}
-                  showHeader={org.chatRooms.length === 0}
+                  showHeader={org.chatRooms.length === 0 && friends.length === 0}
                 />
               )}
 
@@ -134,6 +153,68 @@ export default function MessagesPage() {
                   activeOrgId={org.activeOrgId}
                   onSelect={org.setActiveOrgId}
                 />
+              )}
+
+              {activeTab === "friends" && (
+                <div className="max-h-[calc(100vh-280px)] overflow-y-auto">
+                  {friendsLoading ? (
+                    <div className="p-8 text-center">
+                      <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent)] mx-auto" />
+                      <p className="text-sm text-white/50 mt-2">Loading friends...</p>
+                    </div>
+                  ) : friends.length === 0 ? (
+                    <div className="p-8 text-center">
+                      <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+                        <Heart className="w-8 h-8 text-white/30" />
+                      </div>
+                      <p className="text-sm text-white/50">No friends yet.</p>
+                      <p className="text-xs text-white/30 mt-2">
+                        Visit user profiles to add friends
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-white/5">
+                      {friends.map((friendship, i) => (
+                        <motion.button
+                          key={friendship.friend.id}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: i * 0.03 }}
+                          type="button"
+                          className={cn(
+                            "w-full text-left p-4 transition-all hover:bg-white/5 group",
+                            dm.activePeerId === friendship.friend.id
+                              ? "bg-white/10 border-l-2 border-[var(--color-accent)]"
+                              : "border-l-2 border-transparent"
+                          )}
+                          onClick={() => {
+                            dm.setActivePeerId(friendship.friend.id);
+                            setActiveTab("direct");
+                          }}
+                        >
+                          <div className="flex items-start gap-3">
+                            <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
+                              <span className="text-sm font-bold text-[var(--color-accent)]">
+                                {friendship.friend.firstName?.[0] || friendship.friend.username?.[0] || "U"}
+                              </span>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-white truncate">
+                                {friendship.friend.username ? `@${friendship.friend.username}` : `${friendship.friend.firstName} ${friendship.friend.lastName}`}
+                              </p>
+                              <p className="text-xs text-white/50 truncate mt-0.5">
+                                Friends since {new Date(friendship.connectedAt).toLocaleDateString()}
+                              </p>
+                            </div>
+                            <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                              <ChevronRight className="w-4 h-4 text-white/30" />
+                            </div>
+                          </div>
+                        </motion.button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               )}
             </aside>
 

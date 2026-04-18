@@ -81,6 +81,12 @@ enum RecommendationActionType {
   ATTEND
 }
 
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
 // ═══════════════════════════════════════════════════════════
 // USERS
 // ═══════════════════════════════════════════════════════════
@@ -123,6 +129,8 @@ model User {
   organizationMessages OrganizationMessage[]
   recommendationProfile UserRecommendationProfile?
   eventInteractions UserEventInteraction[]
+  friendRequestsSent     Friendship[] @relation("FriendRequester")
+  friendRequestsReceived Friendship[] @relation("FriendReceiver")
 
   @@index([email])
   @@index([username])
@@ -413,23 +421,56 @@ model DeletedComment {
   @@map("deleted_comments")
 }
 
+model Conversation {
+  id            String    @id @default(uuid())
+  user1Id       String    @map("user1_id")
+  user2Id       String    @map("user2_id")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  lastMessageAt DateTime? @map("last_message_at")
+
+  messages DirectMessage[]
+
+  @@unique([user1Id, user2Id])
+  @@index([user1Id])
+  @@index([user2Id])
+  @@map("conversations")
+}
+
 model DirectMessage {
-  id         String   @id @default(uuid())
-  senderId   String   @map("sender_id")
-  receiverId String   @map("receiver_id")
-  contentEncrypted String @map("content_encrypted")
-  encryptionIv     String @map("encryption_iv")
-  encryptionMac    String @map("encryption_mac")
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
+  id             String   @id @default(uuid())
+  conversationId String   @map("conversation_id")
+  senderId       String   @map("sender_id")
+  receiverId     String   @map("receiver_id")
+  content        String
+  createdAt      DateTime @default(now()) @map("created_at")
+  isRead         Boolean  @default(false) @map("is_read")
 
-  sender   User @relation("DirectMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
-  receiver User @relation("DirectMessageReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("DirectMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver     User         @relation("DirectMessageReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
 
+  @@index([conversationId])
   @@index([senderId, createdAt])
   @@index([receiverId, createdAt])
-  @@index([senderId, receiverId, createdAt])
+  @@index([receiverId, isRead])
   @@map("direct_messages")
+}
+
+model Friendship {
+  id          String           @id @default(uuid())
+  requesterId String           @map("requester_id")
+  receiverId  String           @map("receiver_id")
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  requester User @relation("FriendRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  receiver  User @relation("FriendReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, receiverId])
+  @@index([receiverId])
+  @@index([status])
+  @@map("friendships")
 }
 
 model CommentVote {

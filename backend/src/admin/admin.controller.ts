@@ -8,7 +8,6 @@ import { EventsService } from '../events/events.service';
 import { CommentsService } from '../comments/comments.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
-import { MessagesService } from '../messages/messages.service';
 import { Public } from '../auth/decorators/public.decorator';
 import { AuthService } from '../auth/auth.service';
 
@@ -28,7 +27,6 @@ export class AdminController {
     private readonly commentsService: CommentsService,
     private readonly prisma: PrismaService,
     private readonly notificationsService: NotificationsService,
-    private readonly messagesService: MessagesService,
     private readonly configService: ConfigService,
     private readonly authService: AuthService,
   ) {}
@@ -742,7 +740,31 @@ export class AdminController {
             },
           })
         : Promise.resolve([]),
-      this.messagesService.findByIdsForAdmin(messageTargetIds),
+      messageTargetIds.length
+        ? this.prisma.directMessage.findMany({
+            where: { id: { in: messageTargetIds } },
+            include: {
+              sender: {
+                select: {
+                  id: true,
+                  firstName: true,
+                  lastName: true,
+                  username: true,
+                  avatarUrl: true,
+                },
+              },
+              receiver: {
+                select: {
+                  id: true,
+                  firstName: true,
+                  lastName: true,
+                  username: true,
+                  avatarUrl: true,
+                },
+              },
+            },
+          })
+        : Promise.resolve([]),
       userTargetIds.length
         ? this.prisma.user.findMany({
             where: { id: { in: userTargetIds } },

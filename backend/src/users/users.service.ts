@@ -347,6 +347,20 @@ export class UsersService implements OnModuleInit {
             interest: true,
           },
         },
+        organizationProfile: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            approvalStatus: true,
+          },
+        },
+        _count: {
+          select: {
+            events: true,
+            bookings: true,
+          },
+        },
       },
     });
 
@@ -354,7 +368,48 @@ export class UsersService implements OnModuleInit {
       throw new NotFoundException('User not found');
     }
 
-    return user;
+    const events = await this.prisma.event.findMany({
+      where: { organizerId: userId },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        startTime: true,
+        endTime: true,
+        location: true,
+        imageUrl: true,
+        status: true,
+        type: true,
+        capacity: true,
+        _count: { select: { bookings: true } },
+      },
+      orderBy: { startTime: 'desc' },
+      take: 10,
+    });
+
+    return {
+      ...user,
+      displayName: user.username || `${user.firstName} ${user.lastName}`,
+      stats: {
+        eventsCreated: user._count.events,
+        bookingsTotal: user._count.bookings,
+      },
+      events,
+      _count: undefined,
+    };
+  }
+
+  async getPublicProfileByUsername(username: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { username },
+      select: { id: true },
+    });
+
+    if (!user) {
+      throw new NotFoundException(`User with username "${username}" not found`);
+    }
+
+    return this.getPublicProfile(user.id);
   }
 
   async banUser(userId: string) {

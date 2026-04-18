@@ -7,19 +7,19 @@
 // Organization accounts get redirected to /dashboard/org instead of
 // seeing this page — it's strictly for regular user accounts.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { usersApi, eventsApi, bookingsApi } from "@/lib/api";
+import { usersApi, eventsApi, bookingsApi, profileApi, getImageUrl } from "@/lib/api";
 import type { BackendEvent, BackendBooking } from "@/lib/api";
 import { toast } from "sonner";
-import { 
-  ArrowLeft, Loader2, Save, UserRound, Mail, AtSign, 
-  Sparkles, Shield, Calendar, ChevronRight, Ticket, Building2
+import {
+  ArrowLeft, Loader2, Save, UserRound, Mail, AtSign,
+  Sparkles, Shield, Calendar, ChevronRight, Ticket, Building2, Upload
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -27,12 +27,15 @@ export default function ProfilePage() {
   const router = useRouter();
   const { user, loading, refreshUser } = useAuth();
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [hostedEvents, setHostedEvents] = useState<BackendEvent[]>([]);
   const [attendedEvents, setAttendedEvents] = useState<BackendBooking[]>([]);
   const [eventsLoading, setEventsLoading] = useState(true);
@@ -57,6 +60,7 @@ export default function ProfilePage() {
         setLastName(me.lastName ?? "");
         setUsername(me.username ?? "");
         setEmail(me.email ?? "");
+        setAvatarUrl(getImageUrl(me.avatarUrl ?? null));
       } catch (err: unknown) {
         if (!cancelled) {
           toast.error(err instanceof Error ? err.message : "Failed to load profile");
@@ -122,6 +126,34 @@ export default function ProfilePage() {
     }
   };
 
+  const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const allowedMimes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    if (!allowedMimes.includes(file.type)) {
+      toast.error("Only JPEG, PNG, WebP, and GIF images are allowed");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("File too large. Maximum size is 5MB");
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const result = await profileApi.uploadAvatar(file);
+      setAvatarUrl(getImageUrl(result.avatarUrl));
+      await refreshUser();
+      toast.success("Profile picture updated");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to upload profile picture");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
   if (loading || profileLoading) {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
@@ -159,9 +191,34 @@ export default function ProfilePage() {
             </Button>
 
             <div className="flex items-start gap-4">
-              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20">
-                <UserRound className="h-8 w-8 text-[var(--color-accent-contrast)]" />
-              </div>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+                className="group relative h-16 w-16 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20 overflow-hidden focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+                aria-label="Change profile picture"
+              >
+                {avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={avatarUrl} alt="avatar" className="h-full w-full object-cover" />
+                ) : (
+                  <UserRound className="h-8 w-8 text-[var(--color-accent-contrast)]" />
+                )}
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  {uploading ? (
+                    <Loader2 className="h-5 w-5 text-white animate-spin" />
+                  ) : (
+                    <Upload className="h-5 w-5 text-white" />
+                  )}
+                </div>
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                className="hidden"
+                onChange={handleAvatarUpload}
+              />
               <div>
                 <h1 className="text-3xl font-bold text-white">My Profile</h1>
                 <p className="text-white/60 mt-1">Manage your account details and public information</p>

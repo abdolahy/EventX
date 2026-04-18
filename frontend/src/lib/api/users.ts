@@ -22,6 +22,12 @@ export const usersApi = {
     return apiFetch<PublicUserProfile>(`/users/${userId}`);
   },
 
+  getPublicByUsername(username: string) {
+    return apiFetch<PublicUserProfile & Record<string, unknown>>(
+      `/users/public/${username}`,
+    );
+  },
+
   updateProfile(data: {
     username?: string;
     firstName?: string;

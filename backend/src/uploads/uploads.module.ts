@@ -2,12 +2,14 @@ import { Module } from '@nestjs/common';
 import { MulterModule } from '@nestjs/platform-express';
 import { UploadsController } from './uploads.controller';
 import { UploadsService } from './uploads.service';
+import { PrismaModule } from '../prisma/prisma.module';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
 import { v4 as uuid } from 'uuid';
 
 @Module({
   imports: [
+    PrismaModule,
     MulterModule.register({
       storage: diskStorage({
         destination: './public/uploads',
