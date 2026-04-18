@@ -37,7 +37,15 @@ const eventSchema = z.object({
   type: z.enum(["PUBLIC", "PRIVATE"]),
   locationType: z.enum(["ONLINE", "PHYSICAL"]),
   startTime: z.string().min(1, "Start time is required"),
-  endTime: z.string().optional(),
+  endTime: z.string().optional().refine(
+    (val) => {
+      if (!val) return true; // Optional field
+      const endTime = new Date(val);
+      const now = new Date();
+      return endTime >= now;
+    },
+    { message: "End time cannot be in the past" }
+  ),
   location: z.string().optional(),
   capacity: z.coerce.number().min(1).optional(),
   description: z.string().optional(),

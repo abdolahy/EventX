@@ -85,6 +85,15 @@ export class EventsService {
       );
     }
 
+    // Validate endTime is not in the past
+    if (dto.endTime) {
+      const endTime = new Date(dto.endTime);
+      const now = new Date();
+      if (endTime < now) {
+        throw new BadRequestException('Event end time cannot be in the past');
+      }
+    }
+
     const { tags, ...eventData } = dto;
 
     return this.prisma.event.create({
@@ -270,6 +279,15 @@ export class EventsService {
 
   async update(id: string, dto: UpdateEventDto) {
     await this.findEventOrThrow(id);
+
+    // Validate endTime is not in the past
+    if (dto.endTime !== undefined) {
+      const endTime = new Date(dto.endTime);
+      const now = new Date();
+      if (endTime < now) {
+        throw new BadRequestException('Event end time cannot be in the past');
+      }
+    }
 
     const { tags, ...fields } = dto;
 
