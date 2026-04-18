@@ -8,6 +8,7 @@ import { Flag, Loader2, MessageSquare, MoreVertical, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatName } from "./ConversationList";
 import Image from "next/image";
+import { getImageUrl } from "@/lib/api/profile";
 
 type Props = {
   peer: DirectMessageUser;
@@ -44,9 +45,9 @@ export function DirectChatPanel({
       <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
-            {peer.avatarUrl ? (
+            {getImageUrl(peer.avatarUrl) ? (
               <Image
-                src={peer.avatarUrl}
+                src={getImageUrl(peer.avatarUrl)!}
                 alt={`${peer.firstName} ${peer.lastName} avatar`}
                 width={40}
                 height={40}
@@ -118,9 +119,9 @@ export function DirectChatPanel({
                   {/* Avatar */}
                   <div className="shrink-0">
                     <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center overflow-hidden">
-                      {message.sender.avatarUrl ? (
+                      {getImageUrl(message.sender.avatarUrl) ? (
                         <Image
-                          src={message.sender.avatarUrl}
+                          src={getImageUrl(message.sender.avatarUrl)!}
                           alt={`${message.sender.firstName} avatar`}
                           width={32}
                           height={32}

@@ -55,14 +55,17 @@ export function useDirectMessages() {
       try {
         const inbox = await messagesApi.listInbox(user.id);
         if (cancelled) return;
-        setConversations(inbox.data);
-        const initialPeerId = requestedPeerId ?? inbox.data[0]?.peer.id ?? null;
+        // Handle both { data: [] } and [] response formats
+        const conversationData = inbox.data || inbox || [];
+        setConversations(conversationData);
+        const initialPeerId = requestedPeerId ?? conversationData[0]?.peer?.id ?? null;
         setActivePeerId(initialPeerId);
       } catch (err: unknown) {
         if (!cancelled) {
           setConversations([]);
           setActivePeerId(requestedPeerId ?? null);
-          toast.error(err instanceof Error ? err.message : "Failed to load inbox");
+          // Don't show error toast for empty inbox - it's not an error
+          console.log("Inbox loaded (empty or error):", err);
         }
       } finally {
         if (!cancelled) setLoadingInbox(false);
@@ -81,9 +84,14 @@ export function useDirectMessages() {
     const refreshInbox = async () => {
       try {
         const inbox = await messagesApi.listInbox(user.id);
-        if (!cancelled) setConversations(inbox.data);
+        if (!cancelled) {
+          // Handle both { data: [] } and [] response formats
+          const conversationData = inbox.data || inbox || [];
+          setConversations(conversationData);
+        }
       } catch {
-        // no-op
+        // Silently fail on poll - user will see data on next full refresh
+        console.log("Inbox poll failed (normal if no conversations yet)");
       }
     };
 

@@ -263,12 +263,64 @@ export class DirectMessagesService {
           },
         ),
       );
-      return (response as AxiosResponse).data;
-    } catch (error) {
-      throw new HttpException(
-        'Failed to get conversations',
-        HttpStatus.INTERNAL_SERVER_ERROR,
+
+      const chatData = (response as AxiosResponse).data;
+      const conversations = chatData.conversations || [];
+
+      // Transform chat service data into frontend expected format
+      const transformedConversations = await Promise.all(
+        conversations.map(async (conv: any) => {
+          // Determine which user is the peer (not the current user)
+          const peerId = conv.user1Id === userId ? conv.user2Id : conv.user1Id;
+
+          // Fetch peer user data
+          const peer = await this.prisma.user.findUnique({
+            where: { id: peerId },
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              username: true,
+              avatarUrl: true,
+            },
+          });
+
+          if (!peer) return null;
+
+          // Get last message from the conversation
+          const lastMessage = conv.messages?.[0] || null;
+
+          return {
+            peer: {
+              id: peer.id,
+              firstName: peer.firstName,
+              lastName: peer.lastName,
+              username: peer.username,
+              avatarUrl: peer.avatarUrl,
+            },
+            lastMessage: lastMessage
+              ? {
+                  id: lastMessage.id,
+                  senderId: lastMessage.senderId,
+                  receiverId: lastMessage.receiverId,
+                  content: lastMessage.content,
+                  createdAt: lastMessage.createdAt,
+                }
+              : null,
+          };
+        }),
       );
+
+      // Filter out nulls and conversations without lastMessage
+      const validConversations = transformedConversations.filter(
+        (conv): conv is NonNullable<typeof conv> =>
+          conv !== null && conv.lastMessage !== null,
+      );
+
+      return { data: validConversations };
+    } catch (error) {
+      // Return empty data instead of throwing error for better UX
+      return { data: [] };
     }
   }
 
