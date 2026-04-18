@@ -179,13 +179,26 @@ export class FriendsService {
   }
 
   async getPendingRequests(currentUserId: string) {
+    // Get both incoming (where user is receiver) and outgoing (where user is requester) pending requests
     return this.prisma.friendship.findMany({
       where: {
-        receiverId: currentUserId,
-        status: 'PENDING',
+        OR: [
+          { receiverId: currentUserId, status: 'PENDING' },
+          { requesterId: currentUserId, status: 'PENDING' },
+        ],
       },
       include: {
         requester: {
+          select: {
+            id: true,
+            username: true,
+            firstName: true,
+            lastName: true,
+            avatarUrl: true,
+            email: true,
+          },
+        },
+        receiver: {
           select: {
             id: true,
             username: true,
