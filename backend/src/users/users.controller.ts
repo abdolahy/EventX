@@ -28,6 +28,12 @@ export class UsersController {
     return this.usersService.getAllInterests();
   }
 
+  @Get('public/:username')
+  @ApiOperation({ summary: 'Get public user profile by username with events' })
+  getPublicProfileByUsername(@Param('username') username: string) {
+    return this.usersService.getPublicProfileByUsername(username);
+  }
+
   @Get('me')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()

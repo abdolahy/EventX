@@ -120,7 +120,9 @@ export interface DirectMessage {
   receiverId: string;
   content: string;
   createdAt: string;
-  updatedAt: string;
+  updatedAt?: string;
+  isRead?: boolean;
+  conversationId?: string;
   sender: DirectMessageUser;
   receiver: DirectMessageUser;
 }

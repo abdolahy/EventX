@@ -14,3 +14,5 @@ export * from "./notifications";
 export * from "./organizations";
 export * from "./admin";
 export * from "./comments";
+export * from "./friends";
+export * from "./profile";

@@ -13,10 +13,11 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { OrganizationsModule } from './organizations/organizations.module';
 import { CommentsModule } from './comments/comments.module';
-import { MessagesModule } from './messages/messages.module';
 import { ReportsModule } from './reports/reports.module';
 import { RecommendationsModule } from './recommendations/recommendations.module';
 import { MetricsModule } from './metrics/metrics.module';
+import { FriendsModule } from './friends/friends.module';
+import { ProfileModule } from './profile/profile.module';
 
 @Module({
   imports: [
@@ -45,10 +46,11 @@ import { MetricsModule } from './metrics/metrics.module';
     BookingsModule,
     CommentsModule,
     NotificationsModule,
-    MessagesModule,
     ReportsModule,
     RecommendationsModule,
     UploadsModule,
+    ProfileModule,
+    FriendsModule,
     MetricsModule,
   ],
 })

@@ -12,6 +12,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { UploadsService } from './uploads.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
 @ApiTags('Uploads')
 @Controller('uploads')
@@ -46,6 +47,43 @@ export class UploadsController {
       originalName: file.originalname,
       size: file.size,
       mimetype: file.mimetype,
+    };
+  }
+
+  @Post('profile')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+    },
+  })
+  @ApiOperation({ summary: 'Upload user profile image. Image will appear on user profile page.' })
+  async uploadProfileImage(
+    @CurrentUser() user: any,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    if (!file) {
+      throw new BadRequestException('No file uploaded');
+    }
+
+    const updatedUser = await this.uploadsService.updateUserProfileImage(
+      user.id,
+      file.filename,
+    );
+
+    return {
+      message: 'Profile image uploaded successfully',
+      avatarUrl: updatedUser.avatarUrl,
+      user: updatedUser,
     };
   }
 

@@ -61,6 +61,155 @@ export class NotificationsService {
     return notification;
   }
 
+  /**
+   * Create and send notification to multiple specific users
+   * Use this for: organization member notifications, group notifications, etc.
+   */
+  async createMultiple(data: {
+    userIds: string[];
+    type: 'BOOKING_CONFIRMED' | 'BOOKING_CANCELLED' | 'EVENT_PUBLISHED' | 'EVENT_CANCELLED' | 'EVENT_REMINDER' | 'MEMBERSHIP_APPROVED' | 'COMMENT_DELETED' | 'GENERAL';
+    title: string;
+    message: string;
+    metadata?: unknown;
+  }) {
+    if (!data.userIds || data.userIds.length === 0) {
+      return [];
+    }
+
+    // Create notifications for each user
+    const notifications = await Promise.all(
+      data.userIds.map((userId) =>
+        this.prisma.notification.create({
+          data: {
+            userId,
+            type: data.type,
+            title: data.title,
+            message: data.message,
+            metadata: data.metadata ?? undefined,
+          },
+        }),
+      ),
+    );
+
+    // Push real-time notifications via WebSocket to each user
+    for (const notification of notifications) {
+      try {
+        this.gateway.sendToUser(notification.userId, {
+          id: notification.id,
+          userId: notification.userId,
+          type: notification.type,
+          title: notification.title,
+          message: notification.message,
+          metadata: notification.metadata,
+          isRead: notification.isRead,
+          createdAt: notification.createdAt.toISOString(),
+        });
+      } catch (err) {
+        this.logger.warn(
+          `Failed to push real-time notification to user ${notification.userId}: ${err}`,
+        );
+      }
+    }
+
+    return notifications;
+  }
+
+  /**
+   * Send notification to all members of an organization
+   * Excludes the triggering user if specified
+   */
+  async notifyOrganizationMembers(data: {
+    organizationId: string;
+    excludeUserId?: string;
+    type: 'BOOKING_CONFIRMED' | 'BOOKING_CANCELLED' | 'EVENT_PUBLISHED' | 'EVENT_CANCELLED' | 'EVENT_REMINDER' | 'MEMBERSHIP_APPROVED' | 'COMMENT_DELETED' | 'GENERAL';
+    title: string;
+    message: string;
+    metadata?: unknown;
+  }) {
+    // Get all approved members of the organization
+    const members = await this.prisma.organizationMembership.findMany({
+      where: {
+        organizationId: data.organizationId,
+        status: 'APPROVED',
+      },
+      select: {
+        userId: true,
+      },
+    });
+
+    let userIds = members.map((m) => m.userId);
+
+    // Exclude the triggering user if specified
+    if (data.excludeUserId) {
+      userIds = userIds.filter((id) => id !== data.excludeUserId);
+    }
+
+    if (userIds.length === 0) {
+      return [];
+    }
+
+    return this.createMultiple({
+      userIds,
+      type: data.type,
+      title: data.title,
+      message: data.message,
+      metadata: data.metadata,
+    });
+  }
+
+  /**
+   * Send notification to all organization admins
+   */
+  async notifyOrganizationAdmins(data: {
+    organizationId: string;
+    excludeUserId?: string;
+    type: 'BOOKING_CONFIRMED' | 'BOOKING_CANCELLED' | 'EVENT_PUBLISHED' | 'EVENT_CANCELLED' | 'EVENT_REMINDER' | 'MEMBERSHIP_APPROVED' | 'COMMENT_DELETED' | 'GENERAL';
+    title: string;
+    message: string;
+    metadata?: unknown;
+  }) {
+    // Get organization owner + admins
+    const org = await this.prisma.organizationProfile.findUnique({
+      where: { id: data.organizationId },
+      select: { userId: true },
+    });
+
+    if (!org) {
+      return [];
+    }
+
+    const admins = await this.prisma.organizationMembership.findMany({
+      where: {
+        organizationId: data.organizationId,
+        role: 'ADMIN',
+        status: 'APPROVED',
+      },
+      select: {
+        userId: true,
+      },
+    });
+
+    let userIds = [org.userId, ...admins.map((a) => a.userId)];
+    userIds = [...new Set(userIds)]; // Remove duplicates
+
+    // Exclude the triggering user if specified
+    if (data.excludeUserId) {
+      userIds = userIds.filter((id) => id !== data.excludeUserId);
+    }
+
+    if (userIds.length === 0) {
+      return [];
+    }
+
+    return this.createMultiple({
+      userIds,
+      type: data.type,
+      title: data.title,
+      message: data.message,
+      metadata: data.metadata,
+    });
+  }
+
   async listByUser(userId: string, query: ListNotificationsQueryDto) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;

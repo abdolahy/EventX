@@ -116,7 +116,7 @@ export class OrganizationsService {
   }
 
   async listApproved() {
-    return this.prisma.organizationProfile.findMany({
+    const orgs = await this.prisma.organizationProfile.findMany({
       where: { approvalStatus: 'APPROVED' },
       orderBy: { createdAt: 'desc' },
       include: {
@@ -133,6 +133,12 @@ export class OrganizationsService {
         },
       },
     });
+
+    // Map _count.members to memberCount for each org
+    return orgs.map(org => ({
+      ...org,
+      memberCount: org._count.members,
+    }));
   }
 
   async findById(id: string) {
@@ -240,8 +246,9 @@ export class OrganizationsService {
       throw new NotFoundException('Organization profile not found');
     }
 
-    return this.prisma.$transaction(async (tx) => {
-      const updatedProfile = await tx.organizationProfile.update({
+    // Update organization status and user organizer flag
+    const updatedProfile = await this.prisma.$transaction(async (tx) => {
+      const result = await tx.organizationProfile.update({
         where: { id: profileId },
         data: {
           approvalStatus: status,
@@ -268,23 +275,25 @@ export class OrganizationsService {
         },
       });
 
-      // Send notification if approved
-      if (status === 'APPROVED') {
-        await this.notificationsService.create({
-          userId: profile.userId,
-          type: 'GENERAL',
-          title: 'Organization Approved',
-          message: `Your organization "${updatedProfile.name}" has been approved!`,
-          metadata: {
-            kind: 'ORGANIZATION_APPROVAL',
-            organizationId: profileId,
-            organizationName: updatedProfile.name,
-            approvedAt: new Date().toISOString(),
-          },
-        });
-      }
-
-      return updatedProfile;
+      return result;
     });
+
+    // Send notification AFTER transaction completes (not inside it)
+    if (status === 'APPROVED') {
+      await this.notificationsService.create({
+        userId: profile.userId,
+        type: 'GENERAL',
+        title: 'Organization Approved',
+        message: `Your organization "${updatedProfile.name}" has been approved!`,
+        metadata: {
+          kind: 'ORGANIZATION_APPROVAL',
+          organizationId: profileId,
+          organizationName: updatedProfile.name,
+          approvedAt: new Date().toISOString(),
+        },
+      });
+    }
+
+    return updatedProfile;
   }
 }
