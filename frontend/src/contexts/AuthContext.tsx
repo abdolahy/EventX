@@ -14,6 +14,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { authApi, clearTokens, type BackendUser } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
+import { logDebug } from "@/lib/logger";
 
 interface AuthContextType {
   user: BackendUser | null;
@@ -49,7 +50,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return;
       }
       const me = await authApi.me();
-      console.log("[AuthContext] refreshUser - fetched user:", {
+      logDebug("[AuthContext] refreshUser - fetched user:", {
         id: me.id,
         onboardingCompleted: me.onboardingCompleted,
         isOrganizer: me.isOrganizer,

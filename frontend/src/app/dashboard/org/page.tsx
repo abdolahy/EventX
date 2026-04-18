@@ -19,6 +19,7 @@ import { CalendarDays, Users, Building2, PlusCircle, Calendar } from "lucide-rea
 import { Navbar } from "@/components/landing";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { logError } from "@/lib/logger";
 
 import { OrgEventCard, type OrgEvent } from "./_components/OrgEventCard";
 import { JoinRequestCard, MemberCard, EmptyMembersState, type MemberRequest } from "./_components/MemberCards";
@@ -49,7 +50,7 @@ export default function OrgDashboard() {
         const [organizerEvents, orgData] = await Promise.all([
           eventsApi.listByOrganizer(user.id).catch(() => []),
           organizationsApi.me().catch((err) => {
-            console.error("Failed to fetch org profile:", err);
+            logError("Failed to fetch org profile:", err);
             toast.error("Could not load organization profile");
             return null;
           }),

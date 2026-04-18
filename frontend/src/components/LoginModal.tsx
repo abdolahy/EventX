@@ -36,8 +36,6 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
     return () => { document.body.style.overflow = prev; };
   }, []);
 
-  const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const normalizedEmail = email.trim();

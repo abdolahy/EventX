@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { organizationsApi } from "@/lib/api";
 import { toast } from "sonner";
+import { logError } from "@/lib/logger";
 
 export type ChatRoom = {
   id: string;
@@ -58,7 +59,7 @@ export function useOrgChat(activeTab: "direct" | "org") {
         setChatRooms(rooms);
         setActiveOrgId((current) => current ?? rooms[0]?.id ?? null);
       } catch (err: unknown) {
-        console.error("Failed to load chat rooms:", err);
+        logError("Failed to load chat rooms:", err);
       }
     };
 

@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
 import Link from "next/link";
+import { logError } from "@/lib/logger";
 
 export default function BookingsPage() {
   const router = useRouter();
@@ -53,7 +54,7 @@ export default function BookingsPage() {
           const event = await eventsApi.get(booking.eventId);
           eventMap.set(booking.eventId, event);
         } catch (err) {
-          console.error(`Failed to load event ${booking.eventId}:`, err);
+          logError(`Failed to load event ${booking.eventId}:`, err);
         }
       }
       setBookingEventMap(eventMap);
