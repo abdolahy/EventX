@@ -39,7 +39,7 @@ PREPROCESSED = os.path.join(DATA_DIR, "preprocessed_data.csv")
 FEEDBACK = os.path.join(DATA_DIR, "feedback.csv")
 VECTOR_PATH = os.path.join(BASE_DIR, "vectorizer.pkl")
 MODEL_PATH = os.path.join(BASE_DIR, "model.pkl")
-FEEDBACK_RETRAIN_THRESHOLD = 100
+FEEDBACK_RETRAIN_THRESHOLD = 5000
 
 LOOKALIKE_TO_CANON = {}
 for canonical, variations in LOOKALIKE_GROUPS.items():
