@@ -22,6 +22,19 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 
 const COMMENTS_PAGE_SIZE = 6;
+const DELETED_MESSAGE_TEXT = "deleted message";
+const LEGACY_DELETED_COMMENT_TEXT = "deleted comment";
+
+const isDeletedComment = (
+  comment: Pick<BackendComment, "isDeleted" | "content">,
+) => {
+  const normalizedContent = comment.content.trim().toLowerCase();
+  return (
+    Boolean(comment.isDeleted) ||
+    normalizedContent === LEGACY_DELETED_COMMENT_TEXT ||
+    normalizedContent === DELETED_MESSAGE_TEXT
+  );
+};
 
 type Props = {
   eventId: string;
@@ -153,7 +166,7 @@ export function CommentsSection({ eventId }: Props) {
       const created = await commentsApi.create({ eventId, userId: user.id, content });
       setCommentText("");
       // Moderation may soft-delete the comment server-side; don't add it to the list if flagged.
-      if (created.isDeleted || created.content === "Delete comment") {
+      if (isDeletedComment(created)) {
         toast.error(
           created.moderationReason
             ? `Comment removed: ${created.moderationReason}`
@@ -181,7 +194,7 @@ export function CommentsSection({ eventId }: Props) {
       setReplyText("");
       setReplyingToId(null);
       // Moderation may soft-delete the reply server-side; don't add it to the list if flagged.
-      if (created.isDeleted || created.content === "Delete comment") {
+      if (isDeletedComment(created)) {
         toast.error(
           created.moderationReason
             ? `Reply removed: ${created.moderationReason}`
@@ -243,7 +256,7 @@ export function CommentsSection({ eventId }: Props) {
         patchCommentTree(prev, commentId, (c) => ({
           ...c,
           isDeleted: true,
-          content: "Delete comment",
+          content: DELETED_MESSAGE_TEXT,
         })),
       );
       if (editingId === commentId) cancelEdit();
@@ -334,24 +347,8 @@ export function CommentsSection({ eventId }: Props) {
     setExpandedThreads((prev) => ({ ...prev, [commentId]: true }));
   };
 
-  // Filter out deleted comments that have no replies (completely hide them)
-  const filterDeletedComments = (commentList: BackendComment[]): BackendComment[] => {
-    return commentList
-      .map((comment) => {
-        // Recursively filter replies first
-        const filteredReplies = comment.replies ? filterDeletedComments(comment.replies) : [];
-        return { ...comment, replies: filteredReplies };
-      })
-      .filter((comment) => {
-        const isDeleted = Boolean(comment.isDeleted) || comment.content === "Delete comment";
-        const hasReplies = (comment.replies?.length ?? 0) > 0;
-        // Keep the comment if it's not deleted, OR if it has replies (to preserve thread structure)
-        return !isDeleted || hasReplies;
-      });
-  };
-
   const renderComment = (comment: BackendComment, depth = 0) => {
-    const isDeleted = Boolean(comment.isDeleted) || comment.content === "Delete comment";
+    const isDeleted = isDeletedComment(comment);
     const isAuthor = Boolean(user && comment.userId === user.id);
     const isAdmin = user?.role === "SUPER_ADMIN";
     const canManage = Boolean(user && isAuthor && !isDeleted);
@@ -365,39 +362,55 @@ export function CommentsSection({ eventId }: Props) {
     const voteLoading = Boolean(votingIds[comment.id]);
     const reportLoading = Boolean(reportingIds[comment.id]);
 
-    // For deleted comments with replies, show a minimal placeholder
-    if (isDeleted && hasReplies) {
+    // Deleted comments remain visible to everyone as a neutral placeholder.
+    if (isDeleted) {
       return (
         <div
           key={comment.id}
           className={`${depth > 0 ? "mt-3" : ""} rounded-xl border border-white/10 bg-white/5 p-4`}
         >
-          <p className="text-sm text-white/40 italic">[Comment removed]</p>
-          <div className="mt-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className="h-7 px-2 text-xs"
-              onClick={() => toggleThread(comment.id)}
-            >
-              {threadExpanded
-                ? "Hide replies"
-                : `Show ${replies.length} repl${replies.length === 1 ? "y" : "ies"}`}
-            </Button>
-          </div>
-          {threadExpanded && (
-            <div className="mt-3 pl-4 border-l border-border">
-              {replies.map((reply) => renderComment(reply, depth + 1))}
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              {comment.userId ? (
+                <button
+                  type="button"
+                  className="text-sm font-semibold text-white/70 hover:text-[var(--color-accent)] transition-colors"
+                  onClick={() => goToUserProfile(comment.userId)}
+                >
+                  {comment.username}
+                </button>
+              ) : (
+                <p className="text-sm font-semibold text-white/70">{comment.username}</p>
+              )}
+              <p className="text-xs text-white/40">{formatCommentDate(comment.createdAt)}</p>
             </div>
+          </div>
+
+          <p className="mt-2 text-sm text-white/40 italic">{DELETED_MESSAGE_TEXT}</p>
+          {hasReplies && (
+            <>
+              <div className="mt-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => toggleThread(comment.id)}
+                >
+                  {threadExpanded
+                    ? "Hide replies"
+                    : `Show ${replies.length} repl${replies.length === 1 ? "y" : "ies"}`}
+                </Button>
+              </div>
+              {threadExpanded && (
+                <div className="mt-3 pl-4 border-l border-border">
+                  {replies.map((reply) => renderComment(reply, depth + 1))}
+                </div>
+              )}
+            </>
           )}
         </div>
       );
-    }
-
-    // Skip rendering deleted comments without replies entirely
-    if (isDeleted) {
-      return null;
     }
 
     return (
@@ -640,13 +653,13 @@ export function CommentsSection({ eventId }: Props) {
         <div className="py-6 flex items-center justify-center text-white/60">
           <Loader2 className="w-4 h-4 animate-spin" />
         </div>
-      ) : filterDeletedComments(comments).length === 0 ? (
+      ) : comments.length === 0 ? (
         <p className="text-sm text-white/50 text-center py-6">
           No comments yet. Be the first to comment.
         </p>
       ) : (
         <>
-          <div className="space-y-3">{filterDeletedComments(comments).map((comment) => renderComment(comment))}</div>
+          <div className="space-y-3">{comments.map((comment) => renderComment(comment))}</div>
 
           {hasNextPage && (
             <div className="mt-4 flex justify-center">
