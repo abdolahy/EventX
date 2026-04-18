@@ -7,6 +7,17 @@
 //  - try a same-origin fallback base when the primary base fails, so the
 //    dev setup (nginx on 8443 or direct on 8080) works without config.
 
+// Custom error class for API errors with status codes
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 const EDGE_ENDPOINT_HINT =
   "Make sure the web stack is running and reachable from this device.";
 
@@ -193,9 +204,10 @@ export async function apiFetch<T = unknown>(
 
           if (!retry.ok) {
             const errorBody = await parseJsonOrEmpty(retry);
-            throw new Error(
+            throw new ApiError(
               (errorBody as { message?: string }).message ||
                 `Request failed: ${retry.status}`,
+              retry.status,
             );
           }
 
@@ -211,12 +223,13 @@ export async function apiFetch<T = unknown>(
         const errorBody = await parseJsonOrEmpty(response);
 
         if (response.status === 404 && path.includes("/events")) {
-          throw new Error(`App API is not reachable. ${EDGE_ENDPOINT_HINT}`);
+          throw new ApiError(`App API is not reachable. ${EDGE_ENDPOINT_HINT}`, 404);
         }
 
-        throw new Error(
+        throw new ApiError(
           (errorBody as { message?: string }).message ||
             `Request failed: ${response.status}`,
+          response.status,
         );
       }
 

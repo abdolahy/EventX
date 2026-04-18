@@ -17,6 +17,7 @@ import {
   type BackendEvent,
   type PublicUserProfile,
 } from "@/lib/api";
+import { useFriendships } from "@/hooks/useFriendships";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +35,10 @@ import {
   Calendar,
   Crown,
   Sparkles,
+  UserPlus,
+  UserCheck,
+  UserX,
+  Clock,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -55,6 +60,17 @@ export default function UserProfilePage() {
   const [events, setEvents] = useState<ProfileEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [reportingUser, setReportingUser] = useState(false);
+
+  // Friendship functionality
+  const {
+    friendshipStatus,
+    sendFriendRequest,
+    acceptFriendRequest,
+    rejectFriendRequest,
+    removeFriend,
+    pendingRequests,
+    loading: friendshipLoading,
+  } = useFriendships(profile?.id, user?.id);
 
   useEffect(() => {
     let cancelled = false;
@@ -265,6 +281,80 @@ export default function UserProfilePage() {
               {/* Actions */}
               {user && user.id !== profile.id && (
                 <div className="flex flex-col gap-2 sm:ml-auto">
+                  {/* Friend Button - shows based on friendship status */}
+                  {friendshipStatus === "none" && (
+                    <Button
+                      onClick={() => sendFriendRequest(profile.id)}
+                      disabled={friendshipLoading}
+                      className="bg-gradient-to-r from-[var(--color-success)] to-[#22c55e] hover:opacity-90 text-white font-bold"
+                    >
+                      {friendshipLoading ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : (
+                        <UserPlus className="w-4 h-4 mr-2" />
+                      )}
+                      Add Friend
+                    </Button>
+                  )}
+                  {friendshipStatus === "pending" && (
+                    <Button
+                      disabled
+                      variant="outline"
+                      className="border-yellow-500/30 text-yellow-400 bg-yellow-500/10"
+                    >
+                      <Clock className="w-4 h-4 mr-2" />
+                      Request Sent
+                    </Button>
+                  )}
+                  {friendshipStatus === "received_pending" && (
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => {
+                          const request = pendingRequests.find(
+                            (r) => r.requesterId === profile.id
+                          );
+                          if (request) acceptFriendRequest(request.id);
+                        }}
+                        disabled={friendshipLoading}
+                        className="flex-1 bg-gradient-to-r from-[var(--color-success)] to-[#22c55e] hover:opacity-90 text-white font-bold"
+                      >
+                        {friendshipLoading ? (
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        ) : (
+                          <UserCheck className="w-4 h-4 mr-2" />
+                        )}
+                        Accept
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          const request = pendingRequests.find(
+                            (r) => r.requesterId === profile.id
+                          );
+                          if (request) rejectFriendRequest(request.id);
+                        }}
+                        disabled={friendshipLoading}
+                        variant="outline"
+                        className="border-red-500/30 text-red-400 hover:bg-red-500/10"
+                      >
+                        <UserX className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
+                  {friendshipStatus === "friends" && (
+                    <Button
+                      onClick={() => removeFriend(profile.id)}
+                      disabled={friendshipLoading}
+                      variant="outline"
+                      className="border-[var(--color-accent)]/30 text-[var(--color-accent)] hover:bg-[var(--color-accent)]/10"
+                    >
+                      {friendshipLoading ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : (
+                        <UserCheck className="w-4 h-4 mr-2" />
+                      )}
+                      Friends
+                    </Button>
+                  )}
                   <Button
                     onClick={() => router.push(`/messages?userId=${profile.id}`)}
                     className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"

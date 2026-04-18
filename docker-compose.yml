@@ -208,8 +208,6 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-      node-exporter:
-        condition: service_started
 
   # ── Grafana ─────────────────────────────────────────────
   grafana:
@@ -268,19 +266,20 @@ services:
       - nginx
 
   # ── Node Exporter (host metrics) ────────────────────────
-  node-exporter:
-    image: prom/node-exporter:latest
-    restart: unless-stopped
-    expose:
-      - "9100"
-    command:
-      - '--path.rootfs=/host'
-      - '--path.procfs=/host/proc'
-      - '--path.sysfs=/host/sys'
-      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
-    volumes:
-      - /:/host:ro,rslave
-    pid: host
+  # DISABLED: Incompatible with macOS (root fs mount)
+  # node-exporter:
+  #   image: prom/node-exporter:latest
+  #   restart: unless-stopped
+  #   expose:
+  #     - "9100"
+  #   command:
+  #     - '--path.rootfs=/host'
+  #     - '--path.procfs=/host/proc'
+  #     - '--path.sysfs=/host/sys'
+  #     - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+  #   volumes:
+  #     - /:/host:ro,rslave
+  #   pid: host
 
 volumes:
   pgdata:

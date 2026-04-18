@@ -21,6 +21,7 @@ import { OrgRoomList } from "./_components/OrgRoomList";
 import { DirectChatPanel } from "./_components/DirectChatPanel";
 import { OrgChatPanel } from "./_components/OrgChatPanel";
 import { useFriendships } from "@/hooks/useFriendships";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 export default function MessagesPage() {
   const router = useRouter();
@@ -50,6 +51,7 @@ export default function MessagesPage() {
   }
 
   return (
+    <ErrorBoundary>
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
       <Navbar />
       
@@ -274,5 +276,6 @@ export default function MessagesPage() {
       </main>
       <Footer />
     </div>
+    </ErrorBoundary>
   );
 }
