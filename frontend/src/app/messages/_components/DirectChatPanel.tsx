@@ -114,7 +114,27 @@ export function DirectChatPanel({
                     </span>
                   </div>
                 )}
-                <div className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
+                <div className={`flex gap-3 ${isMine ? "flex-row-reverse" : "flex-row"}`}>
+                  {/* Avatar */}
+                  <div className="shrink-0">
+                    <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center overflow-hidden">
+                      {message.sender.avatarUrl ? (
+                        <Image
+                          src={message.sender.avatarUrl}
+                          alt={`${message.sender.firstName} avatar`}
+                          width={32}
+                          height={32}
+                          unoptimized
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-xs font-bold text-[var(--color-accent)]">
+                          {message.sender.firstName?.[0] || message.sender.username?.[0] || "U"}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {/* Message Bubble */}
                   <div
                     className={cn(
                       "max-w-[75%] rounded-2xl px-4 py-3",
