@@ -18,6 +18,7 @@ import { usersApi, type InterestOption } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Check, Loader2, Search, Sparkles, ArrowRight } from "lucide-react";
+import { logDebug } from "@/lib/logger";
 
 const MAX_SELECTIONS = 5;
 const MIN_SELECTIONS = 3;
@@ -80,7 +81,7 @@ export default function OnboardingInterestsPage() {
     }
 
     if (user.onboardingCompleted) {
-      console.log("[OnboardingInterests] User already completed onboarding, redirecting:", {
+      logDebug("[OnboardingInterests] User already completed onboarding, redirecting:", {
         onboardingCompleted: user.onboardingCompleted,
         isOrganizer: user.isOrganizer,
       });

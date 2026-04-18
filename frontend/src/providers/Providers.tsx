@@ -13,12 +13,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { Toaster } from "sonner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { GlobalRuntimeMonitor } from "@/components/GlobalRuntimeMonitor";
 
 const queryClient = new QueryClient();
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <ErrorBoundary>
+      <GlobalRuntimeMonitor />
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <TooltipProvider>

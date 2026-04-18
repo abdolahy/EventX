@@ -15,6 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
 import { Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { logError } from "@/lib/logger";
 
 export default function OAuth42CallbackPage() {
   return (
@@ -44,7 +45,7 @@ function OAuth42CallbackInner() {
         }
 
         if (!accessToken || !refreshToken) {
-          console.error("Missing tokens");
+          logError("Missing tokens");
           setError("Authentication failed. Please try again.");
           clearTokens();
           return;
@@ -74,7 +75,7 @@ function OAuth42CallbackInner() {
 
         router.replace("/events");
       } catch (err) {
-        console.error("OAuth callback error:", err);
+        logError("OAuth callback error:", err);
         setError("An unexpected error occurred. Please try again.");
         clearTokens();
       }

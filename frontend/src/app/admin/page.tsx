@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RefreshCw } from "lucide-react";
 import { adminApi, API_URL, setTokens, type AdminOrganization } from "@/lib/api";
+import { logError } from "@/lib/logger";
 import { useAuth } from "@/contexts/AuthContext";
 import { AdminHeader } from "./_components/AdminHeader";
 import { AdminLoginForm } from "./_components/AdminLoginForm";
@@ -60,7 +61,7 @@ export default function AdminPage() {
       const data = await adminApi.listOrganizations(admin);
       setOrganizations(Array.isArray(data) ? data : []);
     } catch (error) {
-      console.error("Failed to load organizations:", error);
+      logError("Failed to load organizations:", error);
       toast.error("Failed to load organizations");
     } finally {
       setOrgsLoading(false);
@@ -155,7 +156,7 @@ export default function AdminPage() {
       localStorage.setItem(ADMIN_STORAGE_KEY, resolved);
       await loadOrganizations(resolved);
     } catch (error) {
-      console.error("Admin login failed:", error);
+      logError("Admin login failed:", error);
       toast.error(error instanceof Error ? error.message : "Login failed");
     } finally {
       setLoading(false);

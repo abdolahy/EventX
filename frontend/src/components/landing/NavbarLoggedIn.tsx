@@ -8,12 +8,14 @@
 // extra menu entries conditionally based on `user.role`.
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState, useEffect } from "react";
 import { Menu, X, LogOut, User, Bell, ChevronDown } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { notificationsApi, type BackendNotification } from "@/lib/api";
+import { logError } from "@/lib/logger";
 import { toast } from "sonner";
 
 const NavbarLoggedIn = () => {
@@ -42,7 +44,7 @@ const NavbarLoggedIn = () => {
         const notifications = await notificationsApi.list();
         return notifications.filter((notification) => !notification.isRead);
       } catch (error) {
-        console.error('Failed to fetch notifications:', error);
+        logError("Failed to fetch notifications:", error);
         return [];
       }
     },
@@ -59,7 +61,7 @@ const NavbarLoggedIn = () => {
       await queryClient.refetchQueries({ queryKey: ["notifications", user?.id] });
       toast.success("Notification marked as read");
     } catch (error) {
-      console.error("Failed to mark notification as read:", error);
+      logError("Failed to mark notification as read:", error);
       toast.error("Failed to mark notification as read");
     }
   };
@@ -213,9 +215,12 @@ const NavbarLoggedIn = () => {
               >
                 <div className="h-6 w-6 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center text-xs font-bold text-[var(--color-accent-contrast)]">
                   {user?.avatarUrl ? (
-                    <img
+                    <Image
                       src={user.avatarUrl}
                       alt="Profile avatar"
+                      width={24}
+                      height={24}
+                      unoptimized
                       className="h-full w-full rounded-full object-cover"
                     />
                   ) : (

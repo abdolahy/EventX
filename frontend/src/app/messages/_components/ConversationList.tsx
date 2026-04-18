@@ -5,6 +5,7 @@ import { type DirectConversationSummary, type DirectMessageUser } from "@/lib/ap
 import { MessageSquare, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 type Props = {
   conversations: DirectConversationSummary[];
@@ -68,9 +69,12 @@ export function ConversationList({ conversations, activePeerId, onSelect, showHe
                 <div className="flex items-start gap-3">
                   <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
                     {conversation.peer.avatarUrl ? (
-                      <img
+                      <Image
                         src={conversation.peer.avatarUrl}
                         alt={`${conversation.peer.firstName} ${conversation.peer.lastName} avatar`}
+                        width={40}
+                        height={40}
+                        unoptimized
                         className="h-full w-full rounded-full object-cover"
                       />
                     ) : (

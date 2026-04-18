@@ -51,10 +51,6 @@ export default function LoginPage() {
     router.replace(target);
   }, [bannedUserName, loading, router, user]);
 
-  const isValidEmail = (value: string) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-  };
-
   const handleLogin = async (loginEmail: string, loginPassword: string) => {
     setLoading(true);
     setFormError(null);

@@ -6,6 +6,7 @@ import type { PublicUserProfile } from "@/lib/api";
 import { Check, X, Loader2, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 export interface MemberRequest {
   id: string;
@@ -36,9 +37,12 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
       <div className="flex items-center gap-3">
         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
           {request.user.avatarUrl ? (
-            <img
+            <Image
               src={request.user.avatarUrl}
               alt={`${request.user.firstName} ${request.user.lastName} avatar`}
+              width={48}
+              height={48}
+              unoptimized
               className="h-full w-full rounded-full object-cover"
             />
           ) : (
@@ -93,9 +97,12 @@ export function MemberCard({ member, index }: MemberProps) {
     >
       <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
         {member.user.avatarUrl ? (
-          <img
+          <Image
             src={member.user.avatarUrl}
             alt={`${member.user.firstName} ${member.user.lastName} avatar`}
+            width={48}
+            height={48}
+            unoptimized
             className="h-full w-full rounded-full object-cover"
           />
         ) : (

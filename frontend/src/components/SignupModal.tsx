@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { authApi, setTokens } from "@/lib/api";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { logDebug } from "@/lib/logger";
 
 interface SignupModalProps {
   onClose: () => void;
@@ -93,14 +94,14 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
           accountType === "org" ? formData.description.trim() || undefined : undefined,
       });
 
-      console.log("[SignupModal] Registration response:", {
+      logDebug("[SignupModal] Registration response:", {
         onboardingCompleted: data.user.onboardingCompleted,
         isOrganizer: data.user.isOrganizer,
       });
 
       setTokens(data.accessToken, data.refreshToken);
       await refreshUser();
-      console.log("[SignupModal] After refreshUser, redirecting to interests page");
+      logDebug("[SignupModal] After refreshUser, redirecting to interests page");
 
       if (accountType === "org") {
         toast.success("Organization registered! Awaiting admin approval.");
