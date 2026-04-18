@@ -117,11 +117,11 @@ export default function PublicProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
+      <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
         <Navbar />
         <main className="flex-1 pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-10 h-10 text-[#FFD700] animate-spin" />
+            <Loader2 className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
             <p className="text-white/60">Loading profile...</p>
           </div>
         </main>
@@ -132,7 +132,7 @@ export default function PublicProfilePage() {
 
   if (error || !user) {
     return (
-      <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
+      <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
         <Navbar />
         <main className="flex-1 pt-24 flex items-center justify-center px-4">
           <div className="text-center">
@@ -143,7 +143,7 @@ export default function PublicProfilePage() {
               {error || "This user profile doesn't exist"}
             </p>
             <Link href="/">
-              <Button className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold">
+              <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold">
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back to Home
               </Button>
@@ -158,7 +158,7 @@ export default function PublicProfilePage() {
   const avatarUrl = getImageUrl(user.avatarUrl);
 
   return (
-    <div className="min-h-screen bg-[#0A0F1C] flex flex-col">
+    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
       <Navbar />
 
       <main className="flex-1 pt-24 pb-16 px-4">
@@ -181,7 +181,7 @@ export default function PublicProfilePage() {
 
             <div className="flex items-start gap-6">
               {/* Avatar */}
-              <div className="h-24 w-24 rounded-3xl bg-gradient-to-br from-[#FFD700] to-[#FF6B35] flex items-center justify-center shadow-lg shadow-[#FFD700]/20 overflow-hidden flex-shrink-0">
+              <div className="h-24 w-24 rounded-3xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20 overflow-hidden flex-shrink-0">
                 {avatarUrl ? (
                   <img
                     src={avatarUrl}
@@ -192,7 +192,7 @@ export default function PublicProfilePage() {
                     }}
                   />
                 ) : (
-                  <UserRound className="h-12 w-12 text-[#0A0F1C]" />
+                  <UserRound className="h-12 w-12 text-[var(--color-accent-contrast)]" />
                 )}
               </div>
 
@@ -211,7 +211,7 @@ export default function PublicProfilePage() {
                       })}
                     </p>
                     {user.username && (
-                      <p className="text-[#FFD700] mt-2 flex items-center gap-1">
+                      <p className="text-[var(--color-accent)] mt-2 flex items-center gap-1">
                         <span>@{user.username}</span>
                       </p>
                     )}
@@ -254,7 +254,7 @@ export default function PublicProfilePage() {
                   </div>
                   <div className="text-xs text-white/50">Events Created</div>
                 </div>
-                <Sparkles className="w-6 h-6 text-[#FFD700]" />
+                <Sparkles className="w-6 h-6 text-[var(--color-accent)]" />
               </div>
             </div>
 
@@ -280,14 +280,14 @@ export default function PublicProfilePage() {
               className="mb-8 rounded-3xl glass-card border border-white/10 p-6"
             >
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <Heart className="w-5 h-5 text-[#FF6B35]" />
+                <Heart className="w-5 h-5 text-[var(--color-accent-strong)]" />
                 Interests
               </h2>
               <div className="flex flex-wrap gap-2">
                 {user.interests.map((userInterest) => (
                   <Badge
                     key={userInterest.id}
-                    className="bg-[#FFD700]/10 text-[#FFD700] border-[#FFD700]/30 hover:bg-[#FFD700]/20"
+                    className="bg-[var(--color-accent)]/10 text-[var(--color-accent)] border-[var(--color-accent)]/30 hover:bg-[var(--color-accent)]/20"
                   >
                     {userInterest.interest.name}
                   </Badge>
@@ -305,7 +305,7 @@ export default function PublicProfilePage() {
               className="mb-8 rounded-3xl glass-card border border-white/10 p-6"
             >
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <LinkIcon className="w-5 h-5 text-[#FFD700]" />
+                <LinkIcon className="w-5 h-5 text-[var(--color-accent)]" />
                 Organization
               </h2>
               <h3 className="text-xl font-semibold text-white mb-2">
@@ -336,7 +336,7 @@ export default function PublicProfilePage() {
               transition={{ delay: 0.2 }}
             >
               <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-                <Sparkles className="w-6 h-6 text-[#FFD700]" />
+                <Sparkles className="w-6 h-6 text-[var(--color-accent)]" />
                 Events by {user.displayName}
               </h2>
 
@@ -347,11 +347,11 @@ export default function PublicProfilePage() {
                     initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="rounded-2xl glass-card border border-white/10 overflow-hidden hover:border-[#FFD700]/30 transition-colors group"
+                    className="rounded-2xl glass-card border border-white/10 overflow-hidden hover:border-[var(--color-accent)]/30 transition-colors group"
                   >
                     {/* Event Image */}
                     {event.imageUrl && (
-                      <div className="relative h-40 bg-gradient-to-br from-[#FFD700]/20 to-[#FF6B35]/20 overflow-hidden">
+                      <div className="relative h-40 bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 overflow-hidden">
                         <img
                           src={event.imageUrl}
                           alt={event.title}
@@ -380,7 +380,7 @@ export default function PublicProfilePage() {
 
                       <div className="space-y-2 mb-4 text-sm text-white/70">
                         <div className="flex items-start gap-2">
-                          <Clock className="w-4 h-4 text-[#FFD700] flex-shrink-0 mt-0.5" />
+                          <Clock className="w-4 h-4 text-[var(--color-accent)] flex-shrink-0 mt-0.5" />
                           <span>
                             {new Date(event.startTime).toLocaleDateString()},{" "}
                             {new Date(event.startTime).toLocaleTimeString([], {
@@ -391,7 +391,7 @@ export default function PublicProfilePage() {
                         </div>
 
                         <div className="flex items-start gap-2">
-                          <MapPin className="w-4 h-4 text-[#FF6B35] flex-shrink-0 mt-0.5" />
+                          <MapPin className="w-4 h-4 text-[var(--color-accent-strong)] flex-shrink-0 mt-0.5" />
                           <span className="line-clamp-1">{event.location}</span>
                         </div>
 
@@ -404,7 +404,7 @@ export default function PublicProfilePage() {
                       </div>
 
                       <Link href={`/events/${event.id}`}>
-                        <Button className="w-full bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-semibold h-10">
+                        <Button className="w-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-semibold h-10">
                           View Event
                         </Button>
                       </Link>
@@ -572,7 +572,7 @@ function FriendActionButton({
           }
         }}
         disabled={isLoading}
-        className="bg-gradient-to-r from-[#FFD700] to-[#FF6B35] hover:opacity-90 text-[#0A0F1C] font-bold"
+        className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
       >
         <UserPlus className="w-4 h-4 mr-2" />
         {actionLoading ? "Sending..." : "Add Friend"}

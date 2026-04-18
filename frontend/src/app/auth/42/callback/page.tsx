@@ -118,8 +118,8 @@ function OAuth42CallbackInner() {
         className="w-full max-w-md"
       >
         <div className="rounded-3xl glass-card p-8 md:p-10 text-center">
-          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#00BABC]/20 to-[#00A4A6]/20 flex items-center justify-center mx-auto mb-4">
-            <Loader2 className="w-8 h-8 text-[#00BABC] animate-spin" />
+          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mx-auto mb-4">
+            <Loader2 className="w-8 h-8 text-[var(--color-accent)] animate-spin" />
           </div>
           <h1 className="text-2xl font-bold text-white mb-2">Authenticating...</h1>
           <p className="text-white/60">Please wait while we complete your login.</p>

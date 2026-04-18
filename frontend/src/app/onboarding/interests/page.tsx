@@ -189,7 +189,7 @@ export default function OnboardingInterestsPage() {
   return (
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
       {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)] to-[var(--color-surface-soft)]" />
       <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
       <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[100px]" />
       
@@ -295,7 +295,7 @@ export default function OnboardingInterestsPage() {
         style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0px)" }}
       >
         <div className="mx-auto max-w-5xl px-4 pb-4">
-          <div className="rounded-2xl border border-white/15 bg-[#0b1222]/85 backdrop-blur-xl p-3 shadow-xl shadow-black/30">
+          <div className="rounded-2xl border border-white/15 bg-[var(--color-surface)]/85 backdrop-blur-xl p-3 shadow-xl shadow-black/30">
             <Button
               type="button"
               disabled={saving || !canContinue}

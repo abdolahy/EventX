@@ -149,7 +149,7 @@ export default function OrganizationDetailPage() {
   if (loading || authLoading) {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220]/50 to-[#1a0f2e]/30" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)]/50 to-[var(--color-surface-soft)]/30" />
         <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
         <Navbar />
         <div className="relative z-10 pt-24 flex items-center justify-center">
@@ -162,7 +162,7 @@ export default function OrganizationDetailPage() {
   if (!org) {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220]/50 to-[#1a0f2e]/30" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)]/50 to-[var(--color-surface-soft)]/30" />
         <Navbar />
         <div className="relative z-10 pt-24 text-center">
           <p className="text-white/60">Organization not found</p>
@@ -177,7 +177,7 @@ export default function OrganizationDetailPage() {
   return (
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
       {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220]/50 to-[#1a0f2e]/30" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)]/50 to-[var(--color-surface-soft)]/30" />
       <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
       <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[100px]" />
       

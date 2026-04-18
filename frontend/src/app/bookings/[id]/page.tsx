@@ -81,7 +81,7 @@ export default function BookingDetailsPage() {
           width: 300,
           margin: 2,
           color: {
-            dark: "#1a100a",
+            dark: "#080c14",
             light: "#FFFFFF",
           },
         });

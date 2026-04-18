@@ -225,7 +225,7 @@ export default function SignupUserPage() {
           <div className="flex justify-center">
             <button
               type="button"
-              className="w-full mt-6 h-12 rounded-full bg-[#00BABC] hover:bg-[#00A4A6] text-white font-bold text-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full mt-6 h-12 rounded-full bg-[var(--color-accent)] hover:bg-[var(--color-accent-strong)] text-white font-bold text-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
               onClick={() => {
                 window.location.href = `${API_URL}/auth/42`;
               }}

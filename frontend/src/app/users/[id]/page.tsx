@@ -172,7 +172,7 @@ export default function UserProfilePage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220] to-[#1a0f2e]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)] to-[var(--color-surface-soft)]" />
         <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
         <Navbar />
         <div className="relative z-10 pt-24 flex items-center justify-center">
@@ -185,7 +185,7 @@ export default function UserProfilePage() {
   if (!profile) {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220] to-[#1a0f2e]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)] to-[var(--color-surface-soft)]" />
         <Navbar />
         <div className="relative z-10 pt-24 text-center">
           <p className="text-white/60">User profile not found</p>
@@ -203,7 +203,7 @@ export default function UserProfilePage() {
   return (
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
       {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)] to-[var(--color-surface-soft)]" />
       <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
       <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[100px]" />
       
@@ -286,7 +286,7 @@ export default function UserProfilePage() {
                     <Button
                       onClick={() => sendFriendRequest(profile.id)}
                       disabled={friendshipLoading}
-                      className="bg-gradient-to-r from-[var(--color-success)] to-[#22c55e] hover:opacity-90 text-white font-bold"
+                      className="bg-gradient-to-r from-[var(--color-success)] to-[var(--color-success)] hover:opacity-90 text-white font-bold"
                     >
                       {friendshipLoading ? (
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -300,7 +300,7 @@ export default function UserProfilePage() {
                     <Button
                       disabled
                       variant="outline"
-                      className="border-yellow-500/30 text-yellow-400 bg-yellow-500/10"
+                      className="border-[var(--color-warning)]/30 text-[var(--color-warning)] bg-[var(--color-warning)]/10"
                     >
                       <Clock className="w-4 h-4 mr-2" />
                       Request Sent
@@ -316,7 +316,7 @@ export default function UserProfilePage() {
                           if (request) acceptFriendRequest(request.id);
                         }}
                         disabled={friendshipLoading}
-                        className="flex-1 bg-gradient-to-r from-[var(--color-success)] to-[#22c55e] hover:opacity-90 text-white font-bold"
+                        className="flex-1 bg-gradient-to-r from-[var(--color-success)] to-[var(--color-success)] hover:opacity-90 text-white font-bold"
                       >
                         {friendshipLoading ? (
                           <Loader2 className="w-4 h-4 mr-2 animate-spin" />

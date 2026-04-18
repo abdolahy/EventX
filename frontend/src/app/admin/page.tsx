@@ -246,7 +246,7 @@ export default function AdminPage() {
 function Backdrop() {
   return (
     <>
-      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)] to-[var(--color-surface-soft)]" />
       <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/5 rounded-full blur-[120px]" />
     </>
   );
@@ -257,7 +257,7 @@ function Backdrop() {
 function FullscreenSpinner() {
   return (
     <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[#0d1220] to-[#1a0f2e]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)] to-[var(--color-surface-soft)]" />
       <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
       <div className="relative z-10 flex items-center justify-center min-h-screen">
         <RefreshCw className="w-8 h-8 animate-spin text-[var(--color-accent)]" />
