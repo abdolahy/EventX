@@ -16,6 +16,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { notificationsApi, type BackendNotification } from "@/lib/api";
 import { messagesApi, type DirectConversationSummary } from "@/lib/api/messages";
+import { organizationsApi } from "@/lib/api/organizations";
 import { logError } from "@/lib/logger";
 import { toast } from "sonner";
 import { useFriendships } from "@/hooks/useFriendships";
@@ -77,6 +78,22 @@ const NavbarLoggedIn = () => {
     enabled: !!user,
   });
 
+  // Fetch pending org join requests (for organizers)
+  const { data: orgRequests = [] } = useQuery({
+    queryKey: ["orgRequests", user?.id],
+    queryFn: async () => {
+      try {
+        if (!user?.isOrganizer) return [];
+        return await organizationsApi.getMyOrgRequests();
+      } catch (error) {
+        logError("Failed to fetch org requests:", error);
+        return [];
+      }
+    },
+    refetchInterval: 8000, // Poll every 8 seconds for new requests
+    enabled: !!user && user?.isOrganizer,
+  });
+
   const unreadCount = notificationsData?.length ?? 0;
   
   // Count conversations where last message is from peer (not current user) - indicating unread
@@ -85,6 +102,10 @@ const NavbarLoggedIn = () => {
   const unreadMessageCount = isOnMessagesPage ? 0 : conversationsData.filter(
     (conv) => conv.lastMessage && conv.lastMessage.senderId !== user?.id
   ).length;
+
+  // Count pending org join requests (hide when on org dashboard)
+  const isOnOrgDashboard = pathname === "/dashboard/org" || pathname.startsWith("/dashboard/org/");
+  const pendingOrgRequestCount = isOnOrgDashboard ? 0 : orgRequests.length;
 
   const handleMarkNotificationRead = async (notificationId: string) => {
     try {
@@ -138,12 +159,12 @@ const NavbarLoggedIn = () => {
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-7">
+          {/* Desktop Nav Links */}
+          <div className="hidden md:flex items-center gap-6">
             <Link
               href="/events"
               className={`text-sm font-medium transition-colors ${
-                isActive("/events") && !isActive("/dashboard")
+                isActive("/events")
                   ? "text-[var(--color-accent)]"
                   : "text-[var(--color-text-muted)] hover:text-[var(--color-accent)]"
               }`}
@@ -151,14 +172,19 @@ const NavbarLoggedIn = () => {
               Events
             </Link>
             <Link
-              href="/organizations"
-              className={`text-sm font-medium transition-colors ${
-                isActive("/organizations")
+              href={dashboardHref}
+              className={`text-sm font-medium transition-colors relative ${
+                isActive("/dashboard")
                   ? "text-[var(--color-accent)]"
                   : "text-[var(--color-text-muted)] hover:text-[var(--color-accent)]"
               }`}
             >
-              Organizations
+              {dashboardLabel}
+              {pendingOrgRequestCount > 0 && user?.isOrganizer && !isOnOrgDashboard && (
+                <span className="absolute -top-1.5 -right-2.5 h-4 w-4 bg-rose-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white">
+                  {pendingOrgRequestCount > 9 ? "9+" : pendingOrgRequestCount}
+                </span>
+              )}
             </Link>
             {/* My Bookings link for organizers */}
             {user?.isOrganizer && (
