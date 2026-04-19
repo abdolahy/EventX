@@ -180,6 +180,10 @@ export class CommentsService {
 
       return this.sanitizeDeletedComment({
         ...flaggedResult.deletedComment,
+        avatarUrl: flaggedResult.deletedComment.user?.avatarUrl ?? null,
+        firstName: flaggedResult.deletedComment.user?.firstName ?? null,
+        lastName: flaggedResult.deletedComment.user?.lastName ?? null,
+        role: flaggedResult.deletedComment.user?.role ?? null,
         voteScore: 0,
         userVote: 0,
         moderationAction: flaggedResult.decision.action,
@@ -189,6 +193,10 @@ export class CommentsService {
 
     return {
       ...created,
+      avatarUrl: created.user?.avatarUrl ?? null,
+      firstName: created.user?.firstName ?? null,
+      lastName: created.user?.lastName ?? null,
+      role: created.user?.role ?? null,
       voteScore: 0,
       userVote: 0,
     };
@@ -334,11 +342,19 @@ export class CommentsService {
       throw new ForbiddenException('You can only edit your own comments');
     }
 
-    return this.prisma.eventComment.update({
+    const updated = await this.prisma.eventComment.update({
       where: { id: commentId },
       data: { content },
       select: commentSelect,
     });
+
+    return {
+      ...updated,
+      avatarUrl: updated.user?.avatarUrl ?? null,
+      firstName: updated.user?.firstName ?? null,
+      lastName: updated.user?.lastName ?? null,
+      role: updated.user?.role ?? null,
+    };
   }
 
   async vote(commentId: string, dto: VoteCommentDto) {
