@@ -282,54 +282,49 @@ export class UsersService implements OnModuleInit {
   }
 
   async getAllInterests() {
-    const recommendationTags = await this.loadRecommendationTagsFromFile();
+    // Core interests - only these 10 categories used at signup
+    const CORE_INTERESTS = [
+      'Technology',
+      'Music',
+      'Sports',
+      'Art',
+      'Gaming',
+      'Business',
+      'Food',
+      'Travel',
+      'Science',
+      'Health',
+    ];
 
-    const eventTags = await this.prisma.eventTag.groupBy({
-      by: ['tag'],
+    // Ensure all core interests exist in database
+    const existingInterests = await this.prisma.interest.findMany({
+      where: {
+        name: {
+          in: CORE_INTERESTS,
+        },
+      },
+      select: {
+        name: true,
+      },
     });
 
-    const sourceTags = recommendationTags.length
-      ? recommendationTags
-      : eventTags.map((entry) => entry.tag);
-    const normalizedTags = Array.from(
-      new Set(sourceTags.map((tag) => tag.trim()).filter((tag) => tag.length > 0)),
-    );
+    const existingNames = new Set(existingInterests.map((interest) => interest.name));
+    const missingNames = CORE_INTERESTS.filter((name) => !existingNames.has(name));
 
-    if (normalizedTags.length > 0) {
-      const existingInterests = await this.prisma.interest.findMany({
-        where: {
-          name: {
-            in: normalizedTags,
-          },
-        },
-        select: {
-          name: true,
-        },
-      });
-
-      const existingNames = new Set(existingInterests.map((interest) => interest.name));
-      const missingNames = normalizedTags.filter((tag) => !existingNames.has(tag));
-
-      if (missingNames.length > 0) {
-        await this.prisma.interest.createMany({
-          data: missingNames.map((name) => ({ name })),
-          skipDuplicates: true,
-        });
-      }
-    }
-
-    if (normalizedTags.length > 0) {
-      return this.prisma.interest.findMany({
-        where: {
-          name: {
-            in: normalizedTags,
-          },
-        },
-        orderBy: { name: 'asc' },
+    if (missingNames.length > 0) {
+      await this.prisma.interest.createMany({
+        data: missingNames.map((name) => ({ name })),
+        skipDuplicates: true,
       });
     }
 
+    // Return only the core interests
     return this.prisma.interest.findMany({
+      where: {
+        name: {
+          in: CORE_INTERESTS,
+        },
+      },
       orderBy: { name: 'asc' },
     });
   }
