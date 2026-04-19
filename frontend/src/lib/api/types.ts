@@ -81,6 +81,7 @@ export interface PublicUserProfile {
   lastName: string;
   avatarUrl?: string | null;
   isOrganizer: boolean;
+  role?: string;
   createdAt: string;
   interests: Array<{
     id: string;

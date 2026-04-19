@@ -212,7 +212,11 @@ export default function PublicProfilePage() {
                       {user.displayName}
                     </h1>
                     <p className="text-white/60 mt-1">
-                      {user.isOrganizer ? "Event Organizer" : "Community Member"} •
+                      {user.role === "ADMIN" || user.role === "SUPER_ADMIN"
+                        ? "Admin"
+                        : user.isOrganizer
+                          ? "Event Organizer"
+                          : "Community Member"} •
                       Member since{" "}
                       {new Date(user.createdAt).toLocaleDateString("en-US", {
                         month: "short",

@@ -254,7 +254,12 @@ export default function UserProfilePage() {
                   <h1 className="text-3xl font-bold text-white">
                     {profile.firstName} {profile.lastName}
                   </h1>
-                  {profile.isOrganizer && (
+                  {profile.role === "ADMIN" || profile.role === "SUPER_ADMIN" ? (
+                    <Badge className="bg-gradient-to-r from-red-500 to-red-600 text-white border-0 font-semibold">
+                      <Crown className="w-3 h-3 mr-1" />
+                      Admin
+                    </Badge>
+                  ) : profile.isOrganizer && (
                     <Badge className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] border-0 font-semibold">
                       <Crown className="w-3 h-3 mr-1" />
                       Organizer

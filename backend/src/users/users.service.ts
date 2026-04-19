@@ -345,6 +345,7 @@ export class UsersService implements OnModuleInit {
         avatarUrl: true,
         isOrganizer: true,
         isPrivate: true,
+        role: true,
         createdAt: true,
         interests: {
           include: {
