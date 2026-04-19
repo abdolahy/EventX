@@ -164,6 +164,17 @@ const NavbarLoggedIn = () => {
             >
               Events
             </Link>
+            {/* My Bookings link for all users */}
+            <Link
+              href="/dashboard/bookings"
+              className={`text-sm font-medium transition-colors ${
+                isActive("/dashboard/bookings")
+                  ? "text-[var(--color-accent)]"
+                  : "text-[var(--color-text-muted)] hover:text-[var(--color-accent)]"
+              }`}
+            >
+              My Bookings
+            </Link>
             {/* Organizations link for all users */}
             <Link
               href="/organizations"
@@ -452,6 +463,13 @@ const NavbarLoggedIn = () => {
                 onClick={() => setMobileOpen(false)}
               >
                 Events
+              </Link>
+              <Link
+                href="/dashboard/bookings"
+                className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
+                onClick={() => setMobileOpen(false)}
+              >
+                My Bookings
               </Link>
               <Link
                 href="/organizations"
