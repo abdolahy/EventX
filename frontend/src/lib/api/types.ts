@@ -43,7 +43,13 @@ export interface BackendEvent {
   capacity: number | null;
   remainingCapacity: number | null;
   organizerId: string;
-  organizer?: { id: string; firstName: string; lastName: string; organizationProfile?: { id: string } };
+  organizer?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    username?: string | null;
+    organizationProfile?: { id: string };
+  };
   tags?: { tag: string }[];
   createdAt: string;
 }

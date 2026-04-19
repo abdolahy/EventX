@@ -204,7 +204,7 @@ export default function ProfilePage() {
                 >
                   {hasCustomAvatar(avatarUrl) ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={avatarUrl} alt="avatar" className="h-full w-full object-cover" />
+                    <img src={avatarUrl ?? undefined} alt="avatar" className="h-full w-full object-cover" />
                   ) : (
                     <UserRound className="h-10 w-10 text-[var(--color-accent-contrast)]" />
                   )}
