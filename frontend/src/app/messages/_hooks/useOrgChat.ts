@@ -42,11 +42,11 @@ export function useOrgChat(activeTab: "direct" | "org") {
   const orgMessagesEndRef = useRef<HTMLDivElement | null>(null);
   const orgInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Auto-scroll on new messages
+  // Auto-scroll on new messages (only within container, not whole page)
   const prevOrgMessagesLength = useRef(orgMessages.length);
   useEffect(() => {
     if (orgMessages.length > prevOrgMessagesLength.current) {
-      orgMessagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      orgMessagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
     prevOrgMessagesLength.current = orgMessages.length;
   }, [orgMessages]);

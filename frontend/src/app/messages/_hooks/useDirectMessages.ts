@@ -156,9 +156,9 @@ export function useDirectMessages() {
     return () => { cancelled = true; window.clearInterval(intervalId); };
   }, [activePeerId, user]);
 
-  // Auto-scroll
+  // Auto-scroll (only within the messages container, not the whole page)
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages]);
 
   const activePeer = useMemo(() => {

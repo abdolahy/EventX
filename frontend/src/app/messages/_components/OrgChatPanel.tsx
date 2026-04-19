@@ -161,7 +161,11 @@ export function OrgChatPanel({
             }}
           />
           <Button
-            onClick={() => void onSend()}
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              void onSend();
+            }}
             disabled={sendingMessage || draft.trim().length === 0}
             className="h-12 w-12 rounded-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] p-0 flex items-center justify-center shrink-0"
           >
