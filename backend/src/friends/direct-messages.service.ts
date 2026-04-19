@@ -91,7 +91,52 @@ export class DirectMessagesService {
           },
         ),
       );
-      return (response as AxiosResponse).data;
+      const chatData = (response as AxiosResponse).data;
+      const messages = chatData.messages || [];
+
+      // Get unique sender/receiver IDs to fetch user data
+      const userIds = [...new Set([
+        ...messages.map((m: any) => m.senderId),
+        ...messages.map((m: any) => m.receiverId),
+      ])];
+
+      // Fetch user data for all participants
+      const users = await this.prisma.user.findMany({
+        where: { id: { in: userIds } },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          username: true,
+          avatarUrl: true,
+        },
+      });
+
+      const userMap = new Map(users.map(u => [u.id, u]));
+
+      // Enrich messages with sender/receiver data
+      const enrichedMessages = messages.map((msg: any) => ({
+        ...msg,
+        sender: userMap.get(msg.senderId) || {
+          id: msg.senderId,
+          firstName: 'Unknown',
+          lastName: '',
+          username: null,
+          avatarUrl: null,
+        },
+        receiver: userMap.get(msg.receiverId) || {
+          id: msg.receiverId,
+          firstName: 'Unknown',
+          lastName: '',
+          username: null,
+          avatarUrl: null,
+        },
+      }));
+
+      return {
+        conversationId: conversation.id,
+        messages: enrichedMessages,
+      };
     } catch (error) {
       throw new HttpException(
         'Failed to fetch message history',
@@ -139,7 +184,25 @@ export class DirectMessagesService {
           },
         ),
       );
-      return (response as AxiosResponse).data;
+      const message = (response as AxiosResponse).data;
+
+      // Fetch sender and receiver user data
+      const [sender, receiver] = await Promise.all([
+        this.prisma.user.findUnique({
+          where: { id: userId },
+          select: { id: true, firstName: true, lastName: true, username: true, avatarUrl: true },
+        }),
+        this.prisma.user.findUnique({
+          where: { id: friendId },
+          select: { id: true, firstName: true, lastName: true, username: true, avatarUrl: true },
+        }),
+      ]);
+
+      return {
+        ...message,
+        sender: sender || { id: userId, firstName: 'Unknown', lastName: '', username: null, avatarUrl: null },
+        receiver: receiver || { id: friendId, firstName: 'Unknown', lastName: '', username: null, avatarUrl: null },
+      };
     } catch (error) {
       console.error('Chat service error (sendDirectMessage):', error);
       if (error instanceof HttpException) {
