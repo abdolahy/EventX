@@ -15,6 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { notificationsApi, type BackendNotification } from "@/lib/api";
+import { messagesApi, type DirectConversationSummary } from "@/lib/api/messages";
 import { logError } from "@/lib/logger";
 import { toast } from "sonner";
 import { useFriendships } from "@/hooks/useFriendships";
@@ -57,10 +58,31 @@ const NavbarLoggedIn = () => {
       }
     },
     refetchInterval: 8000,
-    enabled: !!user, // Only fetch if user is authenticated
+    enabled: !!user,
+  });
+
+  // Fetch message conversations for unread count
+  const { data: conversationsData = [] } = useQuery<DirectConversationSummary[]>({
+    queryKey: ["conversations", user?.id],
+    queryFn: async () => {
+      try {
+        const response = await messagesApi.listInbox(user?.id || "");
+        return response.data || [];
+      } catch (error) {
+        logError("Failed to fetch conversations:", error);
+        return [];
+      }
+    },
+    refetchInterval: 5000, // Poll every 5 seconds for new messages
+    enabled: !!user,
   });
 
   const unreadCount = notificationsData?.length ?? 0;
+  
+  // Count conversations where last message is from peer (not current user) - indicating unread
+  const unreadMessageCount = conversationsData.filter(
+    (conv) => conv.lastMessage && conv.lastMessage.senderId !== user?.id
+  ).length;
 
   const handleMarkNotificationRead = async (notificationId: string) => {
     try {
@@ -161,13 +183,18 @@ const NavbarLoggedIn = () => {
             </Link>
             <Link
               href="/messages"
-              className={`text-sm font-medium transition-colors ${
+              className={`text-sm font-medium transition-colors relative ${
                 isActive("/messages")
                   ? "text-[var(--color-accent)]"
                   : "text-[var(--color-text-muted)] hover:text-[var(--color-accent)]"
               }`}
             >
               Messages
+              {unreadMessageCount > 0 && (
+                <span className="absolute -top-1.5 -right-2.5 h-4 w-4 bg-[var(--color-accent)] rounded-full flex items-center justify-center text-[10px] font-bold text-[var(--color-accent-contrast)]">
+                  {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
+                </span>
+              )}
             </Link>
           </div>
 

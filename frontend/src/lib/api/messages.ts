@@ -9,6 +9,8 @@ import type {
   DirectMessage,
 } from "./types";
 
+export type { DirectConversationSummary };
+
 export const messagesApi = {
   send(data: { senderId: string; receiverId: string; content: string }) {
     return apiFetch<DirectMessage>(`/friends/${data.receiverId}/messages`, {
