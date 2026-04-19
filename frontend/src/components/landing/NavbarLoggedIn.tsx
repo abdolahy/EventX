@@ -203,16 +203,6 @@ const NavbarLoggedIn = () => {
               </Link>
             )}
             <Link
-              href={dashboardHref}
-              className={`text-sm font-medium transition-colors ${
-                isActive("/dashboard") || isActive("/admin")
-                  ? "text-[var(--color-accent)]"
-                  : "text-[var(--color-text-muted)] hover:text-[var(--color-accent)]"
-              }`}
-            >
-              {dashboardLabel}
-            </Link>
-            <Link
               href="/messages"
               className={`text-sm font-medium transition-colors relative ${
                 isActive("/messages")
