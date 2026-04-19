@@ -92,11 +92,12 @@ export function useFriendships(targetUserId?: string, currentUserId?: string): U
     try {
       setLoading(true);
       setError(null);
-      await friendsApi.sendRequest(receiverId);
       
-      // Reload pending requests
-      const data = await friendsApi.getPendingRequests();
-      setPendingRequests(data);
+      // Send the request
+      const newRequest = await friendsApi.sendRequest(receiverId);
+      
+      // Optimistically update pending requests immediately
+      setPendingRequests((prev) => [...prev, newRequest]);
       
       toast.success("Friend request sent!");
     } catch (err) {
