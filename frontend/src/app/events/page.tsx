@@ -8,7 +8,7 @@
 // once the user is signed in. URL query params drive all filtering so
 // the page state is shareable and survives reloads.
 
-import { useState, Suspense, useEffect, useCallback, useRef } from "react";
+import { useState, Suspense, useEffect, useCallback, useRef, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Search, SlidersHorizontal, Sparkles, AlertTriangle } from "lucide-react";
 import { OriginalLoader } from "@/UI/components/feedback/OriginalLoader";
@@ -38,14 +38,22 @@ function EventsPageContent() {
   const [hasMore, setHasMore] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
-  // Keep URL in sync with filters so Back navigation restores them.
+  // Memoize category handler to prevent re-renders
+  const handleCategoryChange = useCallback((category: string) => {
+    setSelectedCategory(category);
+  }, []);
+
+  // Keep URL in sync with filters - debounced for performance
   useEffect(() => {
-    const params = new URLSearchParams();
-    if (selectedCategory !== "All") params.set("category", selectedCategory);
-    if (searchQuery) params.set("q", searchQuery);
-    const qs = params.toString();
-    const newUrl = qs ? `/events?${qs}` : "/events";
-    window.history.replaceState(window.history.state, "", newUrl);
+    const timeoutId = setTimeout(() => {
+      const params = new URLSearchParams();
+      if (selectedCategory !== "All") params.set("category", selectedCategory);
+      if (searchQuery) params.set("q", searchQuery);
+      const qs = params.toString();
+      const newUrl = qs ? `/events?${qs}` : "/events";
+      window.history.replaceState(window.history.state, "", newUrl);
+    }, 100);
+    return () => clearTimeout(timeoutId);
   }, [selectedCategory, searchQuery]);
 
   const getListType = useCallback(
@@ -201,16 +209,22 @@ function EventsPageContent() {
     return () => observer.disconnect();
   }, [selectedCategory, loadMoreEvents]);
 
-  // Filter events (skip type filter for "For You" as recommendations are already personalized)
-  const filteredEvents = events.filter((event) => {
-    const matchesSearch =
-      event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (event.description && event.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (event.location && event.location.toLowerCase().includes(searchQuery.toLowerCase()));
-    // For "For You", don't filter by type - show all recommendations
-    const matchesCategory = selectedCategory === "All" || selectedCategory === "For You" || event.type === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
+  // Filter events - memoized for performance
+  const filteredEvents = useMemo(() => {
+    // Skip filtering if no search query and "All" category
+    if (!searchQuery && selectedCategory === "All") return events;
+    if (!searchQuery && selectedCategory === "For You") return events;
+
+    return events.filter((event) => {
+      const matchesSearch = !searchQuery ||
+        event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (event.description && event.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (event.location && event.location.toLowerCase().includes(searchQuery.toLowerCase()));
+      // For "For You", don't filter by type - show all recommendations
+      const matchesCategory = selectedCategory === "All" || selectedCategory === "For You" || event.type === selectedCategory;
+      return matchesSearch && matchesCategory;
+    });
+  }, [events, searchQuery, selectedCategory]);
 
   const clearFilters = () => {
     setSearchQuery("");
@@ -260,7 +274,7 @@ function EventsPageContent() {
                 placeholder="Search events, venues, artists..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-focus)] transition-all"
+                className="w-full pl-12 pr-4 py-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-focus)] transition-all will-change-transform"
                 style={{ fontFamily: "var(--font-paragraph), sans-serif" }}
               />
             </div>
@@ -271,7 +285,7 @@ function EventsPageContent() {
             {categories.map((category) => (
               <button
                 key={category}
-                onClick={() => setSelectedCategory(category)}
+                onClick={() => handleCategoryChange(category)}
                 className={cn(
                   "px-4 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer",
                   selectedCategory === category

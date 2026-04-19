@@ -5,6 +5,7 @@
 // a `featured` flag that bumps the card size / emphasis. The card is a
 // Link to `/events/[id]`, so the whole surface is clickable.
 
+import { memo } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Calendar, MapPin, Users } from "lucide-react";
@@ -15,7 +16,7 @@ interface EventCardProps extends Omit<BackendEvent, 'status' | 'tags'> {
   featured?: boolean;
 }
 
-export function EventCard({
+function EventCardComponent({
   id,
   title,
   imageUrl,
@@ -151,3 +152,6 @@ export function EventCard({
     </div>
   );
 }
+
+// Memoize to prevent unnecessary re-renders
+export const EventCard = memo(EventCardComponent);
