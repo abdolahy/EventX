@@ -231,14 +231,14 @@ export default function EventDetailsPage() {
             backgroundImage: `url("${pageBackground}")`,
             backgroundSize: "cover",
             backgroundPosition: "center",
-            filter: "blur(15px) saturate(0.9)",
+            filter: "blur(8px) saturate(1)",
             transform: "scale(1.05)",
-            opacity: 0.5,
+            opacity: 0.7,
           }}
         />
       )}
       {/* Dark overlay for text readability - lighter when background is present */}
-      <div className={`fixed inset-0 pointer-events-none ${pageBackground ? "bg-[var(--color-bg)]/50" : "bg-[var(--color-bg)]/70"}`} />
+      <div className={`fixed inset-0 pointer-events-none ${pageBackground ? "bg-[var(--color-bg)]/30" : "bg-[var(--color-bg)]/70"}`} />
       {/* Decorative gradient accents */}
       <div className="fixed inset-0 bg-gradient-to-b from-[var(--color-bg)]/50 via-transparent to-[var(--color-surface-soft)]/30 pointer-events-none" />
       <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] bg-[var(--color-accent)]/10 rounded-full blur-[120px] pointer-events-none" />
