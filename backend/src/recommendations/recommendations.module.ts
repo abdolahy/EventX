@@ -5,8 +5,6 @@ import { PrismaService } from '../prisma/prisma.service';
 
 @Module({
   controllers: [RecommendationsController],
-  // PrismaModule is @Global() so PrismaService is already available,
-  // but we list it explicitly here for clarity.
   providers: [RecommendationsService, PrismaService],
   exports: [RecommendationsService],
 })

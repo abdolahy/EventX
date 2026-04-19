@@ -77,7 +77,6 @@ describe('BookingsService', () => {
 
   afterEach(() => jest.clearAllMocks());
 
-  // ─── book ───────────────────────────────────────────────────
   describe('book', () => {
     it('should create a booking for a published event', async () => {
       prisma.$transaction.mockImplementation(async (cb: any) => {
@@ -212,7 +211,6 @@ describe('BookingsService', () => {
     });
   });
 
-  // ─── confirm ───────────────────────────────────────────────
   describe('confirm', () => {
     it('should confirm a PENDING booking', async () => {
       prisma.booking.findUnique.mockResolvedValue(mockBooking);
@@ -248,7 +246,6 @@ describe('BookingsService', () => {
     });
   });
 
-  // ─── cancel ────────────────────────────────────────────────
   describe('cancel', () => {
     it('should cancel a booking and restore capacity', async () => {
       prisma.booking.findUnique.mockResolvedValue(mockBooking);
@@ -315,7 +312,6 @@ describe('BookingsService', () => {
     });
   });
 
-  // ─── findByEvent ───────────────────────────────────────────
   describe('findByEvent', () => {
     it('should return bookings for an event', async () => {
       prisma.event.findUnique.mockResolvedValue(mockEvent);
@@ -335,7 +331,6 @@ describe('BookingsService', () => {
     });
   });
 
-  // ─── findByUser ────────────────────────────────────────────
   describe('findByUser', () => {
     it('should return bookings for a user', async () => {
       prisma.booking.findMany.mockResolvedValue([mockBooking]);
@@ -356,7 +351,6 @@ describe('BookingsService', () => {
     });
   });
 
-  // ─── findOne ───────────────────────────────────────────────
   describe('findOne', () => {
     it('should return a single booking', async () => {
       prisma.booking.findUnique.mockResolvedValue(mockBooking);

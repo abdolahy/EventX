@@ -20,12 +20,7 @@ export class DirectMessagesService {
     private httpService: HttpService,
   ) {}
 
-  /**
-   * Get or create conversation with validation
-   * Calls Chat Service via HTTP
-   */
   async getOrCreateConversationWithValidation(userId: string, friendId: string) {
-    // Validate that users are friends
     const areFriends = await this.friendsService.areFriends(userId, friendId);
     if (!areFriends) {
       throw new ForbiddenException('You are not friends with this user');
@@ -52,23 +47,18 @@ export class DirectMessagesService {
     }
   }
 
-  /**
-   * Get direct message history with validation
-   */
   async getDirectMessageHistoryWithValidation(
     userId: string,
     friendId: string,
     limit: number,
     cursor?: string,
   ) {
-    // Validate friendship
     const areFriends = await this.friendsService.areFriends(userId, friendId);
     if (!areFriends) {
       throw new ForbiddenException('You are not friends with this user');
     }
 
     try {
-      // First get the conversation
       const conversation =
         await this.getOrCreateConversationWithValidation(userId, friendId);
 
@@ -79,7 +69,6 @@ export class DirectMessagesService {
         };
       }
 
-      // Fetch messages from chat service
       const response = await firstValueFrom(
         this.httpService.get(
           `${this.getChatServiceUrl()}/conversations/${conversation.id}/messages`,
@@ -94,13 +83,11 @@ export class DirectMessagesService {
       const chatData = (response as AxiosResponse).data;
       const messages = chatData.messages || [];
 
-      // Get unique sender/receiver IDs to fetch user data
       const userIds = [...new Set([
         ...messages.map((m: any) => m.senderId),
         ...messages.map((m: any) => m.receiverId),
       ])];
 
-      // Fetch user data for all participants
       const users = await this.prisma.user.findMany({
         where: { id: { in: userIds } },
         select: {
@@ -114,7 +101,6 @@ export class DirectMessagesService {
 
       const userMap = new Map(users.map(u => [u.id, u]));
 
-      // Enrich messages with sender/receiver data
       const enrichedMessages = messages.map((msg: any) => ({
         ...msg,
         sender: userMap.get(msg.senderId) || {
@@ -145,15 +131,11 @@ export class DirectMessagesService {
     }
   }
 
-  /**
-   * Send direct message with validation
-   */
   async sendDirectMessageWithValidation(
     userId: string,
     friendId: string,
     content: string,
   ) {
-    // Validate friendship
     const areFriends = await this.friendsService.areFriends(userId, friendId);
     if (!areFriends) {
       throw new ForbiddenException('You are not friends with this user');
@@ -164,7 +146,6 @@ export class DirectMessagesService {
     }
 
     try {
-      // Get conversation
       const conversation =
         await this.getOrCreateConversationWithValidation(userId, friendId);
 
@@ -172,7 +153,6 @@ export class DirectMessagesService {
         throw new NotFoundException('Conversation not found');
       }
 
-      // Save message via Chat Service
       const response = await firstValueFrom(
         this.httpService.post(
           `${this.getChatServiceUrl()}/messages`,
@@ -186,7 +166,6 @@ export class DirectMessagesService {
       );
       const message = (response as AxiosResponse).data;
 
-      // Fetch sender and receiver user data
       const [sender, receiver] = await Promise.all([
         this.prisma.user.findUnique({
           where: { id: userId },
@@ -215,9 +194,6 @@ export class DirectMessagesService {
     }
   }
 
-  /**
-   * Mark message as read with validation
-   */
   async markMessageAsReadWithValidation(messageId: string, userId: string) {
     try {
       const response = await firstValueFrom(
@@ -235,9 +211,6 @@ export class DirectMessagesService {
     }
   }
 
-  /**
-   * Mark entire conversation as read with validation
-   */
   async markConversationAsReadWithValidation(
     conversationId: string,
     userId: string,
@@ -258,9 +231,6 @@ export class DirectMessagesService {
     }
   }
 
-  /**
-   * Delete message with validation
-   */
   async deleteDirectMessageWithValidation(messageId: string, userId: string) {
     try {
       const response = await firstValueFrom(
@@ -280,9 +250,6 @@ export class DirectMessagesService {
     }
   }
 
-  /**
-   * Get unread message count
-   */
   async getUnreadCount(userId: string): Promise<number> {
     try {
       const response = await firstValueFrom(
@@ -299,9 +266,6 @@ export class DirectMessagesService {
     }
   }
 
-  /**
-   * Get unread count per conversation
-   */
   async getUnreadCountPerConversation(userId: string) {
     try {
       const response = await firstValueFrom(
@@ -318,9 +282,6 @@ export class DirectMessagesService {
     }
   }
 
-  /**
-   * Get all conversations for user with metadata
-   */
   async getConversationsForUser(userId: string, limit: number) {
     try {
       const response = await firstValueFrom(
@@ -335,13 +296,10 @@ export class DirectMessagesService {
       const chatData = (response as AxiosResponse).data;
       const conversations = chatData.conversations || [];
 
-      // Transform chat service data into frontend expected format
       const transformedConversations = await Promise.all(
         conversations.map(async (conv: any) => {
-          // Determine which user is the peer (not the current user)
           const peerId = conv.user1Id === userId ? conv.user2Id : conv.user1Id;
 
-          // Fetch peer user data
           const peer = await this.prisma.user.findUnique({
             where: { id: peerId },
             select: {
@@ -355,7 +313,6 @@ export class DirectMessagesService {
 
           if (!peer) return null;
 
-          // Get last message from the conversation
           const lastMessage = conv.messages?.[0] || null;
 
           return {
@@ -379,7 +336,6 @@ export class DirectMessagesService {
         }),
       );
 
-      // Filter out nulls and conversations without lastMessage
       const validConversations = transformedConversations.filter(
         (conv): conv is NonNullable<typeof conv> =>
           conv !== null && conv.lastMessage !== null,
@@ -387,14 +343,10 @@ export class DirectMessagesService {
 
       return { data: validConversations };
     } catch (error) {
-      // Return empty data instead of throwing error for better UX
       return { data: [] };
     }
   }
 
-  /**
-   * Helper: Get Chat Service URL
-   */
   private getChatServiceUrl(): string {
     return process.env.CHAT_SERVICE_URL || 'http://localhost:3002';
   }

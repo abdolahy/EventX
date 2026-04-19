@@ -21,23 +21,20 @@ import { ProfileModule } from './profile/profile.module';
 
 @Module({
   imports: [
-    // Global config — reads .env
+    // hada wahed Global config kay9ra lina men .env
     ConfigModule.forRoot({ isGlobal: true }),
 
-    // Scheduler for cron jobs
+    // bach ib9a dima khdam hna
     ScheduleModule.forRoot(),
 
-    // Serve static files from /public
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', 'public'),
       serveRoot: '/',
       exclude: ['/api/(.*)'],
     }),
 
-    // Infrastructure
     PrismaModule,
 
-    // Feature modules
     AuthModule,
     UsersModule,
     AdminModule,

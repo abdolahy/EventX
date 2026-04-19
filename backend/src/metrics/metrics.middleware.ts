@@ -2,10 +2,8 @@ import { Injectable, NestMiddleware } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import * as client from 'prom-client';
 
-// ── Collect default Node.js metrics (GC, event loop, memory, etc.) ──
 client.collectDefaultMetrics({ prefix: 'evento_backend_' });
 
-// ── Custom metrics ──────────────────────────────────────────────────
 
 export const httpRequestsTotal = new client.Counter({
   name: 'http_requests_total',
@@ -25,12 +23,10 @@ export const httpActiveRequests = new client.Gauge({
   help: 'Number of in-flight HTTP requests',
 });
 
-// ── Middleware to track every request ───────────────────────────────
 
 @Injectable()
 export class MetricsMiddleware implements NestMiddleware {
   use(req: Request, res: Response, next: NextFunction) {
-    // Skip metrics endpoint itself
     if (req.path === '/metrics') {
       return next();
     }
@@ -55,7 +51,6 @@ export class MetricsMiddleware implements NestMiddleware {
   }
 
   private normalizeRoute(path: string): string {
-    // Collapse UUIDs into :id for cleaner metric labels
     return path.replace(
       /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,
       ':id',

@@ -4,7 +4,6 @@ import { AuthGuard } from '@nestjs/passport';
 @Injectable()
 export class Guard42 extends AuthGuard('42') {
   handleRequest(err: any, user: any, info: any, context: any) {
-    // Check for specific OAuth errors
     if (info?.message?.includes('invalid_client') || 
         info?.message?.includes('client_id') ||
         err?.message?.includes('OAuth')) {

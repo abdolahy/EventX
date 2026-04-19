@@ -29,20 +29,12 @@ import { UpdateProfileDto } from '../users/dto/update-profile.dto';
 export class ProfileController {
   constructor(private readonly profileService: ProfileService) {}
 
-  /**
-   * GET /profile - Get current user's private profile
-   * This is the main private profile endpoint
-   */
   @Get()
   @ApiOperation({ summary: 'Get current user private profile with all details' })
   async getProfile(@CurrentUser() user: any) {
     return this.profileService.getUserProfile(user.id);
   }
 
-  /**
-   * PATCH /profile - Update current user's profile information
-   * (name, username, etc. - without file upload)
-   */
   @Patch()
   @ApiOperation({ summary: 'Update current user profile information' })
   async updateProfile(
@@ -52,10 +44,6 @@ export class ProfileController {
     return this.profileService.updateProfile(user.id, dto);
   }
 
-  /**
-   * POST /profile/avatar - Upload and set user profile avatar
-   * This endpoint handles file upload and updates the user's avatar
-   */
   @Post('avatar')
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
@@ -86,9 +74,6 @@ export class ProfileController {
     return this.profileService.updateUserAvatar(user.id, file.filename);
   }
 
-  /**
-   * DELETE /profile/avatar - Remove user profile avatar
-   */
   @Patch('avatar/remove')
   @ApiOperation({ summary: 'Remove user profile avatar' })
   async removeAvatar(@CurrentUser() user: any) {

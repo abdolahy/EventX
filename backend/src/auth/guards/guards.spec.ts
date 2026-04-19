@@ -3,7 +3,6 @@ import { Reflector } from '@nestjs/core';
 import { RolesGuard } from './roles.guard';
 import { OrganizerGuard } from './organizer.guard';
 
-// ─── Helper to create mock ExecutionContext ──────────────────
 function createMockContext(user: any): ExecutionContext {
   return {
     switchToHttp: () => ({
@@ -22,7 +21,7 @@ function createMockContext(user: any): ExecutionContext {
 }
 
 // ═══════════════════════════════════════════════════════════════
-// RolesGuard
+// RolesGuard khdamin hna
 // ═══════════════════════════════════════════════════════════════
 describe('RolesGuard', () => {
   let guard: RolesGuard;
@@ -70,7 +69,7 @@ describe('RolesGuard', () => {
 });
 
 // ═══════════════════════════════════════════════════════════════
-// OrganizerGuard
+// OrganizerGuard are here
 // ═══════════════════════════════════════════════════════════════
 describe('OrganizerGuard', () => {
   let guard: OrganizerGuard;
