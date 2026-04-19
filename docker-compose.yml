@@ -91,6 +91,7 @@ services:
       - MODERATION_TIMEOUT_MS=20000
       - RECOMMENDATION_SERVICE_URL=http://recommendation:8000
       - RECOMMENDATION_TAGS_FILE=/app/recommendation-tags.json
+      - CHAT_SERVICE_URL=http://chat:4001
       - BACKEND_MS_HOST=0.0.0.0
       - BACKEND_MS_PORT=4010
     volumes:

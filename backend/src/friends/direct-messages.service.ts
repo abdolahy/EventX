@@ -44,8 +44,9 @@ export class DirectMessagesService {
       );
       return (response as AxiosResponse).data;
     } catch (error) {
+      console.error('Chat service error (createOrGetConversation):', error);
       throw new HttpException(
-        'Failed to create conversation with chat service',
+        `Failed to create conversation with chat service: ${error instanceof Error ? error.message : 'Unknown error'}`,
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
@@ -140,8 +141,12 @@ export class DirectMessagesService {
       );
       return (response as AxiosResponse).data;
     } catch (error) {
+      console.error('Chat service error (sendDirectMessage):', error);
+      if (error instanceof HttpException) {
+        throw error;
+      }
       throw new HttpException(
-        'Failed to send message',
+        `Failed to send message: ${error instanceof Error ? error.message : 'Unknown error'}`,
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
