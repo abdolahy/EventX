@@ -6,13 +6,27 @@ import { organizationsApi } from "@/lib/api";
 import { toast } from "sonner";
 import { logError } from "@/lib/logger";
 
-export type ChatRoom = {
+export interface ChatRoom {
   id: string;
   name: string;
   description: string | null;
   memberCount: number;
   isOwner: boolean;
-};
+  membershipId?: string;
+  lastMessage?: {
+    id: string;
+    content: string;
+    createdAt: string;
+    sender: {
+      id: string;
+      firstName: string;
+      lastName: string;
+      username: string | null;
+      avatarUrl?: string | null;
+      role?: string;
+    };
+  } | null;
+}
 
 export type OrgMessage = {
   id: string;

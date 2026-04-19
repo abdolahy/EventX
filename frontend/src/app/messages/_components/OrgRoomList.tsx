@@ -55,12 +55,32 @@ export function OrgRoomList({ chatRooms, activeOrgId, onSelect }: Props) {
                       </Badge>
                     )}
                   </div>
-                  <p className="text-xs text-white/50 truncate mt-0.5">
-                    {room.description || "Organization chat room"}
-                  </p>
-                  <p className="text-[10px] text-white/30 mt-1">
-                    {room.memberCount} member{room.memberCount !== 1 ? "s" : ""}
-                  </p>
+                  {room.lastMessage ? (
+                    <>
+                      <p className="text-xs text-white/50 truncate mt-0.5 flex items-center gap-1">
+                        <span className="text-[var(--color-accent)]">
+                          {room.lastMessage.sender.username
+                            ? `@${room.lastMessage.sender.username}`
+                            : `${room.lastMessage.sender.firstName} ${room.lastMessage.sender.lastName}`.trim()}:
+                        </span>
+                        {room.lastMessage.content}
+                      </p>
+                      <p className="text-[10px] text-white/30 mt-1">
+                        {new Date(room.lastMessage.createdAt).toLocaleDateString(undefined, {
+                          month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+                        })}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-xs text-white/50 truncate mt-0.5">
+                        {room.description || "Organization chat room"}
+                      </p>
+                      <p className="text-[10px] text-white/30 mt-1">
+                        {room.memberCount} member{room.memberCount !== 1 ? "s" : ""}
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
             </motion.button>

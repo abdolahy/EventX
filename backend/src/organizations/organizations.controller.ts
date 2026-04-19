@@ -515,6 +515,40 @@ export class OrganizationsController {
       ...memberships.map(m => ({ ...m.organization, memberCount: m.organization._count.members, isOwner: false, membershipId: m.id })),
     ];
 
-    return chatRooms;
+    // Fetch last message for each chat room to show recent activity
+    const chatRoomsWithLastMessage = await Promise.all(
+      chatRooms.map(async (room) => {
+        const lastMessage = await this.prisma.organizationMessage.findFirst({
+          where: { organizationId: room.id },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+          include: {
+            user: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                username: true,
+                avatarUrl: true,
+                role: true,
+              },
+            },
+          },
+        });
+        return {
+          ...room,
+          lastMessage: lastMessage
+            ? {
+                id: lastMessage.id,
+                content: lastMessage.content,
+                createdAt: lastMessage.createdAt,
+                sender: lastMessage.user,
+              }
+            : null,
+        };
+      }),
+    );
+
+    return chatRoomsWithLastMessage;
   }
 }

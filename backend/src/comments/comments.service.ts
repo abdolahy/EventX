@@ -35,6 +35,7 @@ const commentSelect = {
   user: {
     select: {
       avatarUrl: true,
+      role: true,
     },
   },
 } as const;
@@ -51,6 +52,7 @@ export interface SelectedComment {
   updatedAt: Date;
   user?: {
     avatarUrl: string | null;
+    role: string | null;
   } | null;
 }
 
@@ -78,6 +80,7 @@ type ModerationDecision = {
 
 export type CommentTreeNode = SelectedComment & {
   avatarUrl: string | null;
+  role: string | null;
   voteScore: number;
   userVote: number;
   replies: CommentTreeNode[];
@@ -281,6 +284,7 @@ export class CommentsService {
       return {
         ...sanitizedComment,
         avatarUrl: comment.user?.avatarUrl ?? null,
+        role: comment.user?.role ?? null,
         voteScore: voteScoreByComment.get(comment.id) ?? 0,
         userVote: userVoteByComment.get(comment.id) ?? 0,
         replies,
