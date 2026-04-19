@@ -20,6 +20,54 @@ export class UsersService implements OnModuleInit {
 
   async onModuleInit() {
     await this.backfillMissingAvatars();
+    await this.ensureAdminUsersExist();
+  }
+
+  /**
+   * Ensure admin users exist with SUPER_ADMIN role
+   */
+  private async ensureAdminUsersExist() {
+    const adminUsers = [
+      { username: 'prizmo', email: 'admin_prizmo@evento.com', firstName: 'Prizmo', lastName: 'Admin' },
+      { username: 'ayoub', email: 'admin_ayoub@evento.com', firstName: 'Ayoub', lastName: 'Admin' },
+      { username: 'ahmed', email: 'admin_ahmed@evento.com', firstName: 'Ahmed', lastName: 'Admin' },
+      { username: 'jotakor', email: 'admin_jotakor@evento.com', firstName: 'Jotakor', lastName: 'Admin' },
+    ];
+
+    for (const admin of adminUsers) {
+      try {
+        // Check if user exists by username
+        let user = await this.findByUsername(admin.username);
+
+        if (!user) {
+          // Check if user exists by email
+          user = await this.findByEmail(admin.email);
+        }
+
+        if (!user) {
+          // Create the admin user
+          this.logger.log(`Creating admin user: ${admin.username}`);
+          user = await this.create({
+            email: admin.email,
+            username: admin.username,
+            firstName: admin.firstName,
+            lastName: admin.lastName,
+            password: null, // Will be set via admin login credentials
+          });
+        }
+
+        // Update role to SUPER_ADMIN if not already
+        if (user.role !== 'SUPER_ADMIN') {
+          this.logger.log(`Setting SUPER_ADMIN role for: ${admin.username}`);
+          await this.prisma.user.update({
+            where: { id: user.id },
+            data: { role: 'SUPER_ADMIN' },
+          });
+        }
+      } catch (error) {
+        this.logger.error(`Failed to ensure admin user ${admin.username}:`, error instanceof Error ? error.message : String(error));
+      }
+    }
   }
 
   private async backfillMissingAvatars(batchSize = 200) {
