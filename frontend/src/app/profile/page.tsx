@@ -403,7 +403,7 @@ export default function ProfilePage() {
             
             <div className="flex items-center gap-3">
               <Badge variant="outline" className="border-[var(--color-accent)]/50 text-[var(--color-accent)]">
-                {user?.role === "ADMIN" ? "Administrator" : user?.isOrganizer ? "Event Organizer" : "Regular User"}
+                {user?.role === "ADMIN" || user?.role === "SUPER_ADMIN" ? "Admin" : user?.isOrganizer ? "Organizer" : "Regular User"}
               </Badge>
               {user?.isOrganizer && (
                 <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">
