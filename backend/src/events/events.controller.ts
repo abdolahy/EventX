@@ -112,6 +112,18 @@ export class EventsController {
     return this.eventsService.cancel(id);
   }
 
+  @Patch(':id/admin-cancel')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '[Admin] Cancel any event and notify organizer' })
+  adminCancel(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user?: any,
+  ) {
+    return this.eventsService.adminCancel(id, user?.username);
+  }
+
   @Patch(':id')
   @UseGuards(JwtAuthGuard, OrganizerGuard)
   @ApiBearerAuth()

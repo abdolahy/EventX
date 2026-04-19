@@ -147,7 +147,7 @@ export default function EventDetailsPage() {
     }
     setCancelLoading(true);
     try {
-      await eventsApi.cancel(event.id);
+      await eventsApi.adminCancel(event.id);
       setEvent((prev) => (prev ? { ...prev, status: "CANCELLED" } : prev));
       toast.success("Event cancelled");
     } catch (err) {

@@ -75,6 +75,12 @@ export const eventsApi = {
     });
   },
 
+  adminCancel(id: string) {
+    return apiFetch<BackendEvent>(`/events/${id}/admin-cancel`, {
+      method: "PATCH",
+    });
+  },
+
   async getRecommendations() {
     const response = await apiFetch<{ data: BackendEvent[] }>(
       "/recommendations",

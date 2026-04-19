@@ -407,6 +407,99 @@ export class EventsService {
     return cancelled;
   }
 
+  // ─── Admin Cancel (with organizer notification) ───────────────────────────
+
+  async adminCancel(id: string, adminUsername?: string) {
+    const event = await this.findEventOrThrow(id);
+
+    if (event.status === 'CANCELLED') {
+      throw new BadRequestException('Event is already cancelled');
+    }
+
+    // Cancel the event and update all bookings in a transaction
+    const cancelled = await this.prisma.$transaction(async (tx) => {
+      // Update event status
+      const updatedEvent = await tx.event.update({
+        where: { id },
+        data: { status: 'CANCELLED' },
+        include: {
+          tags: true,
+          organizer: { select: { id: true, firstName: true, lastName: true, username: true } },
+        },
+      });
+
+      // Update all confirmed/pending bookings to CANCELLED
+      await tx.booking.updateMany({
+        where: {
+          eventId: id,
+          status: { in: ['CONFIRMED', 'PENDING'] },
+        },
+        data: { status: 'CANCELLED' },
+      });
+
+      return updatedEvent;
+    });
+
+    // Notify the organizer that their event was cancelled by admin
+    try {
+      await this.notificationsService.create({
+        userId: event.organizerId,
+        type: 'EVENT_CANCELLED',
+        title: 'Event Cancelled by Admin',
+        message: adminUsername
+          ? `Your event "${event.title}" has been cancelled by admin ${adminUsername}.`
+          : `Your event "${event.title}" has been cancelled by an admin.`,
+        metadata: {
+          kind: 'EVENT_CANCELLED_BY_ADMIN',
+          eventId: id,
+          eventTitle: event.title,
+          cancelledBy: 'SUPER_ADMIN',
+        },
+      });
+      this.logger.log(
+        `Sent admin cancellation notification to organizer ${event.organizerId} for event "${event.title}"`,
+      );
+    } catch (err) {
+      this.logger.warn(`Failed to send organizer cancellation notification: ${err}`);
+    }
+
+    // Notify all users with confirmed bookings that the event is cancelled
+    try {
+      const confirmedBookings = await this.prisma.booking.findMany({
+        where: {
+          eventId: id,
+          status: { in: ['CONFIRMED', 'PENDING'] },
+        },
+        select: { userId: true, id: true },
+      });
+
+      for (const booking of confirmedBookings) {
+        await this.notificationsService.create({
+          userId: booking.userId,
+          type: 'EVENT_CANCELLED',
+          title: 'Event Cancelled',
+          message: `The event "${event.title}" has been cancelled.`,
+          metadata: {
+            kind: 'EVENT_CANCELLED',
+            eventId: id,
+            eventTitle: event.title,
+            bookingId: booking.id,
+          },
+        });
+      }
+
+      if (confirmedBookings.length > 0) {
+        this.logger.log(
+          `Sent EVENT_CANCELLED notifications to ${confirmedBookings.length} users for event "${event.title}"`,
+        );
+      }
+    } catch (err) {
+      this.logger.warn(`Failed to send event cancellation notifications: ${err}`);
+    }
+
+    return cancelled;
+  }
+
   // ─── Delete ───────────────────────────────────────────────────────────────
 
   async remove(id: string) {
