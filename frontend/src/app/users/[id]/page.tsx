@@ -184,18 +184,28 @@ export default function UserProfilePage() {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
+      <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)] to-[var(--color-surface-soft)]" />
         <Navbar />
-        <div className="relative z-10 pt-24 text-center">
-          <p className="text-white/60">User profile not found</p>
-          <Button 
-            onClick={() => router.push("/events")}
-            className="mt-4 bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Events
-          </Button>
-        </div>
+        <main className="flex-1 pt-24 flex items-center justify-center px-4 relative z-10">
+          <div className="text-center">
+            <div className="h-20 w-20 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-6">
+              <UserRound className="h-10 w-10 text-[var(--color-accent)]" />
+            </div>
+            <h1 className="text-3xl font-bold text-white mb-4">
+              User Not Found
+            </h1>
+            <p className="text-white/60 mb-8 max-w-md mx-auto">
+              This user profile doesn't exist or may have been removed.
+            </p>
+            <Button 
+              onClick={() => router.push("/events")}
+              className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" /> Back to Events
+            </Button>
+          </div>
+        </main>
       </div>
     );
   }
