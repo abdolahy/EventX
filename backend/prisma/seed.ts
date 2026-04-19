@@ -14,19 +14,49 @@ async function main() {
   console.log('🌱 Seeding database...\n');
 
   // ── 1) Interests ──────────────────────────────────────
+  // Comprehensive list matching the frontend emoji mappings
   const interestNames = [
-    'Technology',
-    'Sports',
-    'Music',
-    'Art',
-    'Science',
-    'Business',
-    'Health',
-    'Travel',
-    'Food',
-    'Gaming',
-    'Education',
-    'Fashion',
+    // Technology & Development
+    'Technology', 'Programming', 'Software', 'AI', 'Artificial Intelligence',
+    'Machine Learning', 'Data Science', 'Blockchain', 'Crypto', 'Cybersecurity',
+    'Web Development', 'Mobile', 'Cloud', 'DevOps', 'IoT',
+    // Sports & Fitness
+    'Sports', 'Football', 'Basketball', 'Tennis', 'Cricket', 'Running',
+    'Fitness', 'Gym', 'Yoga', 'Swimming', 'Cycling', 'Hiking', 'Outdoors',
+    // Arts & Entertainment
+    'Music', 'Concert', 'Art', 'Painting', 'Photography', 'Design',
+    'Graphic Design', 'Movies', 'Cinema', 'Theater', 'Dance', 'Literature',
+    'Books', 'Writing', 'Poetry',
+    // Science & Learning
+    'Science', 'Physics', 'Chemistry', 'Biology', 'Astronomy', 'Mathematics',
+    'Engineering', 'Research', 'Education', 'Learning', 'Workshop', 'Seminar',
+    // Business & Finance
+    'Business', 'Startup', 'Entrepreneurship', 'Finance', 'Investing',
+    'Marketing', 'Sales', 'Networking', 'Leadership', 'Management',
+    // Health & Wellness
+    'Health', 'Wellness', 'Nutrition', 'Mental Health', 'Meditation',
+    'Mindfulness', 'Healthcare', 'Self-Care',
+    // Food & Drink
+    'Food', 'Cooking', 'Baking', 'Dining', 'Wine', 'Coffee', 'Craft Beer', 'Mixology',
+    // Travel & Places
+    'Travel', 'Adventure', 'Exploration', 'Backpacking', 'Luxury', 'Cruises',
+    // Gaming & Entertainment
+    'Gaming', 'Esports', 'Board Games', 'Puzzles', 'Comics', 'Anime', 'Cosplay',
+    // Lifestyle & Culture
+    'Fashion', 'Beauty', 'Lifestyle', 'Sustainability', 'Environment',
+    'Volunteering', 'Charity', 'Community',
+    // Automotive & Transport
+    'Automotive', 'Cars', 'Motorsports', 'Aviation',
+    // Pets & Animals
+    'Pets', 'Dogs', 'Cats', 'Animals',
+    // Music Genres
+    'Pop', 'Rock', 'Jazz', 'Classical', 'Electronic', 'Hip Hop', 'Rap', 'Indie', 'Folk',
+    // Social & Relationships
+    'Dating', 'Relationships', 'Parenting', 'Family', 'Singles',
+    // Media & Content
+    'Podcast', 'Streaming', 'Youtubers', 'Content', 'Blogging',
+    // Causes & Movements
+    'Social Justice', 'Politics', 'Activism', 'Human Rights', 'Climate',
   ]
   const interests = [];
 
@@ -145,7 +175,7 @@ async function main() {
       remainingCapacity: 100,
       organizerId: user1.id,
       tags: {
-        create: [{ tag: 'tech' }, { tag: 'networking' }],
+        create: [{ tag: 'Technology' }, { tag: 'Networking' }, { tag: 'Community' }],
       },
     },
   });
@@ -168,7 +198,7 @@ async function main() {
       remainingCapacity: 50,
       organizerId: user1.id,
       tags: {
-        create: [{ tag: 'hackathon' }, { tag: 'coding' }],
+        create: [{ tag: 'Programming' }, { tag: 'Technology' }, { tag: 'Education' }],
       },
     },
   });

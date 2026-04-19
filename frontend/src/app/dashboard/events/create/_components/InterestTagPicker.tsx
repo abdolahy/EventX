@@ -2,29 +2,7 @@
 
 import { Tag, Plus } from "lucide-react";
 import { motion } from "framer-motion";
-
-const EMOJI_MAP: Record<string, string> = {
-  technology: "💻",
-  sports: "⚽",
-  music: "🎵",
-  art: "🎨",
-  science: "🔬",
-  business: "💼",
-  health: "💪",
-  travel: "✈️",
-  food: "🍕",
-  gaming: "🎮",
-  education: "📚",
-  fashion: "👗",
-  photography: "📷",
-  movies: "🎬",
-  books: "📖",
-  fitness: "🏋️",
-  design: "✨",
-  marketing: "📈",
-  finance: "💰",
-  environment: "🌱",
-};
+import { getInterestEmoji } from "@/lib/interests";
 
 type Props = {
   interests: { id: string; name: string }[];
@@ -50,7 +28,7 @@ export function InterestTagPicker({ interests, tags, onAdd }: Props) {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
         {available.map((interest) => {
-          const emoji = EMOJI_MAP[interest.name.toLowerCase()] || "⭐";
+          const emoji = getInterestEmoji(interest.name);
           return (
             <motion.button
               key={interest.id}

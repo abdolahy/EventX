@@ -19,27 +19,10 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Check, Loader2, Search, Sparkles, ArrowRight } from "lucide-react";
 import { logDebug } from "@/lib/logger";
+import { getInterestEmoji } from "@/lib/interests";
 
 const MAX_SELECTIONS = 5;
 const MIN_SELECTIONS = 3;
-
-const getInterestEmoji = (name: string): string => {
-  const emojiMap: Record<string, string> = {
-    technology: "💻",
-    sports: "⚽",
-    music: "🎵",
-    art: "🎨",
-    science: "🔬",
-    business: "💼",
-    health: "💪",
-    travel: "✈️",
-    food: "🍕",
-    gaming: "🎮",
-    education: "📚",
-    fashion: "👗",
-  };
-  return emojiMap[name.toLowerCase()] || "⭐";
-};
 
 export default function OnboardingInterestsPage() {
   const router = useRouter();
