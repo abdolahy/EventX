@@ -27,7 +27,7 @@ export const messagesApi = {
       params.set("limit", String(data.limit));
     }
     const qs = params.toString();
-    return apiFetch<{ data: DirectMessage[] }>(
+    return apiFetch<{ conversationId: string | null; messages: DirectMessage[] }>(
       `/friends/${data.otherUserId}/messages${qs ? `?${qs}` : ""}`,
     );
   },

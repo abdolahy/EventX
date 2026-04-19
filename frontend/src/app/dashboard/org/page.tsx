@@ -41,8 +41,8 @@ export default function OrgDashboard() {
 
     if (authLoading) return;
     if (!user) { router.push("/login"); return; }
-    // Redirect non-organizers to regular dashboard
-    if (!user.isOrganizer) { router.push("/dashboard"); return; }
+    // SUPER_ADMINs and non-organizers don't have an org profile
+    if (user.role === "SUPER_ADMIN" || !user.isOrganizer) { router.push("/dashboard"); return; }
 
     const loadOrgData = async () => {
       try {
@@ -174,8 +174,8 @@ export default function OrgDashboard() {
   const upcomingEvents = events.filter((e) => new Date(e.event_date) >= new Date());
   const pastEvents = events.filter((e) => new Date(e.event_date) < new Date());
 
-  // Show loading while auth is loading OR while redirecting non-organizers
-  if (loading || authLoading || !user?.isOrganizer) {
+  // Show loading while auth is loading OR while redirecting
+  if (loading || authLoading || !user?.isOrganizer || user?.role === "SUPER_ADMIN") {
     return (
       <div className="min-h-screen bg-[var(--color-bg)]">
         <Navbar />

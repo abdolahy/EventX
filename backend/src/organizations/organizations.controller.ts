@@ -366,8 +366,9 @@ export class OrganizationsController {
       throw new NotFoundException('Organization not found');
     }
 
-    // Allow owner or approved members
-    if (org.userId !== user.id && (!membership || membership.status !== 'APPROVED')) {
+    // SUPER_ADMIN can read all org chats; others must be owner or approved member
+    const isSuperAdmin = user.role === 'SUPER_ADMIN';
+    if (!isSuperAdmin && org.userId !== user.id && (!membership || membership.status !== 'APPROVED')) {
       throw new NotFoundException('You are not a member of this organization');
     }
 
@@ -382,6 +383,8 @@ export class OrganizationsController {
             firstName: true,
             lastName: true,
             username: true,
+            avatarUrl: true,
+            role: true,
           },
         },
       },
@@ -420,8 +423,9 @@ export class OrganizationsController {
       throw new NotFoundException('Organization not found');
     }
 
-    // Allow owner or approved members
-    if (org.userId !== user.id && (!membership || membership.status !== 'APPROVED')) {
+    // SUPER_ADMIN can message any org chat; others must be owner or approved member
+    const isSuperAdmin = user.role === 'SUPER_ADMIN';
+    if (!isSuperAdmin && org.userId !== user.id && (!membership || membership.status !== 'APPROVED')) {
       throw new NotFoundException('You are not a member of this organization');
     }
 
@@ -441,6 +445,8 @@ export class OrganizationsController {
             firstName: true,
             lastName: true,
             username: true,
+            avatarUrl: true,
+            role: true,
           },
         },
       },
@@ -454,6 +460,23 @@ export class OrganizationsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get organizations where user can access chat' })
   async getMyChatRooms(@CurrentUser() user: any) {
+    // SUPER_ADMIN sees all org chat rooms
+    if (user.role === 'SUPER_ADMIN') {
+      const allOrgs = await this.prisma.organizationProfile.findMany({
+        where: { approvalStatus: 'APPROVED' },
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          userId: true,
+          _count: {
+            select: { members: { where: { status: 'APPROVED' } } },
+          },
+        },
+      });
+      return allOrgs.map(o => ({ ...o, memberCount: o._count.members, isOwner: false }));
+    }
+
     // Get organizations where user is owner
     const ownedOrg = await this.prisma.organizationProfile.findUnique({
       where: { userId: user.id },
@@ -488,8 +511,8 @@ export class OrganizationsController {
     });
 
     const chatRooms = [
-      ...(ownedOrg ? [{ ...ownedOrg, isOwner: true }] : []),
-      ...memberships.map(m => ({ ...m.organization, isOwner: false, membershipId: m.id })),
+      ...(ownedOrg ? [{ ...ownedOrg, memberCount: ownedOrg._count.members, isOwner: true }] : []),
+      ...memberships.map(m => ({ ...m.organization, memberCount: m.organization._count.members, isOwner: false, membershipId: m.id })),
     ];
 
     return chatRooms;

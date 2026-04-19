@@ -140,7 +140,7 @@ export function useDirectMessages() {
           otherUserId: activePeerId,
           limit: 150,
         });
-        if (!cancelled) setMessages(response.data);
+        if (!cancelled) setMessages(response.messages ?? []);
       } catch (err: unknown) {
         if (!cancelled && !silent) {
           setMessages([]);

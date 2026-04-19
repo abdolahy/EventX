@@ -12,13 +12,11 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RefreshCw } from "lucide-react";
-import { adminApi, API_URL, setTokens, type AdminOrganization } from "@/lib/api";
+import { adminApi, API_URL, setTokens } from "@/lib/api";
 import { logError } from "@/lib/logger";
 import { useAuth } from "@/contexts/AuthContext";
 import { AdminHeader } from "./_components/AdminHeader";
 import { AdminLoginForm } from "./_components/AdminLoginForm";
-import { OrgListView } from "./_components/OrgListView";
-import type { OrgFilter } from "./_types";
 
 // localStorage key used to keep the admin "logged in" across reloads. We only
 // store the username; verification is re-done against the backend on mount.
@@ -47,30 +45,6 @@ export default function AdminPage() {
   const [apiReachable, setApiReachable] = useState<boolean | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
 
-  // --- Org list state ------------------------------------------------------
-  const [organizations, setOrganizations] = useState<AdminOrganization[]>([]);
-  const [orgsLoading, setOrgsLoading] = useState(false);
-  const [orgFilter, setOrgFilter] = useState<OrgFilter>("all");
-  // ID of the org currently being approved/rejected — disables its row buttons.
-  const [actionLoading, setActionLoading] = useState<string | null>(null);
-
-  // Fetch all organizations. Stable reference so effects can depend on it.
-  const loadOrganizations = useCallback(async (admin: string) => {
-    setOrgsLoading(true);
-    try {
-      const data = await adminApi.listOrganizations(admin);
-      setOrganizations(Array.isArray(data) ? data : []);
-    } catch (error) {
-      logError("Failed to load organizations:", error);
-      toast.error("Failed to load organizations");
-    } finally {
-      setOrgsLoading(false);
-    }
-  }, []);
-
-  // On mount: check the API is reachable and try to restore an existing
-  // admin session from localStorage. The `cancelled` guard prevents setting
-  // state on an unmounted component if the user navigates away mid-request.
   useEffect(() => {
     let cancelled = false;
 
@@ -104,10 +78,7 @@ export default function AdminPage() {
         if (verifyResponse.ok && verifyData?.isAdmin) {
           setAdminUsername(storedAdmin);
           setIsAdmin(true);
-          await loadOrganizations(storedAdmin);
         } else {
-          // Stored username is no longer a valid admin — clear it so the
-          // next render shows the login form.
           localStorage.removeItem(ADMIN_STORAGE_KEY);
         }
       } catch {
@@ -123,9 +94,7 @@ export default function AdminPage() {
     return () => {
       cancelled = true;
     };
-  }, [loadOrganizations]);
-
-  // --- Auth handlers -------------------------------------------------------
+  }, []);
 
   const handleAdminLogin = async (username: string, password: string) => {
     if (!username || !password) {
@@ -139,11 +108,6 @@ export default function AdminPage() {
       const resolved = response.username;
       toast.success(`Welcome, ${resolved}!`);
 
-      // If the backend returned JWT tokens for the matching SUPER_ADMIN user,
-      // log the admin into the regular app session and drop them at /events
-      // so they can browse with full admin affordances inline. We skip the
-      // legacy adminUsername localStorage key on this path so reloads don't
-      // bounce them back to the admin-only dashboard.
       if (response.accessToken && response.refreshToken) {
         setTokens(response.accessToken, response.refreshToken);
         await refreshUser();
@@ -154,7 +118,6 @@ export default function AdminPage() {
       setAdminUsername(resolved);
       setIsAdmin(true);
       localStorage.setItem(ADMIN_STORAGE_KEY, resolved);
-      await loadOrganizations(resolved);
     } catch (error) {
       logError("Admin login failed:", error);
       toast.error(error instanceof Error ? error.message : "Login failed");
@@ -166,39 +129,8 @@ export default function AdminPage() {
   const handleLogout = () => {
     setIsAdmin(false);
     setAdminUsername("");
-    setOrganizations([]);
     localStorage.removeItem(ADMIN_STORAGE_KEY);
   };
-
-  // --- Review handler ------------------------------------------------------
-
-  const handleReview = async (
-    orgId: string,
-    orgName: string,
-    status: "APPROVED" | "REJECTED",
-  ) => {
-    setActionLoading(orgId);
-    try {
-      await adminApi.reviewOrganization(orgId, status, adminUsername);
-      toast.success(`"${orgName}" has been ${status.toLowerCase()}`);
-      await loadOrganizations(adminUsername);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to update organization");
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
-  // --- Derived: apply filter pill to the org list --------------------------
-  const filteredOrganizations = organizations.filter((org) => {
-    if (orgFilter === "all") return true;
-    if (orgFilter === "pending") return org.approvalStatus === "PENDING";
-    if (orgFilter === "approved") return org.approvalStatus === "APPROVED";
-    if (orgFilter === "rejected") return org.approvalStatus === "REJECTED";
-    return true;
-  });
-
-  // --- Render --------------------------------------------------------------
 
   if (loading || checkingSession) {
     return <FullscreenSpinner />;
@@ -219,24 +151,17 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
       <Backdrop />
-
       <AdminHeader
         adminUsername={adminUsername}
-        refreshing={orgsLoading}
-        onRefresh={() => void loadOrganizations(adminUsername)}
+        refreshing={false}
+        onRefresh={() => {}}
         onLogout={handleLogout}
         onBackHome={() => router.push("/")}
       />
-
-      <div className="relative z-10 container mx-auto px-4 py-8 max-w-6xl">
-        <OrgListView
-          organizations={filteredOrganizations}
-          loading={orgsLoading}
-          filter={orgFilter}
-          actionLoading={actionLoading}
-          onFilterChange={setOrgFilter}
-          onReview={handleReview}
-        />
+      <div className="relative z-10 container mx-auto px-4 py-16 max-w-2xl text-center">
+        <p className="text-white/60 text-sm">
+          Logged in as <span className="font-semibold text-white">{adminUsername}</span>. Admin affordances are available inline on the main site.
+        </p>
       </div>
     </div>
   );

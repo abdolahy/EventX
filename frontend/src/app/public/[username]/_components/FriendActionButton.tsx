@@ -11,6 +11,7 @@ import {
   UserPlus,
 } from "lucide-react";
 
+
 interface Props {
   targetUserId: string;
   pendingRequests: any[];
@@ -58,12 +59,7 @@ export function FriendActionButton({
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="flex gap-2"
       >
-        <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 flex items-center gap-1">
-          <CheckCircle className="w-4 h-4" />
-          Friends
-        </Badge>
         <Button
           onClick={() => runAction(onRemoveFriend)}
           disabled={isLoading}

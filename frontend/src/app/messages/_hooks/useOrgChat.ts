@@ -24,6 +24,8 @@ export type OrgMessage = {
     firstName: string;
     lastName: string;
     username: string | null;
+    avatarUrl?: string | null;
+    role?: string;
   };
 };
 

@@ -1,10 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ChatRoom, OrgMessage } from "../_hooks/useOrgChat";
-import { Building2, Loader2, MessageSquare, Send } from "lucide-react";
+import { Building2, Loader2, MessageSquare, Send, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getImageUrl } from "@/lib/api/profile";
 
 type Props = {
   org: ChatRoom;
@@ -65,6 +67,7 @@ export function OrgChatPanel({
         ) : (
           messages.map((message, i) => {
             const isMine = currentUserId === message.user.id;
+            const isAdmin = message.user.role === "SUPER_ADMIN";
             const showDate =
               i === 0 ||
               new Date(message.createdAt).toDateString() !==
@@ -81,19 +84,47 @@ export function OrgChatPanel({
                     </span>
                   </div>
                 )}
-                <div className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
+                <div className={`flex gap-2 ${isMine ? "justify-end" : "justify-start"}`}>
+                  {!isMine && (
+                    <div className="shrink-0 h-8 w-8 rounded-full overflow-hidden bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
+                      {getImageUrl(message.user.avatarUrl) ? (
+                        <Image
+                          src={getImageUrl(message.user.avatarUrl)!}
+                          alt={`${message.user.firstName} avatar`}
+                          width={32}
+                          height={32}
+                          unoptimized
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-xs font-bold text-[var(--color-accent)]">
+                          {message.user.firstName?.[0] || "U"}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <div
                     className={cn(
                       "max-w-[75%] rounded-2xl px-4 py-3",
                       isMine
                         ? "bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)]"
-                        : "bg-white/10 text-white"
+                        : isAdmin
+                          ? "bg-gradient-to-r from-rose-900/60 to-rose-800/40 border border-rose-500/30 text-white"
+                          : "bg-white/10 text-white"
                     )}
                   >
                     {!isMine && (
-                      <p className="text-xs font-medium text-[var(--color-accent)] mb-1">
-                        {message.user.firstName} {message.user.lastName}
-                      </p>
+                      isAdmin ? (
+                        <p className="text-xs font-bold mb-1 flex items-center gap-1 text-rose-300">
+                          <ShieldCheck className="w-3 h-3" />
+                          {message.user.firstName} {message.user.lastName}
+                          <span className="ml-1 text-[9px] uppercase tracking-widest font-extrabold text-rose-400/80">Admin</span>
+                        </p>
+                      ) : (
+                        <p className="text-xs font-medium text-[var(--color-accent)] mb-1">
+                          {message.user.firstName} {message.user.lastName}
+                        </p>
+                      )
                     )}
                     <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
                     <div className="mt-1">
