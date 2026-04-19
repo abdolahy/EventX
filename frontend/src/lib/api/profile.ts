@@ -19,6 +19,16 @@ export function getImageUrl(path: string | null | undefined): string | null {
   return `${getStaticFileBase()}${path}`;
 }
 
+/**
+ * Check if avatar is auto-generated (data URL) vs user-uploaded (file path)
+ * Returns true if user has uploaded a custom profile picture
+ */
+export function hasCustomAvatar(avatarUrl: string | null | undefined): boolean {
+  if (!avatarUrl) return false;
+  // Auto-generated avatars are data URLs (SVG), uploaded ones are file paths or http URLs
+  return !avatarUrl.startsWith("data:image");
+}
+
 export const profileApi = {
   getProfile() {
     return apiFetch<UserProfile>("/profile");

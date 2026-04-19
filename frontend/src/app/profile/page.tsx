@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { usersApi, eventsApi, bookingsApi, profileApi, getImageUrl } from "@/lib/api";
+import { usersApi, eventsApi, bookingsApi, profileApi, getImageUrl, hasCustomAvatar } from "@/lib/api";
 import type { BackendEvent, BackendBooking } from "@/lib/api";
 import { toast } from "sonner";
 import {
@@ -202,7 +202,7 @@ export default function ProfilePage() {
                   className="group relative h-20 w-20 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20 overflow-hidden focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
                   aria-label="Change profile picture"
                 >
-                  {avatarUrl ? (
+                  {hasCustomAvatar(avatarUrl) ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={avatarUrl} alt="avatar" className="h-full w-full object-cover" />
                   ) : (
