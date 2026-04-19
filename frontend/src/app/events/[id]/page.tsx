@@ -201,22 +201,24 @@ export default function EventDetailsPage() {
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
-      {/* Tag-based full-page background image (blurred, very dark overlay) */}
+      {/* Tag-based full-page background image */}
       {pageBackground && (
         <div
-          className="absolute inset-0 pointer-events-none"
+          className="fixed inset-0 pointer-events-none"
           style={{
             backgroundImage: `url("${pageBackground}")`,
             backgroundSize: "cover",
             backgroundPosition: "center",
-            filter: "blur(40px) saturate(0.6)",
-            transform: "scale(1.1)",
-            opacity: 0.12,
+            filter: "blur(20px) saturate(0.8)",
+            transform: "scale(1.05)",
+            opacity: 0.35,
           }}
         />
       )}
-      {/* Decorative gradient overlays */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)] to-[var(--color-surface-soft)] pointer-events-none" />
+      {/* Dark overlay for text readability */}
+      <div className="fixed inset-0 bg-[var(--color-bg)]/70 pointer-events-none" />
+      {/* Decorative gradient accents */}
+      <div className="fixed inset-0 bg-gradient-to-b from-[var(--color-bg)]/50 via-transparent to-[var(--color-surface-soft)]/30 pointer-events-none" />
       <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] bg-[var(--color-accent)]/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-1/4 -right-32 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[120px] pointer-events-none" />
 
