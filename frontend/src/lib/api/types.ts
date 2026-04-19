@@ -121,6 +121,7 @@ export interface DirectMessageUser {
   username: string | null;
   avatarUrl?: string | null;
   role?: string;
+  isOnline?: boolean;
 }
 
 export interface DirectMessage {

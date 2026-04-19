@@ -16,6 +16,7 @@ export interface JwtPayload {
   email: string;
   role: string;
   isOrganizer: boolean;
+  tokenType?: 'access' | 'refresh';
 }
 
 export interface TokenResponse {
@@ -123,9 +124,13 @@ export class AuthService {
 
   async refreshTokens(refreshToken: string): Promise<TokenResponse> {
     try {
-      const payload = this.jwtService.verify(refreshToken, {
+      const payload = this.jwtService.verify<JwtPayload>(refreshToken, {
         secret: this.config.get<string>('JWT_REFRESH_SECRET'),
       });
+
+      if (payload.tokenType !== 'refresh') {
+        throw new UnauthorizedException('Invalid refresh token');
+      }
 
       const user = await this.usersService.findById(payload.sub);
       if (!user) {
@@ -187,19 +192,28 @@ export class AuthService {
   }
 
   generateTokens(user: any, isBanned: boolean = false): TokenResponse {
-    const payload: JwtPayload = {
+    const payload: Omit<JwtPayload, 'tokenType'> = {
       sub: user.id,
       email: user.email,
       role: user.role,
       isOrganizer: user.isOrganizer,
     };
 
-    const accessToken = this.jwtService.sign(payload);
+    const accessToken = this.jwtService.sign({
+      ...payload,
+      tokenType: 'access',
+    });
 
-    const refreshToken = this.jwtService.sign(payload, {
+    const refreshToken = this.jwtService.sign(
+      {
+        ...payload,
+        tokenType: 'refresh',
+      },
+      {
       secret: this.config.get<string>('JWT_REFRESH_SECRET'),
       expiresIn: this.config.get<string>('JWT_REFRESH_EXPIRY', '7d'),
-    });
+      },
+    );
 
     return {
       accessToken,

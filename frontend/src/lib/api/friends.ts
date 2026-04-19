@@ -28,9 +28,17 @@ export interface Friend {
     email: string;
   };
   connectedAt: string;
+  isOnline?: boolean;
 }
 
 export const friendsApi = {
+  pingPresence() {
+    return apiFetch<{ success: boolean; isOnline: boolean }>(
+      "/friends/presence/ping",
+      { method: "POST" },
+    );
+  },
+
   sendRequest(receiverId: string) {
     return apiFetch<FriendshipRequest>("/friends/requests", {
       method: "POST",

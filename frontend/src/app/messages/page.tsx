@@ -195,10 +195,16 @@ export default function MessagesPage() {
                           }}
                         >
                           <div className="flex items-start gap-3">
-                            <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
+                            <div className="relative h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0 overflow-hidden">
                               <span className="text-sm font-bold text-[var(--color-accent)]">
                                 {friendship.friend.firstName?.[0] || friendship.friend.username?.[0] || "U"}
                               </span>
+                              {friendship.isOnline ? (
+                                <span
+                                  className="absolute right-0 bottom-0 h-3 w-3 rounded-full bg-emerald-400 border-2 border-[rgba(15,23,42,1)]"
+                                  title="Online"
+                                />
+                              ) : null}
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium text-white truncate">
@@ -207,6 +213,9 @@ export default function MessagesPage() {
                               <p className="text-xs text-white/50 truncate mt-0.5">
                                 Friends since {new Date(friendship.connectedAt).toLocaleDateString()}
                               </p>
+                              {friendship.isOnline ? (
+                                <p className="text-[10px] text-emerald-400 mt-1">Online</p>
+                              ) : null}
                             </div>
                             <div className="opacity-0 group-hover:opacity-100 transition-opacity">
                               <ChevronRight className="w-4 h-4 text-white/30" />

@@ -360,7 +360,7 @@ const NavbarLoggedIn = () => {
                           }}
                           className="w-full text-left px-4 py-3 hover:bg-[var(--color-surface-soft)] transition-colors flex items-center gap-3"
                         >
-                          <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center text-sm font-bold text-white overflow-hidden">
+                          <div className="relative h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center text-sm font-bold text-white overflow-hidden">
                             {getImageUrl(friend.friend.avatarUrl) ? (
                               <Image
                                 src={getImageUrl(friend.friend.avatarUrl)!}
@@ -373,12 +373,22 @@ const NavbarLoggedIn = () => {
                             ) : (
                               <span>{friend.friend.firstName?.[0]?.toUpperCase() || "U"}</span>
                             )}
+
+                            {friend.isOnline ? (
+                              <span
+                                className="absolute right-0 bottom-0 h-3 w-3 rounded-full bg-emerald-400 border-2 border-[var(--color-bg)]"
+                                title="Online"
+                              />
+                            ) : null}
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-[var(--color-text)] truncate">
                               {friend.friend.firstName} {friend.friend.lastName}
                             </p>
-                            <p className="text-xs text-[var(--color-text-muted)]">@{friend.friend.username}</p>
+                            <p className="text-xs text-[var(--color-text-muted)]">
+                              @{friend.friend.username}
+                              {friend.isOnline ? " • online" : ""}
+                            </p>
                           </div>
                         </button>
                       ))

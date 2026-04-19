@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { FriendsService } from './friends.service';
+import { OnlinePresenceService } from './online-presence.service';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { AxiosResponse } from 'axios';
@@ -17,6 +18,7 @@ export class DirectMessagesService {
   constructor(
     private prisma: PrismaService,
     private friendsService: FriendsService,
+    private onlinePresenceService: OnlinePresenceService,
     private httpService: HttpService,
   ) {}
 
@@ -322,6 +324,7 @@ export class DirectMessagesService {
               lastName: peer.lastName,
               username: peer.username,
               avatarUrl: peer.avatarUrl,
+              isOnline: this.onlinePresenceService.isOnline(peer.id),
             },
             lastMessage: lastMessage
               ? {

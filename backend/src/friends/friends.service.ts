@@ -6,12 +6,14 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { SendFriendRequestDto } from './dto/send-friend-request.dto';
+import { OnlinePresenceService } from './online-presence.service';
 
 @Injectable()
 export class FriendsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notificationsService: NotificationsService,
+    private readonly onlinePresenceService: OnlinePresenceService,
   ) {}
 
   async sendFriendRequest(currentUserId: string, dto: SendFriendRequestDto) {
@@ -253,11 +255,20 @@ export class FriendsService {
       },
     });
 
-    return friendships.map((f) => ({
+    const friends = friendships.map((f: any) => ({
       friendshipId: f.id,
       friend:
         f.requesterId === userId ? f.receiver : f.requester,
       connectedAt: f.createdAt,
+    }));
+
+    const onlineByUserId = this.onlinePresenceService.getOnlineMap(
+      friends.map((entry: any) => entry.friend.id),
+    );
+
+    return friends.map((entry: any) => ({
+      ...entry,
+      isOnline: onlineByUserId.get(entry.friend.id) ?? false,
     }));
   }
 
