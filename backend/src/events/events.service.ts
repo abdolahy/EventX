@@ -75,15 +75,7 @@ export class EventsService {
       throw new NotFoundException('Organizer not found or user is not an organizer');
     }
 
-    if (
-      organizer.organizationProfile &&
-      organizer.organizationProfile.approvalStatus !== 'APPROVED' &&
-      organizer.role !== 'SUPER_ADMIN'
-    ) {
-      throw new BadRequestException(
-        'Organization profile is not approved yet',
-      );
-    }
+    // Organizations are auto-approved on creation, no approval check needed
 
     // Validate endTime is not in the past
     if (dto.endTime) {

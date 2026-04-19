@@ -20,22 +20,7 @@ export class OrganizerGuard implements CanActivate {
       throw new ForbiddenException('Only organizers can perform this action');
     }
 
-    // Check if the user has an organization profile
-    const orgProfile = await this.prisma.organizationProfile.findUnique({
-      where: { userId: user.id },
-      select: { approvalStatus: true },
-    });
-
-    // If they have no org profile, they are a legacy/direct organizer — allow
-    if (!orgProfile) {
-      return true;
-    }
-
-    // If they have an org profile, it must be approved
-    if (orgProfile.approvalStatus !== 'APPROVED') {
-      throw new ForbiddenException('Your organization is pending approval. Please wait for admin approval.');
-    }
-
+    // Organizations are auto-approved on creation, no approval check needed
     return true;
   }
 }

@@ -73,7 +73,7 @@ export default function SignupOrganizationPage() {
       await refreshUser();
       
       toast.success("Organization created successfully!");
-      router.push("/dashboard/org");
+      router.push("/onboarding/interests");
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : "Something went wrong";
       toast.error(errorMessage);
