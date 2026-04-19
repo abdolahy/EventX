@@ -171,6 +171,17 @@ const NavbarLoggedIn = () => {
             >
               Events
             </Link>
+            {/* Organizations link for all users */}
+            <Link
+              href="/organizations"
+              className={`text-sm font-medium transition-colors ${
+                isActive("/organizations")
+                  ? "text-[var(--color-accent)]"
+                  : "text-[var(--color-text-muted)] hover:text-[var(--color-accent)]"
+              }`}
+            >
+              Organizations
+            </Link>
             {/* Dashboard link - hidden for SUPER_ADMIN */}
             {user?.role !== "SUPER_ADMIN" && (
               <Link
