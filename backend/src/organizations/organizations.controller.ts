@@ -45,10 +45,10 @@ export class OrganizationsController {
   async getMine(@CurrentUser() user: any) {
     const org = await this.organizationsService.findMine(user.id);
     if (!org) {
-      throw new NotFoundException('You do not have an organization profile');
+      return null;
     }
     if (org.userId !== user.id && user.role !== 'SUPER_ADMIN') {
-      throw new NotFoundException('You do not have an organization profile');
+      return null;
     }
     return org;
   }
@@ -225,7 +225,7 @@ export class OrganizationsController {
     });
 
     if (!org) {
-      throw new NotFoundException('You do not own an organization');
+      return [];
     }
 
     const requests = await this.prisma.organizationMembership.findMany({

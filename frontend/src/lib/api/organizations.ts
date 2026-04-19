@@ -78,7 +78,7 @@ export const organizationsApi = {
   },
 
   me() {
-    return apiFetch<OrganizationProfile>("/organizations/me");
+    return apiFetch<OrganizationProfile | null>("/organizations/me");
   },
 
   updateMine(data: { name?: string; description?: string }) {
