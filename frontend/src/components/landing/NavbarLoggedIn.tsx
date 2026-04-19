@@ -10,7 +10,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
-import { Menu, X, LogOut, User, Bell, ChevronDown, Users, Check, X as XIcon, UserPlus } from "lucide-react";
+import { Menu, X, LogOut, User, Bell, ChevronDown, Users, Check, X as XIcon, UserPlus, Sparkles } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -92,17 +92,23 @@ const NavbarLoggedIn = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center">
-              <span className="text-lg font-bold text-[var(--color-accent-contrast)]">U</span>
+          <Link href="/" className="flex items-center gap-3 group">
+            <div className="relative h-10 w-10 flex items-center justify-center">
+              {/* Sphere glow effect */}
+              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] opacity-80 blur-sm group-hover:opacity-100 group-hover:scale-110 transition-all duration-300" />
+              {/* Sphere base */}
+              <div className="relative h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/30">
+                <Sparkles className="h-5 w-5 text-[var(--color-accent-contrast)]" />
+              </div>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex items-center gap-2">
               <span
                 className="text-xl font-bold text-[var(--color-text)] tracking-tight block"
                 style={{ fontFamily: "var(--font-heading), serif" }}
               >
                 Evento
               </span>
+              <Sparkles className="h-4 w-4 text-[var(--color-accent)] opacity-60" />
             </div>
           </Link>
 
