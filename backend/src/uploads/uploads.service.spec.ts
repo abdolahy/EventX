@@ -8,7 +8,6 @@ describe('UploadsService', () => {
     service = new UploadsService({} as any);
   });
 
-  // ─── getFileUrl ────────────────────────────────────────────
   describe('getFileUrl', () => {
     it('should return correct URL for a filename', () => {
       const url = service.getFileUrl('abc-123.jpg');
@@ -26,7 +25,6 @@ describe('UploadsService', () => {
     });
   });
 
-  // ─── extractFilenameFromUrl ────────────────────────────────
   describe('extractFilenameFromUrl', () => {
     it('should extract filename from valid URL', () => {
       const result = service.extractFilenameFromUrl('/uploads/abc-123.jpg');
@@ -54,14 +52,13 @@ describe('UploadsService', () => {
     });
   });
 
-  // ─── validateFile ──────────────────────────────────────────
   describe('validateFile', () => {
     const validFile = {
       fieldname: 'file',
       originalname: 'photo.jpg',
       encoding: '7bit',
       mimetype: 'image/jpeg',
-      size: 1024 * 100, // 100KB
+      size: 1024 * 100,
       destination: './public/uploads',
       filename: 'abc-123.jpg',
       path: './public/uploads/abc-123.jpg',

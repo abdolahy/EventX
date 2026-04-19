@@ -22,10 +22,6 @@ import { User } from '@prisma/client';
 export class DirectMessagesController {
   constructor(private directMessagesService: DirectMessagesService) {}
 
-  /**
-   * GET /friends/:friendId/chat
-   * Get or create conversation with a friend
-   */
   @Get(':friendId/chat')
   async getOrCreateConversation(
     @CurrentUser() user: User,
@@ -37,10 +33,6 @@ export class DirectMessagesController {
     );
   }
 
-  /**
-   * GET /friends/:friendId/messages
-   * Get message history with a friend
-   */
   @Get(':friendId/messages')
   async getMessages(
     @CurrentUser() user: User,
@@ -48,7 +40,7 @@ export class DirectMessagesController {
     @Query('limit') limit: string = '20',
     @Query('cursor') cursor?: string,
   ) {
-    const parsedLimit = Math.min(parseInt(limit) || 20, 100); // Max 100
+    const parsedLimit = Math.min(parseInt(limit) || 20, 100);
 
     return this.directMessagesService.getDirectMessageHistoryWithValidation(
       user.id,
@@ -58,10 +50,6 @@ export class DirectMessagesController {
     );
   }
 
-  /**
-   * POST /friends/:friendId/messages
-   * Send a direct message (REST fallback if WebSocket unavailable)
-   */
   @Post(':friendId/messages')
   async sendMessage(
     @CurrentUser() user: User,
@@ -79,10 +67,6 @@ export class DirectMessagesController {
     );
   }
 
-  /**
-   * PUT /friends/messages/:messageId/read
-   * Mark a message as read
-   */
   @Put('messages/:messageId/read')
   async markMessageAsRead(
     @CurrentUser() user: User,
@@ -94,10 +78,6 @@ export class DirectMessagesController {
     );
   }
 
-  /**
-   * PUT /friends/messages/conversation/:conversationId/read
-   * Mark all messages in a conversation as read
-   */
   @Put('messages/conversation/:conversationId/read')
   async markConversationAsRead(
     @CurrentUser() user: User,
@@ -109,20 +89,12 @@ export class DirectMessagesController {
     );
   }
 
-  /**
-   * GET /friends/messages/unread/count
-   * Get total unread message count
-   */
   @Get('messages/unread/count')
   async getUnreadCount(@CurrentUser() user: User) {
     const count = await this.directMessagesService.getUnreadCount(user.id);
     return { unreadCount: count };
   }
 
-  /**
-   * GET /friends/messages/unread/per-conversation
-   * Get unread count per conversation
-   */
   @Get('messages/unread/per-conversation')
   async getUnreadPerConversation(@CurrentUser() user: User) {
     const data =
@@ -130,10 +102,6 @@ export class DirectMessagesController {
     return { conversations: data };
   }
 
-  /**
-   * DELETE /friends/messages/:messageId
-   * Delete a message (soft delete)
-   */
   @Delete('messages/:messageId')
   async deleteMessage(
     @CurrentUser() user: User,
@@ -145,10 +113,6 @@ export class DirectMessagesController {
     );
   }
 
-  /**
-   * GET /friends/conversations
-   * List all conversations for current user
-   */
   @Get('conversations')
   async getConversations(
     @CurrentUser() user: User,

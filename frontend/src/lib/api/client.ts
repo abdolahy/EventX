@@ -1,13 +1,4 @@
-// Low-level API client shared by every `lib/api/*` module.
-//
-// Responsibilities:
-//  - hold the canonical API base URL (from env, with a sensible fallback),
-//  - inject the JWT access token into outgoing requests,
-//  - transparently refresh the token on 401 responses and retry once,
-//  - try a same-origin fallback base when the primary base fails, so the
-//    dev setup (nginx on 8443 or direct on 8080) works without config.
 
-// Custom error class for API errors with status codes
 export class ApiError extends Error {
   status: number;
 
@@ -21,10 +12,6 @@ export class ApiError extends Error {
 const EDGE_ENDPOINT_HINT =
   "Make sure the web stack is running and reachable from this device.";
 
-// Build-time fallback, only used during SSR when no window is available.
-// In the browser we always derive the base from window.location so the app
-// works on localhost, a LAN IP, or any other host the user types — no
-// hardcoded origin, no rebuild required.
 const SSR_API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://backend:4000/api/v1";
 
@@ -32,8 +19,6 @@ function getBrowserApiUrl(): string {
   if (typeof window === "undefined") return SSR_API_URL;
   const { protocol, hostname, port } = window.location;
 
-  // In this stack, HTTP on :8080 redirects API requests to HTTPS on :8443.
-  // Hitting HTTPS directly avoids cross-origin redirect side effects on auth headers.
   if (protocol === "http:" && port === "8080") {
     return `https://${hostname}:8443/api/v1`;
   }
@@ -65,9 +50,6 @@ function getApiBaseCandidates(): string[] {
   return bases;
 }
 
-// Wraps `fetch` with an AbortController so a hung network call can't
-// block the UI forever. 12s is long enough for a slow dev DB query but
-// short enough that users see a toast instead of a frozen screen.
 async function fetchWithTimeout(
   input: RequestInfo | URL,
   init: RequestInit,
@@ -118,8 +100,6 @@ async function parseJsonOrEmpty(response: Response) {
   return response.json().catch(() => ({}));
 }
 
-// Persist a freshly issued token pair. Called by the login flow and
-// also by `tryRefresh` when it successfully exchanges a refresh token.
 export function setTokens(access: string, refresh: string) {
   localStorage.setItem("accessToken", access);
   localStorage.setItem("refreshToken", refresh);
@@ -130,10 +110,6 @@ export function clearTokens() {
   localStorage.removeItem("refreshToken");
 }
 
-// Attempts to exchange the stored refresh token for a new access/refresh
-// pair. Returns true on success. On any failure (missing token, non-2xx,
-// network error) we clear both tokens so the next request triggers the
-// login flow instead of looping on stale credentials.
 async function tryRefresh(baseUrl = API_URL): Promise<boolean> {
   const refreshToken = getRefreshToken();
   if (!refreshToken) {
@@ -161,16 +137,6 @@ async function tryRefresh(baseUrl = API_URL): Promise<boolean> {
   }
 }
 
-// The one function every `lib/api/*` module calls.
-//
-// Control flow:
-//   1. For each candidate base URL, send the request.
-//   2. If the server responds 401 and we have a refresh token, try to
-//      refresh and retry the request exactly once against the same base.
-//   3. Non-ok responses throw with the server-provided message if any.
-//   4. Network errors (timeout / TypeError from fetch) are caught and
-//      we fall through to the next candidate base. Only if *all* bases
-//      fail do we surface the user-friendly hint.
 export async function apiFetch<T = unknown>(
   path: string,
   options: RequestInit = {},

@@ -4,10 +4,6 @@ import { resolve } from 'node:path';
 
 const prisma = new PrismaClient();
 
-/**
- * Add concrete column content templates here later.
- * Keep entries partial; script will fill missing fields with generated defaults.
- */
 type EventSeedTemplate = Partial<{
   title: string;
   description: string;

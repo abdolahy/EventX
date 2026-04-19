@@ -19,16 +19,13 @@ async function bootstrap() {
     options: { host: microserviceHost, port: microservicePort },
   });
 
-  // Security — disable CSP for dev (static frontend uses script tags)
   app.use(helmet({ contentSecurityPolicy: false }));
   app.enableCors({ origin: '*', credentials: true });
 
-  // Global prefix (exclude /metrics for Prometheus scraping)
   app.setGlobalPrefix('api/v1', {
     exclude: ['metrics'],
   });
 
-  // DTO validation (class-validator)
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -38,7 +35,6 @@ async function bootstrap() {
     }),
   );
 
-  // Swagger
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Evento API')
     .setDescription('Evento — Multi-user event platform')

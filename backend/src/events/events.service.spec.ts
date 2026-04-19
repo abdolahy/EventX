@@ -76,7 +76,6 @@ describe('EventsService', () => {
 
   afterEach(() => jest.clearAllMocks());
 
-  // ─── create ─────────────────────────────────────────────────
   describe('create', () => {
     it('should create an event with tags', async () => {
       prisma.user.findUnique.mockResolvedValue(mockOrganizer);
@@ -191,7 +190,6 @@ describe('EventsService', () => {
     });
   });
 
-  // ─── findAll ────────────────────────────────────────────────
   describe('findAll', () => {
     it('should return paginated published events', async () => {
       prisma.$transaction.mockResolvedValue([[mockEvent], 1]);
@@ -238,7 +236,6 @@ describe('EventsService', () => {
     });
   });
 
-  // ─── findAllDebug ──────────────────────────────────────────
   describe('findAllDebug', () => {
     it('should return all events regardless of status', async () => {
       prisma.event.findMany.mockResolvedValue([mockEvent]);
@@ -250,7 +247,6 @@ describe('EventsService', () => {
     });
   });
 
-  // ─── findOne ───────────────────────────────────────────────
   describe('findOne', () => {
     it('should return event by ID', async () => {
       prisma.event.findUnique.mockResolvedValue(mockEvent);
@@ -267,7 +263,6 @@ describe('EventsService', () => {
     });
   });
 
-  // ─── update ────────────────────────────────────────────────
   describe('update', () => {
     it('should update event fields', async () => {
       prisma.event.findUnique.mockResolvedValue(mockEvent);
@@ -312,7 +307,6 @@ describe('EventsService', () => {
     });
   });
 
-  // ─── publish ───────────────────────────────────────────────
   describe('publish', () => {
     it('should publish a DRAFT event', async () => {
       prisma.event.findUnique.mockResolvedValue({ ...mockEvent, status: 'DRAFT' });
@@ -350,7 +344,6 @@ describe('EventsService', () => {
     });
   });
 
-  // ─── cancel ────────────────────────────────────────────────
   describe('cancel', () => {
     it('should cancel a PUBLISHED event and notify booked users', async () => {
       prisma.event.findUnique.mockResolvedValue({ ...mockEvent, status: 'PUBLISHED' });
@@ -393,7 +386,6 @@ describe('EventsService', () => {
     });
   });
 
-  // ─── remove ────────────────────────────────────────────────
   describe('remove', () => {
     it('should delete a DRAFT event', async () => {
       prisma.event.findUnique.mockResolvedValue({ ...mockEvent, status: 'DRAFT' });

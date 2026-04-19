@@ -13,8 +13,6 @@ const SEED_EVENT_3 = '00000000-0000-4000-a000-000000000003';
 async function main() {
   console.log('🌱 Seeding database...\n');
 
-  // ── 1) Interests ──────────────────────────────────────
-  // Comprehensive list matching the frontend emoji mappings
   const interestNames = [
     // Technology & Development
     'Technology', 'Programming', 'Software', 'AI', 'Artificial Intelligence',

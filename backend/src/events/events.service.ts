@@ -18,7 +18,6 @@ export class EventsService {
     private readonly notificationsService: NotificationsService,
   ) { }
 
-  // ─── Helpers ──────────────────────────────────────────────────────────────
 
   private async findEventOrThrow(id: string) {
     const event = await this.prisma.event.findUnique({
@@ -61,10 +60,8 @@ export class EventsService {
     return Boolean(membership);
   }
 
-  // ─── Create ───────────────────────────────────────────────────────────────
 
   async create(dto: CreateEventDto) {
-    // Verify the organizer exists
     const organizer = await this.prisma.user.findUnique({
       where: { id: dto.organizerId },
       include: {
@@ -74,10 +71,6 @@ export class EventsService {
     if (!organizer || !organizer.isOrganizer) {
       throw new NotFoundException('Organizer not found or user is not an organizer');
     }
-
-    // Organizations are auto-approved on creation, no approval check needed
-
-    // Validate endTime is not in the past
     if (dto.endTime) {
       const endTime = new Date(dto.endTime);
       const now = new Date();
@@ -112,8 +105,6 @@ export class EventsService {
     });
   }
 
-  // ─── Read ─────────────────────────────────────────────────────────────────
-
   async findAll(query: {
     tag?: string;
     type?: string;
@@ -126,7 +117,6 @@ export class EventsService {
     const limit = query.limit ?? 10;
     const skip = (page - 1) * limit;
 
-    // Restrict private events at the DB level so pagination + totals stay correct.
     const where: any = {
       status: 'PUBLISHED',
       AND: [await this.buildVisibilityClause(query.userId, query.userRole)],
@@ -161,11 +151,6 @@ export class EventsService {
     };
   }
 
-  /**
-   * Prisma `where` fragment restricting private events to those the viewer can
-   * see: public to everyone; private only if viewer is SUPER_ADMIN, the
-   * organizer, or an APPROVED member of the organizer's organization.
-   */
   private async buildVisibilityClause(userId?: string, userRole?: string) {
     if (userRole === 'SUPER_ADMIN') return {};
 
@@ -260,19 +245,15 @@ export class EventsService {
     const event = await this.findEventOrThrow(id);
 
     if (event.type === 'PRIVATE' && !(await this.canViewPrivateEvent(event, viewer))) {
-      // Hide existence of private events from non-members.
       throw new NotFoundException('Event not found');
     }
 
     return event;
   }
 
-  // ─── Update ───────────────────────────────────────────────────────────────
-
   async update(id: string, dto: UpdateEventDto) {
     await this.findEventOrThrow(id);
 
-    // Validate endTime is not in the past
     if (dto.endTime !== undefined) {
       const endTime = new Date(dto.endTime);
       const now = new Date();
@@ -293,11 +274,9 @@ export class EventsService {
     if (fields.location !== undefined) data.location = fields.location;
     if (fields.capacity !== undefined) {
       data.capacity = fields.capacity;
-      // Keep remainingCapacity in sync when capacity changes on a draft/published event
       data.remainingCapacity = fields.capacity;
     }
 
-    // Replace tags when provided — delete existing and re-create
     if (tags !== undefined) {
       data.tags = {
         deleteMany: {},
@@ -315,7 +294,6 @@ export class EventsService {
     });
   }
 
-  // ─── Publish ──────────────────────────────────────────────────────────────
 
   async publish(id: string) {
     const event = await this.findEventOrThrow(id);
@@ -337,7 +315,6 @@ export class EventsService {
     });
   }
 
-  // ─── Cancel ───────────────────────────────────────────────────────────────
 
   async cancel(id: string) {
     const event = await this.findEventOrThrow(id);
@@ -346,9 +323,7 @@ export class EventsService {
       throw new BadRequestException('Event is already cancelled');
     }
 
-    // Cancel the event and update all bookings in a transaction
     const cancelled = await this.prisma.$transaction(async (tx) => {
-      // Update event status
       const updatedEvent = await tx.event.update({
         where: { id },
         data: { status: 'CANCELLED' },
@@ -358,7 +333,6 @@ export class EventsService {
         },
       });
 
-      // Update all confirmed/pending bookings to CANCELLED
       await tx.booking.updateMany({
         where: {
           eventId: id,
@@ -370,7 +344,6 @@ export class EventsService {
       return updatedEvent;
     });
 
-    // Notify all users with confirmed bookings that the event is cancelled
     try {
       const confirmedBookings = await this.prisma.booking.findMany({
         where: {
@@ -407,7 +380,6 @@ export class EventsService {
     return cancelled;
   }
 
-  // ─── Admin Cancel (with organizer notification) ───────────────────────────
 
   async adminCancel(id: string, adminUsername?: string) {
     const event = await this.findEventOrThrow(id);
@@ -416,9 +388,7 @@ export class EventsService {
       throw new BadRequestException('Event is already cancelled');
     }
 
-    // Cancel the event and update all bookings in a transaction
     const cancelled = await this.prisma.$transaction(async (tx) => {
-      // Update event status
       const updatedEvent = await tx.event.update({
         where: { id },
         data: { status: 'CANCELLED' },
@@ -428,7 +398,6 @@ export class EventsService {
         },
       });
 
-      // Update all confirmed/pending bookings to CANCELLED
       await tx.booking.updateMany({
         where: {
           eventId: id,
@@ -440,7 +409,6 @@ export class EventsService {
       return updatedEvent;
     });
 
-    // Notify the organizer that their event was cancelled by admin
     try {
       await this.notificationsService.create({
         userId: event.organizerId,
@@ -463,7 +431,6 @@ export class EventsService {
       this.logger.warn(`Failed to send organizer cancellation notification: ${err}`);
     }
 
-    // Notify all users with confirmed bookings that the event is cancelled
     try {
       const confirmedBookings = await this.prisma.booking.findMany({
         where: {
@@ -499,8 +466,6 @@ export class EventsService {
 
     return cancelled;
   }
-
-  // ─── Delete ───────────────────────────────────────────────────────────────
 
   async remove(id: string) {
     const event = await this.findEventOrThrow(id);

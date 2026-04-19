@@ -181,15 +181,18 @@ export function useFriendships(targetUserId?: string, currentUserId?: string): U
   useEffect(() => {
     loadFriends();
     loadPendingRequests();
+    void friendsApi.pingPresence().catch(() => undefined);
   }, [loadFriends, loadPendingRequests]);
 
-  // Poll for pending requests every 8 seconds to show new friend requests in real-time
+  // Poll for pending requests and friend presence every 8 seconds.
   useEffect(() => {
     const intervalId = window.setInterval(() => {
       void loadPendingRequests();
+      void loadFriends();
+      void friendsApi.pingPresence().catch(() => undefined);
     }, 8000);
     return () => window.clearInterval(intervalId);
-  }, [loadPendingRequests]);
+  }, [loadPendingRequests, loadFriends]);
 
   return {
     friends,

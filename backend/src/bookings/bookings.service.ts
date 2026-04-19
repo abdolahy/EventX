@@ -15,11 +15,9 @@ export class BookingsService {
     private readonly notificationsService: NotificationsService,
   ) {}
 
-  // ─── Book an event (capacity-safe) ─────────────────────────────────────────
 
   async book(eventId: string, userId: string) {
     try {
-      // Check for existing booking (including cancelled ones)
       const existingBooking = await this.prisma.booking.findUnique({
         where: {
           eventId_userId: { eventId, userId },
@@ -33,11 +31,9 @@ export class BookingsService {
         if (existingBooking.status === 'PENDING') {
           throw new ConflictException('You have a pending booking for this event');
         }
-        // If CANCELLED, reactivate it instead of creating new
       }
 
       return await this.prisma.$transaction(async (tx) => {
-        // 1. Verify event exists and is PUBLISHED
         const event = await tx.event.findUnique({ where: { id: eventId } });
         if (!event) {
           throw new NotFoundException('Event not found');
@@ -48,23 +44,19 @@ export class BookingsService {
           );
         }
 
-        // 2. Check capacity (null = unlimited)
         if (event.capacity !== null) {
           if (event.remainingCapacity === null || event.remainingCapacity <= 0) {
             throw new BadRequestException('Event is full');
           }
 
-          // Decrement remaining capacity
           await tx.event.update({
             where: { id: eventId },
             data: { remainingCapacity: { decrement: 1 } },
           });
         }
 
-        // 3. Create or reactivate booking
         let booking;
         if (existingBooking?.status === 'CANCELLED') {
-          // Reactivate the cancelled booking
           booking = await tx.booking.update({
             where: { id: existingBooking.id },
             data: { status: 'CONFIRMED' },
@@ -84,7 +76,6 @@ export class BookingsService {
             },
           });
         } else {
-          // Create new booking
           booking = await tx.booking.create({
             data: {
               eventId,
@@ -125,7 +116,6 @@ export class BookingsService {
         return booking;
       });
     } catch (error) {
-      // Catch Prisma unique constraint violation → duplicate booking
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
@@ -136,7 +126,6 @@ export class BookingsService {
     }
   }
 
-  // ─── Confirm a booking (organizer action) ──────────────────────────────────
 
   async confirm(bookingId: string) {
     const booking = await this.findOneOrThrow(bookingId);
@@ -160,7 +149,6 @@ export class BookingsService {
       },
     });
 
-    // Notify the user that their booking was confirmed
     await this.notificationsService.create({
       userId: booking.userId,
       type: 'BOOKING_CONFIRMED',
@@ -177,7 +165,6 @@ export class BookingsService {
     return updated;
   }
 
-  // ─── Cancel a booking (restores capacity) ──────────────────────────────────
 
   async cancel(bookingId: string) {
     const booking = await this.findOneOrThrow(bookingId);
@@ -187,7 +174,6 @@ export class BookingsService {
     }
 
     const updated = await this.prisma.$transaction(async (tx) => {
-      // Restore capacity if event has a capacity limit
       const event = await tx.event.findUnique({
         where: { id: booking.eventId },
       });
@@ -213,7 +199,6 @@ export class BookingsService {
       });
     });
 
-    // Notify the user that their booking was cancelled
     await this.notificationsService.create({
       userId: booking.userId,
       type: 'BOOKING_CANCELLED',
@@ -230,10 +215,8 @@ export class BookingsService {
     return updated;
   }
 
-  // ─── List bookings for an event ────────────────────────────────────────────
 
   async findByEvent(eventId: string) {
-    // Verify event exists
     const event = await this.prisma.event.findUnique({
       where: { id: eventId },
     });
@@ -254,7 +237,6 @@ export class BookingsService {
     return { data: bookings, meta: { total: bookings.length, eventId } };
   }
 
-  // ─── List bookings for a user ──────────────────────────────────────────────
 
   async findByUser(userId: string) {
     const bookings = await this.prisma.booking.findMany({
@@ -280,13 +262,11 @@ export class BookingsService {
     return { data: bookings, meta: { total: bookings.length, userId } };
   }
 
-  // ─── Get single booking ───────────────────────────────────────────────────
 
   async findOne(bookingId: string) {
     return this.findOneOrThrow(bookingId);
   }
 
-  // ─── Helper ────────────────────────────────────────────────────────────────
 
   private async findOneOrThrow(bookingId: string) {
     const booking = await this.prisma.booking.findUnique({

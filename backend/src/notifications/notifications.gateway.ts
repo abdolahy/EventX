@@ -98,9 +98,6 @@ export class NotificationsGateway
     this.logger.log(`Pushed notification to user ${userId}: ${notification.type}`);
   }
 
-  /**
-   * Send notification to multiple specific users
-   */
   sendToUsers(userIds: string[], notification: Record<string, unknown>) {
     for (const userId of userIds) {
       this.server.to(`user:${userId}`).emit('new_notification', notification);

@@ -44,18 +44,10 @@ export class UploadsService {
     }
   }
 
-  /**
-   * Update user's profile image and store in database
-   * Automatically deletes old profile image if one exists
-   * @param userId - The user ID
-   * @param filename - The uploaded filename
-   * @returns Updated user object
-   */
   async updateUserProfileImage(
     userId: string,
     filename: string,
   ) {
-    // Get current user to check if they have an existing avatar
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
     });
@@ -64,7 +56,6 @@ export class UploadsService {
       throw new NotFoundException('User not found');
     }
 
-    // Delete old avatar file if it exists
     if (user.avatarUrl) {
       const oldFilename = this.extractFilenameFromUrl(user.avatarUrl);
       if (oldFilename) {
@@ -72,10 +63,8 @@ export class UploadsService {
       }
     }
 
-    // Generate URL for new avatar
     const avatarUrl = this.getFileUrl(filename);
 
-    // Update user with new avatar URL
     const updatedUser = await this.prisma.user.update({
       where: { id: userId },
       data: { avatarUrl },

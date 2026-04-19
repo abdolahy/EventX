@@ -16,6 +16,7 @@ export interface JwtPayload {
   email: string;
   role: string;
   isOrganizer: boolean;
+  tokenType?: 'access' | 'refresh';
 }
 
 export interface TokenResponse {
@@ -43,7 +44,6 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto): Promise<TokenResponse> {
-    // Check if user already exists
     const existingUser = await this.usersService.findByEmail(dto.email);
     if (existingUser) {
       throw new ConflictException('Email already registered');
@@ -65,10 +65,8 @@ export class AuthService {
       );
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(dto.password, 12);
 
-    // Create user
     const createPayload: {
       email: string;
       password: string;
@@ -99,12 +97,10 @@ export class AuthService {
       ...createPayload,
     });
 
-    // Generate tokens
     return this.generateTokens(user, user.isBanned);
   }
 
   async login(dto: LoginDto): Promise<TokenResponse> {
-    // Try to find user by email first, then by username
     let user = await this.usersService.findByEmail(dto.email);
     if (!user) {
       user = await this.usersService.findByUsername(dto.email);
@@ -114,7 +110,6 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    // Check if user has a password (OAuth users may not)
     if (!user.password) {
       throw new UnauthorizedException('Please login with OAuth provider');
     }
@@ -124,15 +119,18 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    // Allow banned users to login but flag them
     return this.generateTokens(user, user.isBanned);
   }
 
   async refreshTokens(refreshToken: string): Promise<TokenResponse> {
     try {
-      const payload = this.jwtService.verify(refreshToken, {
+      const payload = this.jwtService.verify<JwtPayload>(refreshToken, {
         secret: this.config.get<string>('JWT_REFRESH_SECRET'),
       });
+
+      if (payload.tokenType !== 'refresh') {
+        throw new UnauthorizedException('Invalid refresh token');
+      }
 
       const user = await this.usersService.findById(payload.sub);
       if (!user) {
@@ -161,17 +159,14 @@ export class AuthService {
     lastName: string;
     isOrganizer?: boolean;
   }): Promise<any> {
-    // Try to find user by OAuth provider ID
     let user = await this.usersService.findByOAuthProvider(
       oauthProfile.provider,
       oauthProfile.providerId,
     );
 
-    // If user doesn't exist via OAuth, try to find by email (for linking)
     if (!user && oauthProfile.email) {
       user = await this.usersService.findByEmail(oauthProfile.email);
       
-      // If found by email, link the OAuth account
       if (user) {
         user = await this.usersService.linkOAuthAccount(
           user.id,
@@ -181,7 +176,6 @@ export class AuthService {
       }
     }
 
-    // Create new user if doesn't exist
     if (!user) {
       user = await this.usersService.create({
         email: oauthProfile.email,
@@ -189,8 +183,8 @@ export class AuthService {
         lastName: oauthProfile.lastName,
         oauthProvider: oauthProfile.provider,
         oauthProviderId: oauthProfile.providerId,
-        password: null, // OAuth users don't have passwords
-        isOrganizer: oauthProfile.isOrganizer || false, // Default to false (non-organizer)
+        password: null,
+        isOrganizer: oauthProfile.isOrganizer || false,
       });
     }
 
@@ -198,19 +192,28 @@ export class AuthService {
   }
 
   generateTokens(user: any, isBanned: boolean = false): TokenResponse {
-    const payload: JwtPayload = {
+    const payload: Omit<JwtPayload, 'tokenType'> = {
       sub: user.id,
       email: user.email,
       role: user.role,
       isOrganizer: user.isOrganizer,
     };
 
-    const accessToken = this.jwtService.sign(payload);
+    const accessToken = this.jwtService.sign({
+      ...payload,
+      tokenType: 'access',
+    });
 
-    const refreshToken = this.jwtService.sign(payload, {
+    const refreshToken = this.jwtService.sign(
+      {
+        ...payload,
+        tokenType: 'refresh',
+      },
+      {
       secret: this.config.get<string>('JWT_REFRESH_SECRET'),
       expiresIn: this.config.get<string>('JWT_REFRESH_EXPIRY', '7d'),
-    });
+      },
+    );
 
     return {
       accessToken,
