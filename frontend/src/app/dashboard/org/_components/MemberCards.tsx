@@ -7,6 +7,7 @@ import { Check, X, Loader2, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 export interface MemberRequest {
   id: string;
@@ -25,6 +26,14 @@ type RequestProps = {
 
 export function JoinRequestCard({ request, index, actionLoading, onAction }: RequestProps) {
   const isLoading = actionLoading === request.id;
+  const router = useRouter();
+  
+  const handleViewProfile = () => {
+    const username = request.user.username;
+    if (username) {
+      router.push(`/public/${username}`);
+    }
+  };
 
   return (
     <motion.div
@@ -35,7 +44,10 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
       className="rounded-2xl glass-card border border-white/10 p-5 flex items-center justify-between"
     >
       <div className="flex items-center gap-3">
-        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
+        <button 
+          onClick={handleViewProfile}
+          className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center hover:ring-2 hover:ring-[var(--color-accent)]/50 transition-all"
+        >
           {request.user.avatarUrl ? (
             <Image
               src={request.user.avatarUrl}
@@ -50,9 +62,14 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
               {request.user.firstName?.[0] || request.user.username?.[0] || "U"}
             </span>
           )}
-        </div>
+        </button>
         <div>
-          <p className="font-medium text-white">{request.user.firstName} {request.user.lastName}</p>
+          <button 
+            onClick={handleViewProfile}
+            className="font-medium text-white hover:text-[var(--color-accent)] transition-colors text-left"
+          >
+            {request.user.firstName} {request.user.lastName}
+          </button>
           <p className="text-sm text-white/50">@{request.user.username || request.user.id.slice(0, 8)}</p>
         </div>
       </div>
@@ -87,6 +104,15 @@ type MemberProps = {
 };
 
 export function MemberCard({ member, index }: MemberProps) {
+  const router = useRouter();
+  
+  const handleViewProfile = () => {
+    const username = member.user.username;
+    if (username) {
+      router.push(`/public/${username}`);
+    }
+  };
+
   return (
     <motion.div
       key={member.id}
@@ -95,7 +121,10 @@ export function MemberCard({ member, index }: MemberProps) {
       transition={{ delay: index * 0.03 }}
       className="rounded-2xl glass-card border border-white/10 p-4 flex items-center gap-4"
     >
-      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
+      <button 
+        onClick={handleViewProfile}
+        className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0 hover:ring-2 hover:ring-[var(--color-accent)]/50 transition-all"
+      >
         {member.user.avatarUrl ? (
           <Image
             src={member.user.avatarUrl}
@@ -110,9 +139,14 @@ export function MemberCard({ member, index }: MemberProps) {
             {member.user.firstName?.[0] || member.user.username?.[0] || "U"}
           </span>
         )}
-      </div>
+      </button>
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-white truncate">{member.user.firstName} {member.user.lastName}</p>
+        <button 
+          onClick={handleViewProfile}
+          className="font-medium text-white truncate hover:text-[var(--color-accent)] transition-colors block text-left"
+        >
+          {member.user.firstName} {member.user.lastName}
+        </button>
         <p className="text-sm text-white/50 truncate">@{member.user.username || member.user.id.slice(0, 8)}</p>
       </div>
       <Badge className={cn(
