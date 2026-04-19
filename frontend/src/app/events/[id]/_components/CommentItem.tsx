@@ -55,8 +55,13 @@ type Props = {
 };
 
 function Avatar({ comment, muted }: { comment: BackendComment; muted?: boolean }) {
+  const isAdmin = comment.role === "SUPER_ADMIN";
   return (
-    <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center overflow-hidden shrink-0">
+    <div className={`h-8 w-8 rounded-full flex items-center justify-center overflow-hidden shrink-0 ${
+      isAdmin 
+        ? "bg-gradient-to-br from-yellow-500/30 to-amber-500/30 ring-2 ring-yellow-400/50" 
+        : "bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20"
+    }`}>
       {getImageUrl(comment.avatarUrl) ? (
         <Image
           src={getImageUrl(comment.avatarUrl)!}
@@ -67,7 +72,7 @@ function Avatar({ comment, muted }: { comment: BackendComment; muted?: boolean }
           className="h-full w-full object-cover"
         />
       ) : (
-        <span className={`text-xs font-bold ${muted ? "text-[var(--color-accent)]" : "text-[var(--color-accent)]"}`}>
+        <span className={`text-xs font-bold ${isAdmin ? "text-yellow-400" : muted ? "text-[var(--color-accent)]" : "text-[var(--color-accent)]"}`}>
           {comment.username?.[0] || "U"}
         </span>
       )}
@@ -85,6 +90,7 @@ function CommentHeader({
   goToUserProfile: (u: string | null) => void;
 }) {
   const nameColor = muted ? "text-white/70" : "text-white";
+  const isAdmin = comment.role === "SUPER_ADMIN";
   return (
     <div className="flex items-center gap-3">
       <Avatar comment={comment} muted={muted} />
@@ -92,13 +98,25 @@ function CommentHeader({
         {comment.userId ? (
           <button
             type="button"
-            className={`text-sm font-semibold ${nameColor} hover:text-[var(--color-accent)] transition-colors`}
+            className={`text-sm font-semibold ${isAdmin ? "text-yellow-400" : nameColor} hover:text-[var(--color-accent)] transition-colors flex items-center gap-1.5`}
             onClick={() => goToUserProfile(comment.username)}
           >
             {comment.username}
+            {isAdmin && (
+              <span className="px-1.5 py-0.5 text-[10px] font-bold bg-yellow-500/20 text-yellow-400 rounded border border-yellow-400/30">
+                ADMIN
+              </span>
+            )}
           </button>
         ) : (
-          <p className={`text-sm font-semibold ${nameColor}`}>{comment.username}</p>
+          <p className={`text-sm font-semibold ${isAdmin ? "text-yellow-400" : nameColor}`}>
+            {comment.username}
+            {isAdmin && (
+              <span className="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold bg-yellow-500/20 text-yellow-400 rounded border border-yellow-400/30">
+                ADMIN
+              </span>
+            )}
+          </p>
         )}
         <p className="text-xs text-white/40">{formatCommentDate(comment.createdAt)}</p>
       </div>
@@ -166,8 +184,14 @@ export function CommentItem({ comment, depth = 0, h }: Props) {
     );
   }
 
+  const isAdminComment = comment.role === "SUPER_ADMIN";
+
   return (
-    <div className={`${depth > 0 ? "mt-3" : ""} rounded-xl border border-white/10 bg-white/5 p-4`}>
+    <div className={`${depth > 0 ? "mt-3" : ""} rounded-xl border p-4 ${
+      isAdminComment 
+        ? "border-yellow-400/30 bg-yellow-500/10 shadow-[0_0_20px_rgba(250,204,21,0.1)]" 
+        : "border-white/10 bg-white/5"
+    }`}>
       <div className="flex items-start justify-between gap-3">
         <CommentHeader comment={comment} goToUserProfile={h.goToUserProfile} />
         <div className="flex items-center gap-1">
@@ -224,7 +248,11 @@ export function CommentItem({ comment, depth = 0, h }: Props) {
           <textarea
             value={h.editText}
             onChange={(e) => h.setEditText(e.target.value)}
-            className="w-full min-h-20 rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-white/30 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40"
+            className={`w-full min-h-20 rounded-xl border px-3 py-2 text-sm outline-none focus:ring-2 ${
+              isAdminComment
+                ? "border-yellow-400/30 bg-yellow-500/5 text-white placeholder:text-white/30 focus:ring-yellow-400/40"
+                : "border-white/10 bg-white/5 text-white placeholder:text-white/30 focus:ring-[var(--color-accent)]/40"
+            }`}
             maxLength={1000}
             disabled={h.editSubmitting}
           />

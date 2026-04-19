@@ -98,6 +98,7 @@ export function DirectChatPanel({
         ) : (
           messages.map((message, i) => {
             const isMine = currentUserId === message.senderId;
+            const isAdmin = message.sender.role === "SUPER_ADMIN";
             const reporting = Boolean(reportingMessageIds[message.id]);
             const showDate =
               i === 0 ||
@@ -118,7 +119,11 @@ export function DirectChatPanel({
                 <div className={`flex gap-3 ${isMine ? "flex-row-reverse" : "flex-row"}`}>
                   {/* Avatar */}
                   <div className="shrink-0">
-                    <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center overflow-hidden">
+                    <div className={`h-8 w-8 rounded-full flex items-center justify-center overflow-hidden ${
+                      isAdmin && !isMine
+                        ? "bg-gradient-to-br from-yellow-500/30 to-amber-500/30 ring-2 ring-yellow-400/50"
+                        : "bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20"
+                    }`}>
                       {getImageUrl(message.sender.avatarUrl) ? (
                         <Image
                           src={getImageUrl(message.sender.avatarUrl)!}
@@ -129,7 +134,7 @@ export function DirectChatPanel({
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <span className="text-xs font-bold text-[var(--color-accent)]">
+                        <span className={`text-xs font-bold ${isAdmin && !isMine ? "text-yellow-400" : "text-[var(--color-accent)]"}`}>
                           {message.sender.firstName?.[0] || message.sender.username?.[0] || "U"}
                         </span>
                       )}
@@ -138,12 +143,19 @@ export function DirectChatPanel({
                   {/* Message Bubble */}
                   <div
                     className={cn(
-                      "max-w-[75%] rounded-2xl px-4 py-3",
+                      "max-w-[75%] rounded-2xl px-4 py-3 relative",
                       isMine
                         ? "bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)]"
-                        : "bg-white/10 text-white"
+                        : isAdmin
+                          ? "bg-yellow-500/20 text-white border border-yellow-400/30 shadow-[0_0_15px_rgba(250,204,21,0.15)]"
+                          : "bg-white/10 text-white"
                     )}
                   >
+                    {isAdmin && !isMine && (
+                      <span className="absolute -top-2 -left-2 px-1.5 py-0.5 text-[10px] font-bold bg-yellow-500 text-yellow-950 rounded">
+                        ADMIN
+                      </span>
+                    )}
                     <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
                     <div className="mt-2 flex items-center justify-between gap-3">
                       <span className={cn("text-[10px]", isMine ? "text-[var(--color-accent-contrast)]/70" : "text-white/50")}>

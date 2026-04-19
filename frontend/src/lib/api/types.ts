@@ -120,6 +120,7 @@ export interface DirectMessageUser {
   lastName: string;
   username: string | null;
   avatarUrl?: string | null;
+  role?: string;
 }
 
 export interface DirectMessage {
@@ -168,6 +169,7 @@ export interface BackendComment {
   userId: string | null;
   username: string;
   avatarUrl?: string | null;
+  role?: string;
   content: string;
   isDeleted?: boolean;
   parentId: string | null;

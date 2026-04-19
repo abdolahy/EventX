@@ -86,7 +86,11 @@ export function OrgChatPanel({
                 )}
                 <div className={`flex gap-2 ${isMine ? "justify-end" : "justify-start"}`}>
                   {!isMine && (
-                    <div className="shrink-0 h-8 w-8 rounded-full overflow-hidden bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
+                    <div className={`shrink-0 h-8 w-8 rounded-full overflow-hidden flex items-center justify-center ${
+                      isAdmin
+                        ? "bg-gradient-to-br from-yellow-500/30 to-amber-500/30 ring-2 ring-yellow-400/50"
+                        : "bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20"
+                    }`}>
                       {getImageUrl(message.user.avatarUrl) ? (
                         <Image
                           src={getImageUrl(message.user.avatarUrl)!}
@@ -97,7 +101,7 @@ export function OrgChatPanel({
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <span className="text-xs font-bold text-[var(--color-accent)]">
+                        <span className={`text-xs font-bold ${isAdmin ? "text-yellow-400" : "text-[var(--color-accent)]"}`}>
                           {message.user.firstName?.[0] || "U"}
                         </span>
                       )}
@@ -105,26 +109,23 @@ export function OrgChatPanel({
                   )}
                   <div
                     className={cn(
-                      "max-w-[75%] rounded-2xl px-4 py-3",
+                      "max-w-[75%] rounded-2xl px-4 py-3 relative",
                       isMine
                         ? "bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)]"
                         : isAdmin
-                          ? "bg-gradient-to-r from-rose-900/60 to-rose-800/40 border border-rose-500/30 text-white"
+                          ? "bg-yellow-500/20 text-white border border-yellow-400/30 shadow-[0_0_15px_rgba(250,204,21,0.15)]"
                           : "bg-white/10 text-white"
                     )}
                   >
+                    {!isMine && isAdmin && (
+                      <span className="absolute -top-2 -left-2 px-1.5 py-0.5 text-[10px] font-bold bg-yellow-500 text-yellow-950 rounded">
+                        ADMIN
+                      </span>
+                    )}
                     {!isMine && (
-                      isAdmin ? (
-                        <p className="text-xs font-bold mb-1 flex items-center gap-1 text-rose-300">
-                          <ShieldCheck className="w-3 h-3" />
-                          {message.user.firstName} {message.user.lastName}
-                          <span className="ml-1 text-[9px] uppercase tracking-widest font-extrabold text-rose-400/80">Admin</span>
-                        </p>
-                      ) : (
-                        <p className="text-xs font-medium text-[var(--color-accent)] mb-1">
-                          {message.user.firstName} {message.user.lastName}
-                        </p>
-                      )
+                      <p className={`text-xs font-medium mb-1 ${isAdmin ? "text-yellow-400" : "text-[var(--color-accent)]"}`}>
+                        {message.user.firstName} {message.user.lastName}
+                      </p>
                     )}
                     <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
                     <div className="mt-1">
