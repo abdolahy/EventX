@@ -14,5 +14,6 @@ export interface EventDetail {
   is_private: boolean;
   organizer_id: string | null;
   organizer_name: string | null;
+  organizer_username: string | null;
   status: string;
 }

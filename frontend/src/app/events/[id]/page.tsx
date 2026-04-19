@@ -65,6 +65,7 @@ export default function EventDetailsPage() {
           organizer_name: data.organizer
             ? `${data.organizer.firstName} ${data.organizer.lastName}`
             : null,
+          organizer_username: data.organizer?.username ?? null,
           status: data.status,
         });
 
@@ -225,7 +226,7 @@ export default function EventDetailsPage() {
               isOrganizerViewingDraft={isOrganizerViewingDraft}
               publishLoading={publishLoading}
               onPublish={handlePublish}
-              onOrganizerClick={(organizerId) => router.push(`/users/${organizerId}`)}
+              onOrganizerClick={(organizerUsername) => router.push(`/public/${organizerUsername}`)}
             />
 
             {isAdmin && (

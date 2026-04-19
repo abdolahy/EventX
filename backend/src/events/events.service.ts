@@ -115,7 +115,7 @@ export class EventsService {
       },
       include: {
         tags: true,
-        organizer: { select: { id: true, firstName: true, lastName: true } },
+        organizer: { select: { id: true, firstName: true, lastName: true, username: true } },
       },
     });
   }
@@ -216,7 +216,7 @@ export class EventsService {
       orderBy: { createdAt: 'desc' },
       include: {
         tags: true,
-        organizer: { select: { id: true, firstName: true, lastName: true } },
+        organizer: { select: { id: true, firstName: true, lastName: true, username: true } },
       },
     });
     return { data: events, meta: { total: events.length } };
@@ -318,7 +318,7 @@ export class EventsService {
       data,
       include: {
         tags: true,
-        organizer: { select: { id: true, firstName: true, lastName: true } },
+        organizer: { select: { id: true, firstName: true, lastName: true, username: true } },
       },
     });
   }
@@ -340,7 +340,7 @@ export class EventsService {
       data: { status: 'PUBLISHED' },
       include: {
         tags: true,
-        organizer: { select: { id: true, firstName: true, lastName: true } },
+        organizer: { select: { id: true, firstName: true, lastName: true, username: true } },
       },
     });
   }
@@ -362,7 +362,7 @@ export class EventsService {
         data: { status: 'CANCELLED' },
         include: {
           tags: true,
-          organizer: { select: { id: true, firstName: true, lastName: true } },
+          organizer: { select: { id: true, firstName: true, lastName: true, username: true } },
         },
       });
 

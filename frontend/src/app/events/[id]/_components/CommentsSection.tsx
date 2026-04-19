@@ -154,8 +154,8 @@ export function CommentsSection({ eventId }: Props) {
     router.push("/login");
   };
 
-  const goToUserProfile = (userId: string | null) => {
-    if (userId) router.push(`/users/${userId}`);
+  const goToUserProfile = (username: string | null) => {
+    if (username) router.push(`/public/${username}`);
   };
 
   const handleSubmit = async () => {
@@ -395,7 +395,7 @@ export function CommentsSection({ eventId }: Props) {
                   <button
                     type="button"
                     className="text-sm font-semibold text-white/70 hover:text-[var(--color-accent)] transition-colors"
-                    onClick={() => goToUserProfile(comment.userId)}
+                    onClick={() => goToUserProfile(comment.username)}
                   >
                     {comment.username}
                   </button>
@@ -463,7 +463,7 @@ export function CommentsSection({ eventId }: Props) {
                 <button
                   type="button"
                   className="text-sm font-semibold text-white hover:text-[var(--color-accent)] transition-colors"
-                  onClick={() => goToUserProfile(comment.userId)}
+                  onClick={() => goToUserProfile(comment.username)}
                 >
                   {comment.username}
                 </button>

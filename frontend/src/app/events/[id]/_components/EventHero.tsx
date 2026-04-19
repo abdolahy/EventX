@@ -12,7 +12,7 @@ type Props = {
   isOrganizerViewingDraft: boolean;
   publishLoading: boolean;
   onPublish: () => void;
-  onOrganizerClick: (organizerId: string) => void;
+  onOrganizerClick: (organizerUsername: string) => void;
 };
 
 const eventEmoji = (type: string): string => {
@@ -114,11 +114,11 @@ export function EventHero({
 
         <p className="text-sm text-white/80">
           Hosted by{" "}
-          {event.organizer_id ? (
+          {event.organizer_username ? (
             <button
               type="button"
               className="font-semibold text-[var(--color-accent)] hover:text-[var(--color-accent-strong)] transition-colors"
-              onClick={() => onOrganizerClick(event.organizer_id!)}
+              onClick={() => onOrganizerClick(event.organizer_username!)}
             >
               {event.organizer_name || "Unknown"}
             </button>

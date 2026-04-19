@@ -65,7 +65,7 @@ export function DirectChatPanel({
             <button
               type="button"
               className="text-xs text-[var(--color-accent)] hover:underline"
-              onClick={() => router.push(`/users/${peer.id}`)}
+              onClick={() => router.push(`/public/${peer.username}`)}
             >
               View profile
             </button>
@@ -75,7 +75,7 @@ export function DirectChatPanel({
           variant="ghost"
           size="sm"
           className="text-white/50 hover:text-white"
-          onClick={() => router.push(`/users/${peer.id}`)}
+          onClick={() => router.push(`/public/${peer.username}`)}
         >
           <MoreVertical className="w-4 h-4" />
         </Button>
