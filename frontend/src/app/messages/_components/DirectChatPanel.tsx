@@ -98,7 +98,7 @@ export function DirectChatPanel({
         ) : (
           messages.map((message, i) => {
             const isMine = currentUserId === message.senderId;
-            const isAdmin = message.sender.role === "SUPER_ADMIN";
+            const isAdmin = message.sender?.role === "SUPER_ADMIN";
             const reporting = Boolean(reportingMessageIds[message.id]);
             const showDate =
               i === 0 ||
@@ -124,10 +124,10 @@ export function DirectChatPanel({
                         ? "bg-gradient-to-br from-yellow-500/30 to-amber-500/30 ring-2 ring-yellow-400/50"
                         : "bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20"
                     }`}>
-                      {getImageUrl(message.sender.avatarUrl) ? (
+                      {getImageUrl(message.sender?.avatarUrl) ? (
                         <Image
-                          src={getImageUrl(message.sender.avatarUrl)!}
-                          alt={`${message.sender.firstName} avatar`}
+                          src={getImageUrl(message.sender?.avatarUrl)!}
+                          alt={`${message.sender?.firstName || 'User'} avatar`}
                           width={32}
                           height={32}
                           unoptimized
@@ -135,7 +135,7 @@ export function DirectChatPanel({
                         />
                       ) : (
                         <span className={`text-xs font-bold ${isAdmin && !isMine ? "text-yellow-400" : "text-[var(--color-accent)]"}`}>
-                          {message.sender.firstName?.[0] || message.sender.username?.[0] || "U"}
+                          {message.sender?.firstName?.[0] || message.sender?.username?.[0] || "U"}
                         </span>
                       )}
                     </div>

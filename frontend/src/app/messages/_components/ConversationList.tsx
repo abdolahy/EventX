@@ -104,13 +104,15 @@ export function ConversationList({ conversations, activePeerId, onSelect, showHe
                       ) : null}
                     </div>
                     <p className="text-xs text-white/50 truncate mt-0.5">
-                      {conversation.lastMessage.content}
+                      {conversation.lastMessage?.content ?? ""}
                     </p>
+                    {conversation.lastMessage?.createdAt && (
                     <p className="text-[10px] text-white/30 mt-1">
                       {new Date(conversation.lastMessage.createdAt).toLocaleDateString(undefined, {
                         month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
                       })}
                     </p>
+                    )}
                   </div>
                 </div>
               </motion.button>

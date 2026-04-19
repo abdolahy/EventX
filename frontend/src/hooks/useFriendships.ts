@@ -37,11 +37,12 @@ export function useFriendships(targetUserId?: string, currentUserId?: string): U
       setLoading(true);
       setError(null);
       const data = await friendsApi.getFriends();
-      setFriends(data);
+      if (Array.isArray(data)) {
+        setFriends(data);
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to load friends";
       setError(msg);
-      console.error("Error loading friends:", err);
     } finally {
       setLoading(false);
     }
@@ -53,11 +54,12 @@ export function useFriendships(targetUserId?: string, currentUserId?: string): U
       setLoading(true);
       setError(null);
       const data = await friendsApi.getPendingRequests();
-      setPendingRequests(data);
+      if (Array.isArray(data)) {
+        setPendingRequests(data);
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to load pending requests";
       setError(msg);
-      console.error("Error loading pending requests:", err);
     } finally {
       setLoading(false);
     }
