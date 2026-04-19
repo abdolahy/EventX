@@ -131,16 +131,25 @@ export default function PublicProfilePage() {
   }
 
   if (error || !user) {
+    // Check if it's a private profile error
+    const isPrivateProfile = error?.toLowerCase().includes('private') || 
+                             error?.toLowerCase().includes('forbidden');
+    
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
         <Navbar />
         <main className="flex-1 pt-24 flex items-center justify-center px-4">
           <div className="text-center">
+            <div className="h-20 w-20 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-6">
+              <UserRound className="h-10 w-10 text-[var(--color-accent)]" />
+            </div>
             <h1 className="text-3xl font-bold text-white mb-4">
-              User Not Found
+              {isPrivateProfile ? "Private Profile" : "User Not Found"}
             </h1>
-            <p className="text-white/60 mb-8">
-              {error || "This user profile doesn't exist"}
+            <p className="text-white/60 mb-8 max-w-md mx-auto">
+              {isPrivateProfile 
+                ? "This user has set their profile to private. Only friends can view their profile."
+                : (error || "This user profile doesn't exist")}
             </p>
             <Link href="/">
               <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold">

@@ -2,6 +2,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  ForbiddenException,
   OnModuleInit,
 } from '@nestjs/common';
 import { readFile } from 'node:fs/promises';
@@ -331,7 +332,7 @@ export class UsersService implements OnModuleInit {
     });
   }
 
-  async getPublicProfile(userId: string) {
+  async getPublicProfile(userId: string, requesterId?: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -341,6 +342,7 @@ export class UsersService implements OnModuleInit {
         lastName: true,
         avatarUrl: true,
         isOrganizer: true,
+        isPrivate: true,
         createdAt: true,
         interests: {
           include: {
@@ -366,6 +368,11 @@ export class UsersService implements OnModuleInit {
 
     if (!user) {
       throw new NotFoundException('User not found');
+    }
+
+    // Check if profile is private and requester is not the owner
+    if (user.isPrivate && requesterId !== userId) {
+      throw new ForbiddenException('This profile is private');
     }
 
     const events = await this.prisma.event.findMany({
@@ -399,7 +406,7 @@ export class UsersService implements OnModuleInit {
     };
   }
 
-  async getPublicProfileByUsername(username: string) {
+  async getPublicProfileByUsername(username: string, requesterId?: string) {
     const user = await this.prisma.user.findUnique({
       where: { username },
       select: { id: true },
@@ -409,7 +416,7 @@ export class UsersService implements OnModuleInit {
       throw new NotFoundException(`User with username "${username}" not found`);
     }
 
-    return this.getPublicProfile(user.id);
+    return this.getPublicProfile(user.id, requesterId);
   }
 
   async banUser(userId: string) {

@@ -30,8 +30,10 @@ export class UsersController {
 
   @Get('public/:username')
   @ApiOperation({ summary: 'Get public user profile by username with events' })
-  getPublicProfileByUsername(@Param('username') username: string) {
-    return this.usersService.getPublicProfileByUsername(username);
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  getPublicProfileByUsername(@Param('username') username: string, @CurrentUser() user: any) {
+    return this.usersService.getPublicProfileByUsername(username, user?.id);
   }
 
   @Get('me')
