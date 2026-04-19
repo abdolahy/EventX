@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Menu, X, Mic } from "lucide-react";
+import { Menu, X, Calendar } from "lucide-react";
 import { SignupModal } from "@/components/SignupModal";
 import { LoginModal } from "@/components/LoginModal";
 
@@ -43,7 +43,7 @@ const NavbarLoggedOut = () => {
               <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] opacity-80 blur-sm group-hover:opacity-100 group-hover:scale-110 transition-all duration-300" />
               {/* Sphere base */}
               <div className="relative h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/30">
-                <Mic className="h-5 w-5 text-[var(--color-accent-contrast)]" />
+                <Calendar className="h-5 w-5 text-[var(--color-accent-contrast)]" />
               </div>
             </div>
             <div className="min-w-0 flex items-center gap-2">
@@ -53,7 +53,7 @@ const NavbarLoggedOut = () => {
               >
                 Evento
               </span>
-              <Mic className="h-4 w-4 text-[var(--color-accent)] opacity-60" />
+              <Calendar className="h-4 w-4 text-[var(--color-accent)] opacity-60" />
             </div>
           </Link>
 
