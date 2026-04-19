@@ -46,11 +46,12 @@ const NavbarLoggedIn = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Fetch unread notifications
+  // Fetch unread notifications - only when user.id is available to prevent cache sharing
   const { data: notificationsData = [] } = useQuery<BackendNotification[]>({
     queryKey: ["notifications", user?.id],
     queryFn: async () => {
       try {
+        // Use unread-count endpoint for efficiency, or filter list results
         const notifications = await notificationsApi.list();
         return notifications.filter((notification) => !notification.isRead);
       } catch (error) {
@@ -59,10 +60,11 @@ const NavbarLoggedIn = () => {
       }
     },
     refetchInterval: 8000,
-    enabled: !!user,
+    enabled: !!user?.id, // Only enable when user.id is available
+    staleTime: 0, // Always fetch fresh data when component mounts
   });
 
-  // Fetch message conversations for unread count
+  // Fetch message conversations for unread count - only when user.id is available
   const { data: conversationsData = [] } = useQuery<DirectConversationSummary[]>({
     queryKey: ["conversations", user?.id],
     queryFn: async () => {
@@ -75,7 +77,8 @@ const NavbarLoggedIn = () => {
       }
     },
     refetchInterval: 5000, // Poll every 5 seconds for new messages
-    enabled: !!user,
+    enabled: !!user?.id, // Only enable when user.id is available
+    staleTime: 0, // Always fetch fresh data when component mounts
   });
 
   // Fetch pending org join requests (for organizers)
@@ -91,7 +94,8 @@ const NavbarLoggedIn = () => {
       }
     },
     refetchInterval: 8000, // Poll every 8 seconds for new requests
-    enabled: !!user && user?.isOrganizer,
+    enabled: !!user?.id && user?.isOrganizer, // Only enable when user.id is available
+    staleTime: 0, // Always fetch fresh data when component mounts
   });
 
   const unreadCount = notificationsData?.length ?? 0;
