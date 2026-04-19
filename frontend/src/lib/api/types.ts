@@ -160,6 +160,7 @@ export interface BackendComment {
   eventId: string;
   userId: string | null;
   username: string;
+  avatarUrl?: string | null;
   content: string;
   isDeleted?: boolean;
   parentId: string | null;

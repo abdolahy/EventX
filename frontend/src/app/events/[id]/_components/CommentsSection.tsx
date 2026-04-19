@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { toast } from "sonner";
 import {
   Loader2,
@@ -18,6 +19,7 @@ import {
   Flag,
 } from "lucide-react";
 import { commentsApi, reportsApi, type BackendComment } from "@/lib/api";
+import { getImageUrl } from "@/lib/api/profile";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 
@@ -370,19 +372,38 @@ export function CommentsSection({ eventId }: Props) {
           className={`${depth > 0 ? "mt-3" : ""} rounded-xl border border-white/10 bg-white/5 p-4`}
         >
           <div className="flex items-start justify-between gap-3">
-            <div>
-              {comment.userId ? (
-                <button
-                  type="button"
-                  className="text-sm font-semibold text-white/70 hover:text-[var(--color-accent)] transition-colors"
-                  onClick={() => goToUserProfile(comment.userId)}
-                >
-                  {comment.username}
-                </button>
-              ) : (
-                <p className="text-sm font-semibold text-white/70">{comment.username}</p>
-              )}
-              <p className="text-xs text-white/40">{formatCommentDate(comment.createdAt)}</p>
+            <div className="flex items-center gap-3">
+              {/* Avatar */}
+              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center overflow-hidden shrink-0">
+                {getImageUrl(comment.avatarUrl) ? (
+                  <Image
+                    src={getImageUrl(comment.avatarUrl)!}
+                    alt={`${comment.username} avatar`}
+                    width={32}
+                    height={32}
+                    unoptimized
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="text-xs font-bold text-[var(--color-accent)]">
+                    {comment.username?.[0] || "U"}
+                  </span>
+                )}
+              </div>
+              <div>
+                {comment.userId ? (
+                  <button
+                    type="button"
+                    className="text-sm font-semibold text-white/70 hover:text-[var(--color-accent)] transition-colors"
+                    onClick={() => goToUserProfile(comment.userId)}
+                  >
+                    {comment.username}
+                  </button>
+                ) : (
+                  <p className="text-sm font-semibold text-white/70">{comment.username}</p>
+                )}
+                <p className="text-xs text-white/40">{formatCommentDate(comment.createdAt)}</p>
+              </div>
             </div>
           </div>
 
@@ -419,19 +440,38 @@ export function CommentsSection({ eventId }: Props) {
         className={`${depth > 0 ? "mt-3" : ""} rounded-xl border border-white/10 bg-white/5 p-4`}
       >
         <div className="flex items-start justify-between gap-3">
-          <div>
-            {comment.userId ? (
-              <button
-                type="button"
-                className="text-sm font-semibold text-white hover:text-[var(--color-accent)] transition-colors"
-                onClick={() => goToUserProfile(comment.userId)}
-              >
-                {comment.username}
-              </button>
-            ) : (
-              <p className="text-sm font-semibold text-white">{comment.username}</p>
-            )}
-            <p className="text-xs text-white/40">{formatCommentDate(comment.createdAt)}</p>
+          <div className="flex items-center gap-3">
+            {/* Avatar */}
+            <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center overflow-hidden shrink-0">
+              {getImageUrl(comment.avatarUrl) ? (
+                <Image
+                  src={getImageUrl(comment.avatarUrl)!}
+                  alt={`${comment.username} avatar`}
+                  width={32}
+                  height={32}
+                  unoptimized
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <span className="text-xs font-bold text-[var(--color-accent)]">
+                  {comment.username?.[0] || "U"}
+                </span>
+              )}
+            </div>
+            <div>
+              {comment.userId ? (
+                <button
+                  type="button"
+                  className="text-sm font-semibold text-white hover:text-[var(--color-accent)] transition-colors"
+                  onClick={() => goToUserProfile(comment.userId)}
+                >
+                  {comment.username}
+                </button>
+              ) : (
+                <p className="text-sm font-semibold text-white">{comment.username}</p>
+              )}
+              <p className="text-xs text-white/40">{formatCommentDate(comment.createdAt)}</p>
+            </div>
           </div>
           <div className="flex items-center gap-1">
             <Button size="sm" variant="ghost" onClick={() => openReplyEditor(comment.id)}>

@@ -32,6 +32,11 @@ const commentSelect = {
   parentId: true,
   createdAt: true,
   updatedAt: true,
+  user: {
+    select: {
+      avatarUrl: true,
+    },
+  },
 } as const;
 
 export interface SelectedComment {
@@ -44,6 +49,9 @@ export interface SelectedComment {
   parentId: string | null;
   createdAt: Date;
   updatedAt: Date;
+  user?: {
+    avatarUrl: string | null;
+  } | null;
 }
 
 type ModerationUser = {
@@ -69,6 +77,7 @@ type ModerationDecision = {
 };
 
 export type CommentTreeNode = SelectedComment & {
+  avatarUrl: string | null;
   voteScore: number;
   userVote: number;
   replies: CommentTreeNode[];
@@ -271,6 +280,7 @@ export class CommentsService {
 
       return {
         ...sanitizedComment,
+        avatarUrl: comment.user?.avatarUrl ?? null,
         voteScore: voteScoreByComment.get(comment.id) ?? 0,
         userVote: userVoteByComment.get(comment.id) ?? 0,
         replies,
