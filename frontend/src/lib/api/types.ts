@@ -168,6 +168,8 @@ export interface BackendComment {
   eventId: string;
   userId: string | null;
   username: string;
+  firstName?: string | null;
+  lastName?: string | null;
   avatarUrl?: string | null;
   role?: string;
   content: string;

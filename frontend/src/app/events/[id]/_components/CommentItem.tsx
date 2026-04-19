@@ -91,6 +91,12 @@ function CommentHeader({
 }) {
   const nameColor = muted ? "text-white/70" : "text-white";
   const isAdmin = comment.role === "SUPER_ADMIN";
+  
+  // Display full name if available, otherwise fall back to username
+  const displayName = comment.firstName && comment.lastName 
+    ? `${comment.firstName} ${comment.lastName}`
+    : comment.username;
+  
   return (
     <div className="flex items-center gap-3">
       <Avatar comment={comment} muted={muted} />
@@ -101,7 +107,7 @@ function CommentHeader({
             className={`text-sm font-semibold ${isAdmin ? "text-yellow-400" : nameColor} hover:text-[var(--color-accent)] transition-colors flex items-center gap-1.5`}
             onClick={() => goToUserProfile(comment.username)}
           >
-            {comment.username}
+            {displayName}
             {isAdmin && (
               <span className="px-1.5 py-0.5 text-[10px] font-bold bg-yellow-500/20 text-yellow-400 rounded border border-yellow-400/30">
                 ADMIN
@@ -110,7 +116,7 @@ function CommentHeader({
           </button>
         ) : (
           <p className={`text-sm font-semibold ${isAdmin ? "text-yellow-400" : nameColor}`}>
-            {comment.username}
+            {displayName}
             {isAdmin && (
               <span className="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold bg-yellow-500/20 text-yellow-400 rounded border border-yellow-400/30">
                 ADMIN
