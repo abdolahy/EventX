@@ -171,35 +171,22 @@ const NavbarLoggedIn = () => {
             >
               Organizations
             </Link>
-            {/* Dashboard link - hidden for SUPER_ADMIN */}
-            {user?.role !== "SUPER_ADMIN" && (
+            {/* Dashboard link - only for organizers (hidden for regular users and SUPER_ADMIN) */}
+            {user?.isOrganizer && user?.role !== "SUPER_ADMIN" && (
               <Link
-                href={dashboardHref}
+                href="/dashboard/org"
                 className={`text-sm font-medium transition-colors relative ${
                   isActive("/dashboard")
                     ? "text-[var(--color-accent)]"
                     : "text-[var(--color-text-muted)] hover:text-[var(--color-accent)]"
                 }`}
               >
-                {dashboardLabel}
-                {pendingOrgRequestCount > 0 && user?.isOrganizer && !isOnOrgDashboard && (
+                Dashboard
+                {pendingOrgRequestCount > 0 && !isOnOrgDashboard && (
                   <span className="absolute -top-1.5 -right-2.5 h-4 w-4 bg-rose-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white">
                     {pendingOrgRequestCount > 9 ? "9+" : pendingOrgRequestCount}
                   </span>
                 )}
-              </Link>
-            )}
-            {/* My Bookings link for organizers - hidden for SUPER_ADMIN */}
-            {user?.isOrganizer && user?.role !== "SUPER_ADMIN" && (
-              <Link
-                href="/dashboard/bookings"
-                className={`text-sm font-medium transition-colors ${
-                  isActive("/dashboard/bookings")
-                    ? "text-[var(--color-accent)]"
-                    : "text-[var(--color-text-muted)] hover:text-[var(--color-accent)]"
-                }`}
-              >
-                My Bookings
               </Link>
             )}
             <Link
@@ -469,22 +456,14 @@ const NavbarLoggedIn = () => {
               >
                 Organizations
               </Link>
-              {user?.isOrganizer && (
+              {/* Dashboard link - only for organizers (hidden for regular users and SUPER_ADMIN) */}
+              {user?.isOrganizer && user?.role !== "SUPER_ADMIN" && (
                 <Link
-                  href="/dashboard/bookings"
+                  href="/dashboard/org"
                   className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
                   onClick={() => setMobileOpen(false)}
                 >
-                  My Bookings
-                </Link>
-              )}
-              {user?.role !== "SUPER_ADMIN" && (
-                <Link
-                  href={dashboardHref}
-                  className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {dashboardLabel}
+                  Dashboard
                 </Link>
               )}
               <Link
