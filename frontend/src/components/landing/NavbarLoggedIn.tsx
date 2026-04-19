@@ -80,7 +80,9 @@ const NavbarLoggedIn = () => {
   const unreadCount = notificationsData?.length ?? 0;
   
   // Count conversations where last message is from peer (not current user) - indicating unread
-  const unreadMessageCount = conversationsData.filter(
+  // But hide badge when user is actively viewing messages (considered as read)
+  const isOnMessagesPage = pathname === "/messages" || pathname.startsWith("/messages/");
+  const unreadMessageCount = isOnMessagesPage ? 0 : conversationsData.filter(
     (conv) => conv.lastMessage && conv.lastMessage.senderId !== user?.id
   ).length;
 
@@ -190,7 +192,7 @@ const NavbarLoggedIn = () => {
               }`}
             >
               Messages
-              {unreadMessageCount > 0 && (
+              {unreadMessageCount > 0 && !isOnMessagesPage && (
                 <span className="absolute -top-1.5 -right-2.5 h-4 w-4 bg-[var(--color-accent)] rounded-full flex items-center justify-center text-[10px] font-bold text-[var(--color-accent-contrast)]">
                   {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
                 </span>
