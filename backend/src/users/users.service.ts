@@ -135,8 +135,10 @@ export class UsersService implements OnModuleInit {
   }
 
   async findByUsername(username: string) {
-    return this.prisma.user.findUnique({
-      where: { username },
+    return this.prisma.user.findFirst({
+      where: {
+        username: { equals: username, mode: 'insensitive' },
+      },
     });
   }
 
