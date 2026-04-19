@@ -72,7 +72,7 @@ export default function SignupOrganizationPage() {
       setTokens(data.accessToken, data.refreshToken);
       await refreshUser();
       
-      toast.success("Organization registered! Awaiting admin approval.");
+      toast.success("Organization created successfully!");
       router.push("/dashboard/org");
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : "Something went wrong";
