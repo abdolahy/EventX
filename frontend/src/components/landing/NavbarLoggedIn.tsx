@@ -10,13 +10,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
-import { Menu, X, LogOut, User, Bell, ChevronDown } from "lucide-react";
+import { Menu, X, LogOut, User, Bell, ChevronDown, Users, Check, X as XIcon, UserPlus } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { notificationsApi, type BackendNotification } from "@/lib/api";
 import { logError } from "@/lib/logger";
 import { toast } from "sonner";
+import { useFriendships } from "@/hooks/useFriendships";
+import { getImageUrl } from "@/lib/api/profile";
 
 const NavbarLoggedIn = () => {
   const { user, signOut } = useAuth();
@@ -27,6 +29,10 @@ const NavbarLoggedIn = () => {
   const [scrolled, setScrolled] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [friendsOpen, setFriendsOpen] = useState(false);
+
+  // Load friendships data
+  const { friends, pendingRequests, acceptFriendRequest, rejectFriendRequest } = useFriendships();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -197,6 +203,135 @@ const NavbarLoggedIn = () => {
                       <p className="text-sm text-[var(--color-text-muted)]">No new notifications</p>
                     </div>
                   )}
+                </div>
+              )}
+            </div>
+
+            {/* Friends Dropdown */}
+            <div className="relative">
+              <button
+                onClick={() => setFriendsOpen(!friendsOpen)}
+                className="relative p-2 text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors rounded-xl hover:bg-[var(--color-surface-soft)]"
+              >
+                <Users className="h-5 w-5" />
+                {pendingRequests.length > 0 && (
+                  <span className="absolute top-0 right-0 h-5 w-5 bg-[var(--color-accent)] rounded-full flex items-center justify-center text-xs font-bold text-white">
+                    {pendingRequests.length > 9 ? "9+" : pendingRequests.length}
+                  </span>
+                )}
+              </button>
+
+              {friendsOpen && (
+                <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto surface rounded-2xl shadow-lg z-50">
+                  {/* Pending Requests Section */}
+                  {pendingRequests.length > 0 && (
+                    <div className="border-b border-[var(--color-border)]">
+                      <div className="px-4 py-2 bg-[var(--color-accent)]/10">
+                        <p className="text-xs font-semibold text-[var(--color-accent)]">
+                          Pending Requests ({pendingRequests.length})
+                        </p>
+                      </div>
+                      {pendingRequests.map((request) => (
+                        <div
+                          key={request.id}
+                          className="px-4 py-3 hover:bg-[var(--color-surface-soft)] transition-colors"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center text-sm font-bold text-white overflow-hidden">
+                              {getImageUrl(request.requester.avatarUrl) ? (
+                                <Image
+                                  src={getImageUrl(request.requester.avatarUrl)!}
+                                  alt={request.requester.firstName}
+                                  width={40}
+                                  height={40}
+                                  unoptimized
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <span>{request.requester.firstName?.[0]?.toUpperCase() || "U"}</span>
+                              )}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <button
+                                onClick={() => {
+                                  setFriendsOpen(false);
+                                  router.push(`/public/${request.requester.username}`);
+                                }}
+                                className="text-sm font-medium text-[var(--color-text)] hover:text-[var(--color-accent)] transition-colors text-left truncate"
+                              >
+                                {request.requester.firstName} {request.requester.lastName}
+                              </button>
+                              <p className="text-xs text-[var(--color-text-muted)]">@{request.requester.username}</p>
+                            </div>
+                            <div className="flex gap-1">
+                              <button
+                                onClick={() => acceptFriendRequest(request.id)}
+                                className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition-colors"
+                                title="Accept"
+                              >
+                                <Check className="h-4 w-4" />
+                              </button>
+                              <button
+                                onClick={() => rejectFriendRequest(request.id)}
+                                className="p-1.5 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
+                                title="Reject"
+                              >
+                                <XIcon className="h-4 w-4" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Friends List Section */}
+                  <div>
+                    <div className="px-4 py-2 bg-[var(--color-surface-soft)]">
+                      <p className="text-xs font-semibold text-[var(--color-text-muted)]">
+                        Friends ({friends.length})
+                      </p>
+                    </div>
+                    {friends.length > 0 ? (
+                      friends.map((friend) => (
+                        <button
+                          key={friend.friendshipId}
+                          onClick={() => {
+                            setFriendsOpen(false);
+                            router.push(`/public/${friend.friend.username}`);
+                          }}
+                          className="w-full text-left px-4 py-3 hover:bg-[var(--color-surface-soft)] transition-colors flex items-center gap-3"
+                        >
+                          <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center text-sm font-bold text-white overflow-hidden">
+                            {getImageUrl(friend.friend.avatarUrl) ? (
+                              <Image
+                                src={getImageUrl(friend.friend.avatarUrl)!}
+                                alt={friend.friend.firstName}
+                                width={40}
+                                height={40}
+                                unoptimized
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <span>{friend.friend.firstName?.[0]?.toUpperCase() || "U"}</span>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-[var(--color-text)] truncate">
+                              {friend.friend.firstName} {friend.friend.lastName}
+                            </p>
+                            <p className="text-xs text-[var(--color-text-muted)]">@{friend.friend.username}</p>
+                          </div>
+                        </button>
+                      ))
+                    ) : (
+                      <div className="px-4 py-6 text-center">
+                        <Users className="h-8 w-8 text-[var(--color-text-muted)]/40 mx-auto mb-2" />
+                        <p className="text-sm text-[var(--color-text-muted)]">No friends yet</p>
+                        <p className="text-xs text-[var(--color-text-muted)]/60 mt-1">Send friend requests to connect</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
