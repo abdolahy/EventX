@@ -5,13 +5,13 @@
 ## Description
 
 ### Project Name
-UBook
+Evento
 
 ### Goal
 Build a production-style, team-developed web platform where students can discover events, organizers can publish and manage them, and administrators can moderate platform safety, while integrating AI services and DevOps observability.
 
 ### Brief Overview
-UBook is a Dockerized multi-service web application built for the 42 ft_transcendence project. It combines a Next.js frontend, NestJS backend APIs, a dedicated NestJS chat service, a Python moderation service, and a Python recommendation service. Nginx provides HTTPS routing, while Prometheus and Grafana provide operational monitoring.
+Evento is a Dockerized multi-service web application built for the 42 ft_transcendence project. It combines a Next.js frontend, NestJS backend APIs, a dedicated NestJS chat service, a Python moderation service, and a Python recommendation service. Nginx provides HTTPS routing, while Prometheus and Grafana provide operational monitoring.
 
 ### Key Features (High-Level)
 - Secure authentication with JWT and 42 OAuth login.

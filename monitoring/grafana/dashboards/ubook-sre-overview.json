@@ -361,7 +361,7 @@
   ],
   "schemaVersion": 39,
   "tags": [
-    "ubook",
+    "evento",
     "custom",
     "sre"
   ],
@@ -374,7 +374,7 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "UBook — SRE Monitoring Overview",
-  "uid": "ubook-sre-overview",
+  "title": "Evento — SRE Monitoring Overview",
+  "uid": "evento-sre-overview",
   "version": 1
 }

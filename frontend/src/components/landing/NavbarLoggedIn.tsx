@@ -101,7 +101,7 @@ const NavbarLoggedIn = () => {
                 className="text-xl font-bold text-[var(--color-text)] tracking-tight block"
                 style={{ fontFamily: "var(--font-heading), serif" }}
               >
-                Ubook
+                Evento
               </span>
             </div>
           </Link>

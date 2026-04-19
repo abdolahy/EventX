@@ -308,12 +308,12 @@
     }
   ],
   "schemaVersion": 39,
-  "tags": ["ubook", "monitoring"],
+  "tags": ["evento", "monitoring"],
   "templating": { "list": [] },
   "time": { "from": "now-1h", "to": "now" },
   "timepicker": {},
   "timezone": "browser",
-  "title": "UBook — Platform Overview",
-  "uid": "ubook-overview",
+  "title": "Evento — Platform Overview",
+  "uid": "evento-overview",
   "version": 1
 }

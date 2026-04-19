@@ -88,7 +88,7 @@ export default function PrivacyPolicyPage() {
               </div>
               <p className="text-white/70 leading-relaxed">
                 We do not share your personal information with third parties except as described 
-                in this policy. We may share information with event organizers when you book 
+                in this policy. We may share information with event organizers when you Evento 
                 their events, and with service providers who perform services on our behalf. 
                 We may also share information if required by law.
               </p>
@@ -125,7 +125,7 @@ export default function PrivacyPolicyPage() {
 
             <section className="pt-4 border-t border-white/10">
               <p className="text-white/50 text-sm">
-                If you have any questions about this Privacy Policy, please contact us at privacy@ubook.com
+                If you have any questions about this Privacy Policy, please contact us at privacy@evento.com
               </p>
             </section>
           </motion.div>

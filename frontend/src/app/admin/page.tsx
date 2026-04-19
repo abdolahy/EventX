@@ -3,7 +3,7 @@
 // Admin dashboard page.
 //
 // Scope: the admin panel exposes a single responsibility — approving (or
-// rejecting) organizations that signed up on Ubook. Any previous moderation
+// rejecting) organizations that signed up on Evento. Any previous moderation
 // features (flagged comments, user bans, reports, user activity drill-down)
 // have been removed intentionally, and should not be added back without a
 // conversation about what the admin role is supposed to be.

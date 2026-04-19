@@ -1,6 +1,6 @@
-# UBook Backend
+# Evento Backend
 
-NestJS REST API and WebSocket server for the UBook campus event management platform.
+NestJS REST API and WebSocket server for the Evento campus event management platform.
 
 ## Overview
 

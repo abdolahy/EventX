@@ -226,7 +226,7 @@ export default function Home() {
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <span className="inline-flex rounded-full border border-[var(--color-border)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.15em] text-[var(--color-text-muted)]">
-                Why Ubook
+                Why Evento
               </span>
               <h2
                 className="mt-4 text-3xl font-bold text-[var(--color-text)] sm:text-4xl"

@@ -1,6 +1,6 @@
 # Recommendation System
 
-A Django-based event recommendation service that provides personalized event recommendations to UBook users based on their interests and interaction history.
+A Django-based event recommendation service that provides personalized event recommendations to Evento users based on their interests and interaction history.
 
 ## Overview
 

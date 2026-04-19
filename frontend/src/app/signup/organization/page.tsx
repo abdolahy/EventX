@@ -113,7 +113,7 @@ export default function SignupOrganizationPage() {
                 Sign up as Organization
               </h1>
               <p className="text-[var(--color-text-muted)] text-sm mt-2" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
-                Create and manage events on Ubook
+                Create and manage events on Evento
               </p>
             </div>
 

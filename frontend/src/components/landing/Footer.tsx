@@ -21,7 +21,7 @@ const Footer = () => {
                 className="text-lg font-bold text-[var(--color-text)] tracking-tight"
                 style={{ fontFamily: "var(--font-heading), serif" }}
               >
-                Ubook
+                Evento
               </span>
             </Link>
             <p
@@ -93,7 +93,7 @@ const Footer = () => {
         <div className="border-t border-[var(--color-border)]/40 pt-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-sm text-[var(--color-text-muted)]/60">
-              © {currentYear} Ubook. All rights reserved.
+              © {currentYear} Evento. All rights reserved.
             </p>
           </div>
         </div>

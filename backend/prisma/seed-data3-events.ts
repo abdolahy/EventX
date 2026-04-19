@@ -207,7 +207,7 @@ async function resolveOrganizerId(): Promise<string> {
 
   const importerUser = await prisma.user.create({
     data: {
-      email: 'data3-importer@ubook.local',
+      email: 'data3-importer@uEvento.local',
       password: NULL_SENTINEL,
       firstName: NULL_SENTINEL,
       lastName: NULL_SENTINEL,

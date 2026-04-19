@@ -1,4 +1,4 @@
-# Ubook — Campus Event Platform
+# Evento — Campus Event Platform
 
 [![Docker](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
 [![Node](https://img.shields.io/badge/node-20-339933?logo=node.js&logoColor=white)](https://nodejs.org)
