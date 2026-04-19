@@ -8,7 +8,7 @@
 // this route, we just refresh on an interval while the tab is visible.
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Building2, ChevronRight, Heart, Loader2, MessageSquare, Users } from "lucide-react";
@@ -25,7 +25,9 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 export default function MessagesPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"direct" | "org" | "friends">("direct");
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get("tab") as "direct" | "org" | "friends" | null;
+  const [activeTab, setActiveTab] = useState<"direct" | "org" | "friends">(initialTab ?? "direct");
 
   const dm = useDirectMessages();
   const org = useOrgChat(activeTab === "org" ? "org" : "direct");

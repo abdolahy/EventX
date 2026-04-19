@@ -15,7 +15,24 @@ import { Toaster } from "sonner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { GlobalRuntimeMonitor } from "@/components/GlobalRuntimeMonitor";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (failureCount, error) => {
+        // Don't retry on auth/forbidden/not-found errors
+        if (error && "status" in error) {
+          const status = (error as { status: number }).status;
+          if (status === 401 || status === 403 || status === 404) return false;
+        }
+        return failureCount < 2;
+      },
+      refetchOnWindowFocus: false,
+    },
+    mutations: {
+      retry: false,
+    },
+  },
+});
 
 export function Providers({ children }: { children: ReactNode }) {
   return (

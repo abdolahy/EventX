@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { friendsApi, type Friend, type FriendshipRequest } from "@/lib/api";
 import { toast } from "sonner";
 
@@ -26,6 +27,7 @@ interface UseFriendshipsReturn {
 }
 
 export function useFriendships(targetUserId?: string, currentUserId?: string): UseFriendshipsReturn {
+  const queryClient = useQueryClient();
   const [friends, setFriends] = useState<Friend[]>([]);
   const [pendingRequests, setPendingRequests] = useState<FriendshipRequest[]>([]);
   const [loading, setLoading] = useState(false);
@@ -164,11 +166,14 @@ export function useFriendships(targetUserId?: string, currentUserId?: string): U
       setLoading(true);
       setError(null);
       await friendsApi.removeFriend(friendId);
-      
+
       // Reload friends list
       const data = await friendsApi.getFriends();
       setFriends(data);
-      
+
+      // Invalidate conversations cache so badge updates immediately (issue #41)
+      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+
       toast.success("Friend removed");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to remove friend";
@@ -177,7 +182,7 @@ export function useFriendships(targetUserId?: string, currentUserId?: string): U
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [queryClient]);
 
   // Load initial data
   useEffect(() => {

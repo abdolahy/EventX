@@ -20,7 +20,17 @@ export function GlobalRuntimeMonitor() {
     };
 
     const onUnhandledRejection = (event: PromiseRejectionEvent) => {
-      logError("Unhandled promise rejection:", event.reason);
+      const reason = event.reason;
+
+      // Suppress known API errors (status code responses) — these are handled by components
+      if (reason && typeof reason === "object" && "status" in reason && "name" in reason && reason.name === "ApiError") {
+        if (process.env.NODE_ENV === "production") {
+          event.preventDefault();
+        }
+        return;
+      }
+
+      logError("Unhandled promise rejection:", reason);
 
       if (process.env.NODE_ENV === "production") {
         event.preventDefault();
