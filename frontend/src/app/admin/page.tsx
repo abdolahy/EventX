@@ -1,21 +1,17 @@
 "use client";
 
-// Admin dashboard page.
+// Admin panel - deprecated
 //
-// Scope: the admin panel exposes a single responsibility — approving (or
-// rejecting) organizations that signed up on Evento. Any previous moderation
-// features (flagged comments, user bans, reports, user activity drill-down)
-// have been removed intentionally, and should not be added back without a
-// conversation about what the admin role is supposed to be.
+// The standalone admin dashboard has been removed. Admin affordances are
+// now available inline on the main site for SUPER_ADMIN users.
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RefreshCw } from "lucide-react";
 import { adminApi, API_URL, setTokens } from "@/lib/api";
 import { logError } from "@/lib/logger";
 import { useAuth } from "@/contexts/AuthContext";
-import { AdminHeader } from "./_components/AdminHeader";
 import { AdminLoginForm } from "./_components/AdminLoginForm";
 
 // localStorage key used to keep the admin "logged in" across reloads. We only
@@ -41,7 +37,6 @@ export default function AdminPage() {
   // --- Auth / session state ------------------------------------------------
   const [loading, setLoading] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [adminUsername, setAdminUsername] = useState("");
   const [apiReachable, setApiReachable] = useState<boolean | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
 
@@ -76,7 +71,6 @@ export default function AdminPage() {
         const verifyData = await verifyResponse.json().catch(() => ({}));
         if (cancelled) return;
         if (verifyResponse.ok && verifyData?.isAdmin) {
-          setAdminUsername(storedAdmin);
           setIsAdmin(true);
         } else {
           localStorage.removeItem(ADMIN_STORAGE_KEY);
@@ -115,7 +109,6 @@ export default function AdminPage() {
         return;
       }
 
-      setAdminUsername(resolved);
       setIsAdmin(true);
       localStorage.setItem(ADMIN_STORAGE_KEY, resolved);
     } catch (error) {
@@ -126,11 +119,6 @@ export default function AdminPage() {
     }
   };
 
-  const handleLogout = () => {
-    setIsAdmin(false);
-    setAdminUsername("");
-    localStorage.removeItem(ADMIN_STORAGE_KEY);
-  };
 
   if (loading || checkingSession) {
     return <FullscreenSpinner />;
@@ -148,37 +136,15 @@ export default function AdminPage() {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
-      <Backdrop />
-      <AdminHeader
-        adminUsername={adminUsername}
-        refreshing={false}
-        onRefresh={() => {}}
-        onLogout={handleLogout}
-        onBackHome={() => router.push("/")}
-      />
-      <div className="relative z-10 container mx-auto px-4 py-16 max-w-2xl text-center">
-        <p className="text-white/60 text-sm">
-          Logged in as <span className="font-semibold text-white">{adminUsername}</span>. Admin affordances are available inline on the main site.
-        </p>
-      </div>
-    </div>
-  );
+  // Admin panel deprecated - just redirect to main site
+  useEffect(() => {
+    router.push("/events");
+  }, [router]);
+
+  return <FullscreenSpinner />;
 }
 
-// Decorative background gradients shared by the logged-in view.
-function Backdrop() {
-  return (
-    <>
-      <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)] to-[var(--color-surface-soft)]" />
-      <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/5 rounded-full blur-[120px]" />
-    </>
-  );
-}
-
-// Shown during initial session restore and during login, so the user sees
-// something while we talk to the backend.
+// Shown during initial session restore and during login.
 function FullscreenSpinner() {
   return (
     <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
