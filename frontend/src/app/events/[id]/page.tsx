@@ -38,6 +38,7 @@ export default function EventDetailsPage() {
   const [actionLoading, setActionLoading] = useState(false);
   const [publishLoading, setPublishLoading] = useState(false);
   const [cancelLoading, setCancelLoading] = useState(false);
+  const [accessDenied, setAccessDenied] = useState(false);
 
   // Load the event + figure out if the viewer already has an active booking.
   useEffect(() => {
@@ -87,8 +88,16 @@ export default function EventDetailsPage() {
             if (!cancelled) setBookingId(null);
           }
         }
-      } catch {
-        if (!cancelled) setEvent(null);
+      } catch (err) {
+        if (!cancelled) {
+          // Check if it's a 403 (private event access denied) vs 404 (not found)
+          if (err && typeof err === "object" && "status" in err && err.status === 403) {
+            setAccessDenied(true);
+          } else {
+            setAccessDenied(false);
+          }
+          setEvent(null);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -175,15 +184,28 @@ export default function EventDetailsPage() {
     return (
       <div className="min-h-screen bg-[var(--color-bg)]">
         <Navbar />
-        <div className="pt-24 text-center">
-          <p className="text-white/60 text-sm">Event not found</p>
-          <Button
-            variant="outline"
-            className="mt-4 border-white/20 text-white hover:bg-white/10"
-            onClick={() => router.push("/events")}
-          >
-            ← Back to events
-          </Button>
+        <div className="pt-24 text-center px-4">
+          <div className="max-w-md mx-auto">
+            <div className="h-20 w-20 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-6">
+              <Ban className="h-10 w-10 text-[var(--color-accent)]" />
+            </div>
+            <h1 className="text-2xl font-bold text-white mb-2">
+              {accessDenied ? "Private Event" : "Event not found"}
+            </h1>
+            <p className="text-white/60 text-sm mb-6">
+              {accessDenied
+                ? "This event is private. You need to be invited to view it."
+                : "The event you're looking for doesn't exist or has been removed."}
+            </p>
+            <Button
+              variant="outline"
+              className="border-white/20 text-white hover:bg-white/10"
+              onClick={() => router.push("/events")}
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to events
+            </Button>
+          </div>
         </div>
       </div>
     );
