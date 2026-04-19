@@ -171,6 +171,7 @@ export class UsersService implements OnModuleInit {
         firstName: dto.firstName,
         lastName: dto.lastName,
         username: dto.username,
+        isPrivate: dto.isPrivate,
       },
       select: {
         id: true,
@@ -181,6 +182,7 @@ export class UsersService implements OnModuleInit {
         role: true,
         isOrganizer: true,
         onboardingCompleted: true,
+        isPrivate: true,
         createdAt: true,
       },
     });
