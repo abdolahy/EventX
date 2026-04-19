@@ -132,25 +132,37 @@ export class AdminController {
       throw new UnauthorizedException('Invalid admin credentials');
     }
 
-    // Issue JWT tokens tied to the matching SUPER_ADMIN user so the admin
-    // can browse the app with the same auth context as any other user.
+    // Find the user in database - they must exist and have SUPER_ADMIN role
     const adminUser = await this.usersService.findByUsername(username);
-    const tokens =
-      adminUser && adminUser.role === 'SUPER_ADMIN'
-        ? this.authService.generateTokens(adminUser, adminUser.isBanned ?? false)
-        : null;
+    
+    if (!adminUser) {
+      throw new UnauthorizedException(
+        `Admin user "${username}" not found in database. ` +
+        'Please register as a regular user first, then set role to SUPER_ADMIN.'
+      );
+    }
+
+    if (adminUser.role !== 'SUPER_ADMIN') {
+      throw new UnauthorizedException(
+        `User "${username}" exists but does not have SUPER_ADMIN role. ` +
+        'Please update the user role in the database.'
+      );
+    }
+
+    if (adminUser.isBanned) {
+      throw new UnauthorizedException('Admin account is banned');
+    }
+
+    // Issue JWT tokens tied to the matching SUPER_ADMIN user
+    const tokens = this.authService.generateTokens(adminUser, false);
 
     return {
       success: true,
       username,
       message: `Welcome, ${username}!`,
-      ...(tokens
-        ? {
-            accessToken: tokens.accessToken,
-            refreshToken: tokens.refreshToken,
-            user: tokens.user,
-          }
-        : {}),
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      user: tokens.user,
     };
   }
 
