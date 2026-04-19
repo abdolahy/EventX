@@ -5,8 +5,8 @@
 // Shows the org's events (published + drafts), membership requests
 // waiting for approval, the current member roster with leave/kick
 // actions, and quick links to create a new event. If the user isn't
-// an org owner (or the org is still pending admin approval) we bounce
-// them out to the regular dashboard instead.
+// an org owner we bounce them out to the regular dashboard instead.
+// Note: Organizations are now auto-approved, no admin approval needed.
 
 import { useEffect, useState } from "react";
 import { eventsApi, organizationsApi, type BackendEvent, type PublicUserProfile } from "@/lib/api";
@@ -185,9 +185,9 @@ export default function OrgDashboard() {
     );
   }
 
-  // Show pending approval screen if org is missing or not yet approved.
-  if (!orgProfile || orgProfile.approvalStatus !== "APPROVED") {
-    return <PendingApproval orgName={orgProfile?.name} userName={user?.firstName} />;
+  // Show pending approval screen if org is missing (orgs are now auto-approved).
+  if (!orgProfile) {
+    return <PendingApproval userName={user?.firstName} />;
   }
 
   return (

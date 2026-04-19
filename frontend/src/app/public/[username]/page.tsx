@@ -323,16 +323,8 @@ export default function PublicProfilePage() {
               <p className="text-white/70 mb-3">
                 {user.organizationProfile.description || "No description"}
               </p>
-              <Badge
-                className={
-                  user.organizationProfile.approvalStatus === "APPROVED"
-                    ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
-                    : user.organizationProfile.approvalStatus === "REJECTED"
-                      ? "bg-red-500/20 text-red-400 border-red-500/30"
-                      : "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
-                }
-              >
-                {user.organizationProfile.approvalStatus}
+              <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">
+                Organization
               </Badge>
             </motion.section>
           )}

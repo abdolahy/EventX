@@ -115,7 +115,7 @@ export class UsersService implements OnModuleInit {
             data.organizationName ??
             `${data.firstName} ${data.lastName}`.trim(),
           description: data.organizationDescription,
-          approvalStatus: 'PENDING',
+          approvalStatus: 'APPROVED',
         },
       };
     }
