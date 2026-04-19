@@ -33,6 +33,8 @@ const NavbarLoggedIn = () => {
 
   // Load friendships data
   const { friends, pendingRequests, acceptFriendRequest, rejectFriendRequest } = useFriendships();
+  // Only show requests sent TO the current user (actionable ones)
+  const incomingRequests = pendingRequests.filter((r) => r.receiverId === user?.id);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -220,9 +222,9 @@ const NavbarLoggedIn = () => {
                 className="relative p-2 text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors rounded-xl hover:bg-[var(--color-surface-soft)]"
               >
                 <Users className="h-5 w-5" />
-                {pendingRequests.length > 0 && (
+                {incomingRequests.length > 0 && (
                   <span className="absolute top-0 right-0 h-5 w-5 bg-[var(--color-accent)] rounded-full flex items-center justify-center text-xs font-bold text-white">
-                    {pendingRequests.length > 9 ? "9+" : pendingRequests.length}
+                    {incomingRequests.length > 9 ? "9+" : incomingRequests.length}
                   </span>
                 )}
               </button>
@@ -230,14 +232,14 @@ const NavbarLoggedIn = () => {
               {friendsOpen && (
                 <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto surface rounded-2xl shadow-lg z-50">
                   {/* Pending Requests Section */}
-                  {pendingRequests.length > 0 && (
+                  {incomingRequests.length > 0 && (
                     <div className="border-b border-[var(--color-border)]">
                       <div className="px-4 py-2 bg-[var(--color-accent)]/10">
                         <p className="text-xs font-semibold text-[var(--color-accent)]">
-                          Pending Requests ({pendingRequests.length})
+                          Pending Requests ({incomingRequests.length})
                         </p>
                       </div>
-                      {pendingRequests.map((request) => (
+                      {incomingRequests.map((request) => (
                         <div
                           key={request.id}
                           className="px-4 py-3 hover:bg-[var(--color-surface-soft)] transition-colors"

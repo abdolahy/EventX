@@ -80,6 +80,8 @@ function getBackgroundImage(event: EventDetail): string | null {
   return null;
 }
 
+export { getBackgroundImage };
+
 export function EventHero({
   event,
   isOrganizerViewingDraft,
@@ -87,22 +89,8 @@ export function EventHero({
   onPublish,
   onOrganizerClick,
 }: Props) {
-  const backgroundImage = getBackgroundImage(event);
-  const hasHeroImage = Boolean(backgroundImage);
-
   return (
-    <div
-      className="relative mb-6 overflow-hidden rounded-3xl border border-white/10 glass-card"
-      style={
-        hasHeroImage
-          ? {
-              backgroundImage: `linear-gradient(135deg, rgba(10, 15, 28, 0.85), rgba(10, 15, 28, 0.55)), url("${backgroundImage}")`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }
-          : undefined
-      }
-    >
+    <div className="relative mb-6 overflow-hidden rounded-3xl border border-white/10 glass-card">
       <div className="p-8 sm:p-12 min-h-[260px] flex flex-col justify-end">
         <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mb-5 bg-gradient-to-br from-[var(--color-accent)]/30 to-[var(--color-accent-strong)]/30 border border-white/20 text-white backdrop-blur-sm">
           {eventEmoji(event.event_type)}

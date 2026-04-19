@@ -15,7 +15,7 @@ export function getStaticFileBase(): string {
 
 export function getImageUrl(path: string | null | undefined): string | null {
   if (!path) return null;
-  if (path.startsWith("http")) return path;
+  if (path.startsWith("http") || path.startsWith("data:")) return path;
   return `${getStaticFileBase()}${path}`;
 }
 

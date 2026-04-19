@@ -20,7 +20,7 @@ import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 
 import type { EventDetail } from "./_components/types";
-import { EventHero } from "./_components/EventHero";
+import { EventHero, getBackgroundImage } from "./_components/EventHero";
 import { EventInfoGrid } from "./_components/EventInfoGrid";
 import { EventBookingCard } from "./_components/EventBookingCard";
 import { CommentsSection } from "./_components/CommentsSection";
@@ -197,9 +197,25 @@ export default function EventDetailsPage() {
   const isAdmin = user?.role === "SUPER_ADMIN";
   const canAdminCancel = isAdmin && event.status === "PUBLISHED";
 
+  const pageBackground = getBackgroundImage(event);
+
   return (
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
-      {/* Decorative background — purely visual, no behavior. */}
+      {/* Tag-based full-page background image (blurred, very dark overlay) */}
+      {pageBackground && (
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: `url("${pageBackground}")`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            filter: "blur(40px) saturate(0.6)",
+            transform: "scale(1.1)",
+            opacity: 0.12,
+          }}
+        />
+      )}
+      {/* Decorative gradient overlays */}
       <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)] to-[var(--color-surface-soft)] pointer-events-none" />
       <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] bg-[var(--color-accent)]/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-1/4 -right-32 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[120px] pointer-events-none" />
