@@ -23,6 +23,11 @@ export default function DashboardPage() {
       router.push("/login");
       return;
     }
+    // SUPER_ADMINs go to /events (not org dashboard, they manage via inline affordances)
+    if (!loading && user?.role === "SUPER_ADMIN") {
+      router.push("/events");
+      return;
+    }
     if (!loading && user?.isOrganizer) {
       router.push("/dashboard/org");
       return;
