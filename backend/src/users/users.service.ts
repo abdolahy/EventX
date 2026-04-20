@@ -25,10 +25,11 @@ export class UsersService implements OnModuleInit {
 
   private async ensureAdminUsersExist() {
     const adminUsers = [
-      { username: 'prizmo', email: 'admin_prizmo@evento.com', firstName: 'Prizmo', lastName: 'Admin' },
-      { username: 'ayoub', email: 'admin_ayoub@evento.com', firstName: 'Ayoub', lastName: 'Admin' },
-      { username: 'ahmed', email: 'admin_ahmed@evento.com', firstName: 'Ahmed', lastName: 'Admin' },
-      { username: 'jotakor', email: 'admin_jotakor@evento.com', firstName: 'Jotakor', lastName: 'Admin' },
+      { username: 'mrbit',   email: 'admin_mrbit@evento.com',   firstName: 'Mr.',    lastName: 'Bit' },
+      { username: 'prizmo',  email: 'admin_prizmo@evento.com',  firstName: 'Prizmo', lastName: 'Admin' },
+      { username: 'ayoub',   email: 'admin_ayoub@evento.com',   firstName: 'Ayoub',  lastName: 'Admin' },
+      { username: 'ahmed',   email: 'admin_ahmed@evento.com',   firstName: 'Ahmed',  lastName: 'Admin' },
+      { username: 'jotaro',  email: 'admin_jotaro@evento.com',  firstName: 'Jotaro', lastName: 'Admin' },
     ];
 
     for (const admin of adminUsers) {

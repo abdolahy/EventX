@@ -164,7 +164,7 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
           }}
         >
           <Logo42 className="w-5 h-5" />
-          Login with 42 School
+          Login
         </button>
 
         {/* Switch to signup */}
