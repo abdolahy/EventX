@@ -8,6 +8,7 @@
 // and must be approved by an admin before they can publish events.
 
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowRight, UserPlus, Building2, X } from "lucide-react";
@@ -118,9 +119,9 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md p-4"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-md p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div className="w-full max-w-lg surface rounded-3xl p-8 relative max-h-[90vh] overflow-y-auto bg-[var(--color-surface)]/95 backdrop-blur-xl">
@@ -309,6 +310,7 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
           </button>
         </p>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
