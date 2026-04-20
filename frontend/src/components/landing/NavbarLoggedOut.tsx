@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Menu, X, Calendar } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { SignupModal } from "@/components/SignupModal";
 import { LoginModal } from "@/components/LoginModal";
 

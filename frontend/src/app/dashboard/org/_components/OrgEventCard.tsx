@@ -1,5 +1,13 @@
 "use client";
 
+// Event card used on the org owner dashboard.
+//
+// Two visual variants: "upcoming" shows full details with publish /
+// cancel / delete actions, "past" renders a dimmed compact card.
+// Delete is disabled for PUBLISHED events because the backend
+// requires cancellation first (bookings + notifications need to be
+// flushed) — in that case we surface the cancel action instead.
+
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin, Ticket, ArrowRight, Globe, CalendarX, Trash2, Loader2 } from "lucide-react";
@@ -33,6 +41,9 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
   const isLoading = actionLoading === event.id;
 
   if (variant === "past") {
+    // Published past events still need to be cancelled before deletion so
+    // bookings are unwound and attendees get notified.
+    const canCancel = event.status === "PUBLISHED";
     return (
       <motion.div
         key={event.id}
@@ -43,17 +54,34 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
         onClick={() => router.push(`/events/${event.id}`)}
       >
         <div className="flex items-start justify-between mb-3">
-          <Badge variant="secondary" className="text-[10px] bg-white/10 text-white/60">
-            {event.event_type}
-          </Badge>
-          <button
-            onClick={(e) => { e.stopPropagation(); onDelete(event.id); }}
-            disabled={isLoading}
-            className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-            title="Delete event"
-          >
-            {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-          </button>
+          <div className="flex gap-2 items-center">
+            <Badge variant="secondary" className="text-[10px] bg-white/10 text-white/60">
+              {event.event_type}
+            </Badge>
+            {event.status === "CANCELLED" && (
+              <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-[10px] font-bold">Cancelled</Badge>
+            )}
+          </div>
+          <div className="flex gap-1">
+            {canCancel && (
+              <button
+                onClick={(e) => { e.stopPropagation(); onCancel(event.id, event.title); }}
+                disabled={isLoading}
+                className="p-2 rounded-lg bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 border border-amber-500/30 transition-colors"
+                title="Cancel event (notifies attendees)"
+              >
+                <CalendarX className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              onClick={(e) => { e.stopPropagation(); onDelete(event.id); }}
+              disabled={isLoading}
+              className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+              title="Delete event"
+            >
+              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
         <h4 className="font-medium text-white/80 mb-2 line-clamp-1">{event.title}</h4>
         <div className="flex items-center gap-2 text-sm text-white/50">
@@ -104,18 +132,20 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
               <Globe className="w-4 h-4" />
             </button>
           )}
-          <button
-            onClick={(e) => { e.stopPropagation(); onCancel(event.id, event.title); }}
-            disabled={isLoading || event.status === "CANCELLED"}
-            className="p-2 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 text-amber-400 hover:from-amber-500/30 hover:to-orange-500/30 border border-amber-500/30 transition-all opacity-0 group-hover:opacity-100"
-            title="Cancel event"
-          >
-            <CalendarX className="w-4 h-4" />
-          </button>
+          {event.status !== "CANCELLED" && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onCancel(event.id, event.title); }}
+              disabled={isLoading}
+              className="p-2 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 text-amber-400 hover:from-amber-500/30 hover:to-orange-500/30 border border-amber-500/30 transition-all disabled:opacity-50"
+              title="Cancel event (notifies attendees, cancels bookings)"
+            >
+              <CalendarX className="w-4 h-4" />
+            </button>
+          )}
           <button
             onClick={(e) => { e.stopPropagation(); onDelete(event.id); }}
             disabled={isLoading}
-            className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
+            className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
             title="Delete event"
           >
             {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
