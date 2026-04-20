@@ -17,7 +17,7 @@ import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { SignupModal } from "@/components/SignupModal";
+import { SignupModal } from "@/components/auth/SignupModal";
 
 interface OrgWithMembership extends OrganizationProfile {
   membershipStatus?: "PENDING" | "APPROVED" | null;

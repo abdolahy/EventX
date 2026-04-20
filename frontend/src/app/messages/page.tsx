@@ -20,7 +20,7 @@ import { OrgRoomList } from "./_components/OrgRoomList";
 import { DirectChatPanel } from "./_components/DirectChatPanel";
 import { OrgChatPanel } from "./_components/OrgChatPanel";
 import { useFriendships } from "@/hooks/useFriendships";
-import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { ErrorBoundary } from "@/components/system/ErrorBoundary";
 
 export default function MessagesPage() {
   const router = useRouter();

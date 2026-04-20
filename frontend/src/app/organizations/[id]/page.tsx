@@ -12,7 +12,7 @@ import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
-import { SignupModal } from "@/components/SignupModal";
+import { SignupModal } from "@/components/auth/SignupModal";
 import { useOrgDetail } from "./_hooks/useOrgDetail";
 import { OrgDetailHeader } from "./_components/OrgDetailHeader";
 import { UpcomingEventsCard } from "./_components/UpcomingEventsCard";

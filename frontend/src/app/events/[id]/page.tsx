@@ -18,8 +18,8 @@ import { eventsApi, bookingsApi, type BackendBooking } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
-import { LoginModal } from "@/components/LoginModal";
-import { SignupModal } from "@/components/SignupModal";
+import { LoginModal } from "@/components/auth/LoginModal";
+import { SignupModal } from "@/components/auth/SignupModal";
 
 import type { EventDetail } from "./_components/types";
 import { EventHero, getBackgroundImage } from "./_components/EventHero";

@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { Loader2, MessageSquare } from "lucide-react";
 import { commentsApi, reportsApi, type BackendComment } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
-import { LoginModal } from "@/components/LoginModal";
-import { SignupModal } from "@/components/SignupModal";
+import { LoginModal } from "@/components/auth/LoginModal";
+import { SignupModal } from "@/components/auth/SignupModal";
 import { Button } from "@/components/ui/button";
 import {
   COMMENTS_PAGE_SIZE,

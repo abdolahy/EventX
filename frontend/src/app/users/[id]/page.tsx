@@ -32,8 +32,8 @@ import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import { ProfileHeaderCard } from "./_components/ProfileHeaderCard";
 import { HostedEventsCard, type ProfileEvent } from "./_components/HostedEventsCard";
-import { LoginModal } from "@/components/LoginModal";
-import { SignupModal } from "@/components/SignupModal";
+import { LoginModal } from "@/components/auth/LoginModal";
+import { SignupModal } from "@/components/auth/SignupModal";
 
 export default function UserProfilePage() {
   const params = useParams();

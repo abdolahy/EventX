@@ -15,7 +15,7 @@ import { useRouter } from "next/navigation";
 import { API_URL, authApi, clearTokens, setTokens } from "@/lib/api";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import { Logo42 } from "@/components/Logo42";
+import { Logo42 } from "@/components/brand/Logo42";
 
 interface LoginModalProps {
   onClose: () => void;

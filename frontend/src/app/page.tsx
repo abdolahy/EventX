@@ -20,7 +20,7 @@ import {
   Navbar,
   Footer,
 } from "@/components/landing";
-import { SignupModal } from "@/components/SignupModal";
+import { SignupModal } from "@/components/auth/SignupModal";
 
 /* ─── Countdown ─── */
 

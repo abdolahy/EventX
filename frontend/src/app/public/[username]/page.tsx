@@ -23,8 +23,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useFriendships } from "@/hooks/useFriendships";
 import { FriendActionButton } from "./_components/FriendActionButton";
 import { PublicEventCard } from "./_components/PublicEventCard";
-import { LoginModal } from "@/components/LoginModal";
-import { SignupModal } from "@/components/SignupModal";
+import { LoginModal } from "@/components/auth/LoginModal";
+import { SignupModal } from "@/components/auth/SignupModal";
 
 interface PublicUserProfile {
   id: string;
