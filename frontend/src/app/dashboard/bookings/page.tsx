@@ -80,7 +80,7 @@ export default function BookingsPage() {
   }
 
   if (!user) {
-    router.push("/login");
+    router.push("/");
     return null;
   }
 

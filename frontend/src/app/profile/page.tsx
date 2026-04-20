@@ -21,7 +21,7 @@ export default function ProfilePage() {
   const p = useProfile();
 
   useEffect(() => {
-    if (!p.loading && !p.user) router.push("/login");
+    if (!p.loading && !p.user) router.push("/");
   }, [p.loading, p.user, router]);
 
   if (p.loading || p.profileLoading) {

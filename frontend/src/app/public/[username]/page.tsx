@@ -86,7 +86,15 @@ export default function PublicProfilePage() {
       } catch (err: unknown) {
         const errorMsg = err instanceof Error ? err.message : "Failed to load user profile";
         setError(errorMsg);
-        toast.error(errorMsg);
+        // Don't show toast for private profiles (403) or not found (404) - we show a friendly UI instead
+        const isPrivateOrNotFound =
+          errorMsg.toLowerCase().includes("private") ||
+          errorMsg.toLowerCase().includes("forbidden") ||
+          errorMsg.toLowerCase().includes("not found") ||
+          errorMsg.toLowerCase().includes("404");
+        if (!isPrivateOrNotFound) {
+          toast.error(errorMsg);
+        }
       } finally {
         setLoading(false);
       }

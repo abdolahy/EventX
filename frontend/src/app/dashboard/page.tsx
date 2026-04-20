@@ -20,7 +20,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push("/login");
+      router.push("/");
       return;
     }
     // SUPER_ADMINs go to /events (not org dashboard, they manage via inline affordances)

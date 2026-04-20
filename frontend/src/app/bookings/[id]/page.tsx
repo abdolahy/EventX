@@ -44,7 +44,7 @@ export default function BookingDetailsPage() {
 
   useEffect(() => {
     if (!user) {
-      router.push("/login");
+      router.push("/");
       return;
     }
 

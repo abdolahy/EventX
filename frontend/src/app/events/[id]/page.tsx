@@ -123,7 +123,17 @@ export default function EventDetailsPage() {
       setBookingId(booking.id);
       setRsvpCount((c) => c + 1);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Booking failed");
+      const msg = err instanceof Error ? err.message : "Booking failed";
+      // Don't show error toast for cancelled events - show friendly message instead
+      const isCancelledEvent =
+        msg.toLowerCase().includes("cancelled") ||
+        msg.toLowerCase().includes("canceled") ||
+        msg.toLowerCase().includes("event is cancelled");
+      if (!isCancelledEvent) {
+        toast.error(msg);
+      } else {
+        toast.info("This event has been cancelled and can no longer be booked");
+      }
     }
     setActionLoading(false);
   };

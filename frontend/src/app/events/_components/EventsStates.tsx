@@ -36,10 +36,10 @@ export function LoginRequiredState() {
         We use your interests to recommend events made for you.
       </p>
       <button
-        onClick={() => router.push("/login")}
+        onClick={() => router.push("/")}
         className="h-10 px-6 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold hover:bg-[var(--color-accent-strong)] transition-all cursor-pointer"
       >
-        Log In
+        Go Home
       </button>
     </div>
   );
