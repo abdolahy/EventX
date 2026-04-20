@@ -72,6 +72,7 @@ describe('AuthService', () => {
       password: 'SecurePass123!',
       firstName: 'John',
       lastName: 'Doe',
+      username: 'john_doe',
     };
 
     it('should register a new user and return tokens', async () => {
@@ -91,6 +92,7 @@ describe('AuthService', () => {
         firstName: 'John',
         lastName: 'Doe',
         isOrganizer: false,
+        username: 'john_doe',
       });
       expect(result).toEqual({
         accessToken: 'access-token',
@@ -146,6 +148,7 @@ describe('AuthService', () => {
         firstName: 'John',
         lastName: 'Doe',
         isOrganizer: true,
+        username: 'john_doe',
         organizationName: 'Chess Club',
         organizationDescription: 'Campus chess organization',
       });

@@ -49,14 +49,12 @@ export class AuthService {
       throw new ConflictException('Email already registered');
     }
 
-    const normalizedUsername = dto.username?.trim();
-    if (normalizedUsername) {
-      const existingByUsername = await this.usersService.findByUsername(
-        normalizedUsername,
-      );
-      if (existingByUsername) {
-        throw new ConflictException('Username already taken');
-      }
+    const normalizedUsername = dto.username.trim();
+    const existingByUsername = await this.usersService.findByUsername(
+      normalizedUsername,
+    );
+    if (existingByUsername) {
+      throw new ConflictException('Username already taken');
     }
 
     if (dto.isOrganizer && !dto.organizationName?.trim()) {
@@ -67,26 +65,14 @@ export class AuthService {
 
     const hashedPassword = await bcrypt.hash(dto.password, 12);
 
-    const createPayload: {
-      email: string;
-      password: string;
-      firstName: string;
-      lastName: string;
-      isOrganizer: boolean;
-      username?: string;
-      organizationName?: string;
-      organizationDescription?: string;
-    } = {
+    const createPayload = {
       email: dto.email,
       password: hashedPassword,
       firstName: dto.firstName,
       lastName: dto.lastName,
       isOrganizer: dto.isOrganizer ?? false,
+      username: normalizedUsername,
     };
-
-    if (normalizedUsername) {
-      createPayload.username = normalizedUsername;
-    }
 
     if (dto.isOrganizer) {
       createPayload.organizationName = dto.organizationName?.trim();

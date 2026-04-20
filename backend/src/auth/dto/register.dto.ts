@@ -13,12 +13,11 @@ export class RegisterDto {
   @IsEmail()
   email: string;
 
-  @ApiPropertyOptional({ example: 'john_doe' })
-  @IsOptional()
+  @ApiProperty({ example: 'john_doe' })
   @IsString()
   @MinLength(3)
   @MaxLength(30)
-  username?: string;
+  username: string;
 
   @ApiProperty({ example: 'SecurePass123!' })
   @IsString()

@@ -60,6 +60,10 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
       toast.error("Please enter your full name");
       return;
     }
+    if (!formData.username.trim()) {
+      toast.error("Please enter a username");
+      return;
+    }
     if (accountType === "org" && !formData.orgName.trim()) {
       toast.error("Please enter your organization name");
       return;
@@ -88,7 +92,7 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
         password: formData.password,
         firstName,
         lastName,
-        username: formData.username.trim() || undefined,
+        username: formData.username.trim(),
         isOrganizer: accountType === "org",
         organizationName: accountType === "org" ? formData.orgName.trim() : undefined,
         organizationDescription:
@@ -195,12 +199,13 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[var(--color-text)] font-semibold text-sm">Username (optional)</Label>
+                <Label className="text-[var(--color-text)] font-semibold text-sm">Username</Label>
                 <Input
                   placeholder="john_doe"
                   value={formData.username}
                   onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                   className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-11 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
+                  required
                 />
               </div>
             </>
