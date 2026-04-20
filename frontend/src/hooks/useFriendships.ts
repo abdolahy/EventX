@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { friendsApi, type Friend, type FriendshipRequest } from "@/lib/api";
+import { friendsApi, hasAccessToken, type Friend, type FriendshipRequest } from "@/lib/api";
 import { toast } from "sonner";
 
 export type FriendshipStatus = "friends" | "pending" | "received_pending" | "none";
@@ -33,8 +33,11 @@ export function useFriendships(targetUserId?: string, currentUserId?: string): U
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Load friends list
+  // Load friends list. No-op when the visitor isn't signed in — the
+  // endpoint is auth-required and calling it otherwise just surfaces
+  // 401 errors in the console on public pages that embed this hook.
   const loadFriends = useCallback(async () => {
+    if (!hasAccessToken()) return;
     try {
       setLoading(true);
       setError(null);
@@ -50,8 +53,9 @@ export function useFriendships(targetUserId?: string, currentUserId?: string): U
     }
   }, []);
 
-  // Load pending friend requests
+  // Load pending friend requests — same auth-guard as loadFriends.
   const loadPendingRequests = useCallback(async () => {
+    if (!hasAccessToken()) return;
     try {
       setLoading(true);
       setError(null);
@@ -184,15 +188,19 @@ export function useFriendships(targetUserId?: string, currentUserId?: string): U
     }
   }, [queryClient]);
 
-  // Load initial data
+  // Load initial data. Skipped entirely for logged-out visitors.
   useEffect(() => {
+    if (!hasAccessToken()) return;
     loadFriends();
     loadPendingRequests();
     void friendsApi.pingPresence().catch(() => undefined);
   }, [loadFriends, loadPendingRequests]);
 
   // Poll for pending requests and friend presence every 8 seconds.
+  // Again, only when the visitor is authenticated — otherwise the poll
+  // would pollute the console with 401s on public pages.
   useEffect(() => {
+    if (!hasAccessToken()) return;
     const intervalId = window.setInterval(() => {
       void loadPendingRequests();
       void loadFriends();

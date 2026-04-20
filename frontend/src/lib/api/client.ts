@@ -73,6 +73,13 @@ function getAccessToken(): string | null {
   return localStorage.getItem("accessToken");
 }
 
+// Lightweight check so hooks can short-circuit polls that would
+// otherwise fire for signed-out visitors and clutter the console with
+// 401/404 noise from auth-required endpoints.
+export function hasAccessToken(): boolean {
+  return !!getAccessToken();
+}
+
 function getRefreshToken(): string | null {
   if (typeof window === "undefined") {
     return null;

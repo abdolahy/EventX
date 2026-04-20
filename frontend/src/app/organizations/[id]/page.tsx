@@ -17,6 +17,7 @@ import { useOrgDetail } from "./_hooks/useOrgDetail";
 import { OrgDetailHeader } from "./_components/OrgDetailHeader";
 import { UpcomingEventsCard } from "./_components/UpcomingEventsCard";
 import { PastEventsCard } from "./_components/PastEventsCard";
+import { MembersListCard } from "./_components/MembersListCard";
 import { OrgDetailLoading, OrgDetailNotFound } from "./_components/OrgDetailStates";
 
 export default function OrganizationDetailPage() {
@@ -68,6 +69,8 @@ export default function OrganizationDetailPage() {
             />
             <PastEventsCard events={d.pastEvents} />
           </div>
+
+          <MembersListCard members={d.org.members} />
         </div>
       </main>
       <Footer />
