@@ -65,7 +65,16 @@ export class AuthService {
 
     const hashedPassword = await bcrypt.hash(dto.password, 12);
 
-    const createPayload = {
+    const createPayload: {
+      email: string;
+      password: string;
+      firstName: string;
+      lastName: string;
+      isOrganizer: boolean;
+      username: string;
+      organizationName?: string;
+      organizationDescription?: string;
+    } = {
       email: dto.email,
       password: hashedPassword,
       firstName: dto.firstName,
