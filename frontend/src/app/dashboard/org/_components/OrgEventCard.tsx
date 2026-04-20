@@ -8,7 +8,7 @@
 // requires cancellation first (bookings + notifications need to be
 // flushed) — in that case we surface the cancel action instead.
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin, Ticket, ArrowRight, Globe, CalendarX, Trash2, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -37,7 +37,6 @@ type Props = {
 };
 
 export function OrgEventCard({ event, index, actionLoading, variant, onPublish, onCancel, onDelete }: Props) {
-  const router = useRouter();
   const isLoading = actionLoading === event.id;
 
   if (variant === "past") {
@@ -45,14 +44,14 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
     // bookings are unwound and attendees get notified.
     const canCancel = event.status === "PUBLISHED";
     return (
-      <motion.div
-        key={event.id}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: index * 0.05 }}
-        className="group rounded-2xl bg-white/5 border border-white/5 p-5 hover:border-white/10 transition-all opacity-70 hover:opacity-100 cursor-pointer"
-        onClick={() => router.push(`/events/${event.id}`)}
-      >
+      <Link href={`/events/${event.id}`} prefetch={true}>
+        <motion.div
+          key={event.id}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: index * 0.05 }}
+          className="group rounded-2xl bg-white/5 border border-white/5 p-5 hover:border-white/10 transition-all opacity-70 hover:opacity-100 cursor-pointer"
+        >
         <div className="flex items-start justify-between mb-3">
           <div className="flex gap-2 items-center">
             <Badge variant="secondary" className="text-[10px] bg-white/10 text-white/60">
@@ -88,19 +87,20 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
           <Calendar className="w-4 h-4" />
           {new Date(event.event_date).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
         </div>
-      </motion.div>
+        </motion.div>
+      </Link>
     );
   }
 
   return (
-    <motion.div
-      key={event.id}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
-      className="group rounded-2xl glass-card border border-white/10 p-5 hover:border-[var(--color-accent)]/30 transition-all cursor-pointer"
-      onClick={() => router.push(`/events/${event.id}`)}
-    >
+    <Link href={`/events/${event.id}`} prefetch={true}>
+      <motion.div
+        key={event.id}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: index * 0.05 }}
+        className="group rounded-2xl glass-card border border-white/10 p-5 hover:border-[var(--color-accent)]/30 transition-all cursor-pointer"
+      >
       <div className="flex items-start justify-between mb-3">
         <div className="flex gap-2">
           <Badge className={cn(
@@ -181,6 +181,7 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
           View <ArrowRight className="w-4 h-4" />
         </div>
       </div>
-    </motion.div>
+      </motion.div>
+    </Link>
   );
 }

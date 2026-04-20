@@ -6,7 +6,7 @@
 // admins get an inline "Cancel" button so they can moderate without
 // leaving the page.
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { Calendar, MapPin, Ban, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,6 @@ export function UpcomingEventsCard({
   cancellingEventId,
   onAdminCancel,
 }: Props) {
-  const router = useRouter();
 
   return (
     <motion.div
@@ -58,10 +57,7 @@ export function UpcomingEventsCard({
                 key={event.id}
                 className={`bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-colors ${cancelled ? "opacity-60" : ""}`}
               >
-                <div
-                  onClick={() => router.push(`/events/${event.id}`)}
-                  className="cursor-pointer"
-                >
+                <Link href={`/events/${event.id}`} prefetch={true}>
                   <h3 className="text-sm font-medium text-white mb-1 flex items-center gap-2">
                     {event.title}
                     {cancelled && (
@@ -82,7 +78,7 @@ export function UpcomingEventsCard({
                       </span>
                     )}
                   </div>
-                </div>
+                </Link>
                 {canAdminCancel && (
                   <div className="mt-3 flex items-center justify-end">
                     <Button

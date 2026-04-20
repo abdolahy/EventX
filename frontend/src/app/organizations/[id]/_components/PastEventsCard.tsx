@@ -3,7 +3,7 @@
 // Past-events column on the org public profile. Displays up to 5
 // historical events as read-only links.
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { Calendar } from "lucide-react";
 import type { BackendEvent } from "@/lib/api";
@@ -11,7 +11,6 @@ import type { BackendEvent } from "@/lib/api";
 type Props = { events: BackendEvent[] };
 
 export function PastEventsCard({ events }: Props) {
-  const router = useRouter();
 
   return (
     <motion.div
@@ -37,16 +36,17 @@ export function PastEventsCard({ events }: Props) {
       ) : (
         <div className="space-y-3">
           {events.slice(0, 5).map((event) => (
-            <div
+            <Link
               key={event.id}
-              onClick={() => router.push(`/events/${event.id}`)}
-              className="bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-colors cursor-pointer opacity-60"
+              href={`/events/${event.id}`}
+              prefetch={true}
+              className="bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-colors cursor-pointer opacity-60 block"
             >
               <h3 className="text-sm font-medium text-white mb-1">{event.title}</h3>
               <p className="text-xs text-white/40">
                 {new Date(event.startTime).toLocaleDateString()}
               </p>
-            </div>
+            </Link>
           ))}
         </div>
       )}

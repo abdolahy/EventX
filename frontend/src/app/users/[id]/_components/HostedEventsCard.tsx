@@ -3,7 +3,7 @@
 // Grid of events hosted by this organizer — clicking a card navigates
 // to that event's public page.
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { Calendar, MapPin } from "lucide-react";
 
@@ -18,7 +18,6 @@ export interface ProfileEvent {
 type Props = { events: ProfileEvent[] };
 
 export function HostedEventsCard({ events }: Props) {
-  const router = useRouter();
 
   return (
     <motion.div
@@ -47,10 +46,11 @@ export function HostedEventsCard({ events }: Props) {
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {events.map((event) => (
-            <div
+            <Link
               key={event.id}
-              onClick={() => router.push(`/events/${event.id}`)}
-              className="bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-colors cursor-pointer border border-white/5 hover:border-[var(--color-accent)]/30"
+              href={`/events/${event.id}`}
+              prefetch={true}
+              className="bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-colors cursor-pointer border border-white/5 hover:border-[var(--color-accent)]/30 block"
             >
               <h3 className="text-sm font-medium text-white mb-2 line-clamp-1">{event.title}</h3>
               <div className="flex items-center gap-3 text-xs text-white/50">
@@ -65,7 +65,7 @@ export function HostedEventsCard({ events }: Props) {
                   </span>
                 )}
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       )}
