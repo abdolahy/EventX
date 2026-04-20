@@ -261,28 +261,32 @@ Evento uses Prisma with PostgreSQL. Core domains: identity, organizations, event
 
 ---
 
-## Resources
+## 📚 Resources
 
-### Technical References
-- Next.js Documentation: https://nextjs.org/docs
-- NestJS Documentation: https://docs.nestjs.com
-- Prisma Documentation: https://www.prisma.io/docs
-- PostgreSQL Documentation: https://www.postgresql.org/docs
-- Docker Documentation: https://docs.docker.com
-- Nginx Documentation: https://nginx.org/en/docs
-- Redis Documentation: https://redis.io/docs
-- Prometheus Documentation: https://prometheus.io/docs
-- Grafana Documentation: https://grafana.com/docs
+### Official Documentation
+- [NestJS Documentation](https://docs.nestjs.com) — framework fundamentals, modules, guards, pipes
+- [PostgreSQL Documentation](https://www.postgresql.org/docs/) — SQL reference, configuration, indexing
+- [Next.js Documentation](https://nextjs.org/docs) — routing, SSR/SSG, API routes
+- [Nginx Documentation](https://nginx.org/en/docs/) — reverse proxy setup, server blocks
+- [Docker Documentation](https://docs.docker.com) — Dockerfiles, Compose, networking
 
-### AI Usage Disclosure
-AI tools were used as engineering assistants for:
-- drafting/refining documentation text,
-- proposing code refactors and error-handling patterns,
-- suggesting test/checklist strategies,
-- helping troubleshoot build/runtime issues,
-- improving consistency of API error handling and README structure.
+### Helpful Articles & Tutorials
+- [NestJS + TypeORM integration guide](https://docs.nestjs.com/techniques/database)
+- [Setting up Nginx as a reverse proxy](https://www.digitalocean.com/community/tutorials/how-to-set-up-nginx-as-a-reverse-proxy) — DigitalOcean
+- [Getting started with Docker Compose](https://docs.docker.com/compose/gettingstarted/) — multi-service setups
+- [Next.js Learn](https://nextjs.org/learn) — official interactive course
 
-All AI-generated suggestions were reviewed, adapted, and validated by the team before inclusion.
+### AI Assistance
+
+This project was developed with the assistance of **Claude (Anthropic)** as an AI pair programmer and guide throughout the development process.
+
+AI was used for:
+- **Architecture guidance** — structuring NestJS modules, services, and controllers
+- **Code generation** — boilerplate for DTOs, guards, and database entities
+- **Debugging** — troubleshooting Docker Compose networking and Nginx proxy configs
+- **Best practices** — advice on project layout, environment variables, and deployment
+
+All AI-generated code was reviewed, tested, and integrated by the development team.
 
 ---
 
