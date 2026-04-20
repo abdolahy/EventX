@@ -1,15 +1,20 @@
-// Global route-level loading UI. Next.js picks this up automatically
-// whenever a route segment is suspended during navigation, so users
-// never stare at a blank screen between pages.
-
-import { OriginalLoader } from "@/UI/components/feedback/OriginalLoader";
+// Route transition indicator. A full-screen loader here would flash on
+// every navigation because most pages are client-rendered and resolve
+// in a single tick — we only want a subtle progress cue instead.
 
 export default function Loading() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="h-[100px] w-[100px] text-sky-400">
-        <OriginalLoader />
-      </div>
+    <div
+      aria-hidden
+      className="pointer-events-none fixed inset-x-0 top-0 z-[9999] h-0.5 overflow-hidden"
+    >
+      <div className="h-full w-1/3 animate-[route-progress_900ms_ease-in-out_infinite] bg-gradient-to-r from-transparent via-[var(--color-accent)] to-transparent" />
+      <style>{`
+        @keyframes route-progress {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(400%); }
+        }
+      `}</style>
     </div>
   );
 }
