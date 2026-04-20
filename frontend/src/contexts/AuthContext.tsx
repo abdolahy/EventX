@@ -57,7 +57,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
       setUser(me);
       setIsBanned(me.isBanned || false);
-    } catch {
+    } catch (err) {
+      // Silently handle 401 for logged-out users - this is expected, not an error
+      if (err instanceof Error && err.message?.includes("401")) {
+        logDebug("[AuthContext] User not authenticated (expected for logged-out visitors)");
+      }
       setUser(null);
       setIsBanned(false);
       clearTokens();
