@@ -11,8 +11,9 @@ import { useRouter } from "next/navigation";
 import { Calendar, MapPin, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type BackendEvent } from "@/lib/api";
+import { getInterestImage } from "@/lib/interests";
 
-interface EventCardProps extends Omit<BackendEvent, 'status' | 'tags'> {
+interface EventCardProps extends Omit<BackendEvent, 'status'> {
   featured?: boolean;
 }
 
@@ -26,8 +27,15 @@ function EventCardComponent({
   capacity,
   remainingCapacity,
   organizer,
+  tags,
   featured = false,
 }: EventCardProps) {
+  const firstTag = tags?.[0]?.tag;
+  const background =
+    imageUrl ||
+    (firstTag
+      ? getInterestImage(firstTag)
+      : "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=600&fit=crop");
   const router = useRouter();
 
   // Format dates
@@ -68,7 +76,7 @@ function EventCardComponent({
       {/* Image Container */}
       <div className="relative h-48 overflow-hidden">
         <Image
-          src={imageUrl || "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=600&fit=crop"}
+          src={background}
           alt={title}
           fill
           sizes="(min-width: 1024px) 24rem, (min-width: 768px) 50vw, 100vw"

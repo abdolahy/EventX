@@ -41,6 +41,15 @@ function EventsPageContent() {
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
+      <div
+        aria-hidden
+        className="fixed inset-0 pointer-events-none bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: "url('/images/events-bg.webp')" }}
+      />
+      <div
+        aria-hidden
+        className="fixed inset-0 pointer-events-none bg-[var(--color-bg)]/80 backdrop-blur-sm"
+      />
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-[8%] right-[5%] h-[400px] w-[400px] rounded-full bg-[var(--color-accent)]/4 blur-[140px]" />
         <div className="absolute bottom-[15%] left-[8%] h-[350px] w-[350px] rounded-full bg-[var(--color-accent-strong)]/3 blur-[120px]" />
