@@ -5,7 +5,7 @@
 
 import type { RefObject } from "react";
 import { EventCard } from "@/components/events/event-card";
-import { OriginalLoader } from "@/UI/components/feedback/OriginalLoader";
+import { OriginalLoader } from "@/UI/feedback/OriginalLoader";
 import type { BackendEvent } from "@/lib/api";
 
 type Props = {

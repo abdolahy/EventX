@@ -1,10 +1,16 @@
 // Public entry point for the internal design system ("DS").
 //
 // Re-exports tokens (colours, spacing, typography…), the icon set, and
-// every component under `@/UI`. Consumers should import from here
+// every DS* component. Consumers should import from here
 // (`import { DSButton, dsColors } from "@/UI"`) rather than reaching
 // into the subpaths, so refactors inside `UI/` stay non-breaking.
 
 export * from "./tokens";
 export * from "./icons";
-export * from "./components";
+export * from "./actions";
+export * from "./forms";
+export * from "./layout";
+export * from "./surfaces";
+export * from "./feedback";
+export * from "./navigation";
+export * from "./typography";

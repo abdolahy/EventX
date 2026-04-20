@@ -5,7 +5,7 @@
 
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Sparkles } from "lucide-react";
-import { OriginalLoader } from "@/UI/components/feedback/OriginalLoader";
+import { OriginalLoader } from "@/UI/feedback/OriginalLoader";
 
 export function LoadingState() {
   return (
