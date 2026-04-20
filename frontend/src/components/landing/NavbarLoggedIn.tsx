@@ -9,9 +9,8 @@
 // `./navbar/*`.
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Menu, X, Users } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -25,7 +24,6 @@ import { NavMobileDrawer } from "./navbar/NavMobileDrawer";
 
 const NavbarLoggedIn = () => {
   const { user, signOut } = useAuth();
-  const router = useRouter();
   const queryClient = useQueryClient();
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -38,7 +36,6 @@ const NavbarLoggedIn = () => {
     unreadCount,
     unreadMessageCount,
     pendingOrgRequestCount,
-    incomingFriendRequestCount,
     isOnMessagesPage,
     isOnOrgDashboard,
   } = useNavbarBadges(user);
@@ -96,18 +93,6 @@ const NavbarLoggedIn = () => {
               unreadCount={unreadCount}
               onMarkRead={handleMarkNotificationRead}
             />
-
-            <button
-              onClick={() => router.push("/messages?tab=friends")}
-              className="relative p-2 text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors rounded-xl hover:bg-[var(--color-surface-soft)]"
-            >
-              <Users className="h-5 w-5" />
-              {incomingFriendRequestCount > 0 && (
-                <span className="absolute top-0 right-0 h-5 w-5 bg-[var(--color-accent)] rounded-full flex items-center justify-center text-xs font-bold text-white">
-                  {incomingFriendRequestCount > 9 ? "9+" : incomingFriendRequestCount}
-                </span>
-              )}
-            </button>
 
             <ProfileMenu
               user={user}
