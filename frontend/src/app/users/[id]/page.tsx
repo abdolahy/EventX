@@ -22,6 +22,7 @@ import {
   eventsApi,
   reportsApi,
   usersApi,
+  ApiError,
   type BackendEvent,
   type PublicUserProfile,
 } from "@/lib/api";
@@ -42,6 +43,7 @@ export default function UserProfilePage() {
   const [events, setEvents] = useState<ProfileEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [reporting, setReporting] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(false);
 
   const {
     friendshipStatus,
@@ -79,10 +81,13 @@ export default function UserProfilePage() {
         } else if (!cancelled) {
           setEvents([]);
         }
-      } catch {
+      } catch (err) {
         if (!cancelled) {
           setProfile(null);
           setEvents([]);
+          if (err instanceof ApiError && err.status === 403) {
+            setIsPrivate(true);
+          }
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -151,9 +156,13 @@ export default function UserProfilePage() {
             <div className="h-20 w-20 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-6">
               <UserRound className="h-10 w-10 text-[var(--color-accent)]" />
             </div>
-            <h1 className="text-3xl font-bold text-white mb-4">User Not Found</h1>
+            <h1 className="text-3xl font-bold text-white mb-4">
+              {isPrivate ? "Private Profile" : "User Not Found"}
+            </h1>
             <p className="text-white/60 mb-8 max-w-md mx-auto">
-              This user profile doesn&apos;t exist or may have been removed.
+              {isPrivate
+                ? "This user has set their profile to private. Only friends can view their profile."
+                : "This user profile doesn't exist or may have been removed."}
             </p>
             <Button
               onClick={() => router.push("/events")}

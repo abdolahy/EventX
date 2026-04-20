@@ -141,7 +141,10 @@ export function useDirectMessages() {
       } catch (err: unknown) {
         if (!cancelled && !silent) {
           setMessages([]);
-          toast.error(err instanceof Error ? err.message : "Failed to load conversation");
+          const msg = err instanceof Error ? err.message : "";
+          if (!msg.toLowerCase().includes("friend") && !msg.toLowerCase().includes("not friends")) {
+            toast.error(msg || "Failed to load conversation");
+          }
         }
       } finally {
         if (!cancelled && !silent) setLoadingConversation(false);

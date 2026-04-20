@@ -94,7 +94,6 @@ services:
       - CHAT_SERVICE_URL=http://chat:4001
       - BACKEND_MS_HOST=0.0.0.0
       - BACKEND_MS_PORT=4010
-      - RUN_SEED=${RUN_SEED:-true}
     volumes:
       - ./backend/src:/app/src:delegated
       - ./backend/prisma:/app/prisma:delegated
@@ -102,10 +101,10 @@ services:
       - ./recommendation/tags.json:/app/recommendation-tags.json:ro
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO- http://backend:4000/api/v1/events || exit 1" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
     depends_on:
       postgres:
         condition: service_healthy

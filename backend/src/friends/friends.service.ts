@@ -165,8 +165,8 @@ export class FriendsService {
       throw new NotFoundException('Friend request not found');
     }
 
-    if (friendship.receiverId !== currentUserId) {
-      throw new BadRequestException('You can only reject your own requests');
+    if (friendship.receiverId !== currentUserId && friendship.requesterId !== currentUserId) {
+      throw new BadRequestException('You can only reject or cancel your own requests');
     }
 
     if (friendship.status !== 'PENDING') {

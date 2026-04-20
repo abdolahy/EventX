@@ -10,7 +10,7 @@
 
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, MapPin, Ticket, ArrowRight, Globe, CalendarX, Trash2, Loader2 } from "lucide-react";
+import { Calendar, MapPin, Ticket, ArrowRight, Globe, CalendarX, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -72,14 +72,7 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
                 <CalendarX className="w-4 h-4" />
               </button>
             )}
-            <button
-              onClick={(e) => { e.stopPropagation(); onDelete(event.id); }}
-              disabled={isLoading}
-              className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-              title="Delete event"
-            >
-              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-            </button>
+
           </div>
         </div>
         <h4 className="font-medium text-white/80 mb-2 line-clamp-1">{event.title}</h4>
@@ -142,14 +135,7 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
               <CalendarX className="w-4 h-4" />
             </button>
           )}
-          <button
-            onClick={(e) => { e.stopPropagation(); onDelete(event.id); }}
-            disabled={isLoading}
-            className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
-            title="Delete event"
-          >
-            {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-          </button>
+
         </div>
       </div>
       <h4 className="font-semibold text-white mb-2 line-clamp-1">{event.title}</h4>

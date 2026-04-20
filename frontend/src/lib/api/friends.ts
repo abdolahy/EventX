@@ -13,6 +13,14 @@ export interface FriendshipRequest {
     avatarUrl: string | null;
     email: string;
   };
+  receiver: {
+    id: string;
+    username: string | null;
+    firstName: string;
+    lastName: string;
+    avatarUrl: string | null;
+    email: string;
+  };
   createdAt: string;
   updatedAt: string;
 }
