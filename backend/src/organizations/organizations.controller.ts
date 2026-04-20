@@ -45,10 +45,10 @@ export class OrganizationsController {
   async getMine(@CurrentUser() user: any) {
     const org = await this.organizationsService.findMine(user.id);
     if (!org) {
-      throw new NotFoundException('You do not have an organization profile');
+      return null;
     }
     if (org.userId !== user.id && user.role !== 'SUPER_ADMIN') {
-      throw new NotFoundException('You do not have an organization profile');
+      return null;
     }
     return org;
   }
@@ -119,7 +119,6 @@ export class OrganizationsController {
       throw new NotFoundException('Organization not found');
     }
 
-    // Check if user owns this org
     if (org.userId === user.id) {
       throw new ConflictException('You are the owner of this organization');
     }
@@ -226,7 +225,7 @@ export class OrganizationsController {
     });
 
     if (!org) {
-      throw new NotFoundException('You do not own an organization');
+      return [];
     }
 
     const requests = await this.prisma.organizationMembership.findMany({
@@ -278,7 +277,6 @@ export class OrganizationsController {
       data: { status: 'APPROVED' },
     });
 
-    // Send notification to the user
     await this.notificationsService.create({
       userId: membership.userId,
       type: 'MEMBERSHIP_APPROVED',
@@ -339,7 +337,7 @@ export class OrganizationsController {
   }
 
   // ═══════════════════════════════════════════════════════════
-  // ORGANIZATION CHAT / MESSAGES
+  // ORGANIZATION CHAT / MESSAGES THANDLAT HNA ---->
   // ═══════════════════════════════════════════════════════════
 
   @Get(':id/messages')
@@ -350,7 +348,6 @@ export class OrganizationsController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: any,
   ) {
-    // Check if user is a member or owner
     const membership = await this.prisma.organizationMembership.findUnique({
       where: {
         organizationId_userId: { organizationId: id, userId: user.id },
@@ -366,7 +363,6 @@ export class OrganizationsController {
       throw new NotFoundException('Organization not found');
     }
 
-    // SUPER_ADMIN can read all org chats; others must be owner or approved member
     const isSuperAdmin = user.role === 'SUPER_ADMIN';
     if (!isSuperAdmin && org.userId !== user.id && (!membership || membership.status !== 'APPROVED')) {
       throw new NotFoundException('You are not a member of this organization');
@@ -407,7 +403,6 @@ export class OrganizationsController {
       throw new ConflictException('Message too long (max 2000 characters)');
     }
 
-    // Check if user is a member or owner
     const membership = await this.prisma.organizationMembership.findUnique({
       where: {
         organizationId_userId: { organizationId: id, userId: user.id },
@@ -423,7 +418,6 @@ export class OrganizationsController {
       throw new NotFoundException('Organization not found');
     }
 
-    // SUPER_ADMIN can message any org chat; others must be owner or approved member
     const isSuperAdmin = user.role === 'SUPER_ADMIN';
     if (!isSuperAdmin && org.userId !== user.id && (!membership || membership.status !== 'APPROVED')) {
       throw new NotFoundException('You are not a member of this organization');
@@ -460,7 +454,6 @@ export class OrganizationsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get organizations where user can access chat' })
   async getMyChatRooms(@CurrentUser() user: any) {
-    // SUPER_ADMIN sees all org chat rooms
     if (user.role === 'SUPER_ADMIN') {
       const allOrgs = await this.prisma.organizationProfile.findMany({
         where: { approvalStatus: 'APPROVED' },
@@ -477,7 +470,6 @@ export class OrganizationsController {
       return allOrgs.map(o => ({ ...o, memberCount: o._count.members, isOwner: false }));
     }
 
-    // Get organizations where user is owner
     const ownedOrg = await this.prisma.organizationProfile.findUnique({
       where: { userId: user.id },
       select: {
@@ -490,7 +482,6 @@ export class OrganizationsController {
       },
     });
 
-    // Get organizations where user is an approved member
     const memberships = await this.prisma.organizationMembership.findMany({
       where: {
         userId: user.id,
@@ -515,7 +506,6 @@ export class OrganizationsController {
       ...memberships.map(m => ({ ...m.organization, memberCount: m.organization._count.members, isOwner: false, membershipId: m.id })),
     ];
 
-    // Fetch last message for each chat room to show recent activity
     const chatRoomsWithLastMessage = await Promise.all(
       chatRooms.map(async (room) => {
         const lastMessage = await this.prisma.organizationMessage.findFirst({

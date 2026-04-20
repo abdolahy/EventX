@@ -13,6 +13,14 @@ export interface FriendshipRequest {
     avatarUrl: string | null;
     email: string;
   };
+  receiver: {
+    id: string;
+    username: string | null;
+    firstName: string;
+    lastName: string;
+    avatarUrl: string | null;
+    email: string;
+  };
   createdAt: string;
   updatedAt: string;
 }
@@ -28,9 +36,17 @@ export interface Friend {
     email: string;
   };
   connectedAt: string;
+  isOnline?: boolean;
 }
 
 export const friendsApi = {
+  pingPresence() {
+    return apiFetch<{ success: boolean; isOnline: boolean }>(
+      "/friends/presence/ping",
+      { method: "POST" },
+    );
+  },
+
   sendRequest(receiverId: string) {
     return apiFetch<FriendshipRequest>("/friends/requests", {
       method: "POST",

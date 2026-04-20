@@ -13,17 +13,6 @@ import { ListNotificationsQueryDto } from './dto/list-notifications-query.dto';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
-/**
- * NotificationsController
- *
- * TODO:
- *   GET    /api/v1/notifications           → list user's notifications (paginated)
- *   PATCH  /api/v1/notifications/:id/read  → mark as read
- *   PATCH  /api/v1/notifications/read-all  → mark all as read
- *   GET    /api/v1/notifications/unread-count → unread badge count
- *
- * Auth: JWT required
- */
 @ApiTags('Notifications')
 @Controller('notifications')
 @UseGuards(JwtAuthGuard)

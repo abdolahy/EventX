@@ -68,7 +68,7 @@ export function ConversationList({ conversations, activePeerId, onSelect, showHe
                 onClick={() => onSelect(conversation.peer.id)}
               >
                 <div className="flex items-start gap-3">
-                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
+                  <div className="relative h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0 overflow-hidden">
                     {getImageUrl(conversation.peer.avatarUrl) ? (
                       <Image
                         src={getImageUrl(conversation.peer.avatarUrl)!}
@@ -83,19 +83,36 @@ export function ConversationList({ conversations, activePeerId, onSelect, showHe
                         {conversation.peer.firstName?.[0] || conversation.peer.username?.[0] || "U"}
                       </span>
                     )}
+
+                    {conversation.peer.isOnline ? (
+                      <span
+                        className="absolute right-0 bottom-0 h-3 w-3 rounded-full bg-emerald-400 border-2 border-[rgba(15,23,42,1)]"
+                        title="Online"
+                      />
+                    ) : null}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-white truncate">
-                      {formatName(conversation.peer)}
-                    </p>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <p className="text-sm font-medium text-white truncate">
+                        {formatName(conversation.peer)}
+                      </p>
+                      {conversation.peer.isOnline ? (
+                        <span className="flex items-center gap-1 shrink-0 text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
+                          <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                          Online
+                        </span>
+                      ) : null}
+                    </div>
                     <p className="text-xs text-white/50 truncate mt-0.5">
-                      {conversation.lastMessage.content}
+                      {conversation.lastMessage?.content ?? ""}
                     </p>
+                    {conversation.lastMessage?.createdAt && (
                     <p className="text-[10px] text-white/30 mt-1">
                       {new Date(conversation.lastMessage.createdAt).toLocaleDateString(undefined, {
                         month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
                       })}
                     </p>
+                    )}
                   </div>
                 </div>
               </motion.button>

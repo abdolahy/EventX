@@ -134,7 +134,6 @@ export class OrganizationsService {
       },
     });
 
-    // Map _count.members to memberCount for each org
     return orgs.map(org => ({
       ...org,
       memberCount: org._count.members,
@@ -246,7 +245,6 @@ export class OrganizationsService {
       throw new NotFoundException('Organization profile not found');
     }
 
-    // Update organization status and user organizer flag
     const updatedProfile = await this.prisma.$transaction(async (tx) => {
       const result = await tx.organizationProfile.update({
         where: { id: profileId },
@@ -278,7 +276,6 @@ export class OrganizationsService {
       return result;
     });
 
-    // Send notification AFTER transaction completes (not inside it)
     if (status === 'APPROVED') {
       await this.notificationsService.create({
         userId: profile.userId,

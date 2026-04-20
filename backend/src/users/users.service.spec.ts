@@ -58,7 +58,6 @@ describe('UsersService', () => {
 
   afterEach(() => jest.clearAllMocks());
 
-  // ─── create ─────────────────────────────────────────────────
   describe('create', () => {
     it('should create a new user', async () => {
       prisma.user.create.mockResolvedValue(mockUser);
@@ -87,7 +86,6 @@ describe('UsersService', () => {
     });
   });
 
-  // ─── findByEmail ────────────────────────────────────────────
   describe('findByEmail', () => {
     it('should find user by email', async () => {
       prisma.user.findUnique.mockResolvedValue(mockUser);
@@ -122,7 +120,6 @@ describe('UsersService', () => {
     });
   });
 
-  // ─── findById ───────────────────────────────────────────────
   describe('findById', () => {
     it('should find user by id with interests included', async () => {
       prisma.user.findUnique.mockResolvedValue(mockUser);
@@ -148,7 +145,6 @@ describe('UsersService', () => {
     });
   });
 
-  // ─── findByIdOrThrow ───────────────────────────────────────
   describe('findByIdOrThrow', () => {
     it('should return user when found', async () => {
       prisma.user.findUnique.mockResolvedValue(mockUser);
@@ -171,7 +167,6 @@ describe('UsersService', () => {
     });
   });
 
-  // ─── updateProfile ─────────────────────────────────────────
   describe('updateProfile', () => {
     it('should update user profile', async () => {
       const updated = { ...mockUser, firstName: 'Jane' };
@@ -210,7 +205,6 @@ describe('UsersService', () => {
 
   });
 
-  // ─── updateInterests ───────────────────────────────────────
   describe('updateInterests', () => {
     it('should delete old interests and create new ones', async () => {
       prisma.user.findUnique.mockResolvedValue(mockUser);
@@ -265,7 +259,6 @@ describe('UsersService', () => {
     });
   });
 
-  // ─── getAllInterests ────────────────────────────────────────
   describe('getAllInterests', () => {
     it('should return all interests sorted by name when there are no event tags', async () => {
       const interests = [
@@ -376,7 +369,6 @@ describe('UsersService', () => {
     });
   });
 
-  // ─── getPublicProfile ──────────────────────────────────────
   describe('getPublicProfile', () => {
     it('should return public profile fields', async () => {
       const publicProfile = {
@@ -401,7 +393,6 @@ describe('UsersService', () => {
     });
   });
 
-  // ─── banUser / unbanUser ───────────────────────────────────
   describe('banUser', () => {
     it('should set isBanned to true', async () => {
       prisma.user.findUnique.mockResolvedValue(mockUser);
@@ -439,7 +430,6 @@ describe('UsersService', () => {
     });
   });
 
-  // ─── makeOrganizer / removeOrganizer ───────────────────────
   describe('makeOrganizer', () => {
     it('should set isOrganizer to true', async () => {
       prisma.user.findUnique.mockResolvedValue(mockUser);
@@ -467,7 +457,6 @@ describe('UsersService', () => {
     });
   });
 
-  // ─── findAll (admin) ───────────────────────────────────────
   describe('findAll', () => {
     it('should return paginated users', async () => {
       const users = [mockUser];
@@ -495,7 +484,6 @@ describe('UsersService', () => {
 
       await service.findAll({ search: 'john' });
 
-      // Verify $transaction was called (the where clause is built inside)
       expect(prisma.$transaction).toHaveBeenCalled();
     });
 
@@ -504,7 +492,7 @@ describe('UsersService', () => {
 
       const result = await service.findAll({ page: 1, limit: 20 });
 
-      expect(result.meta.totalPages).toBe(3); // Math.ceil(45/20)
+      expect(result.meta.totalPages).toBe(3);
     });
 
     it('should return empty data when no users', async () => {

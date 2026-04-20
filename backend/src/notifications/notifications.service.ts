@@ -4,17 +4,6 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ListNotificationsQueryDto } from './dto/list-notifications-query.dto';
 import { NotificationsGateway } from './notifications.gateway';
 
-/**
- * NotificationsService
- *
- * TODO:
- *   - Create notification (called by other services: org approval, booking, event publish)
- *   - List user's notifications (paginated, newest first)
- *   - Mark as read / mark all as read
- *   - Unread count
- *
- * Works with: notifications
- */
 @Injectable()
 export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
@@ -42,7 +31,6 @@ export class NotificationsService {
       },
     });
 
-    // Push real-time notification via WebSocket
     try {
       this.gateway.sendToUser(data.userId, {
         id: notification.id,
@@ -61,10 +49,6 @@ export class NotificationsService {
     return notification;
   }
 
-  /**
-   * Create and send notification to multiple specific users
-   * Use this for: organization member notifications, group notifications, etc.
-   */
   async createMultiple(data: {
     userIds: string[];
     type: 'BOOKING_CONFIRMED' | 'BOOKING_CANCELLED' | 'EVENT_PUBLISHED' | 'EVENT_CANCELLED' | 'EVENT_REMINDER' | 'MEMBERSHIP_APPROVED' | 'COMMENT_DELETED' | 'GENERAL';
@@ -76,7 +60,6 @@ export class NotificationsService {
       return [];
     }
 
-    // Create notifications for each user
     const notifications = await Promise.all(
       data.userIds.map((userId) =>
         this.prisma.notification.create({
@@ -91,7 +74,6 @@ export class NotificationsService {
       ),
     );
 
-    // Push real-time notifications via WebSocket to each user
     for (const notification of notifications) {
       try {
         this.gateway.sendToUser(notification.userId, {
@@ -114,10 +96,6 @@ export class NotificationsService {
     return notifications;
   }
 
-  /**
-   * Send notification to all members of an organization
-   * Excludes the triggering user if specified
-   */
   async notifyOrganizationMembers(data: {
     organizationId: string;
     excludeUserId?: string;
@@ -126,7 +104,6 @@ export class NotificationsService {
     message: string;
     metadata?: unknown;
   }) {
-    // Get all approved members of the organization
     const members = await this.prisma.organizationMembership.findMany({
       where: {
         organizationId: data.organizationId,
@@ -139,7 +116,6 @@ export class NotificationsService {
 
     let userIds = members.map((m) => m.userId);
 
-    // Exclude the triggering user if specified
     if (data.excludeUserId) {
       userIds = userIds.filter((id) => id !== data.excludeUserId);
     }
@@ -157,9 +133,6 @@ export class NotificationsService {
     });
   }
 
-  /**
-   * Send notification to all organization admins
-   */
   async notifyOrganizationAdmins(data: {
     organizationId: string;
     excludeUserId?: string;
@@ -168,7 +141,6 @@ export class NotificationsService {
     message: string;
     metadata?: unknown;
   }) {
-    // Get organization owner + admins
     const org = await this.prisma.organizationProfile.findUnique({
       where: { id: data.organizationId },
       select: { userId: true },
@@ -190,9 +162,8 @@ export class NotificationsService {
     });
 
     let userIds = [org.userId, ...admins.map((a) => a.userId)];
-    userIds = [...new Set(userIds)]; // Remove duplicates
+    userIds = [...new Set(userIds)];
 
-    // Exclude the triggering user if specified
     if (data.excludeUserId) {
       userIds = userIds.filter((id) => id !== data.excludeUserId);
     }
@@ -279,18 +250,13 @@ export class NotificationsService {
     return { updated: result.count };
   }
 
-  /**
-   * Send event reminders to users with confirmed bookings
-   * Runs every hour to check for events starting within 24 hours
-   */
   @Cron(CronExpression.EVERY_HOUR)
   async sendEventReminders() {
     const now = new Date();
-    const reminderWindowStart = new Date(now.getTime() + 23 * 60 * 60 * 1000); // 23 hours from now
-    const reminderWindowEnd = new Date(now.getTime() + 24 * 60 * 60 * 1000);   // 24 hours from now
+    const reminderWindowStart = new Date(now.getTime() + 23 * 60 * 60 * 1000);
+    const reminderWindowEnd = new Date(now.getTime() + 24 * 60 * 60 * 1000);
 
     try {
-      // Find events starting within the next 24 hours
       const upcomingEvents = await this.prisma.event.findMany({
         where: {
           startTime: {
@@ -319,7 +285,6 @@ export class NotificationsService {
 
       for (const event of upcomingEvents) {
         for (const booking of event.bookings) {
-          // Check if we already sent a reminder for this event to this user
           const existingReminder = await this.prisma.notification.findFirst({
             where: {
               userId: booking.userId,

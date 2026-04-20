@@ -120,6 +120,12 @@ export default function AdminPage() {
   };
 
 
+  // Admin panel deprecated — once the admin session is restored, bounce
+  // back to /events (admin affordances live inline on the main site).
+  useEffect(() => {
+    if (isAdmin) router.push("/events");
+  }, [isAdmin, router]);
+
   if (loading || checkingSession) {
     return <FullscreenSpinner />;
   }
@@ -135,11 +141,6 @@ export default function AdminPage() {
       />
     );
   }
-
-  // Admin panel deprecated - just redirect to main site
-  useEffect(() => {
-    router.push("/events");
-  }, [router]);
 
   return <FullscreenSpinner />;
 }

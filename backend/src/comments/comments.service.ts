@@ -155,7 +155,6 @@ export class CommentsService {
 
     this.ensureUserCanComment(user);
 
-    // Check moderation FIRST before creating comment
     const moderation = await this.moderateCommentContent(content);
     
     const username = user.username?.trim() || `${user.firstName} ${user.lastName}`.trim();
@@ -167,7 +166,7 @@ export class CommentsService {
         username,
         content,
         parentId: dto.parentId ?? null,
-        isDeleted: moderation.flagged, // Mark as deleted immediately if flagged
+        isDeleted: moderation.flagged,
       },
       select: commentSelect,
     });
@@ -181,6 +180,10 @@ export class CommentsService {
 
       return this.sanitizeDeletedComment({
         ...flaggedResult.deletedComment,
+        avatarUrl: flaggedResult.deletedComment.user?.avatarUrl ?? null,
+        firstName: flaggedResult.deletedComment.user?.firstName ?? null,
+        lastName: flaggedResult.deletedComment.user?.lastName ?? null,
+        role: flaggedResult.deletedComment.user?.role ?? null,
         voteScore: 0,
         userVote: 0,
         moderationAction: flaggedResult.decision.action,
@@ -190,6 +193,10 @@ export class CommentsService {
 
     return {
       ...created,
+      avatarUrl: created.user?.avatarUrl ?? null,
+      firstName: created.user?.firstName ?? null,
+      lastName: created.user?.lastName ?? null,
+      role: created.user?.role ?? null,
       voteScore: 0,
       userVote: 0,
     };
@@ -335,11 +342,19 @@ export class CommentsService {
       throw new ForbiddenException('You can only edit your own comments');
     }
 
-    return this.prisma.eventComment.update({
+    const updated = await this.prisma.eventComment.update({
       where: { id: commentId },
       data: { content },
       select: commentSelect,
     });
+
+    return {
+      ...updated,
+      avatarUrl: updated.user?.avatarUrl ?? null,
+      firstName: updated.user?.firstName ?? null,
+      lastName: updated.user?.lastName ?? null,
+      role: updated.user?.role ?? null,
+    };
   }
 
   async vote(commentId: string, dto: VoteCommentDto) {
@@ -425,9 +440,6 @@ export class CommentsService {
       throw new ForbiddenException('You can only delete your own comments');
     }
 
-    // DeletedComment.userId tracks the comment's original author so that
-    // moderation tooling can aggregate deletions per offender — match the
-    // admin path in admin.controller.ts#deleteComment.
     const originalAuthorId = comment.userId ?? requesterUserId;
 
     await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
@@ -496,8 +508,6 @@ export class CommentsService {
       this.logger.warn(
         'MODERATION_SERVICE_URL not configured — skipping moderation, comment allowed through',
       );
-      // Fail open — let the comment through when moderation is not set up.
-      // Admins can still review via the moderation panel.
       return { flagged: false, reason: null };
     }
 
@@ -529,7 +539,6 @@ export class CommentsService {
         this.logger.warn(
           `Moderation service returned HTTP ${response.status} — skipping, comment allowed through`,
         );
-        // Fail open — a 5xx from the moderation service should not delete user content.
         return { flagged: false, reason: null };
       }
 
@@ -553,8 +562,6 @@ export class CommentsService {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       this.logger.warn(`Moderation service unreachable: ${message} — comment allowed through`);
-      // Fail open — when the service is temporarily down (startup, timeout, network),
-      // let the comment through rather than silently deleting user content.
       return { flagged: false, reason: null };
     }
   }
@@ -659,8 +666,6 @@ export class CommentsService {
     offenseCount: number,
     reason: string,
   ): ModerationDecision {
-    // User-requested ladder: 1-2 warning, 3 timeout(2.5m), 4 timeout(1h),
-    // 5 timeout(2d), 6 comment-ban, 7 site-ban.
     const now = new Date();
 
     if (offenseCount >= 7) {

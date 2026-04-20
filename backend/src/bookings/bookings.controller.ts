@@ -19,8 +19,6 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 export class BookingsController {
   constructor(private readonly bookingsService: BookingsService) {}
 
-  // ─── Book an event ─────────────────────────────────────────────────────────
-
   @Post('events/:eventId')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -32,8 +30,6 @@ export class BookingsController {
     return this.bookingsService.book(eventId, dto.userId);
   }
 
-  // ─── List bookings for an event ────────────────────────────────────────────
-
   @Get('events/:eventId')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -41,8 +37,6 @@ export class BookingsController {
   findByEvent(@Param('eventId', ParseUUIDPipe) eventId: string) {
     return this.bookingsService.findByEvent(eventId);
   }
-
-  // ─── List bookings for a user ──────────────────────────────────────────────
 
   @Get('user/:userId')
   @UseGuards(JwtAuthGuard)
@@ -52,8 +46,6 @@ export class BookingsController {
     return this.bookingsService.findByUser(userId);
   }
 
-  // ─── Get a single booking ─────────────────────────────────────────────────
-
   @Get(':id')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -62,8 +54,6 @@ export class BookingsController {
     return this.bookingsService.findOne(id);
   }
 
-  // ─── Confirm a booking ─────────────────────────────────────────────────────
-
   @Patch(':id/confirm')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -71,8 +61,6 @@ export class BookingsController {
   confirm(@Param('id', ParseUUIDPipe) id: string) {
     return this.bookingsService.confirm(id);
   }
-
-  // ─── Cancel a booking ──────────────────────────────────────────────────────
 
   @Patch(':id/cancel')
   @UseGuards(JwtAuthGuard)

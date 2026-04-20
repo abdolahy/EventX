@@ -3,8 +3,6 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ConfigService } from '@nestjs/config';
 import { AuthService } from '../auth.service';
 
-// Use require to avoid TypeScript type checking for passport-42
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const Strategy = require('passport-42').Strategy;
 
 @Injectable()
@@ -19,7 +17,6 @@ export class Strategy42 extends PassportStrategy(Strategy, '42') {
     const clientSecret = configService.get<string>('OAUTH_42_CLIENT_SECRET');
     const callbackURL = configService.get<string>('OAUTH_42_REDIRECT_URI');
 
-    // Check if OAuth is properly configured
     const isConfigured = !!(clientID && clientSecret && callbackURL &&
                          clientID !== 'your_42_client_id' &&
                          clientSecret !== 'your_42_client_secret');
@@ -33,9 +30,6 @@ export class Strategy42 extends PassportStrategy(Strategy, '42') {
     this.isConfigured = isConfigured;
   }
 
-  /**
-   * Check if 42 OAuth is properly configured
-   */
   isOAuthConfigured(): boolean {
     return this.isConfigured;
   }
@@ -51,7 +45,7 @@ export class Strategy42 extends PassportStrategy(Strategy, '42') {
       email: profile.emails?.[0]?.value,
       firstName: profile.name?.givenName || profile.displayName || 'User',
       lastName: profile.name?.familyName || '',
-      isOrganizer: false, // Default new OAuth users to regular users
+      isOrganizer: false,
     });
     return user;
   }

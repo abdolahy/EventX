@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ChatRoom, OrgMessage } from "../_hooks/useOrgChat";
-import { Building2, Loader2, MessageSquare, Send, ShieldCheck } from "lucide-react";
+import { Building2, Loader2, MessageSquare, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getImageUrl } from "@/lib/api/profile";
 

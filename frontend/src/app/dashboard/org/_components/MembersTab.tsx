@@ -1,0 +1,73 @@
+"use client";
+
+// "Members" tab body: pending join requests + current member roster.
+
+import { motion } from "framer-motion";
+import { Badge } from "@/components/ui/badge";
+import {
+  EmptyMembersState,
+  JoinRequestCard,
+  MemberCard,
+  type MemberRequest,
+} from "./MemberCards";
+import type { OrgMember } from "../_hooks/useOrgDashboard";
+
+type Props = {
+  requests: MemberRequest[];
+  members: OrgMember[];
+  actionLoading: string | null;
+  onAction: (id: string, action: "approve" | "reject") => void;
+};
+
+export function MembersTab({ requests, members, actionLoading, onAction }: Props) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      className="space-y-8"
+    >
+      {requests.length > 0 && (
+        <section>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+              Join Requests
+              <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 text-xs font-bold">
+                {requests.length}
+              </span>
+            </h3>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {requests.map((req, i) => (
+              <JoinRequestCard
+                key={req.id}
+                request={req}
+                index={i}
+                actionLoading={actionLoading}
+                onAction={onAction}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-semibold text-white">Current Members</h3>
+          <Badge variant="outline" className="border-[var(--color-accent)]/50 text-[var(--color-accent)]">
+            {members.length} members
+          </Badge>
+        </div>
+        {members.length === 0 ? (
+          <EmptyMembersState />
+        ) : (
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {members.map((member, i) => (
+              <MemberCard key={member.id} member={member} index={i} />
+            ))}
+          </div>
+        )}
+      </section>
+    </motion.div>
+  );
+}

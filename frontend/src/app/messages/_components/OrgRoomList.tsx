@@ -59,9 +59,9 @@ export function OrgRoomList({ chatRooms, activeOrgId, onSelect }: Props) {
                     <>
                       <p className="text-xs text-white/50 truncate mt-0.5 flex items-center gap-1">
                         <span className="text-[var(--color-accent)]">
-                          {room.lastMessage.sender.username
+                          {room.lastMessage.sender?.username
                             ? `@${room.lastMessage.sender.username}`
-                            : `${room.lastMessage.sender.firstName} ${room.lastMessage.sender.lastName}`.trim()}:
+                            : `${room.lastMessage.sender?.firstName ?? ""} ${room.lastMessage.sender?.lastName ?? ""}`.trim() || "User"}:
                         </span>
                         {room.lastMessage.content}
                       </p>

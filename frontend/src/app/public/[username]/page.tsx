@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import {
@@ -17,11 +18,13 @@ import {
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { usersApi, getImageUrl } from "@/lib/api";
+import { usersApi, getImageUrl, ApiError } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFriendships } from "@/hooks/useFriendships";
 import { FriendActionButton } from "./_components/FriendActionButton";
 import { PublicEventCard } from "./_components/PublicEventCard";
+import { LoginModal } from "@/components/auth/LoginModal";
+import { SignupModal } from "@/components/auth/SignupModal";
 
 interface PublicUserProfile {
   id: string;
@@ -64,6 +67,9 @@ export default function PublicProfilePage() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<PublicUserProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [signupModalOpen, setSignupModalOpen] = useState(false);
+  const [authRequired, setAuthRequired] = useState(false);
 
   const {
     pendingRequests,
@@ -85,7 +91,22 @@ export default function PublicProfilePage() {
       } catch (err: unknown) {
         const errorMsg = err instanceof Error ? err.message : "Failed to load user profile";
         setError(errorMsg);
-        toast.error(errorMsg);
+        // Check for 401 unauthorized - need to login
+        if (err instanceof ApiError && err.status === 401) {
+          setAuthRequired(true);
+          setLoginModalOpen(true);
+          // Don't show toast for auth required
+        } else {
+          // Don't show toast for private profiles (403) or not found (404) - we show a friendly UI instead
+          const isPrivateOrNotFound =
+            errorMsg.toLowerCase().includes("private") ||
+            errorMsg.toLowerCase().includes("forbidden") ||
+            errorMsg.toLowerCase().includes("not found") ||
+            errorMsg.toLowerCase().includes("404");
+          if (!isPrivateOrNotFound) {
+            toast.error(errorMsg);
+          }
+        }
       } finally {
         setLoading(false);
       }
@@ -93,6 +114,27 @@ export default function PublicProfilePage() {
 
     if (username) void loadProfile();
   }, [username]);
+
+  // Reload profile after user logs in
+  useEffect(() => {
+    if (currentUser && authRequired) {
+      setAuthRequired(false);
+      setLoading(true);
+      void (async () => {
+        try {
+          const profile = await usersApi.getPublicByUsername(username);
+          setUser(profile as unknown as PublicUserProfile);
+          setError(null);
+        } catch (err: unknown) {
+          const errorMsg = err instanceof Error ? err.message : "Failed to load user profile";
+          setError(errorMsg);
+          setUser(null);
+        } finally {
+          setLoading(false);
+        }
+      })();
+    }
+  }, [currentUser, authRequired, username]);
 
   if (loading) {
     return (
@@ -122,12 +164,18 @@ export default function PublicProfilePage() {
               <UserRound className="h-10 w-10 text-[var(--color-accent)]" />
             </div>
             <h1 className="text-3xl font-bold text-white mb-4">
-              {isPrivateProfile ? "Private Profile" : "User Not Found"}
+              {authRequired
+                ? "Authentication Required"
+                : isPrivateProfile
+                  ? "Private Profile"
+                  : "User Not Found"}
             </h1>
             <p className="text-white/60 mb-8 max-w-md mx-auto">
-              {isPrivateProfile
-                ? "This user has set their profile to private. Only friends can view their profile."
-                : error || "This user profile doesn't exist"}
+              {authRequired
+                ? "Please log in to view this user profile."
+                : isPrivateProfile
+                  ? "This user has set their profile to private. Only friends can view their profile."
+                  : error || "This user profile doesn't exist"}
             </p>
             <Link href="/">
               <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold">
@@ -138,6 +186,25 @@ export default function PublicProfilePage() {
           </div>
         </main>
         <Footer />
+
+        {loginModalOpen && (
+          <LoginModal
+            onClose={() => setLoginModalOpen(false)}
+            onSwitchToSignup={() => {
+              setLoginModalOpen(false);
+              setSignupModalOpen(true);
+            }}
+          />
+        )}
+        {signupModalOpen && (
+          <SignupModal
+            onClose={() => setSignupModalOpen(false)}
+            onSwitchToLogin={() => {
+              setSignupModalOpen(false);
+              setLoginModalOpen(true);
+            }}
+          />
+        )}
       </div>
     );
   }
@@ -174,9 +241,12 @@ export default function PublicProfilePage() {
             <div className="flex items-start gap-6">
               <div className="h-24 w-24 rounded-3xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20 overflow-hidden flex-shrink-0">
                 {avatarUrl ? (
-                  <img
+                  <Image
                     src={avatarUrl}
                     alt={user.displayName}
+                    width={96}
+                    height={96}
+                    unoptimized
                     className="w-full h-full object-cover"
                     onError={(e) => {
                       e.currentTarget.style.display = "none";
@@ -329,6 +399,25 @@ export default function PublicProfilePage() {
         </div>
       </main>
       <Footer />
+
+      {loginModalOpen && (
+        <LoginModal
+          onClose={() => setLoginModalOpen(false)}
+          onSwitchToSignup={() => {
+            setLoginModalOpen(false);
+            setSignupModalOpen(true);
+          }}
+        />
+      )}
+      {signupModalOpen && (
+        <SignupModal
+          onClose={() => setSignupModalOpen(false)}
+          onSwitchToLogin={() => {
+            setSignupModalOpen(false);
+            setLoginModalOpen(true);
+          }}
+        />
+      )}
     </div>
   );
 }

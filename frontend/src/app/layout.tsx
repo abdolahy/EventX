@@ -11,7 +11,7 @@ import "./globals.css";
 import { Providers } from "@/providers/Providers";
 
 export const metadata: Metadata = {
-  title: "Evento",
+  title: "Evento — Book Your Events",
   description: "Discover conferences, workshops, and experiences. A warm, premium event collaboration workspace.",
 };
 

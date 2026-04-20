@@ -1,11 +1,11 @@
 // Custom 404 page. Next.js routes here automatically when a
 // `notFound()` call fires or the router can't resolve a URL. Uses the
-// landing page's "humble" button variant so the 404 feels like part of
-// the marketing surface rather than the dashboard.
+// landing-ui button variant so the 404 feels like part of the
+// marketing surface rather than the dashboard.
 
 import Link from "next/link";
-import { HumbleButton } from "@/components/humble/ui/button";
-import { HomeIcon } from "@/components/humble/ui/icons";
+import { HumbleButton } from "@/components/landing-ui/ui/button";
+import { HomeIcon } from "@/components/landing-ui/ui/icons";
 
 export default function NotFound() {
   return (
@@ -56,7 +56,7 @@ export default function NotFound() {
         </p>
 
         {/* CTA */}
-        <Link href="/">
+        <Link href="/" prefetch={true}>
           <HumbleButton purpose="default" size="lg" className="rounded-full px-8 text-base">
             <HomeIcon className="h-4 w-4" />
             Back to Home
@@ -68,6 +68,7 @@ export default function NotFound() {
           <Link
             href="/events"
             className="text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]"
+            prefetch={true}
           >
             Browse Events
           </Link>
@@ -75,6 +76,7 @@ export default function NotFound() {
           <Link
             href="/dashboard"
             className="text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]"
+            prefetch={true}
           >
             Dashboard
           </Link>

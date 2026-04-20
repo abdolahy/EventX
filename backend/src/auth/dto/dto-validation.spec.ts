@@ -14,6 +14,7 @@ describe('RegisterDto', () => {
       password: 'SecurePass123!',
       firstName: 'John',
       lastName: 'Doe',
+      username: 'john_doe',
       ...partial,
     });
   }
@@ -111,6 +112,31 @@ describe('RegisterDto', () => {
     });
     const errors = await validate(dto);
     expect(errors.some((e) => e.property === 'password')).toBe(true);
+  });
+
+  it('should fail when username is missing', async () => {
+    const dto = plainToInstance(RegisterDto, {
+      email: 'john@example.com',
+      password: 'SecurePass123!',
+      firstName: 'John',
+      lastName: 'Doe',
+    });
+    const errors = await validate(dto);
+    expect(errors.some((e) => e.property === 'username')).toBe(true);
+  });
+
+  it('should fail with username shorter than 3 characters', async () => {
+    const dto = createDto({ username: 'ab' });
+    const errors = await validate(dto);
+    const usernameErrors = errors.filter((e) => e.property === 'username');
+    expect(usernameErrors.length).toBeGreaterThan(0);
+  });
+
+  it('should fail with username longer than 30 characters', async () => {
+    const dto = createDto({ username: 'a'.repeat(31) });
+    const errors = await validate(dto);
+    const usernameErrors = errors.filter((e) => e.property === 'username');
+    expect(usernameErrors.length).toBeGreaterThan(0);
   });
 });
 

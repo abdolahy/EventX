@@ -25,25 +25,6 @@ export class RecommendationsController {
     private readonly prisma: PrismaService,
   ) {}
 
-  /**
-   * GET /recommendations
-   *
-   * Returns real PostgreSQL events ranked by the user's taste profile in
-   * the Django recommendation service.
-   *
-   * Flow:
-   *   1. Read the user's onboarding interests from PostgreSQL (the tags they
-   *      selected during onboarding — e.g. "Music", "Sports").
-   *   2. Call the Django recommendation service with the user ID + those
-   *      interest segments as seed data (server-to-server — no cookie needed).
-   *   3. Django computes a ranked profile and returns the user's preferred
-   *      segments (updated by any past interactions).
-   *   4. Query PostgreSQL for PUBLISHED events whose tags match those segments.
-   *   5. Return the real event objects so the frontend can render them.
-   *
-   * If the user is not authenticated or the recommendation service is down,
-   * we fall back to returning a set of general public events.
-   */
   @Get()
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
@@ -51,7 +32,6 @@ export class RecommendationsController {
   async getRecommendations(@Req() req: any, @Res() res: Response) {
     const userId: string | undefined = req.user?.id;
 
-    // Step 1 — read the user's onboarding interests from PostgreSQL.
     let userSegments: string[] = [];
     if (userId) {
       try {
@@ -62,10 +42,8 @@ export class RecommendationsController {
         userSegments =
           userWithInterests?.interests?.map((ui) => ui.interest.name) ?? [];
       } catch {
-        // Non-critical — proceed with empty segments.
       }
 
-      // Keep recommendation profile segments in sync with onboarding interests.
       if (userSegments.length > 0) {
         try {
           await this.prisma.userRecommendationProfile.upsert({
@@ -79,12 +57,10 @@ export class RecommendationsController {
             },
           });
         } catch {
-          // Non-critical — recommendation service can still run.
         }
       }
     }
 
-    // Step 2 — call recommendation service.
     const recommendationResult = await this.recommendationsService.getRecommendations(
       userId,
       userSegments,
@@ -99,15 +75,11 @@ export class RecommendationsController {
 
     const payload = recommendationResult.data as Record<string, unknown> | undefined;
 
-    // The Python recommendation service already returns properly scored &
-    // filtered events from PostgreSQL. If it gave us events, trust them.
     const directEvents = Array.isArray(payload?.data) ? payload.data : [];
     if (directEvents.length > 0) {
       return res.status(200).json({ data: directEvents });
     }
 
-    // The service returned no events — check if we at least have segments
-    // to attempt a tag-based fallback query ourselves.
     const recommendationIds = this.extractRecommendationIds(payload);
     const preferenceSegments = [
       ...new Set([...recommendationResult.preferredSegments, ...userSegments]),
@@ -232,7 +204,6 @@ export class RecommendationsController {
     });
   }
 
-  /** Fetch published PostgreSQL events whose tags overlap with the given segments. */
   private async fetchEventsByTags(
     segments: string[],
     userId?: string,
@@ -316,7 +287,6 @@ export class RecommendationsController {
       })
       .map((item) => item.event);
 
-    // Filter private events — only show to members of that organisation.
     if (userId) {
       const memberships = await this.prisma.organizationMembership.findMany({
         where: { userId, status: 'APPROVED' },
@@ -334,7 +304,6 @@ export class RecommendationsController {
     return scored.filter((e) => e.type === 'PUBLIC').slice(0, 20);
   }
 
-  /** Return a page of general public events as a safe fallback. */
   private async fallbackEvents(res: Response, userId?: string) {
     try {
       const events = await this.prisma.event.findMany({
@@ -358,8 +327,6 @@ export class RecommendationsController {
       return res.status(200).json({ data: [] });
     }
   }
-
-  // ── Proxied endpoints (kept for compatibility) ──────────────────────────
 
   @Get('events')
   @ApiOperation({ summary: 'Get all events from recommendation service' })

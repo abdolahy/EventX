@@ -1,10 +1,10 @@
 "use client";
 
 // Internal kitchen-sink page that showcases every component exported
-// from the `@/UI` design system. Not linked from the main navigation;
-// developers visit `/ui-kit` directly when working on the DS. Keep it
-// rendering every component at least once so new additions are forced
-// to survive an end-to-end preview.
+// from `@/design-system`. Not linked from the main navigation; devs
+// visit `/ui-kit` directly when working on the DS. Keep it rendering
+// every component at least once so new additions are forced to survive
+// an end-to-end preview.
 
 import { useState } from "react";
 import { Footer, Navbar } from "@/components/landing";
@@ -23,7 +23,7 @@ import {
   DSStack,
   DSText,
   DSSkeletonRows,
-} from "@/UI";
+} from "@/design-system";
 
 export default function UIKitPage() {
   const [page, setPage] = useState(2);

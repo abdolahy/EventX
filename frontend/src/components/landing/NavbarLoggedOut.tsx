@@ -8,9 +8,9 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Menu, X, Calendar } from "lucide-react";
-import { SignupModal } from "@/components/SignupModal";
-import { LoginModal } from "@/components/LoginModal";
+import { Menu, X } from "lucide-react";
+import { SignupModal } from "@/components/auth/SignupModal";
+import { LoginModal } from "@/components/auth/LoginModal";
 
 const NavbarLoggedOut = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -51,6 +51,7 @@ const NavbarLoggedOut = () => {
             <Link
               href="/events"
               className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors font-medium"
+              prefetch={true}
             >
               Explore Events
             </Link>
@@ -89,6 +90,7 @@ const NavbarLoggedOut = () => {
                 href="/events"
                 className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
                 onClick={() => setMobileOpen(false)}
+                prefetch={true}
               >
                 Explore Events
               </Link>

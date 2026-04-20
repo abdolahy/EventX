@@ -58,8 +58,6 @@ export class AuthController {
     return user;
   }
 
-  // ── 42 Network OAuth ────────────────────────────────────
-
   private resolveFrontendUrl(req: any): string {
     const configured = this.configService.get<string>('FRONTEND_URL');
     if (configured) return configured;
@@ -89,8 +87,6 @@ export class AuthController {
       return res.redirect(`${frontendUrl}/auth/42/callback?error=${errorMessage}`);
     }
     
-    // If configured, continue with passport authentication
-    // This will be handled by the Guard42
     return res.redirect('/api/v1/auth/42/authenticate');
   }
 
@@ -98,7 +94,6 @@ export class AuthController {
   @UseGuards(Guard42)
   @ApiOperation({ summary: '42 Network OAuth authentication handler' })
   async login42Authenticate() {
-    // Passport handles the redirect to 42
   }
 
   @Get('42/callback')

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { Clock, MapPin, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -34,10 +35,12 @@ export function PublicEventCard({ event }: { event: Event }) {
     >
       {event.imageUrl && (
         <div className="relative h-40 bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 overflow-hidden">
-          <img
+          <Image
             src={event.imageUrl}
             alt={event.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            fill
+            unoptimized
+            className="object-cover group-hover:scale-105 transition-transform duration-300"
           />
           <div className="absolute top-3 right-3">
             <Badge className={statusClass(event.status)}>{event.status}</Badge>
@@ -73,7 +76,7 @@ export function PublicEventCard({ event }: { event: Event }) {
           </div>
         </div>
 
-        <Link href={`/events/${event.id}`}>
+        <Link href={`/events/${event.id}`} prefetch={true}>
           <Button className="w-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-semibold h-10">
             View Event
           </Button>

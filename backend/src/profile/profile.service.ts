@@ -10,9 +10,6 @@ export class ProfileService {
     private readonly uploadsService: UploadsService,
   ) {}
 
-  /**
-   * Get the current user's full profile with all details
-   */
   async getUserProfile(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -44,13 +41,10 @@ export class ProfileService {
         bookingsTotal: user._count.bookings,
         commentsTotal: user._count.comments,
       },
-      _count: undefined, // Remove the raw _count object and use formatted stats
+      _count: undefined,
     };
   }
 
-  /**
-   * Update user profile information (name, username, etc.)
-   */
   async updateProfile(userId: string, dto: UpdateProfileDto) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -109,9 +103,6 @@ export class ProfileService {
     };
   }
 
-  /**
-   * Update user's profile avatar image
-   */
   async updateUserAvatar(userId: string, filename: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -121,7 +112,6 @@ export class ProfileService {
       throw new NotFoundException('User not found');
     }
 
-    // Delete old avatar file if it exists
     if (user.avatarUrl) {
       const oldFilename = this.uploadsService.extractFilenameFromUrl(
         user.avatarUrl,
@@ -131,7 +121,6 @@ export class ProfileService {
       }
     }
 
-    // Generate URL for new avatar
     const avatarUrl = this.uploadsService.getFileUrl(filename);
 
     const updatedUser = await this.prisma.user.update({
@@ -169,9 +158,6 @@ export class ProfileService {
     };
   }
 
-  /**
-   * Remove user's profile avatar
-   */
   async removeUserAvatar(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -181,7 +167,6 @@ export class ProfileService {
       throw new NotFoundException('User not found');
     }
 
-    // Delete avatar file if it exists
     if (user.avatarUrl) {
       const filename = this.uploadsService.extractFilenameFromUrl(
         user.avatarUrl,
@@ -191,7 +176,6 @@ export class ProfileService {
       }
     }
 
-    // Clear avatar URL from database
     const updatedUser = await this.prisma.user.update({
       where: { id: userId },
       data: { avatarUrl: null },

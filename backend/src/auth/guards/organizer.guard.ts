@@ -19,8 +19,6 @@ export class OrganizerGuard implements CanActivate {
     if (!user.isOrganizer) {
       throw new ForbiddenException('Only organizers can perform this action');
     }
-
-    // Organizations are auto-approved on creation, no approval check needed
     return true;
   }
 }

@@ -132,7 +132,6 @@ export class AdminController {
       throw new UnauthorizedException('Invalid admin credentials');
     }
 
-    // Find the user in database - they must exist and have SUPER_ADMIN role
     const adminUser = await this.usersService.findByUsername(username);
     
     if (!adminUser) {
@@ -153,7 +152,6 @@ export class AdminController {
       throw new UnauthorizedException('Admin account is banned');
     }
 
-    // Issue JWT tokens tied to the matching SUPER_ADMIN user
     const tokens = this.authService.generateTokens(adminUser, false);
 
     return {
@@ -325,7 +323,6 @@ export class AdminController {
       throw new UnauthorizedException('Organization not found');
     }
 
-    // Get all comments from this org's user events
     const eventIds = org.user.events.map(e => e.id);
     const comments = await this.prisma.eventComment.findMany({
       where: { eventId: { in: eventIds } },
@@ -1023,7 +1020,6 @@ export class AdminController {
       !hadLegacyPlaceholder &&
       trimmedContent.length > 0
     ) {
-      // The model flagged this text as offensive; restoration means this is a false positive.
       await this.submitModerationFeedback(trimmedContent, 'ko');
     }
 
@@ -1083,7 +1079,6 @@ export class AdminController {
       }
     });
 
-    // Notify the user whose comment was deleted
     if (commentUserId) {
       await this.notificationsService.create({
         userId: commentUserId,

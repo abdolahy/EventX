@@ -18,6 +18,8 @@ import { eventsApi, bookingsApi, type BackendBooking } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
+import { LoginModal } from "@/components/auth/LoginModal";
+import { SignupModal } from "@/components/auth/SignupModal";
 
 import type { EventDetail } from "./_components/types";
 import { EventHero, getBackgroundImage } from "./_components/EventHero";
@@ -39,6 +41,9 @@ export default function EventDetailsPage() {
   const [publishLoading, setPublishLoading] = useState(false);
   const [cancelLoading, setCancelLoading] = useState(false);
   const [accessDenied, setAccessDenied] = useState(false);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [signupModalOpen, setSignupModalOpen] = useState(false);
+  const [pendingBooking, setPendingBooking] = useState(false);
 
   // Load the event + figure out if the viewer already has an active booking.
   useEffect(() => {
@@ -109,11 +114,8 @@ export default function EventDetailsPage() {
     };
   }, [id, user]);
 
-  const handleBook = async () => {
-    if (!user) {
-      router.push("/login");
-      return;
-    }
+  const doBook = async () => {
+    if (!user || !id) return;
     setActionLoading(true);
     try {
       const booking = await bookingsApi.book(id, user.id);
@@ -121,10 +123,38 @@ export default function EventDetailsPage() {
       setBookingId(booking.id);
       setRsvpCount((c) => c + 1);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Booking failed");
+      const msg = err instanceof Error ? err.message : "Booking failed";
+      // Don't show error toast for cancelled events - show friendly message instead
+      const isCancelledEvent =
+        msg.toLowerCase().includes("cancelled") ||
+        msg.toLowerCase().includes("canceled") ||
+        msg.toLowerCase().includes("event is cancelled");
+      if (!isCancelledEvent) {
+        toast.error(msg);
+      } else {
+        toast.info("This event has been cancelled and can no longer be booked");
+      }
     }
     setActionLoading(false);
   };
+
+  const handleBook = async () => {
+    if (!user) {
+      toast.error("Please log in to book this event");
+      setPendingBooking(true);
+      setLoginModalOpen(true);
+      return;
+    }
+    await doBook();
+  };
+
+  // After login, if there was a pending booking, execute it
+  useEffect(() => {
+    if (user && pendingBooking) {
+      setPendingBooking(false);
+      doBook();
+    }
+  }, [user, pendingBooking]);
 
   const handleCancel = async () => {
     if (!bookingId) return;
@@ -313,6 +343,26 @@ export default function EventDetailsPage() {
         </div>
       </main>
       <Footer />
+
+      {loginModalOpen && (
+        <LoginModal
+          onClose={() => setLoginModalOpen(false)}
+          onSwitchToSignup={() => {
+            setLoginModalOpen(false);
+            setSignupModalOpen(true);
+          }}
+        />
+      )}
+
+      {signupModalOpen && (
+        <SignupModal
+          onClose={() => setSignupModalOpen(false)}
+          onSwitchToLogin={() => {
+            setSignupModalOpen(false);
+            setLoginModalOpen(true);
+          }}
+        />
+      )}
     </div>
   );
 }

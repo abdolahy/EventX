@@ -1,35 +1,39 @@
 "use client";
 
-// Direct messages (inbox + open conversation) page.
+// Messages page with Friends and Organization chat tabs.
 //
-// Split view: left pane lists the user's conversations (one entry per
-// counterpart); right pane shows the currently-selected thread with
-// an input box. Inbox and thread are polled — there's no websocket in
-// this route, we just refresh on an interval while the tab is visible.
+// Friends tab shows the friends list for direct messaging.
+// Organization tab shows organization group chats.
+// Direct chat panel appears when a friend is selected.
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Building2, ChevronRight, Heart, Loader2, MessageSquare, Users } from "lucide-react";
+import { ArrowLeft, Building2, ChevronRight, Clock, Loader2, MessageSquare, UserCheck, UserX, Users, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
 import { useDirectMessages } from "./_hooks/useDirectMessages";
 import { useOrgChat } from "./_hooks/useOrgChat";
-import { ConversationList } from "./_components/ConversationList";
 import { OrgRoomList } from "./_components/OrgRoomList";
 import { DirectChatPanel } from "./_components/DirectChatPanel";
 import { OrgChatPanel } from "./_components/OrgChatPanel";
 import { useFriendships } from "@/hooks/useFriendships";
-import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { ErrorBoundary } from "@/components/system/ErrorBoundary";
 
 export default function MessagesPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"direct" | "org" | "friends">("direct");
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get("tab") as "org" | "friends" | "requests" | null;
+  const [activeTab, setActiveTab] = useState<"org" | "friends" | "requests">(initialTab === "friends" ? "requests" : initialTab ?? "friends");
 
   const dm = useDirectMessages();
   const org = useOrgChat(activeTab === "org" ? "org" : "direct");
-  const { friends, loading: friendsLoading } = useFriendships();
+  const { friends, pendingRequests, loading: friendsLoading, acceptFriendRequest, rejectFriendRequest } = useFriendships();
+  const { user: currentUser } = useAuth();
+  const incomingRequests = pendingRequests.filter((r) => r.receiverId === currentUser?.id);
+  const outgoingRequests = pendingRequests.filter((r) => r.requesterId === currentUser?.id);
 
   // Shared draft: both DM and org chat write to the same input
   const draft = activeTab === "org" ? org.draft : dm.draft;
@@ -92,21 +96,7 @@ export default function MessagesPage() {
             {/* Conversations Sidebar */}
             <aside className="rounded-3xl glass-card border border-white/10 overflow-hidden">
               {/* Tab Switcher */}
-              {(org.chatRooms.length > 0 || friends.length > 0) && (
-                <div className="flex border-b border-white/10 overflow-x-auto">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("direct")}
-                    className={cn(
-                      "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2 whitespace-nowrap",
-                      activeTab === "direct"
-                        ? "text-[var(--color-accent)] border-b-2 border-[var(--color-accent)] bg-white/5"
-                        : "text-white/50 hover:text-white hover:bg-white/5"
-                    )}
-                  >
-                    <Users className="w-4 h-4" />
-                    Direct
-                  </button>
+              <div className="flex border-b border-white/10 overflow-x-auto">
                   {friends.length > 0 && (
                     <button
                       type="button"
@@ -118,10 +108,28 @@ export default function MessagesPage() {
                           : "text-white/50 hover:text-white hover:bg-white/5"
                       )}
                     >
-                      <Heart className="w-4 h-4" />
+                      <Users className="w-4 h-4" />
                       Friends
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("requests")}
+                    className={cn(
+                      "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2 whitespace-nowrap relative",
+                      activeTab === "requests"
+                        ? "text-[var(--color-accent)] border-b-2 border-[var(--color-accent)] bg-white/5"
+                        : "text-white/50 hover:text-white hover:bg-white/5"
+                    )}
+                  >
+                    <Clock className="w-4 h-4" />
+                    Requests
+                    {(incomingRequests.length > 0) && (
+                      <span className="h-4 w-4 bg-[var(--color-accent)] rounded-full flex items-center justify-center text-[10px] font-bold text-white">
+                        {incomingRequests.length > 9 ? "9+" : incomingRequests.length}
+                      </span>
+                    )}
+                  </button>
                   {org.chatRooms.length > 0 && (
                     <button
                       type="button"
@@ -138,16 +146,7 @@ export default function MessagesPage() {
                     </button>
                   )}
                 </div>
-              )}
 
-              {activeTab === "direct" && (
-                <ConversationList
-                  conversations={dm.conversations}
-                  activePeerId={dm.activePeerId}
-                  onSelect={dm.setActivePeerId}
-                  showHeader={org.chatRooms.length === 0 && friends.length === 0}
-                />
-              )}
 
               {activeTab === "org" && (
                 <OrgRoomList
@@ -167,7 +166,7 @@ export default function MessagesPage() {
                   ) : friends.length === 0 ? (
                     <div className="p-8 text-center">
                       <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
-                        <Heart className="w-8 h-8 text-white/30" />
+                        <Users className="w-8 h-8 text-white/30" />
                       </div>
                       <p className="text-sm text-white/50">No friends yet.</p>
                       <p className="text-xs text-white/30 mt-2">
@@ -191,14 +190,19 @@ export default function MessagesPage() {
                           )}
                           onClick={() => {
                             dm.setActivePeerId(friendship.friend.id);
-                            setActiveTab("direct");
                           }}
                         >
                           <div className="flex items-start gap-3">
-                            <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
+                            <div className="relative h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0 overflow-hidden">
                               <span className="text-sm font-bold text-[var(--color-accent)]">
                                 {friendship.friend.firstName?.[0] || friendship.friend.username?.[0] || "U"}
                               </span>
+                              {friendship.isOnline ? (
+                                <span
+                                  className="absolute right-0 bottom-0 h-3 w-3 rounded-full bg-emerald-400 border-2 border-[rgba(15,23,42,1)]"
+                                  title="Online"
+                                />
+                              ) : null}
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium text-white truncate">
@@ -207,6 +211,9 @@ export default function MessagesPage() {
                               <p className="text-xs text-white/50 truncate mt-0.5">
                                 Friends since {new Date(friendship.connectedAt).toLocaleDateString()}
                               </p>
+                              {friendship.isOnline ? (
+                                <p className="text-[10px] text-emerald-400 mt-1">Online</p>
+                              ) : null}
                             </div>
                             <div className="opacity-0 group-hover:opacity-100 transition-opacity">
                               <ChevronRight className="w-4 h-4 text-white/30" />
@@ -215,6 +222,104 @@ export default function MessagesPage() {
                         </motion.button>
                       ))}
                     </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === "requests" && (
+                <div className="max-h-[calc(100vh-280px)] overflow-y-auto divide-y divide-white/5">
+                  {friendsLoading ? (
+                    <div className="p-8 text-center">
+                      <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent)] mx-auto" />
+                    </div>
+                  ) : incomingRequests.length === 0 && outgoingRequests.length === 0 ? (
+                    <div className="p-8 text-center">
+                      <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+                        <Clock className="w-8 h-8 text-white/30" />
+                      </div>
+                      <p className="text-sm text-white/50">No pending requests</p>
+                      <p className="text-xs text-white/30 mt-2">Visit user profiles to add friends</p>
+                    </div>
+                  ) : (
+                    <>
+                      {incomingRequests.length > 0 && (
+                        <div>
+                          <p className="px-4 py-2 text-xs font-semibold text-white/40 uppercase tracking-wider">Incoming</p>
+                          {incomingRequests.map((req, i) => (
+                            <motion.div
+                              key={req.id}
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: i * 0.03 }}
+                              className="p-4 flex items-center gap-3"
+                            >
+                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
+                                <span className="text-sm font-bold text-[var(--color-accent)]">
+                                  {req.requester.firstName?.[0] || "?"}
+                                </span>
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-white truncate">
+                                  {req.requester.username ? `@${req.requester.username}` : `${req.requester.firstName} ${req.requester.lastName}`}
+                                </p>
+                                <p className="text-xs text-white/40 mt-0.5">Wants to be your friend</p>
+                              </div>
+                              <div className="flex gap-1">
+                                <button
+                                  onClick={() => void acceptFriendRequest(req.id)}
+                                  className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition-colors"
+                                  title="Accept"
+                                >
+                                  <UserCheck className="w-4 h-4" />
+                                </button>
+                                <button
+                                  onClick={() => void rejectFriendRequest(req.id)}
+                                  className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
+                                  title="Reject"
+                                >
+                                  <UserX className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </motion.div>
+                          ))}
+                        </div>
+                      )}
+                      {outgoingRequests.length > 0 && (
+                        <div>
+                          <p className="px-4 py-2 text-xs font-semibold text-white/40 uppercase tracking-wider">Sent</p>
+                          {outgoingRequests.map((req, i) => (
+                            <motion.div
+                              key={req.id}
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: i * 0.03 }}
+                              className="p-4 flex items-center gap-3"
+                            >
+                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-white/10 to-white/5 flex items-center justify-center shrink-0">
+                                <span className="text-sm font-bold text-white/50">
+                                  {req.receiver.firstName?.[0] || "?"}
+                                </span>
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-white truncate">
+                                  {req.receiver.username ? `@${req.receiver.username}` : `${req.receiver.firstName} ${req.receiver.lastName}`}
+                                </p>
+                                <p className="text-xs text-white/40 mt-0.5 flex items-center gap-1">
+                                  <Clock className="w-3 h-3" /> Request pending
+                                </p>
+                              </div>
+                              <button
+                                onClick={() => void rejectFriendRequest(req.id)}
+                                className="p-1.5 rounded-lg bg-white/5 text-white/40 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+                                title="Cancel request"
+                              >
+                                <X className="w-4 h-4" />
+                              </button>
+                            </motion.div>
+                          ))}
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
               )}

@@ -23,40 +23,34 @@ export class UsersService implements OnModuleInit {
     await this.ensureAdminUsersExist();
   }
 
-  /**
-   * Ensure admin users exist with SUPER_ADMIN role
-   */
   private async ensureAdminUsersExist() {
     const adminUsers = [
-      { username: 'prizmo', email: 'admin_prizmo@evento.com', firstName: 'Prizmo', lastName: 'Admin' },
-      { username: 'ayoub', email: 'admin_ayoub@evento.com', firstName: 'Ayoub', lastName: 'Admin' },
-      { username: 'ahmed', email: 'admin_ahmed@evento.com', firstName: 'Ahmed', lastName: 'Admin' },
-      { username: 'jotakor', email: 'admin_jotakor@evento.com', firstName: 'Jotakor', lastName: 'Admin' },
+      { username: 'mrbit',   email: 'admin_mrbit@evento.com',   firstName: 'Mr.',    lastName: 'Bit' },
+      { username: 'prizmo',  email: 'admin_prizmo@evento.com',  firstName: 'Prizmo', lastName: 'Admin' },
+      { username: 'ayoub',   email: 'admin_ayoub@evento.com',   firstName: 'Ayoub',  lastName: 'Admin' },
+      { username: 'ahmed',   email: 'admin_ahmed@evento.com',   firstName: 'Ahmed',  lastName: 'Admin' },
+      { username: 'jotaro',  email: 'admin_jotaro@evento.com',  firstName: 'Jotaro', lastName: 'Admin' },
     ];
 
     for (const admin of adminUsers) {
       try {
-        // Check if user exists by username
         let user = await this.findByUsername(admin.username);
 
         if (!user) {
-          // Check if user exists by email
           user = await this.findByEmail(admin.email);
         }
 
         if (!user) {
-          // Create the admin user
           this.logger.log(`Creating admin user: ${admin.username}`);
           user = await this.create({
             email: admin.email,
             username: admin.username,
             firstName: admin.firstName,
             lastName: admin.lastName,
-            password: null, // Will be set via admin login credentials
+            password: null,
           });
         }
 
-        // Update role to SUPER_ADMIN if not already
         if (user.role !== 'SUPER_ADMIN') {
           this.logger.log(`Setting SUPER_ADMIN role for: ${admin.username}`);
           await this.prisma.user.update({
@@ -241,12 +235,10 @@ export class UsersService implements OnModuleInit {
   async updateInterests(userId: string, dto: UpdateInterestsDto) {
     await this.findByIdOrThrow(userId);
 
-    // Delete existing interests
     await this.prisma.userInterest.deleteMany({
       where: { userId },
     });
 
-    // Add new interests
     if (dto.interestIds && dto.interestIds.length > 0) {
       await this.prisma.userInterest.createMany({
         data: dto.interestIds.map((interestId) => ({
@@ -291,7 +283,6 @@ export class UsersService implements OnModuleInit {
       });
     }
 
-    // Mark onboarding as completed
     await this.prisma.user.update({
       where: { id: userId },
       data: { onboardingCompleted: true },
@@ -332,7 +323,6 @@ export class UsersService implements OnModuleInit {
   }
 
   async getAllInterests() {
-    // Core interests - only these 10 categories used at signup
     const CORE_INTERESTS = [
       'Technology',
       'Music',
@@ -346,7 +336,6 @@ export class UsersService implements OnModuleInit {
       'Health',
     ];
 
-    // Ensure all core interests exist in database
     const existingInterests = await this.prisma.interest.findMany({
       where: {
         name: {
@@ -368,7 +357,6 @@ export class UsersService implements OnModuleInit {
       });
     }
 
-    // Return only the core interests
     return this.prisma.interest.findMany({
       where: {
         name: {
@@ -418,7 +406,6 @@ export class UsersService implements OnModuleInit {
       throw new NotFoundException('User not found');
     }
 
-    // Check if profile is private and requester is not the owner
     if (user.isPrivate && requesterId !== userId) {
       throw new ForbiddenException('This profile is private');
     }
@@ -540,8 +527,6 @@ export class UsersService implements OnModuleInit {
       meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
     };
   }
-
-  // ── OAuth Methods ──────────────────────────────────────
 
   async findByOAuthProvider(provider: string, providerId: string) {
     return this.prisma.user.findUnique({

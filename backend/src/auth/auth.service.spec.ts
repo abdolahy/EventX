@@ -72,6 +72,7 @@ describe('AuthService', () => {
       password: 'SecurePass123!',
       firstName: 'John',
       lastName: 'Doe',
+      username: 'john_doe',
     };
 
     it('should register a new user and return tokens', async () => {
@@ -91,6 +92,7 @@ describe('AuthService', () => {
         firstName: 'John',
         lastName: 'Doe',
         isOrganizer: false,
+        username: 'john_doe',
       });
       expect(result).toEqual({
         accessToken: 'access-token',
@@ -146,6 +148,7 @@ describe('AuthService', () => {
         firstName: 'John',
         lastName: 'Doe',
         isOrganizer: true,
+        username: 'john_doe',
         organizationName: 'Chess Club',
         organizationDescription: 'Campus chess organization',
       });
@@ -226,7 +229,13 @@ describe('AuthService', () => {
 
   describe('refreshTokens', () => {
     it('should refresh tokens with valid refresh token', async () => {
-      const payload = { sub: 'user-uuid-1', email: 'john@example.com', role: 'USER', isOrganizer: false };
+      const payload = {
+        sub: 'user-uuid-1',
+        email: 'john@example.com',
+        role: 'USER',
+        isOrganizer: false,
+        tokenType: 'refresh',
+      };
       jwtService.verify.mockReturnValue(payload);
       usersService.findById.mockResolvedValue(mockUser as any);
       jwtService.sign.mockReturnValueOnce('new-access').mockReturnValueOnce('new-refresh');
@@ -247,18 +256,25 @@ describe('AuthService', () => {
     });
 
     it('should throw UnauthorizedException if user not found after token verify', async () => {
-      jwtService.verify.mockReturnValue({ sub: 'nonexistent' });
+      jwtService.verify.mockReturnValue({ sub: 'nonexistent', tokenType: 'refresh' });
       usersService.findById.mockResolvedValue(null);
 
       await expect(service.refreshTokens('valid-token')).rejects.toThrow(UnauthorizedException);
     });
 
     it('should throw UnauthorizedException if user is banned during refresh', async () => {
-      const payload = { sub: 'user-uuid-1' };
+      const payload = { sub: 'user-uuid-1', tokenType: 'refresh' };
       jwtService.verify.mockReturnValue(payload);
       usersService.findById.mockResolvedValue({ ...mockUser, isBanned: true } as any);
 
       await expect(service.refreshTokens('valid-token')).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('should throw UnauthorizedException if token type is not refresh', async () => {
+      jwtService.verify.mockReturnValue({ sub: 'user-uuid-1', tokenType: 'access' });
+
+      await expect(service.refreshTokens('access-token')).rejects.toThrow(UnauthorizedException);
+      expect(usersService.findById).not.toHaveBeenCalled();
     });
   });
 
@@ -306,6 +322,7 @@ describe('AuthService', () => {
         email: mockUser.email,
         role: mockUser.role,
         isOrganizer: mockUser.isOrganizer,
+        tokenType: 'access',
       });
     });
   });

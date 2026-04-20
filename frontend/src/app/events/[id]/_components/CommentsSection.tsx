@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { Loader2, MessageSquare } from "lucide-react";
 import { commentsApi, reportsApi, type BackendComment } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
+import { LoginModal } from "@/components/auth/LoginModal";
+import { SignupModal } from "@/components/auth/SignupModal";
 import { Button } from "@/components/ui/button";
 import {
   COMMENTS_PAGE_SIZE,
@@ -45,6 +47,8 @@ export function CommentsSection({ eventId }: Props) {
   const [expandedThreads, setExpandedThreads] = useState<Record<string, boolean>>({});
   const [votingIds, setVotingIds] = useState<Record<string, boolean>>({});
   const [reportingIds, setReportingIds] = useState<Record<string, boolean>>({});
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [signupModalOpen, setSignupModalOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -73,9 +77,8 @@ export function CommentsSection({ eventId }: Props) {
     };
   }, [eventId, user]);
 
-  const requireLogin = (message: string) => {
-    toast.error(message);
-    router.push("/login");
+  const requireLogin = () => {
+    setLoginModalOpen(true);
   };
 
   const goToUserProfile = (username: string | null) => {
@@ -85,7 +88,7 @@ export function CommentsSection({ eventId }: Props) {
   const handleSubmit = async () => {
     const content = commentText.trim();
     if (!content) return toast.error("Comment cannot be empty");
-    if (!user) return requireLogin("Please log in to comment");
+    if (!user) return requireLogin();
 
     setSubmitting(true);
     try {
@@ -111,7 +114,7 @@ export function CommentsSection({ eventId }: Props) {
   const handleReplySubmit = async (parentId: string) => {
     const content = replyText.trim();
     if (!content) return toast.error("Reply cannot be empty");
-    if (!user) return requireLogin("Please log in to reply");
+    if (!user) return requireLogin();
 
     setReplySubmitting(true);
     try {
@@ -212,7 +215,7 @@ export function CommentsSection({ eventId }: Props) {
   };
 
   const handleVote = async (commentId: string, direction: -1 | 1) => {
-    if (!user) return requireLogin("Please log in to vote");
+    if (!user) return requireLogin();
 
     const target = findCommentById(comments, commentId);
     const currentVote = target?.userVote ?? 0;
@@ -239,7 +242,7 @@ export function CommentsSection({ eventId }: Props) {
   };
 
   const handleReport = async (commentId: string) => {
-    if (!user) return requireLogin("Please log in to report comments");
+    if (!user) return requireLogin();
 
     const reason = window.prompt("Why are you reporting this comment?");
     if (!reason || !reason.trim()) return;
@@ -314,7 +317,28 @@ export function CommentsSection({ eventId }: Props) {
         onSubmit={handleSubmit}
         submitting={submitting}
         hasUser={Boolean(user)}
+        onLoginClick={() => setLoginModalOpen(true)}
       />
+
+      {loginModalOpen && (
+        <LoginModal
+          onClose={() => setLoginModalOpen(false)}
+          onSwitchToSignup={() => {
+            setLoginModalOpen(false);
+            setSignupModalOpen(true);
+          }}
+        />
+      )}
+
+      {signupModalOpen && (
+        <SignupModal
+          onClose={() => setSignupModalOpen(false)}
+          onSwitchToLogin={() => {
+            setSignupModalOpen(false);
+            setLoginModalOpen(true);
+          }}
+        />
+      )}
 
       {loading ? (
         <div className="py-6 flex items-center justify-center text-white/60">

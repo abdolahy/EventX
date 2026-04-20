@@ -99,10 +99,10 @@ function OAuth42CallbackInner() {
             <h1 className="text-2xl font-bold text-white mb-4">Authentication Failed</h1>
             <p className="text-white/60 mb-6">{error}</p>
             <Button
-              onClick={() => router.push("/login")}
+              onClick={() => router.push("/")}
               className="w-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full py-6 text-lg"
             >
-              Back to Login
+              Back to Home
             </Button>
           </div>
         </motion.div>

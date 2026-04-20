@@ -5,7 +5,6 @@ import { AdminService } from './admin.service';
 describe('AdminService', () => {
   let service: AdminService;
 
-  // ─── With admins configured ────────────────────────────────
   describe('with SUPER_ADMINS configured', () => {
     beforeEach(async () => {
       const module: TestingModule = await Test.createTestingModule({
@@ -89,7 +88,6 @@ describe('AdminService', () => {
     });
   });
 
-  // ─── Without admins configured ─────────────────────────────
   describe('with no SUPER_ADMINS configured', () => {
     beforeEach(async () => {
       const module: TestingModule = await Test.createTestingModule({
@@ -120,7 +118,6 @@ describe('AdminService', () => {
     });
   });
 
-  // ─── Malformed env ─────────────────────────────────────────
   describe('with malformed SUPER_ADMINS env', () => {
     it('should handle entries without passwords', async () => {
       const module: TestingModule = await Test.createTestingModule({
@@ -137,13 +134,11 @@ describe('AdminService', () => {
 
       service = module.get<AdminService>(AdminService);
 
-      // badentry has no password, should be filtered out
       const usernames = service.getAdminUsernames();
       expect(usernames).toEqual(['admin1', 'admin2']);
     });
   });
 
-  // ─── Quoted env values ───────────────────────────────────
   describe('with quoted SUPER_ADMINS env', () => {
     beforeEach(async () => {
       const module: TestingModule = await Test.createTestingModule({

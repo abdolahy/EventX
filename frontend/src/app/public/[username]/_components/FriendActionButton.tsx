@@ -10,12 +10,13 @@ import {
   UserMinus,
   UserPlus,
 } from "lucide-react";
+import type { Friend, FriendshipRequest } from "@/lib/api/friends";
 
 
 interface Props {
   targetUserId: string;
-  pendingRequests: any[];
-  friends: any[];
+  pendingRequests: FriendshipRequest[];
+  friends: Friend[];
   loading: boolean;
   onSendRequest: () => Promise<void>;
   onAcceptRequest: (friendshipId: string) => Promise<void>;
