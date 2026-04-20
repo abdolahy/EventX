@@ -32,6 +32,8 @@ import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import { ProfileHeaderCard } from "./_components/ProfileHeaderCard";
 import { HostedEventsCard, type ProfileEvent } from "./_components/HostedEventsCard";
+import { LoginModal } from "@/components/LoginModal";
+import { SignupModal } from "@/components/SignupModal";
 
 export default function UserProfilePage() {
   const params = useParams();
@@ -44,6 +46,9 @@ export default function UserProfilePage() {
   const [loading, setLoading] = useState(true);
   const [reporting, setReporting] = useState(false);
   const [isPrivate, setIsPrivate] = useState(false);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [signupModalOpen, setSignupModalOpen] = useState(false);
+  const [authRequired, setAuthRequired] = useState(false);
 
   const {
     friendshipStatus,
@@ -87,6 +92,9 @@ export default function UserProfilePage() {
           setEvents([]);
           if (err instanceof ApiError && err.status === 403) {
             setIsPrivate(true);
+          } else if (err instanceof ApiError && err.status === 401) {
+            setAuthRequired(true);
+            setLoginModalOpen(true);
           }
         }
       } finally {
@@ -107,9 +115,40 @@ export default function UserProfilePage() {
     return `${first}${last}`.toUpperCase() || "?";
   }, [profile]);
 
+  // Reload profile after user logs in
+  useEffect(() => {
+    if (user && authRequired) {
+      setAuthRequired(false);
+      setLoading(true);
+      void (async () => {
+        try {
+          const profileData = await usersApi.getPublic(userId);
+          setProfile(profileData);
+          if (profileData.isOrganizer) {
+            const organizerEvents = await eventsApi.listByOrganizer(profileData.id);
+            setEvents(
+              organizerEvents.map((e: BackendEvent) => ({
+                id: e.id,
+                title: e.title,
+                startTime: e.startTime,
+                location: e.location,
+                type: e.type,
+              })),
+            );
+          }
+        } catch {
+          setProfile(null);
+          setEvents([]);
+        } finally {
+          setLoading(false);
+        }
+      })();
+    }
+  }, [user, authRequired, userId]);
+
   const handleReportUser = async () => {
     if (!user || !profile) {
-      router.push("/login");
+      setLoginModalOpen(true);
       return;
     }
     if (user.id === profile.id) return;
@@ -157,12 +196,18 @@ export default function UserProfilePage() {
               <UserRound className="h-10 w-10 text-[var(--color-accent)]" />
             </div>
             <h1 className="text-3xl font-bold text-white mb-4">
-              {isPrivate ? "Private Profile" : "User Not Found"}
+              {authRequired
+                ? "Authentication Required"
+                : isPrivate
+                  ? "Private Profile"
+                  : "User Not Found"}
             </h1>
             <p className="text-white/60 mb-8 max-w-md mx-auto">
-              {isPrivate
-                ? "This user has set their profile to private. Only friends can view their profile."
-                : "This user profile doesn't exist or may have been removed."}
+              {authRequired
+                ? "Please log in to view this user profile."
+                : isPrivate
+                  ? "This user has set their profile to private. Only friends can view their profile."
+                  : "This user profile doesn't exist or may have been removed."}
             </p>
             <Button
               onClick={() => router.push("/events")}
@@ -172,6 +217,25 @@ export default function UserProfilePage() {
             </Button>
           </div>
         </main>
+
+        {loginModalOpen && (
+          <LoginModal
+            onClose={() => setLoginModalOpen(false)}
+            onSwitchToSignup={() => {
+              setLoginModalOpen(false);
+              setSignupModalOpen(true);
+            }}
+          />
+        )}
+        {signupModalOpen && (
+          <SignupModal
+            onClose={() => setSignupModalOpen(false)}
+            onSwitchToLogin={() => {
+              setSignupModalOpen(false);
+              setLoginModalOpen(true);
+            }}
+          />
+        )}
       </div>
     );
   }
@@ -216,6 +280,25 @@ export default function UserProfilePage() {
         </div>
       </main>
       <Footer />
+
+      {loginModalOpen && (
+        <LoginModal
+          onClose={() => setLoginModalOpen(false)}
+          onSwitchToSignup={() => {
+            setLoginModalOpen(false);
+            setSignupModalOpen(true);
+          }}
+        />
+      )}
+      {signupModalOpen && (
+        <SignupModal
+          onClose={() => setSignupModalOpen(false)}
+          onSwitchToLogin={() => {
+            setSignupModalOpen(false);
+            setLoginModalOpen(true);
+          }}
+        />
+      )}
     </div>
   );
 }
