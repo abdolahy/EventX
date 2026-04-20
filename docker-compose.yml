@@ -94,6 +94,7 @@ services:
       - CHAT_SERVICE_URL=http://chat:4001
       - BACKEND_MS_HOST=0.0.0.0
       - BACKEND_MS_PORT=4010
+      - RUN_SEED=${RUN_SEED:-true}
     volumes:
       - ./backend/src:/app/src:delegated
       - ./backend/prisma:/app/prisma:delegated

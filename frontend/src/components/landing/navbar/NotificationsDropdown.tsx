@@ -5,19 +5,25 @@
 // handler, which refetches the list.
 
 import { Bell } from "lucide-react";
+import { useRef } from "react";
 import type { BackendNotification } from "@/lib/api";
+import { useOutsideClick } from "@/hooks/useOutsideClick";
 
 type Props = {
   open: boolean;
   onToggle: () => void;
+  onClose?: () => void;
   notifications: BackendNotification[];
   unreadCount: number;
   onMarkRead: (id: string) => void;
 };
 
-export function NotificationsDropdown({ open, onToggle, notifications, unreadCount, onMarkRead }: Props) {
+export function NotificationsDropdown({ open, onToggle, onClose, notifications, unreadCount, onMarkRead }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  useOutsideClick(ref, () => onClose?.(), open && !!onClose);
+
   return (
-    <div className="relative">
+    <div ref={ref} className="relative">
       <button
         onClick={onToggle}
         className="relative p-2 text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors rounded-xl hover:bg-[var(--color-surface-soft)]"

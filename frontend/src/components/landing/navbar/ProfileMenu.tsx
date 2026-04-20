@@ -6,8 +6,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useRef } from "react";
 import { ChevronDown, LogOut, User } from "lucide-react";
 import type { BackendUser } from "@/lib/api";
+import { useOutsideClick } from "@/hooks/useOutsideClick";
 
 type Props = {
   user: BackendUser | null;
@@ -19,9 +21,11 @@ type Props = {
 
 export function ProfileMenu({ user, open, onToggle, onClose, onSignOut }: Props) {
   const router = useRouter();
+  const ref = useRef<HTMLDivElement>(null);
+  useOutsideClick(ref, onClose, open);
 
   return (
-    <div className="relative">
+    <div ref={ref} className="relative">
       <button
         onClick={onToggle}
         className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] transition-colors text-sm font-medium"

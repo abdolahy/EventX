@@ -91,6 +91,7 @@ const NavbarLoggedIn = () => {
             <NotificationsDropdown
               open={notificationsOpen}
               onToggle={() => setNotificationsOpen((v) => !v)}
+              onClose={() => setNotificationsOpen(false)}
               notifications={notifications}
               unreadCount={unreadCount}
               onMarkRead={handleMarkNotificationRead}
