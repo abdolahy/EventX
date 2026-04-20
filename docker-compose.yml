@@ -36,8 +36,6 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      backend:
-        condition: service_healthy
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO- http://moderation:5000/health || exit 1" ]
       interval: 10s
@@ -173,10 +171,6 @@ services:
         condition: service_healthy
       backend:
         condition: service_healthy
-      prometheus:
-        condition: service_started
-      grafana:
-        condition: service_started
 
   # ── Prisma Studio ──────────────────────────────────────
   prisma-studio:
@@ -200,8 +194,8 @@ services:
   prometheus:
     image: prom/prometheus:latest
     restart: unless-stopped
-    expose:
-      - "9090"
+    ports:
+      - "9090:9090"
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./monitoring/prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
@@ -210,8 +204,6 @@ services:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
       - '--storage.tsdb.retention.time=15d'
-      - '--web.external-url=/prometheus/'
-      - '--web.route-prefix=/'
     depends_on:
       backend:
         condition: service_healthy
@@ -220,8 +212,8 @@ services:
   grafana:
     image: grafana/grafana:latest
     restart: unless-stopped
-    expose:
-      - "3000"
+    ports:
+      - "3001:3000"
     env_file:
       - .env
     environment:
@@ -229,8 +221,6 @@ services:
       - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:-admin}
       - GF_USERS_ALLOW_SIGN_UP=false
       - GF_AUTH_ANONYMOUS_ENABLED=false
-      - GF_SERVER_ROOT_URL=%(protocol)s://%(domain)s:%(http_port)s/grafana/
-      - GF_SERVER_SERVE_FROM_SUB_PATH=true
     volumes:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
@@ -269,12 +259,11 @@ services:
     expose:
       - "9113"
     command:
-      - '--nginx.scrape-uri=http://nginx:80/nginx_status'
+      - '--nginx.scrape-uri=http://nginx:8080/nginx_status'
     depends_on:
       - nginx
 
-  ── Node Exporter (host metrics) ────────────────────────
-  DISABLED: Incompatible with macOS (root fs mount)
+  # ── Node Exporter (host metrics) ────────────────────────
   node-exporter:
     image: prom/node-exporter:latest
     restart: unless-stopped
