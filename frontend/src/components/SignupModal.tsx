@@ -274,11 +274,11 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
             />
             <label htmlFor="terms-modal" className="text-xs text-[var(--color-text-muted)] leading-relaxed cursor-pointer">
               I agree to the{" "}
-              <Link href="/terms" target="_blank" className="text-[var(--color-accent)] hover:underline font-semibold">
+              <Link href="/terms" target="_blank" className="text-[var(--color-accent)] hover:underline font-semibold" prefetch={true}>
                 Terms &amp; Conditions
               </Link>{" "}
               and{" "}
-              <Link href="/privacy-policy" target="_blank" className="text-[var(--color-accent)] hover:underline font-semibold">
+              <Link href="/privacy-policy" target="_blank" className="text-[var(--color-accent)] hover:underline font-semibold" prefetch={true}>
                 Privacy Policy
               </Link>
             </label>

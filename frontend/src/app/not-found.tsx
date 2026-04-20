@@ -56,7 +56,7 @@ export default function NotFound() {
         </p>
 
         {/* CTA */}
-        <Link href="/">
+        <Link href="/" prefetch={true}>
           <HumbleButton purpose="default" size="lg" className="rounded-full px-8 text-base">
             <HomeIcon className="h-4 w-4" />
             Back to Home
@@ -68,6 +68,7 @@ export default function NotFound() {
           <Link
             href="/events"
             className="text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]"
+            prefetch={true}
           >
             Browse Events
           </Link>
@@ -75,6 +76,7 @@ export default function NotFound() {
           <Link
             href="/dashboard"
             className="text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]"
+            prefetch={true}
           >
             Dashboard
           </Link>

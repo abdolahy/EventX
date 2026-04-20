@@ -51,6 +51,7 @@ const NavbarLoggedOut = () => {
             <Link
               href="/events"
               className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors font-medium"
+              prefetch={true}
             >
               Explore Events
             </Link>
@@ -89,6 +90,7 @@ const NavbarLoggedOut = () => {
                 href="/events"
                 className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
                 onClick={() => setMobileOpen(false)}
+                prefetch={true}
               >
                 Explore Events
               </Link>

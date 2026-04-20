@@ -1,22 +1,20 @@
 "use client";
 
-// Direct messages (inbox + open conversation) page.
+// Messages page with Friends and Organization chat tabs.
 //
-// Split view: left pane lists the user's conversations (one entry per
-// counterpart); right pane shows the currently-selected thread with
-// an input box. Inbox and thread are polled — there's no websocket in
-// this route, we just refresh on an interval while the tab is visible.
+// Friends tab shows the friends list for direct messaging.
+// Organization tab shows organization group chats.
+// Direct chat panel appears when a friend is selected.
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Building2, ChevronRight, Heart, Loader2, MessageSquare, Users } from "lucide-react";
+import { ArrowLeft, Building2, ChevronRight, Loader2, MessageSquare, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useDirectMessages } from "./_hooks/useDirectMessages";
 import { useOrgChat } from "./_hooks/useOrgChat";
-import { ConversationList } from "./_components/ConversationList";
 import { OrgRoomList } from "./_components/OrgRoomList";
 import { DirectChatPanel } from "./_components/DirectChatPanel";
 import { OrgChatPanel } from "./_components/OrgChatPanel";
@@ -26,8 +24,8 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 export default function MessagesPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialTab = searchParams.get("tab") as "direct" | "org" | "friends" | null;
-  const [activeTab, setActiveTab] = useState<"direct" | "org" | "friends">(initialTab ?? "direct");
+  const initialTab = searchParams.get("tab") as "org" | "friends" | null;
+  const [activeTab, setActiveTab] = useState<"org" | "friends">(initialTab ?? "friends");
 
   const dm = useDirectMessages();
   const org = useOrgChat(activeTab === "org" ? "org" : "direct");
@@ -96,19 +94,6 @@ export default function MessagesPage() {
               {/* Tab Switcher */}
               {(org.chatRooms.length > 0 || friends.length > 0) && (
                 <div className="flex border-b border-white/10 overflow-x-auto">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("direct")}
-                    className={cn(
-                      "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2 whitespace-nowrap",
-                      activeTab === "direct"
-                        ? "text-[var(--color-accent)] border-b-2 border-[var(--color-accent)] bg-white/5"
-                        : "text-white/50 hover:text-white hover:bg-white/5"
-                    )}
-                  >
-                    <Users className="w-4 h-4" />
-                    Direct
-                  </button>
                   {friends.length > 0 && (
                     <button
                       type="button"
@@ -120,7 +105,7 @@ export default function MessagesPage() {
                           : "text-white/50 hover:text-white hover:bg-white/5"
                       )}
                     >
-                      <Heart className="w-4 h-4" />
+                      <Users className="w-4 h-4" />
                       Friends
                     </button>
                   )}
@@ -142,14 +127,6 @@ export default function MessagesPage() {
                 </div>
               )}
 
-              {activeTab === "direct" && (
-                <ConversationList
-                  conversations={dm.conversations}
-                  activePeerId={dm.activePeerId}
-                  onSelect={dm.setActivePeerId}
-                  showHeader={org.chatRooms.length === 0 && friends.length === 0}
-                />
-              )}
 
               {activeTab === "org" && (
                 <OrgRoomList
@@ -169,7 +146,7 @@ export default function MessagesPage() {
                   ) : friends.length === 0 ? (
                     <div className="p-8 text-center">
                       <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
-                        <Heart className="w-8 h-8 text-white/30" />
+                        <Users className="w-8 h-8 text-white/30" />
                       </div>
                       <p className="text-sm text-white/50">No friends yet.</p>
                       <p className="text-xs text-white/30 mt-2">
@@ -193,7 +170,6 @@ export default function MessagesPage() {
                           )}
                           onClick={() => {
                             dm.setActivePeerId(friendship.friend.id);
-                            setActiveTab("direct");
                           }}
                         >
                           <div className="flex items-start gap-3">

@@ -1,9 +1,8 @@
 "use client";
 
 // Member roster on the public org profile. Each row links to the
-// member's public profile page so visitors can click through. Members
-// without a username fall back to a non-linked card (defensive — the
-// backend should always populate it).
+// member's public profile page so visitors can click through. Links to
+// /public/username when available, otherwise falls back to /users/id.
 
 import Link from "next/link";
 import Image from "next/image";
@@ -67,24 +66,16 @@ export function MembersListCard({ members }: Props) {
               </>
             );
 
-            if (m.username) {
-              return (
-                <Link
-                  key={m.id}
-                  href={`/public/${m.username}`}
-                  className="bg-white/5 rounded-xl p-3 flex items-center gap-3 hover:bg-white/10 hover:ring-1 hover:ring-[var(--color-accent)]/30 transition-all"
-                >
-                  {content}
-                </Link>
-              );
-            }
+            const profileUrl = m.username ? `/public/${m.username}` : `/users/${m.id}`;
             return (
-              <div
+              <Link
                 key={m.id}
-                className="bg-white/5 rounded-xl p-3 flex items-center gap-3"
+                href={profileUrl}
+                className="bg-white/5 rounded-xl p-3 flex items-center gap-3 hover:bg-white/10 hover:ring-1 hover:ring-[var(--color-accent)]/30 transition-all"
+                prefetch={true}
               >
                 {content}
-              </div>
+              </Link>
             );
           })}
         </div>

@@ -103,7 +103,7 @@ export default function BookingsPage() {
               <h1 className="text-3xl font-bold text-white">My Bookings</h1>
               <p className="text-white/60 mt-1">Manage and view your event bookings</p>
             </div>
-            <Link href="/events">
+            <Link href="/events" prefetch={true}>
               <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold">
                 <Plus className="h-4 w-4 mr-2" />
                 Browse Events
@@ -135,7 +135,7 @@ export default function BookingsPage() {
                   You haven&apos;t booked any events yet. Explore and book your first
                   event!
                 </p>
-                <Link href="/events">
+                <Link href="/events" prefetch={true}>
                   <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold">
                     Browse Events
                   </Button>
@@ -206,13 +206,13 @@ export default function BookingsPage() {
                       </div>
 
                       <div className="flex gap-2">
-                        <Link href={`/bookings/${booking.id}`}>
+                        <Link href={`/bookings/${booking.id}`} prefetch={true}>
                           <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold">
                             View Details
                           </Button>
                         </Link>
                         {!isCancelled && event && (
-                          <Link href={`/events/${event.id}`}>
+                          <Link href={`/events/${event.id}`} prefetch={true}>
                             <Button
                               variant="outline"
                               className="border-white/20 text-white hover:bg-white/10"

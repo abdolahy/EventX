@@ -76,7 +76,7 @@ export function PublicEventCard({ event }: { event: Event }) {
           </div>
         </div>
 
-        <Link href={`/events/${event.id}`}>
+        <Link href={`/events/${event.id}`} prefetch={true}>
           <Button className="w-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-semibold h-10">
             View Event
           </Button>

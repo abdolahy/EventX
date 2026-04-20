@@ -7,7 +7,7 @@
 
 import { memo } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Calendar, MapPin, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type BackendEvent } from "@/lib/api";
@@ -36,8 +36,6 @@ function EventCardComponent({
     (firstTag
       ? getInterestImage(firstTag)
       : "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=600&fit=crop");
-  const router = useRouter();
-
   // Format dates
   const start = new Date(startTime);
   const date = start.toLocaleDateString("en-US", {
@@ -59,17 +57,12 @@ function EventCardComponent({
 
   const organizerInitial = organizerName.charAt(0).toUpperCase() || "O";
 
-  const handleClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    router.push(`/events/${id}`);
-  };
-
   return (
-    <div
-      onClick={handleClick}
+    <Link
+      href={`/events/${id}`}
+      prefetch={true}
       className={cn(
-        "group relative block rounded-2xl overflow-hidden surface transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_20px_50px_rgba(0,0,0,0.4)] cursor-pointer",
+        "group relative block rounded-2xl overflow-hidden surface transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_20px_50px_rgba(0,0,0,0.4)]",
         featured && "ring-2 ring-[var(--color-accent)]/50"
       )}
     >
@@ -157,7 +150,7 @@ function EventCardComponent({
           </span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 

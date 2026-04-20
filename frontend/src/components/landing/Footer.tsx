@@ -13,7 +13,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
           {/* Brand */}
           <div className="col-span-1">
-            <Link href="/" className="flex items-center gap-3 mb-4">
+            <Link href="/" className="flex items-center gap-3 mb-4" prefetch={true}>
               <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center">
                 <span className="text-lg font-bold text-[var(--color-accent-contrast)]">U</span>
               </div>
@@ -45,6 +45,7 @@ const Footer = () => {
                 <Link
                   href="/events"
                   className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
+                  prefetch={true}
                 >
                   Browse Events
                 </Link>
@@ -65,6 +66,7 @@ const Footer = () => {
                 <Link
                   href="/privacy-policy"
                   className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
+                  prefetch={true}
                 >
                   Privacy Policy
                 </Link>
@@ -73,6 +75,7 @@ const Footer = () => {
                 <Link
                   href="/terms"
                   className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
+                  prefetch={true}
                 >
                   Terms &amp; Conditions
                 </Link>
@@ -81,6 +84,7 @@ const Footer = () => {
                 <Link
                   href="/cookies"
                   className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
+                  prefetch={true}
                 >
                   Cookie Policy
                 </Link>

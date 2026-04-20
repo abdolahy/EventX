@@ -35,17 +35,17 @@ export function NavDesktopLinks({
 
   return (
     <div className="hidden md:flex items-center gap-6">
-      <Link href="/events" className={linkClass("/events")}>
+      <Link href="/events" className={linkClass("/events")} prefetch={true}>
         Events
       </Link>
-      <Link href="/dashboard/bookings" className={linkClass("/dashboard/bookings")}>
+      <Link href="/dashboard/bookings" className={linkClass("/dashboard/bookings")} prefetch={true}>
         My Bookings
       </Link>
-      <Link href="/organizations" className={linkClass("/organizations")}>
+      <Link href="/organizations" className={linkClass("/organizations")} prefetch={true}>
         Organizations
       </Link>
       {user?.isOrganizer && user?.role !== "SUPER_ADMIN" && (
-        <Link href="/dashboard/org" className={`${linkClass("/dashboard")} relative`}>
+        <Link href="/dashboard/org" className={`${linkClass("/dashboard")} relative`} prefetch={true}>
           Dashboard
           {pendingOrgRequestCount > 0 && !isOnOrgDashboard && (
             <span className="absolute -top-1.5 -right-2.5 h-4 w-4 bg-rose-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white">
@@ -54,7 +54,7 @@ export function NavDesktopLinks({
           )}
         </Link>
       )}
-      <Link href="/messages" className={`${linkClass("/messages")} relative`}>
+      <Link href="/messages" className={`${linkClass("/messages")} relative`} prefetch={true}>
         Messages
         {unreadMessageCount > 0 && !isOnMessagesPage && (
           <span className="absolute -top-1.5 -right-2.5 h-4 w-4 bg-[var(--color-accent)] rounded-full flex items-center justify-center text-[10px] font-bold text-[var(--color-accent-contrast)]">

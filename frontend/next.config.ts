@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  experimental: {
+    // Enable prefetching for all links by default
+    viewTransition: true,
+  },
+  // Enable static optimization for pages when possible
+  staticPageGenerationTimeout: 120,
 };
 
 export default nextConfig;

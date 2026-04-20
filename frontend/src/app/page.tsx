@@ -155,7 +155,7 @@ export default function Home() {
 
               {/* CTA Buttons */}
               <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-                <Link href="/events">
+                <Link href="/events" prefetch={true}>
                   <HumbleButton purpose="default" size="lg" className="rounded-full px-7 text-base">
                     Explore Events
                     <ArrowRightIcon className="ml-1 h-4 w-4" />

@@ -25,21 +25,21 @@ export function NavMobileDrawer({ user, unreadCount, notifications, onClose, onS
   return (
     <div className="md:hidden absolute top-full left-0 right-0 bg-[var(--color-bg)]/95 backdrop-blur-xl border-t border-[var(--color-border)]/40">
       <div className="px-4 py-6 space-y-4">
-        <Link href="/events" className={itemClass} onClick={onClose}>
+        <Link href="/events" className={itemClass} onClick={onClose} prefetch={true}>
           Events
         </Link>
-        <Link href="/dashboard/bookings" className={itemClass} onClick={onClose}>
+        <Link href="/dashboard/bookings" className={itemClass} onClick={onClose} prefetch={true}>
           My Bookings
         </Link>
-        <Link href="/organizations" className={itemClass} onClick={onClose}>
+        <Link href="/organizations" className={itemClass} onClick={onClose} prefetch={true}>
           Organizations
         </Link>
         {user?.isOrganizer && user?.role !== "SUPER_ADMIN" && (
-          <Link href="/dashboard/org" className={itemClass} onClick={onClose}>
+          <Link href="/dashboard/org" className={itemClass} onClick={onClose} prefetch={true}>
             Dashboard
           </Link>
         )}
-        <Link href="/messages" className={itemClass} onClick={onClose}>
+        <Link href="/messages" className={itemClass} onClick={onClose} prefetch={true}>
           Messages
         </Link>
 
@@ -59,7 +59,7 @@ export function NavMobileDrawer({ user, unreadCount, notifications, onClose, onS
         )}
 
         <div className="pt-4 space-y-3 border-t border-[var(--color-border)]/40">
-          <Link href="/profile" className={itemClass} onClick={onClose}>
+          <Link href="/profile" className={itemClass} onClick={onClose} prefetch={true}>
             My Profile
           </Link>
           <button

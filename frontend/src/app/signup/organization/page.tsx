@@ -235,9 +235,9 @@ export default function SignupOrganizationPage() {
           {/* Links */}
           <p className="text-center text-sm text-[var(--color-text-muted)] mt-8">
             Just a user?{" "}
-            <Link href="/signup/user" className="text-[var(--color-accent)] font-semibold hover:underline">Sign up as User</Link>
+            <Link href="/signup/user" className="text-[var(--color-accent)] font-semibold hover:underline" prefetch={true}>Sign up as User</Link>
             {" · "}
-            <Link href="/login" className="text-[var(--color-accent)] font-semibold hover:underline">Log in</Link>
+            <Link href="/login" className="text-[var(--color-accent)] font-semibold hover:underline" prefetch={true}>Log in</Link>
           </p>
         </motion.div>
       </div>

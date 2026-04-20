@@ -54,6 +54,7 @@ export function ProfileMenu({ user, open, onToggle, onClose, onSignOut }: Props)
             href="/profile"
             className="flex items-center gap-3 px-4 py-3 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] transition-colors"
             onClick={onClose}
+            prefetch={true}
           >
             <User className="h-4 w-4" />
             <span className="text-sm">My Profile</span>

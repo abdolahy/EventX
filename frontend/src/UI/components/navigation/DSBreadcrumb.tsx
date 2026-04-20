@@ -25,7 +25,7 @@ export function DSBreadcrumb({ items, className }: DSBreadcrumbProps) {
           return (
             <li key={`${item.label}-${index}`} className="inline-flex items-center gap-1.5">
               {item.href && !isLast ? (
-                <Link href={item.href} className="hover:text-foreground transition-colors">
+                <Link href={item.href} className="hover:text-foreground transition-colors" prefetch={true}>
                   {item.label}
                 </Link>
               ) : (
