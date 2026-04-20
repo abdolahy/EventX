@@ -4,7 +4,7 @@
 // "For You" tab because recommendations aren't paginated.
 
 import type { RefObject } from "react";
-import { EventCard } from "@/components/event-card";
+import { EventCard } from "@/components/events/event-card";
 import { OriginalLoader } from "@/UI/components/feedback/OriginalLoader";
 import type { BackendEvent } from "@/lib/api";
 
