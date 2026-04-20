@@ -2,58 +2,32 @@
 
 // "Create event" form for organization owners.
 //
-// react-hook-form + zod gives us both the UX of controlled inputs and
-// the type-safe schema. The schema encodes real business rules
-// (endTime must be after startTime, capacity positive, physical
-// events require a location, etc.) so the submit handler can trust
-// its input and only needs to deal with the API call result.
+// react-hook-form + zod gives us controlled inputs and a type-safe
+// schema. Form sections are extracted into `_components/*Section.tsx`;
+// this file is the thin orchestrator that wires them together and
+// handles submit.
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { motion } from "framer-motion";
+import { ArrowLeft, ChevronRight, Loader2, Sparkles } from "lucide-react";
+
 import { useAuth } from "@/contexts/AuthContext";
 import { eventsApi, organizationsApi, usersApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
-import { 
-  Calendar, MapPin, Users, ArrowLeft, Building2, 
-  Sparkles, Globe, Lock, Zap, Loader2, ChevronRight, X, Plus
-} from "lucide-react";
-import Link from "next/link";
-import { motion } from "framer-motion";
 import { Navbar } from "@/components/landing";
-import { InterestTagPicker } from "./_components/InterestTagPicker";
-import { OptionCard } from "./_components/OptionCard";
 
-const eventSchema = z.object({
-  title: z.string().min(3, "Title must be at least 3 characters"),
-  type: z.enum(["PUBLIC", "PRIVATE"]),
-  locationType: z.enum(["ONLINE", "PHYSICAL"]),
-  startTime: z.string().min(1, "Start time is required"),
-  endTime: z.string().optional().refine(
-    (val) => {
-      if (!val) return true; // Optional field
-      const endTime = new Date(val);
-      const now = new Date();
-      return endTime >= now;
-    },
-    { message: "End time cannot be in the past" }
-  ),
-  location: z.string().optional(),
-  capacity: z.coerce.number().min(1).optional(),
-  description: z.string().optional(),
-  tags: z.array(z.string()).default([]),
-});
-
-type EventFormValues = z.input<typeof eventSchema>;
-type EventFormData = z.output<typeof eventSchema>;
+import { eventSchema, type EventFormData, type EventFormValues } from "./_schema";
+import { EventBasicsSection } from "./_components/EventBasicsSection";
+import { EventVisibilitySection } from "./_components/EventVisibilitySection";
+import { EventScheduleSection } from "./_components/EventScheduleSection";
+import { EventLocationSection } from "./_components/EventLocationSection";
+import { EventCapacityTagsSection } from "./_components/EventCapacityTagsSection";
 
 export default function CreateEventPage() {
   const router = useRouter();
@@ -63,28 +37,21 @@ export default function CreateEventPage() {
   const [tags, setTags] = useState<string[]>([]);
   const [interests, setInterests] = useState<{ id: string; name: string }[]>([]);
 
-  // Fetch platform interests on mount
   useEffect(() => {
     usersApi.listInterests().then(setInterests).catch(() => {});
   }, []);
 
-  // Fetch organization status - always try, don't rely on auth context flag
-  const { data: orgData, isLoading: isLoadingOrg } = useQuery({
+  // Gate on organization membership — 404 from the API is a valid "not an organizer" signal.
+  const { isLoading: isLoadingOrg } = useQuery({
     queryKey: ["organizations", "me"],
     queryFn: () => organizationsApi.me(),
-    enabled: !!user, // Always fetch if user exists, don't check isOrganizer flag
+    enabled: Boolean(user),
     staleTime: 0,
     gcTime: 0,
     refetchOnMount: true,
     refetchOnWindowFocus: true,
-    retry: false, // Don't retry on error (404 if not organizer is fine)
+    retry: false,
   });
-
-  // Organization status - orgs are now auto-approved
-  const orgStatus = {
-    loading: isLoadingOrg,
-    name: orgData?.name,
-  };
 
   const {
     register,
@@ -102,20 +69,27 @@ export default function CreateEventPage() {
   });
 
   const locationType = watch("locationType");
+  const visibility = watch("type");
 
   const addTag = () => {
-    if (tagInput.trim() && !tags.includes(tagInput.trim())) {
-      const newTags = [...tags, tagInput.trim()];
-      setTags(newTags);
-      setValue("tags", newTags);
-      setTagInput("");
-    }
+    const trimmed = tagInput.trim();
+    if (!trimmed || tags.includes(trimmed)) return;
+    const next = [...tags, trimmed];
+    setTags(next);
+    setValue("tags", next);
+    setTagInput("");
   };
 
   const removeTag = (tagToRemove: string) => {
-    const newTags = tags.filter((tag) => tag !== tagToRemove);
-    setTags(newTags);
-    setValue("tags", newTags);
+    const next = tags.filter((t) => t !== tagToRemove);
+    setTags(next);
+    setValue("tags", next);
+  };
+
+  const addInterestTag = (name: string) => {
+    const next = [...tags, name];
+    setTags(next);
+    setValue("tags", next);
   };
 
   const onSubmit = async (data: EventFormData) => {
@@ -123,27 +97,19 @@ export default function CreateEventPage() {
       toast.error("You must be logged in to create an event");
       return;
     }
-
-
     setIsSubmitting(true);
     try {
-      const event = await eventsApi.create({
-        ...data,
-        organizerId: user.id,
-        tags,
-      });
-
+      const event = await eventsApi.create({ ...data, organizerId: user.id, tags });
       toast.success("Event created successfully!");
       router.push(`/events/${event.id}`);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to create event");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to create event");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Show loading while fetching org data
-  if (orgStatus.loading) {
+  if (isLoadingOrg) {
     return (
       <div className="min-h-screen bg-[var(--color-bg)]">
         <Navbar />
@@ -160,14 +126,9 @@ export default function CreateEventPage() {
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
       <Navbar />
-      
+
       <main className="container mx-auto px-4 py-8 pt-24 max-w-5xl">
-        {/* Hero Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
-        >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
           <Link
             href="/dashboard/org"
             className="inline-flex items-center text-sm text-white/50 hover:text-[var(--color-accent)] transition-colors mb-6"
@@ -175,7 +136,7 @@ export default function CreateEventPage() {
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Organization
           </Link>
-          
+
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex items-start gap-4">
               <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20">
@@ -189,7 +150,6 @@ export default function CreateEventPage() {
           </div>
         </motion.div>
 
-        {/* Form Container */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -197,234 +157,37 @@ export default function CreateEventPage() {
           className="rounded-3xl glass-card border border-white/10 p-6 md:p-10"
         >
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-            {/* Event Name Section */}
-            <section className="space-y-4">
-              <div className="flex items-center gap-2 text-[var(--color-accent)] mb-2">
-                <Zap className="w-5 h-5" />
-                <span className="text-sm font-semibold uppercase tracking-wide">Event Details</span>
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="title" className="text-white/80">
-                  Event Title <span className="text-[var(--color-accent-strong)]">*</span>
-                </Label>
-                <Input
-                  id="title"
-                  placeholder="Give your event a catchy name"
-                  {...register("title")}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
-                />
-                {errors.title && (
-                  <p className="text-sm text-red-400">{String(errors.title.message)}</p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="description" className="text-white/80">Description</Label>
-                <Textarea
-                  id="description"
-                  placeholder="Tell people what your event is about..."
-                  rows={4}
-                  {...register("description")}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20 resize-none"
-                />
-              </div>
-            </section>
-            
+            <EventBasicsSection register={register} errors={errors} />
             <div className="border-t border-white/10" />
 
-            {/* Event Type Section */}
-            <section className="space-y-4">
-              <div className="flex items-center gap-2 text-[var(--color-accent)] mb-2">
-                <Globe className="w-5 h-5" />
-                <span className="text-sm font-semibold uppercase tracking-wide">Visibility</span>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <OptionCard
-                  icon={Globe}
-                  iconColor="bg-emerald-500/20 text-emerald-400"
-                  title="Public Event"
-                  description="Visible to everyone on the platform"
-                  selected={watch("type") === "PUBLIC"}
-                  onClick={() => setValue("type", "PUBLIC")}
-                />
-                <OptionCard
-                  icon={Lock}
-                  iconColor="bg-purple-500/20 text-purple-400"
-                  title="Private Event"
-                  description="Invite-only, hidden from public"
-                  selected={watch("type") === "PRIVATE"}
-                  onClick={() => setValue("type", "PRIVATE")}
-                />
-              </div>
-            </section>
-            
+            <EventVisibilitySection
+              value={visibility}
+              onChange={(v) => setValue("type", v)}
+            />
             <div className="border-t border-white/10" />
 
-            {/* Date & Time Section */}
-            <section className="space-y-4">
-              <div className="flex items-center gap-2 text-[var(--color-accent)] mb-2">
-                <Calendar className="w-5 h-5" />
-                <span className="text-sm font-semibold uppercase tracking-wide">Date & Time</span>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="startTime" className="text-white/80">
-                    Start Time <span className="text-[var(--color-accent-strong)]">*</span>
-                  </Label>
-                  <Input
-                    id="startTime"
-                    type="datetime-local"
-                    {...register("startTime")}
-                    className="bg-white/5 border-white/10 text-white rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20 [color-scheme:dark]"
-                  />
-                  {errors.startTime && (
-                    <p className="text-sm text-red-400">{String(errors.startTime.message)}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="endTime" className="text-white/80">
-                    End Time <span className="text-white/40">(Optional)</span>
-                  </Label>
-                  <Input
-                    id="endTime"
-                    type="datetime-local"
-                    {...register("endTime")}
-                    className="bg-white/5 border-white/10 text-white rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20 [color-scheme:dark]"
-                  />
-                </div>
-              </div>
-            </section>
-            
+            <EventScheduleSection register={register} errors={errors} />
             <div className="border-t border-white/10" />
 
-            {/* Location Section */}
-            <section className="space-y-4">
-              <div className="flex items-center gap-2 text-[var(--color-accent)] mb-2">
-                <MapPin className="w-5 h-5" />
-                <span className="text-sm font-semibold uppercase tracking-wide">Location</span>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <OptionCard
-                  icon={MapPin}
-                  iconColor="bg-blue-500/20 text-blue-400"
-                  title="Physical Location"
-                  description="In-person event at a venue"
-                  selected={locationType === "PHYSICAL"}
-                  onClick={() => setValue("locationType", "PHYSICAL")}
-                />
-                <OptionCard
-                  icon={Zap}
-                  iconColor="bg-cyan-500/20 text-cyan-400"
-                  title="Online / Virtual"
-                  description="Remote event via video call"
-                  selected={locationType === "ONLINE"}
-                  onClick={() => setValue("locationType", "ONLINE")}
-                />
-              </div>
-
-              <div className="space-y-2 pt-2">
-                <Label htmlFor="location" className="text-white/80">
-                  {locationType === "ONLINE" ? "Meeting Link / Platform" : "Venue / Address"}
-                  <span className="text-white/40 ml-1">(Optional)</span>
-                </Label>
-                <Input
-                  id="location"
-                  placeholder={
-                    locationType === "ONLINE"
-                      ? "e.g., Zoom link, Google Meet, or Discord"
-                      : "e.g., Conference Hall B, 123 Main Street"
-                  }
-                  {...register("location")}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
-                />
-              </div>
-            </section>
-            
+            <EventLocationSection
+              locationType={locationType}
+              onLocationTypeChange={(v) => setValue("locationType", v)}
+              register={register}
+            />
             <div className="border-t border-white/10" />
 
-            {/* Capacity & Tags Section */}
-            <section className="space-y-4">
-              <div className="flex items-center gap-2 text-[var(--color-accent)] mb-2">
-                <Users className="w-5 h-5" />
-                <span className="text-sm font-semibold uppercase tracking-wide">Capacity & Tags</span>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="capacity" className="text-white/80">
-                    Capacity <span className="text-white/40">(Optional)</span>
-                  </Label>
-                  <Input
-                    id="capacity"
-                    type="number"
-                    min={1}
-                    placeholder="Leave empty for unlimited"
-                    {...register("capacity")}
-                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="tagInput" className="text-white/80">Tags</Label>
-                  <div className="flex gap-2">
-                    <Input
-                      id="tagInput"
-                      placeholder="Add a tag..."
-                      value={tagInput}
-                      onChange={(e) => setTagInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          addTag();
-                        }
-                      }}
-                      className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
-                    />
-                    <Button 
-                      type="button" 
-                      variant="outline" 
-                      onClick={addTag}
-                      className="border-white/20 text-white hover:bg-white/10 rounded-xl h-12 px-4"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-              </div>
-              
-              {tags.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {tags.map((tag) => (
-                    <Badge
-                      key={tag}
-                      className="bg-[var(--color-accent)]/20 text-[var(--color-accent)] border-[var(--color-accent)]/30 hover:bg-[var(--color-accent)]/30 cursor-pointer px-3 py-1"
-                      onClick={() => removeTag(tag)}
-                    >
-                      {tag} <X className="w-3 h-3 ml-1 inline" />
-                    </Badge>
-                  ))}
-                </div>
-              )}
-              
-              <InterestTagPicker
-                interests={interests}
-                tags={tags}
-                onAdd={(name) => {
-                  const newTags = [...tags, name];
-                  setTags(newTags);
-                  setValue("tags", newTags);
-                }}
-              />
-            </section>
-            
+            <EventCapacityTagsSection
+              register={register}
+              tags={tags}
+              tagInput={tagInput}
+              setTagInput={setTagInput}
+              onAddTag={addTag}
+              onRemoveTag={removeTag}
+              interests={interests}
+              onAddInterestTag={addInterestTag}
+            />
             <div className="border-t border-white/10" />
 
-            {/* Submit */}
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <Button
                 type="submit"
