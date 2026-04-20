@@ -3,7 +3,7 @@
 // empty views feel intentional rather than broken.
 
 import type { ReactNode } from "react";
-import { DSIcon, type DSIconName } from "@/UI/icons";
+import { DSIcon, type DSIconName } from "@/design-system/icons";
 import { cn } from "@/lib/utils";
 
 type DSEmptyStateProps = {

@@ -3,8 +3,8 @@
 
 import type { ComponentProps } from "react";
 import { Input } from "@/components/ui/input";
-import { DSIcon, type DSIconName } from "@/UI/icons";
-import { type DSIconTone } from "@/UI/tokens";
+import { DSIcon, type DSIconName } from "@/design-system/icons";
+import { type DSIconTone } from "@/design-system/tokens";
 import { cn } from "@/lib/utils";
 
 type DSInputProps = ComponentProps<typeof Input> & {

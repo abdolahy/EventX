@@ -2,7 +2,7 @@
 // plain text (current page); earlier items are links.
 
 import Link from "next/link";
-import { DSIcon } from "@/UI/icons";
+import { DSIcon } from "@/design-system/icons";
 import { cn } from "@/lib/utils";
 
 export type DSBreadcrumbItem = {

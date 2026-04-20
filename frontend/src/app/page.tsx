@@ -7,15 +7,15 @@
 //   2. Hero + countdown + feature cards + CTAs — the main pitch,
 //   3. SignupModal      — opened from a CTA, rendered via portal.
 //
-// This is the only page that uses the "humble" component variants;
+// This is the only page that uses the landing-ui component variants;
 // the rest of the app runs on the shadcn/DS surface.
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { VideoBackground } from "@/components/humble/video-background";
-import { HumbleButton } from "@/components/humble/ui/button";
-import { HumbleCard } from "@/components/humble/ui/card";
-import { ArrowRightIcon, ValidateIcon, PostIcon, AddIcon } from "@/components/humble/ui/icons";
+import { VideoBackground } from "@/components/landing-ui/video-background";
+import { HumbleButton } from "@/components/landing-ui/ui/button";
+import { HumbleCard } from "@/components/landing-ui/ui/card";
+import { ArrowRightIcon, ValidateIcon, PostIcon, AddIcon } from "@/components/landing-ui/ui/icons";
 import {
   Navbar,
   Footer,

@@ -3,8 +3,8 @@
 // the text visually.
 
 import type { ComponentProps } from "react";
-import { type DSIconSize, type DSIconTone } from "@/UI/tokens";
-import { DSIcon, type DSIconName } from "@/UI/icons";
+import { type DSIconSize, type DSIconTone } from "@/design-system/tokens";
+import { DSIcon, type DSIconName } from "@/design-system/icons";
 import { DSButton } from "./DSButton";
 
 type DSIconButtonProps = Omit<ComponentProps<typeof DSButton>, "children"> & {

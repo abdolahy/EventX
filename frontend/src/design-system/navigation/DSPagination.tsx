@@ -1,8 +1,8 @@
 // Pagination controls with prev/next and numbered page buttons.
 // Collapses middle pages with ellipsis when total exceeds threshold.
 
-import { DSButton } from "@/UI/actions";
-import { DSIcon } from "@/UI/icons";
+import { DSButton } from "@/design-system/actions";
+import { DSIcon } from "@/design-system/icons";
 
 const MAX_VISIBLE_PAGES = 5;
 

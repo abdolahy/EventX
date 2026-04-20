@@ -3,7 +3,7 @@
 
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
-import { dsIconSizes, dsIconTones, type DSIconSize, type DSIconTone } from "@/UI/tokens";
+import { dsIconSizes, dsIconTones, type DSIconSize, type DSIconTone } from "@/design-system/tokens";
 import { iconRegistry, type DSIconName } from "./iconRegistry";
 
 type DSIconProps = Omit<ComponentProps<"svg">, "name"> & {
