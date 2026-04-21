@@ -6,15 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import {
-  ArrowLeft,
-  BookOpen,
-  Heart,
-  Link as LinkIcon,
-  Loader2,
-  Sparkles,
-  UserRound,
-} from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -142,7 +134,7 @@ export default function PublicProfilePage() {
         <Navbar />
         <main className="flex-1 pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
+            <iconRegistry.loader className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
             <p className="text-white/60">Loading profile...</p>
           </div>
         </main>
@@ -161,7 +153,7 @@ export default function PublicProfilePage() {
         <main className="flex-1 pt-24 flex items-center justify-center px-4">
           <div className="text-center">
             <div className="h-20 w-20 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-6">
-              <UserRound className="h-10 w-10 text-[var(--color-accent)]" />
+              <iconRegistry.user className="h-10 w-10 text-[var(--color-accent)]" />
             </div>
             <h1 className="text-3xl font-bold text-white mb-4">
               {authRequired
@@ -179,7 +171,7 @@ export default function PublicProfilePage() {
             </p>
             <Link href="/">
               <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold">
-                <ArrowLeft className="w-4 h-4 mr-2" />
+                <iconRegistry.arrowLeft className="w-4 h-4 mr-2" />
                 Back to Home
               </Button>
             </Link>
@@ -234,7 +226,7 @@ export default function PublicProfilePage() {
                 size="sm"
                 className="mb-6 border-white/20 text-white hover:bg-white/10 rounded-full px-4"
               >
-                <ArrowLeft className="w-4 h-4 mr-2" /> Back
+                <iconRegistry.arrowLeft className="w-4 h-4 mr-2" /> Back
               </Button>
             </Link>
 
@@ -253,7 +245,7 @@ export default function PublicProfilePage() {
                     }}
                   />
                 ) : (
-                  <UserRound className="h-12 w-12 text-[var(--color-accent-contrast)]" />
+                  <iconRegistry.user className="h-12 w-12 text-[var(--color-accent-contrast)]" />
                 )}
               </div>
 
@@ -304,7 +296,7 @@ export default function PublicProfilePage() {
                   <div className="text-2xl font-bold text-white">{user.stats.eventsCreated}</div>
                   <div className="text-xs text-white/50">Events Created</div>
                 </div>
-                <Sparkles className="w-6 h-6 text-[var(--color-accent)]" />
+                <iconRegistry.sparkles className="w-6 h-6 text-[var(--color-accent)]" />
               </div>
             </div>
 
@@ -314,7 +306,7 @@ export default function PublicProfilePage() {
                   <div className="text-2xl font-bold text-white">{user.stats.bookingsTotal}</div>
                   <div className="text-xs text-white/50">Bookings</div>
                 </div>
-                <BookOpen className="w-6 h-6 text-emerald-400" />
+                <iconRegistry.bookOpen className="w-6 h-6 text-emerald-400" />
               </div>
             </div>
           </motion.div>
@@ -327,7 +319,7 @@ export default function PublicProfilePage() {
               className="mb-8 rounded-3xl glass-card border border-white/10 p-6"
             >
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <Heart className="w-5 h-5 text-[var(--color-accent-strong)]" />
+                <iconRegistry.heart className="w-5 h-5 text-[var(--color-accent-strong)]" />
                 Interests
               </h2>
               <div className="flex flex-wrap gap-2">
@@ -351,7 +343,7 @@ export default function PublicProfilePage() {
               className="mb-8 rounded-3xl glass-card border border-white/10 p-6"
             >
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <LinkIcon className="w-5 h-5 text-[var(--color-accent)]" />
+                <iconRegistry.link className="w-5 h-5 text-[var(--color-accent)]" />
                 Organization
               </h2>
               <h3 className="text-xl font-semibold text-white mb-2">
@@ -373,7 +365,7 @@ export default function PublicProfilePage() {
               transition={{ delay: 0.2 }}
             >
               <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-                <Sparkles className="w-6 h-6 text-[var(--color-accent)]" />
+                <iconRegistry.sparkles className="w-6 h-6 text-[var(--color-accent)]" />
                 Events by {user.displayName}
               </h2>
 
@@ -390,7 +382,7 @@ export default function PublicProfilePage() {
               transition={{ delay: 0.2 }}
               className="rounded-2xl glass-card border border-white/10 p-12 text-center"
             >
-              <Sparkles className="w-12 h-12 text-white/20 mx-auto mb-4" />
+              <iconRegistry.sparkles className="w-12 h-12 text-white/20 mx-auto mb-4" />
               <p className="text-white/60">
                 {user.displayName} hasn&apos;t created any events yet.
               </p>

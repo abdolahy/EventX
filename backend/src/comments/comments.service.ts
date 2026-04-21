@@ -342,6 +342,31 @@ export class CommentsService {
       throw new ForbiddenException('You can only edit your own comments');
     }
 
+    const moderation = await this.moderateCommentContent(content);
+
+    if (moderation.flagged) {
+      await this.prisma.eventComment.update({
+        where: { id: commentId },
+        data: { content },
+      });
+
+      const flaggedResult = await this.handleFlaggedComment(
+        comment.id,
+        dto.userId,
+        moderation.reason,
+      );
+
+      return this.sanitizeDeletedComment({
+        ...flaggedResult.deletedComment,
+        avatarUrl: flaggedResult.deletedComment.user?.avatarUrl ?? null,
+        firstName: flaggedResult.deletedComment.user?.firstName ?? null,
+        lastName: flaggedResult.deletedComment.user?.lastName ?? null,
+        role: flaggedResult.deletedComment.user?.role ?? null,
+        moderationAction: flaggedResult.decision.action,
+        moderationReason: flaggedResult.decision.reason,
+      });
+    }
+
     const updated = await this.prisma.eventComment.update({
       where: { id: commentId },
       data: { content },

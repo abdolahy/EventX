@@ -4,12 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  CheckCircle,
-  Clock as ClockIcon,
-  UserMinus,
-  UserPlus,
-} from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import type { Friend, FriendshipRequest } from "@/lib/api/friends";
 
 
@@ -67,7 +62,7 @@ export function FriendActionButton({
           variant="outline"
           className="border-red-500/30 text-red-400 hover:bg-red-500/10"
         >
-          <UserMinus className="w-4 h-4 mr-2" />
+          <iconRegistry.userMinus className="w-4 h-4 mr-2" />
           {actionLoading ? "Removing..." : "Remove Friend"}
         </Button>
       </motion.div>
@@ -78,7 +73,7 @@ export function FriendActionButton({
     return (
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
         <Badge className="bg-yellow-500/20 text-yellow-400 border-yellow-500/30 flex items-center gap-1">
-          <ClockIcon className="w-4 h-4" />
+          <iconRegistry.clock className="w-4 h-4" />
           Request Pending
         </Badge>
       </motion.div>
@@ -97,7 +92,7 @@ export function FriendActionButton({
           disabled={isLoading}
           className="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:opacity-90"
         >
-          <CheckCircle className="w-4 h-4 mr-2" />
+          <iconRegistry.check className="w-4 h-4 mr-2" />
           {actionLoading ? "Accepting..." : "Accept Request"}
         </Button>
         <Button
@@ -119,7 +114,7 @@ export function FriendActionButton({
         disabled={isLoading}
         className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
       >
-        <UserPlus className="w-4 h-4 mr-2" />
+        <iconRegistry.userPlus className="w-4 h-4 mr-2" />
         {actionLoading ? "Sending..." : "Add Friend"}
       </Button>
     </motion.div>

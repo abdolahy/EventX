@@ -483,7 +483,63 @@ describe('CommentsService', () => {
           data: { content: 'Updated content' },
         }),
       );
+      expect(moderateSpy).toHaveBeenCalledWith('Updated content');
       expect(result.content).toBe('Updated content');
+    });
+
+    it('auto deletes edited comment and penalizes user when moderation flags content', async () => {
+      prisma.eventComment.findUnique.mockResolvedValue({
+        id: 'comment-1',
+        userId: 'user-1',
+        isDeleted: false,
+      });
+      prisma.user.findUnique.mockResolvedValue(mockUser);
+      moderateSpy.mockResolvedValueOnce({
+        flagged: true,
+        reason: 'abusive language',
+      });
+
+      prisma.user.update.mockResolvedValue({
+        id: 'user-1',
+        moderationScore: 80,
+        moderationOffenseCount: 1,
+      });
+
+      prisma.eventComment.update
+        .mockResolvedValueOnce({
+          id: 'comment-1',
+        })
+        .mockResolvedValueOnce({
+          id: 'comment-1',
+          eventId: 'event-1',
+          userId: 'user-1',
+          username: 'mary',
+          content: 'bad words',
+          isDeleted: true,
+          parentId: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+
+      const result = await service.update('comment-1', {
+        userId: 'user-1',
+        content: '  bad words  ',
+      });
+
+      expect(moderateSpy).toHaveBeenCalledWith('bad words');
+      expect(prisma.eventComment.update).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          where: { id: 'comment-1' },
+          data: { content: 'bad words' },
+        }),
+      );
+      expect(prisma.deletedComment.upsert).toHaveBeenCalled();
+      expect(prisma.user.update).toHaveBeenCalled();
+      expect(notifications.create).toHaveBeenCalled();
+      expect(result.content).toBe('Delete comment');
+      expect(result.isDeleted).toBe(true);
+      expect((result as any).moderationAction).toBe('WARNING');
     });
 
     it('throws when content is empty', async () => {

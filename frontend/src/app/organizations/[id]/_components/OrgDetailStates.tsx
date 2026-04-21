@@ -5,7 +5,7 @@
 // jump when the real content arrives.
 
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 
@@ -23,7 +23,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 export function OrgDetailLoading() {
   return (
     <Shell>
-      <Loader2 className="w-8 h-8 animate-spin text-[var(--color-accent)]" />
+      <iconRegistry.loader className="w-8 h-8 animate-spin text-[var(--color-accent)]" />
     </Shell>
   );
 }

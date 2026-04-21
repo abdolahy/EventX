@@ -17,7 +17,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usersApi, type InterestOption } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { Check, Loader2, Search, Sparkles, ArrowRight } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { logDebug } from "@/lib/logger";
 import { getInterestEmoji } from "@/lib/interests";
 
@@ -162,7 +162,7 @@ export default function OnboardingInterestsPage() {
       <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
         <Navbar />
         <main className="flex-1 pt-24 flex items-center justify-center">
-          <Loader2 className="h-5 w-5 animate-spin text-[var(--color-accent)]" />
+          <iconRegistry.loader className="h-5 w-5 animate-spin text-[var(--color-accent)]" />
         </main>
         <Footer />
       </div>
@@ -182,7 +182,7 @@ export default function OnboardingInterestsPage() {
           {/* Hero Header */}
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6">
-              <Sparkles className="h-4 w-4 text-[var(--color-accent)] animate-pulse" />
+              <iconRegistry.sparkles className="h-4 w-4 text-[var(--color-accent)] animate-pulse" />
               <span className="text-sm text-white/80">Personalize Your Experience</span>
             </div>
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
@@ -211,7 +211,7 @@ export default function OnboardingInterestsPage() {
           {/* Search Bar */}
           <div className="max-w-xl mx-auto mb-10">
             <div className="relative">
-              <Search className="h-5 w-5 text-white/40 absolute left-4 top-1/2 -translate-y-1/2" />
+              <iconRegistry.search className="h-5 w-5 text-white/40 absolute left-4 top-1/2 -translate-y-1/2" />
               <Input
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
@@ -244,7 +244,7 @@ export default function OnboardingInterestsPage() {
                     <div className="flex flex-col items-center gap-3">
                       {selected && (
                         <div className="absolute top-2 right-2">
-                          <Check className="h-5 w-5 text-[var(--color-accent-contrast)]" />
+                          <iconRegistry.check className="h-5 w-5 text-[var(--color-accent-contrast)]" />
                         </div>
                       )}
                       <div className={`text-3xl transition-transform group-hover:scale-110 ${selected ? "" : "grayscale"}`}>
@@ -287,13 +287,13 @@ export default function OnboardingInterestsPage() {
             >
               {saving ? (
                 <>
-                  <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                  <iconRegistry.loader className="h-5 w-5 animate-spin mr-2" />
                   Saving...
                 </>
               ) : (
                 <>
                   Continue to Dashboard
-                  <ArrowRight className="ml-2 h-5 w-5" />
+                  <iconRegistry.arrowRight className="ml-2 h-5 w-5" />
                 </>
               )}
             </Button>

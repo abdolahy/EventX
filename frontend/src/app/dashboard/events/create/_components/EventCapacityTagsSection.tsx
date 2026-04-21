@@ -3,7 +3,7 @@
 // "Capacity & Tags" section. Tag handling is local UI state in the
 // parent because we also inject the interest picker in the same block.
 
-import { Plus, Users, X } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import type { UseFormRegister } from "react-hook-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,7 @@ export function EventCapacityTagsSection({
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-2 text-[var(--color-accent)] mb-2">
-        <Users className="w-5 h-5" />
+        <iconRegistry.users className="w-5 h-5" />
         <span className="text-sm font-semibold uppercase tracking-wide">Capacity & Tags</span>
       </div>
 
@@ -79,7 +79,7 @@ export function EventCapacityTagsSection({
               onClick={onAddTag}
               className="border-white/20 text-white hover:bg-white/10 rounded-xl h-12 px-4"
             >
-              <Plus className="w-4 h-4" />
+              <iconRegistry.plus className="w-4 h-4" />
             </Button>
           </div>
         </div>
@@ -93,7 +93,7 @@ export function EventCapacityTagsSection({
               className="bg-[var(--color-accent)]/20 text-[var(--color-accent)] border-[var(--color-accent)]/30 hover:bg-[var(--color-accent)]/30 cursor-pointer px-3 py-1"
               onClick={() => onRemoveTag(tag)}
             >
-              {tag} <X className="w-3 h-3 ml-1 inline" />
+              {tag} <iconRegistry.x className="w-3 h-3 ml-1 inline" />
             </Badge>
           ))}
         </div>

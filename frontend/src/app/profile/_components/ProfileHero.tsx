@@ -4,7 +4,7 @@
 
 import type { RefObject } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, Upload, UserRound } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { hasCustomAvatar } from "@/lib/api";
@@ -31,7 +31,7 @@ export function ProfileHero({ avatarUrl, uploading, fileInputRef, onAvatarUpload
         onClick={() => router.back()}
         className="mb-6 border-white/20 text-white hover:bg-white/10 rounded-full px-4"
       >
-        <ArrowLeft className="w-4 h-4 mr-2" /> Back
+        <iconRegistry.arrowLeft className="w-4 h-4 mr-2" /> Back
       </Button>
 
       <div className="flex items-start gap-4">
@@ -47,13 +47,13 @@ export function ProfileHero({ avatarUrl, uploading, fileInputRef, onAvatarUpload
               // eslint-disable-next-line @next/next/no-img-element
               <img src={avatarUrl ?? undefined} alt="avatar" className="h-full w-full object-cover" />
             ) : (
-              <UserRound className="h-10 w-10 text-[var(--color-accent-contrast)]" />
+              <iconRegistry.user className="h-10 w-10 text-[var(--color-accent-contrast)]" />
             )}
             <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
               {uploading ? (
-                <Loader2 className="h-6 w-6 text-white animate-spin" />
+                <iconRegistry.loader className="h-6 w-6 text-white animate-spin" />
               ) : (
-                <Upload className="h-6 w-6 text-white" />
+                <iconRegistry.upload className="h-6 w-6 text-white" />
               )}
             </div>
           </button>
@@ -67,12 +67,12 @@ export function ProfileHero({ avatarUrl, uploading, fileInputRef, onAvatarUpload
           >
             {uploading ? (
               <>
-                <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                <iconRegistry.loader className="w-3 h-3 mr-1 animate-spin" />
                 Uploading...
               </>
             ) : (
               <>
-                <Upload className="w-3 h-3 mr-1" />
+                <iconRegistry.upload className="w-3 h-3 mr-1" />
                 Change Photo
               </>
             )}

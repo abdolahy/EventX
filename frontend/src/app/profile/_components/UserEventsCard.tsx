@@ -5,7 +5,7 @@
 //   - regular users: bookings they've made
 
 import { useRouter } from "next/navigation";
-import { Building2, Ticket } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ export function UserEventsCard(props: Props) {
   const isOrg = props.variant === "organizer";
 
   const items = isOrg ? props.events : props.bookings;
-  const Icon = isOrg ? Building2 : Ticket;
+  const Icon = isOrg ? iconRegistry.building : iconRegistry.ticket;
   const title = isOrg ? "Hosted Events" : "Attended Events";
   const subtitle = props.loading
     ? "Loading..."

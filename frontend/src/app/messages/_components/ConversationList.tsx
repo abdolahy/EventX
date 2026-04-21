@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { type DirectConversationSummary, type DirectMessageUser } from "@/lib/api";
-import { MessageSquare, Users } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -27,7 +27,7 @@ export function ConversationList({ conversations, activePeerId, onSelect, showHe
         <div className="p-4 border-b border-white/10">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-white flex items-center gap-2">
-              <Users className="w-4 h-4 text-[var(--color-accent)]" />
+              <iconRegistry.users className="w-4 h-4 text-[var(--color-accent)]" />
               Conversations
             </h2>
             {conversations.length > 0 && (
@@ -43,7 +43,7 @@ export function ConversationList({ conversations, activePeerId, onSelect, showHe
         {conversations.length === 0 ? (
           <div className="p-8 text-center">
             <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
-              <MessageSquare className="w-8 h-8 text-white/30" />
+              <iconRegistry.message className="w-8 h-8 text-white/30" />
             </div>
             <p className="text-sm text-white/50">No conversations yet.</p>
             <p className="text-xs text-white/30 mt-2">

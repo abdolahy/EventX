@@ -15,7 +15,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { ArrowLeft, ChevronRight, Loader2, Sparkles } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { eventsApi, organizationsApi, usersApi } from "@/lib/api";
@@ -115,7 +115,7 @@ export default function CreateEventPage() {
         <Navbar />
         <div className="pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
+            <iconRegistry.loader className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
             <p className="text-white/60">Loading...</p>
           </div>
         </div>
@@ -133,14 +133,14 @@ export default function CreateEventPage() {
             href="/dashboard/org"
             className="inline-flex items-center text-sm text-white/50 hover:text-[var(--color-accent)] transition-colors mb-6"
           >
-            <ArrowLeft className="w-4 h-4 mr-2" />
+            <iconRegistry.arrowLeft className="w-4 h-4 mr-2" />
             Back to Organization
           </Link>
 
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex items-start gap-4">
               <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20">
-                <Sparkles className="h-8 w-8 text-[var(--color-accent-contrast)]" />
+                <iconRegistry.sparkles className="h-8 w-8 text-[var(--color-accent-contrast)]" />
               </div>
               <div>
                 <h1 className="text-3xl md:text-4xl font-bold text-white">Create New Event</h1>
@@ -196,14 +196,14 @@ export default function CreateEventPage() {
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    <iconRegistry.loader className="w-5 h-5 mr-2 animate-spin" />
                     Creating...
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-5 h-5 mr-2" />
+                    <iconRegistry.sparkles className="w-5 h-5 mr-2" />
                     Create Event
-                    <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+                    <iconRegistry.chevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
                   </>
                 )}
               </Button>

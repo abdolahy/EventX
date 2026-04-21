@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Button } from "@/components/ui/button";
 
 type Props = {
@@ -41,7 +41,7 @@ export function CommentComposer({ value, onChange, onSubmit, submitting, hasUser
             disabled={submitting || value.trim().length === 0}
             className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold rounded-full px-5"
           >
-            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Post Comment"}
+            {submitting ? <iconRegistry.loader className="w-4 h-4 animate-spin" /> : "Post Comment"}
           </Button>
         </div>
       ) : (

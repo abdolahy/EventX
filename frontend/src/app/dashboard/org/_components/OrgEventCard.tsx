@@ -10,7 +10,7 @@
 
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, MapPin, Ticket, ArrowRight, Globe, CalendarX, Loader2 } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +69,7 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
                 className="p-2 rounded-lg bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 border border-amber-500/30 transition-colors"
                 title="Cancel event (notifies attendees)"
               >
-                <CalendarX className="w-4 h-4" />
+                <iconRegistry.calendarX className="w-4 h-4" />
               </button>
             )}
 
@@ -77,7 +77,7 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
         </div>
         <h4 className="font-medium text-white/80 mb-2 line-clamp-1">{event.title}</h4>
         <div className="flex items-center gap-2 text-sm text-white/50">
-          <Calendar className="w-4 h-4" />
+          <iconRegistry.calendar className="w-4 h-4" />
           {new Date(event.event_date).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
         </div>
         </motion.div>
@@ -122,7 +122,7 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
               className="p-2 rounded-xl bg-gradient-to-br from-emerald-500/20 to-green-500/20 text-emerald-400 hover:from-emerald-500/30 hover:to-green-500/30 border border-emerald-500/30 transition-all"
               title="Publish event"
             >
-              <Globe className="w-4 h-4" />
+              <iconRegistry.globe className="w-4 h-4" />
             </button>
           )}
           {event.status !== "CANCELLED" && (
@@ -132,7 +132,7 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
               className="p-2 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 text-amber-400 hover:from-amber-500/30 hover:to-orange-500/30 border border-amber-500/30 transition-all disabled:opacity-50"
               title="Cancel event (notifies attendees, cancels bookings)"
             >
-              <CalendarX className="w-4 h-4" />
+              <iconRegistry.calendarX className="w-4 h-4" />
             </button>
           )}
 
@@ -143,14 +143,14 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
 
       <div className="space-y-2 text-sm text-white/60">
         <div className="flex items-center gap-2">
-          <Calendar className="w-4 h-4 text-[var(--color-accent)]" />
+          <iconRegistry.calendar className="w-4 h-4 text-[var(--color-accent)]" />
           {new Date(event.event_date).toLocaleDateString(undefined, {
             month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
           })}
         </div>
         {event.location && (
           <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-[var(--color-accent)]" />
+            <iconRegistry.mapPin className="w-4 h-4 text-[var(--color-accent)]" />
             <span className="line-clamp-1">{event.location}</span>
           </div>
         )}
@@ -158,13 +158,13 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
 
       <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm">
-          <Ticket className="w-4 h-4 text-white/40" />
+          <iconRegistry.ticket className="w-4 h-4 text-white/40" />
           <span className="text-white/60">
             {(event.max_attendees ?? 0) - event.remaining} / {event.max_attendees ?? "∞"}
           </span>
         </div>
         <div className="flex items-center gap-1 text-[var(--color-accent)] text-sm font-medium">
-          View <ArrowRight className="w-4 h-4" />
+          View <iconRegistry.arrowRight className="w-4 h-4" />
         </div>
       </div>
       </motion.div>

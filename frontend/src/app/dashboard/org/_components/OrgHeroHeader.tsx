@@ -4,7 +4,7 @@
 
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Building2, PlusCircle } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Button } from "@/components/ui/button";
 import { OrgStats } from "./OrgStats";
 import type { OrgEvent } from "./OrgEventCard";
@@ -31,7 +31,7 @@ export function OrgHeroHeader({ orgProfile, events, upcomingCount, memberCount }
       <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div className="flex items-start gap-4">
           <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20">
-            <Building2 className="h-8 w-8 text-[var(--color-accent-contrast)]" />
+            <iconRegistry.building className="h-8 w-8 text-[var(--color-accent-contrast)]" />
           </div>
           <div>
             <h1 className="text-3xl font-bold text-white">{orgProfile.name || "Organization"}</h1>
@@ -45,7 +45,7 @@ export function OrgHeroHeader({ orgProfile, events, upcomingCount, memberCount }
             onClick={() => router.push("/dashboard/events/create")}
             className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full px-6"
           >
-            <PlusCircle className="w-4 h-4 mr-2" />
+            <iconRegistry.plusCircle className="w-4 h-4 mr-2" />
             Create Event
           </Button>
         </div>

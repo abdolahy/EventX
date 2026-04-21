@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Clock, MapPin, Users } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -53,7 +53,7 @@ export function PublicEventCard({ event }: { event: Event }) {
 
         <div className="space-y-2 mb-4 text-sm text-white/70">
           <div className="flex items-start gap-2">
-            <Clock className="w-4 h-4 text-[var(--color-accent)] flex-shrink-0 mt-0.5" />
+            <iconRegistry.clock className="w-4 h-4 text-[var(--color-accent)] flex-shrink-0 mt-0.5" />
             <span>
               {new Date(event.startTime).toLocaleDateString()},{" "}
               {new Date(event.startTime).toLocaleTimeString([], {
@@ -64,12 +64,12 @@ export function PublicEventCard({ event }: { event: Event }) {
           </div>
 
           <div className="flex items-start gap-2">
-            <MapPin className="w-4 h-4 text-[var(--color-accent-strong)] flex-shrink-0 mt-0.5" />
+            <iconRegistry.mapPin className="w-4 h-4 text-[var(--color-accent-strong)] flex-shrink-0 mt-0.5" />
             <span className="line-clamp-1">{event.location}</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+            <iconRegistry.users className="w-4 h-4 text-emerald-400 flex-shrink-0" />
             <span>
               {event._count.bookings} / {event.capacity} attending
             </span>

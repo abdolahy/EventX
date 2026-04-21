@@ -8,7 +8,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import { ProfileHero } from "./_components/ProfileHero";
 import { ProfileForm } from "./_components/ProfileForm";
@@ -30,7 +30,7 @@ export default function ProfilePage() {
         <Navbar />
         <main className="flex-1 pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
+            <iconRegistry.loader className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
             <p className="text-white/60">Loading profile...</p>
           </div>
         </main>

@@ -2,7 +2,7 @@
 
 // Read-only account summary: role badge + member-since date.
 
-import { Calendar } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 
@@ -29,7 +29,7 @@ export function AccountInfoCard({ createdAt, role, isOrganizer }: Props) {
     >
       <div className="flex items-center gap-3 mb-4">
         <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
-          <Calendar className="w-5 h-5 text-[var(--color-accent)]" />
+          <iconRegistry.calendar className="w-5 h-5 text-[var(--color-accent)]" />
         </div>
         <div>
           <h3 className="font-semibold text-white">Account Information</h3>

@@ -4,7 +4,7 @@
 // navbar. Clicking a notification marks it read via the parent-supplied
 // handler, which refetches the list.
 
-import { Bell } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { useRef } from "react";
 import type { BackendNotification } from "@/lib/api";
 import { useOutsideClick } from "@/hooks/useOutsideClick";
@@ -28,7 +28,7 @@ export function NotificationsDropdown({ open, onToggle, onClose, notifications, 
         onClick={onToggle}
         className="relative p-2 text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors rounded-xl hover:bg-[var(--color-surface-soft)]"
       >
-        <Bell className="h-5 w-5" />
+        <iconRegistry.bell className="h-5 w-5" />
         {unreadCount > 0 && (
           <span className="absolute top-0 right-0 h-5 w-5 bg-[var(--color-danger)] rounded-full flex items-center justify-center text-xs font-bold text-white">
             {unreadCount > 9 ? "9+" : unreadCount}
@@ -60,7 +60,7 @@ export function NotificationsDropdown({ open, onToggle, onClose, notifications, 
             </div>
           ) : (
             <div className="px-4 py-6 text-center">
-              <Bell className="h-8 w-8 text-[var(--color-text-muted)]/40 mx-auto mb-2" />
+              <iconRegistry.bell className="h-8 w-8 text-[var(--color-text-muted)]/40 mx-auto mb-2" />
               <p className="text-sm text-[var(--color-text-muted)]">No new notifications</p>
             </div>
           )}

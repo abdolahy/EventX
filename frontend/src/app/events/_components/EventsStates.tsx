@@ -4,7 +4,7 @@
 // page can be in. Kept together so the parent page has a thin switch.
 
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Sparkles } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { OriginalLoader } from "@/design-system/feedback/OriginalLoader";
 
 export function LoadingState() {
@@ -27,7 +27,7 @@ export function LoginRequiredState() {
   return (
     <div className="text-center py-20">
       <div className="h-20 w-20 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-4">
-        <Sparkles className="h-8 w-8 text-[var(--color-accent)]" />
+        <iconRegistry.sparkles className="h-8 w-8 text-[var(--color-accent)]" />
       </div>
       <h3 className="text-xl font-bold text-[var(--color-text)] mb-2" style={{ fontFamily: "var(--font-heading), serif" }}>
         Log in for personalised picks
@@ -49,7 +49,7 @@ export function RecommendationUnavailableState({ onBrowseAll }: { onBrowseAll: (
   return (
     <div className="text-center py-20">
       <div className="h-20 w-20 rounded-full bg-[var(--color-warning,var(--color-accent))]/10 flex items-center justify-center mx-auto mb-4">
-        <AlertTriangle className="h-8 w-8 text-[var(--color-warning,var(--color-accent))]" />
+        <iconRegistry.alertTriangle className="h-8 w-8 text-[var(--color-warning,var(--color-accent))]" />
       </div>
       <h3 className="text-xl font-bold text-[var(--color-text)] mb-2" style={{ fontFamily: "var(--font-heading), serif" }}>
         Something went wrong
@@ -71,7 +71,7 @@ export function GenericErrorState({ message }: { message: string }) {
   return (
     <div className="text-center py-20">
       <div className="h-20 w-20 rounded-full bg-[var(--color-danger)]/10 flex items-center justify-center mx-auto mb-4">
-        <Sparkles className="h-8 w-8 text-[var(--color-danger)]" />
+        <iconRegistry.sparkles className="h-8 w-8 text-[var(--color-danger)]" />
       </div>
       <h3 className="text-xl font-bold text-[var(--color-text)] mb-2" style={{ fontFamily: "var(--font-heading), serif" }}>
         Error loading events
@@ -87,7 +87,7 @@ export function EmptyState({ onClear }: { onClear: () => void }) {
   return (
     <div className="text-center py-20">
       <div className="h-20 w-20 rounded-full bg-[var(--color-surface-soft)] flex items-center justify-center mx-auto mb-4">
-        <Sparkles className="h-8 w-8 text-[var(--color-text-muted)]/40" />
+        <iconRegistry.sparkles className="h-8 w-8 text-[var(--color-text-muted)]/40" />
       </div>
       <h3 className="text-xl font-bold text-[var(--color-text)] mb-2" style={{ fontFamily: "var(--font-heading), serif" }}>
         No events found

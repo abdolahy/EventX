@@ -3,7 +3,7 @@
 // The date/location/capacity/privacy info card + capacity progress bar +
 // description + tag chips. All purely presentational.
 
-import { CalendarDays, MapPin, Users, Lock, Globe } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import type { EventDetail } from "./types";
 
 type Props = {
@@ -32,7 +32,7 @@ export function EventInfoGrid({ event, rsvpCount }: Props) {
         <div className="grid sm:grid-cols-2 gap-5">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-[var(--color-accent)]/10 border border-[var(--color-accent)]/20 flex items-center justify-center shrink-0">
-              <CalendarDays className="w-5 h-5 text-[var(--color-accent)]" />
+              <iconRegistry.calendar className="w-5 h-5 text-[var(--color-accent)]" />
             </div>
             <div>
               <p className="text-sm font-semibold text-white">{formatDate(event.event_date)}</p>
@@ -45,14 +45,14 @@ export function EventInfoGrid({ event, rsvpCount }: Props) {
           {event.location && (
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-[var(--color-accent-strong)]/10 border border-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
-                <MapPin className="w-5 h-5 text-[var(--color-accent-strong)]" />
+                <iconRegistry.mapPin className="w-5 h-5 text-[var(--color-accent-strong)]" />
               </div>
               <p className="text-sm font-semibold text-white mt-1.5">{event.location}</p>
             </div>
           )}
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-[var(--color-accent)]/10 border border-[var(--color-accent)]/20 flex items-center justify-center shrink-0">
-              <Users className="w-5 h-5 text-[var(--color-accent)]" />
+              <iconRegistry.users className="w-5 h-5 text-[var(--color-accent)]" />
             </div>
             <div>
               <p className="text-sm font-semibold text-white">
@@ -71,9 +71,9 @@ export function EventInfoGrid({ event, rsvpCount }: Props) {
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-[var(--color-accent-strong)]/10 border border-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
               {event.is_private ? (
-                <Lock className="w-5 h-5 text-[var(--color-accent-strong)]" />
+                <iconRegistry.lock className="w-5 h-5 text-[var(--color-accent-strong)]" />
               ) : (
-                <Globe className="w-5 h-5 text-[var(--color-accent-strong)]" />
+                <iconRegistry.globe className="w-5 h-5 text-[var(--color-accent-strong)]" />
               )}
             </div>
             <p className="text-sm font-semibold text-white mt-1.5">

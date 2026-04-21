@@ -11,7 +11,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { ArrowLeft, Loader2, ShieldCheck, Ban } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { toast } from "sonner";
 
 import { eventsApi, bookingsApi, type BackendBooking } from "@/lib/api";
@@ -204,7 +204,7 @@ export default function EventDetailsPage() {
       <div className="min-h-screen bg-[var(--color-bg)]">
         <Navbar />
         <div className="pt-24 flex items-center justify-center min-h-[60vh]">
-          <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent)]" />
+          <iconRegistry.loader className="w-6 h-6 animate-spin text-[var(--color-accent)]" />
         </div>
       </div>
     );
@@ -217,7 +217,7 @@ export default function EventDetailsPage() {
         <div className="pt-24 text-center px-4">
           <div className="max-w-md mx-auto">
             <div className="h-20 w-20 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-6">
-              <Ban className="h-10 w-10 text-[var(--color-accent)]" />
+              <iconRegistry.ban className="h-10 w-10 text-[var(--color-accent)]" />
             </div>
             <h1 className="text-2xl font-bold text-white mb-2">
               {accessDenied ? "Private Event" : "Event not found"}
@@ -232,7 +232,7 @@ export default function EventDetailsPage() {
               className="border-white/20 text-white hover:bg-white/10"
               onClick={() => router.push("/events")}
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
+              <iconRegistry.arrowLeft className="w-4 h-4 mr-2" />
               Back to events
             </Button>
           </div>
@@ -282,7 +282,7 @@ export default function EventDetailsPage() {
               onClick={() => router.back()}
               className="flex items-center gap-1.5 text-sm text-white/60 hover:text-[var(--color-accent)] transition-colors"
             >
-              <ArrowLeft className="w-4 h-4" /> Back to events
+              <iconRegistry.arrowLeft className="w-4 h-4" /> Back to events
             </button>
           </motion.div>
 
@@ -302,7 +302,7 @@ export default function EventDetailsPage() {
             {isAdmin && (
               <div className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 px-4 py-3">
                 <span className="flex items-center gap-2 text-sm text-rose-200">
-                  <ShieldCheck className="w-4 h-4" />
+                  <iconRegistry.shield className="w-4 h-4" />
                   Admin tools
                 </span>
                 {canAdminCancel ? (
@@ -314,9 +314,9 @@ export default function EventDetailsPage() {
                     className="border-rose-500/40 text-rose-200 hover:bg-rose-500/10"
                   >
                     {cancelLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <iconRegistry.loader className="w-4 h-4 animate-spin" />
                     ) : (
-                      <Ban className="w-4 h-4 mr-1.5" />
+                      <iconRegistry.ban className="w-4 h-4 mr-1.5" />
                     )}
                     Cancel event
                   </Button>
