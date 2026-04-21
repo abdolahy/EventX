@@ -6,7 +6,7 @@
 
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
-import { Shield, Lock, Eye, Database, Share2, Bell } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 
 export default function PrivacyPolicyPage() {
   return (
@@ -28,7 +28,7 @@ export default function PrivacyPolicyPage() {
             className="text-center mb-12"
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6">
-              <Shield className="w-4 h-4 text-[var(--color-accent)]" />
+              <iconRegistry.shield className="w-4 h-4 text-[var(--color-accent)]" />
               <span className="text-sm text-[var(--color-text-muted)]">Legal</span>
             </div>
             <h1
@@ -52,7 +52,7 @@ export default function PrivacyPolicyPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <Database className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.database className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">Information We Collect</h2>
               </div>
@@ -67,7 +67,7 @@ export default function PrivacyPolicyPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <Lock className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.lock className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">How We Use Your Information</h2>
               </div>
@@ -82,7 +82,7 @@ export default function PrivacyPolicyPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <Share2 className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.share className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">Information Sharing</h2>
               </div>
@@ -97,7 +97,7 @@ export default function PrivacyPolicyPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <Eye className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.eye className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">Your Rights</h2>
               </div>
@@ -112,7 +112,7 @@ export default function PrivacyPolicyPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <Bell className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.bell className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">Changes to This Policy</h2>
               </div>

@@ -9,7 +9,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import { SignupModal } from "@/components/auth/SignupModal";
@@ -45,7 +45,7 @@ export default function OrganizationDetailPage() {
               onClick={() => router.push("/organizations")}
               className="border-white/20 text-white/70 hover:bg-white/10"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
+              <iconRegistry.arrowLeft className="w-4 h-4 mr-2" />
               Back to Organizations
             </Button>
           </div>

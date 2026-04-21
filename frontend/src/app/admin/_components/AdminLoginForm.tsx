@@ -9,7 +9,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LogIn, RefreshCw, Shield } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 
 type Props = {
   loading: boolean;
@@ -47,7 +47,7 @@ export function AdminLoginForm({
       <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-8">
           <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center mx-auto mb-6 shadow-lg">
-            <Shield className="w-10 h-10 text-[var(--color-accent-contrast)]" />
+            <iconRegistry.shield className="w-10 h-10 text-[var(--color-accent-contrast)]" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-3 tracking-tight">
             Admin <span className="gradient-text">Portal</span>
@@ -92,9 +92,9 @@ export function AdminLoginForm({
             className="w-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full h-12 text-base"
           >
             {loading ? (
-              <RefreshCw className="w-5 h-5 mr-2 animate-spin" />
+              <iconRegistry.refresh className="w-5 h-5 mr-2 animate-spin" />
             ) : (
-              <LogIn className="w-5 h-5 mr-2" />
+              <iconRegistry.login className="w-5 h-5 mr-2" />
             )}
             {loading ? "Logging in..." : "Login as Admin"}
           </Button>

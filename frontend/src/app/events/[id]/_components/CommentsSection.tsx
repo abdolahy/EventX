@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Loader2, MessageSquare } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { commentsApi, reportsApi, type BackendComment } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { LoginModal } from "@/components/auth/LoginModal";
@@ -307,7 +307,7 @@ export function CommentsSection({ eventId }: Props) {
   return (
     <div className="rounded-3xl glass-card border border-white/10 p-6 sm:p-8">
       <h3 className="text-lg font-bold text-white mb-5 flex items-center gap-2">
-        <MessageSquare className="w-5 h-5 text-[var(--color-accent)]" />
+        <iconRegistry.message className="w-5 h-5 text-[var(--color-accent)]" />
         Comments
       </h3>
 
@@ -342,7 +342,7 @@ export function CommentsSection({ eventId }: Props) {
 
       {loading ? (
         <div className="py-6 flex items-center justify-center text-white/60">
-          <Loader2 className="w-4 h-4 animate-spin" />
+          <iconRegistry.loader className="w-4 h-4 animate-spin" />
         </div>
       ) : comments.length === 0 ? (
         <p className="text-sm text-white/50 text-center py-6">
@@ -361,7 +361,7 @@ export function CommentsSection({ eventId }: Props) {
               <Button size="sm" variant="outline" onClick={handleLoadMore} disabled={loadingMore}>
                 {loadingMore ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <iconRegistry.loader className="w-4 h-4 animate-spin" />
                     Loading...
                   </>
                 ) : (

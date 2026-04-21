@@ -8,7 +8,7 @@
 // empty / content states.
 
 import { Suspense, useState } from "react";
-import { SlidersHorizontal } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import { EventsHeader } from "./_components/EventsHeader";
 import { EventsGrid } from "./_components/EventsGrid";
@@ -79,7 +79,7 @@ function EventsPageContent() {
               onClick={() => setShowMobileFilters(!showMobileFilters)}
               className="w-full flex items-center justify-center gap-2 py-2.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-sm font-semibold hover:bg-[var(--color-surface-soft)] transition-all cursor-pointer"
             >
-              <SlidersHorizontal className="h-4 w-4" />
+              <iconRegistry.sliders className="h-4 w-4" />
               {showMobileFilters ? "Hide Filters" : "Show Filters"}
             </button>
           </div>

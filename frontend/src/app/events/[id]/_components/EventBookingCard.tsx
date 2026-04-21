@@ -3,7 +3,7 @@
 // Book / Withdraw card. Shown below the event info grid.
 // Parent owns the booking state; this component is pure presentational.
 
-import { Check, Loader2, UserPlus } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Button } from "@/components/ui/button";
 
 type Props = {
@@ -20,7 +20,7 @@ export function EventBookingCard({ isBooked, isFull, actionLoading, onBook, onCa
       {isBooked ? (
         <div className="flex items-center justify-between flex-wrap gap-3">
           <span className="flex items-center gap-2 text-sm font-semibold text-emerald-400">
-            <Check className="w-5 h-5" /> You&apos;re booked
+            <iconRegistry.check className="w-5 h-5" /> You&apos;re booked
           </span>
           <Button
             variant="outline"
@@ -28,7 +28,7 @@ export function EventBookingCard({ isBooked, isFull, actionLoading, onBook, onCa
             disabled={actionLoading}
             className="border-white/20 text-white hover:bg-white/10 rounded-full"
           >
-            {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Withdraw"}
+            {actionLoading ? <iconRegistry.loader className="w-4 h-4 animate-spin" /> : "Withdraw"}
           </Button>
         </div>
       ) : (
@@ -39,12 +39,12 @@ export function EventBookingCard({ isBooked, isFull, actionLoading, onBook, onCa
           className="w-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full py-6 text-lg"
         >
           {actionLoading ? (
-            <Loader2 className="w-5 h-5 animate-spin" />
+            <iconRegistry.loader className="w-5 h-5 animate-spin" />
           ) : isFull ? (
             "Event Full"
           ) : (
             <>
-              <UserPlus className="w-5 h-5 mr-2" /> Book Now
+              <iconRegistry.userPlus className="w-5 h-5 mr-2" /> Book Now
             </>
           )}
         </Button>

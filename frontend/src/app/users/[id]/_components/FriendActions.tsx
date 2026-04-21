@@ -5,7 +5,7 @@
 //   none → "Add Friend"; pending → "Request Sent"; received_pending →
 //   Accept/Reject; friends → "Friends" (click to remove).
 
-import { Clock, Loader2, UserCheck, UserPlus, UserX } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Button } from "@/components/ui/button";
 import type { FriendshipRequest } from "@/lib/api";
 import type { FriendshipStatus } from "@/hooks/useFriendships";
@@ -38,7 +38,7 @@ export function FriendActions({
         disabled={loading}
         className="bg-gradient-to-r from-[var(--color-success)] to-[var(--color-success)] hover:opacity-90 text-white font-bold"
       >
-        {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <UserPlus className="w-4 h-4 mr-2" />}
+        {loading ? <iconRegistry.loader className="w-4 h-4 mr-2 animate-spin" /> : <iconRegistry.userPlus className="w-4 h-4 mr-2" />}
         Add Friend
       </Button>
     );
@@ -47,7 +47,7 @@ export function FriendActions({
   if (status === "pending") {
     return (
       <Button disabled variant="outline" className="border-[var(--color-warning)]/30 text-[var(--color-warning)] bg-[var(--color-warning)]/10">
-        <Clock className="w-4 h-4 mr-2" />
+        <iconRegistry.clock className="w-4 h-4 mr-2" />
         Request Sent
       </Button>
     );
@@ -62,7 +62,7 @@ export function FriendActions({
           disabled={loading || !incoming}
           className="flex-1 bg-gradient-to-r from-[var(--color-success)] to-[var(--color-success)] hover:opacity-90 text-white font-bold"
         >
-          {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <UserCheck className="w-4 h-4 mr-2" />}
+          {loading ? <iconRegistry.loader className="w-4 h-4 mr-2 animate-spin" /> : <iconRegistry.userCheck className="w-4 h-4 mr-2" />}
           Accept
         </Button>
         <Button
@@ -71,7 +71,7 @@ export function FriendActions({
           variant="outline"
           className="border-red-500/30 text-red-400 hover:bg-red-500/10"
         >
-          <UserX className="w-4 h-4" />
+          <iconRegistry.userX className="w-4 h-4" />
         </Button>
       </div>
     );
@@ -85,7 +85,7 @@ export function FriendActions({
       variant="outline"
       className="border-[var(--color-accent)]/30 text-[var(--color-accent)] hover:bg-[var(--color-accent)]/10"
     >
-      {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <UserCheck className="w-4 h-4 mr-2" />}
+      {loading ? <iconRegistry.loader className="w-4 h-4 mr-2 animate-spin" /> : <iconRegistry.userCheck className="w-4 h-4 mr-2" />}
       Friends
     </Button>
   );

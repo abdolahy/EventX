@@ -1,15 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import {
-  Loader2,
-  Reply,
-  Pencil,
-  Trash2,
-  ThumbsUp,
-  ThumbsDown,
-  Flag,
-} from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import type { BackendComment } from "@/lib/api";
 import { getImageUrl } from "@/lib/api/profile";
 import { Button } from "@/components/ui/button";
@@ -202,7 +194,7 @@ export function CommentItem({ comment, depth = 0, h }: Props) {
         <CommentHeader comment={comment} goToUserProfile={h.goToUserProfile} />
         <div className="flex items-center gap-1">
           <Button size="sm" variant="ghost" onClick={() => h.openReplyEditor(comment.id)}>
-            <Reply className="w-4 h-4" /> Reply
+            <iconRegistry.reply className="w-4 h-4" /> Reply
           </Button>
           {canManage && !isEditing && (
             <Button
@@ -211,7 +203,7 @@ export function CommentItem({ comment, depth = 0, h }: Props) {
               onClick={() => h.startEdit(comment)}
               aria-label="Edit comment"
             >
-              <Pencil className="w-4 h-4" />
+              <iconRegistry.pencil className="w-4 h-4" />
             </Button>
           )}
           {canManage && (
@@ -223,9 +215,9 @@ export function CommentItem({ comment, depth = 0, h }: Props) {
               aria-label="Delete comment"
             >
               {h.deletingId === comment.id ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <iconRegistry.loader className="w-4 h-4 animate-spin" />
               ) : (
-                <Trash2 className="w-4 h-4" />
+                <iconRegistry.trash className="w-4 h-4" />
               )}
             </Button>
           )}
@@ -240,9 +232,9 @@ export function CommentItem({ comment, depth = 0, h }: Props) {
               title="Delete as admin"
             >
               {h.deletingId === comment.id ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <iconRegistry.loader className="w-4 h-4 animate-spin" />
               ) : (
-                <Trash2 className="w-4 h-4" />
+                <iconRegistry.trash className="w-4 h-4" />
               )}
             </Button>
           )}
@@ -271,7 +263,7 @@ export function CommentItem({ comment, depth = 0, h }: Props) {
               onClick={() => h.handleEdit(comment.id)}
               disabled={h.editSubmitting || h.editText.trim().length === 0}
             >
-              {h.editSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save"}
+              {h.editSubmitting ? <iconRegistry.loader className="w-4 h-4 animate-spin" /> : "Save"}
             </Button>
           </div>
         </div>
@@ -291,7 +283,7 @@ export function CommentItem({ comment, depth = 0, h }: Props) {
             onClick={() => h.handleVote(comment.id, 1)}
             disabled={voteLoading}
           >
-            {voteLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ThumbsUp className="w-3.5 h-3.5" />}
+            {voteLoading ? <iconRegistry.loader className="w-3.5 h-3.5 animate-spin" /> : <iconRegistry.thumbsUp className="w-3.5 h-3.5" />}
           </Button>
           <span className="text-xs font-medium text-muted-foreground min-w-6 text-center">
             {voteScore}
@@ -304,7 +296,7 @@ export function CommentItem({ comment, depth = 0, h }: Props) {
             onClick={() => h.handleVote(comment.id, -1)}
             disabled={voteLoading}
           >
-            {voteLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ThumbsDown className="w-3.5 h-3.5" />}
+            {voteLoading ? <iconRegistry.loader className="w-3.5 h-3.5 animate-spin" /> : <iconRegistry.thumbsDown className="w-3.5 h-3.5" />}
           </Button>
           <Button
             type="button"
@@ -314,7 +306,7 @@ export function CommentItem({ comment, depth = 0, h }: Props) {
             onClick={() => h.handleReport(comment.id)}
             disabled={reportLoading}
           >
-            {reportLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Flag className="w-3.5 h-3.5" />}{" "}
+            {reportLoading ? <iconRegistry.loader className="w-3.5 h-3.5 animate-spin" /> : <iconRegistry.flag className="w-3.5 h-3.5" />}{" "}
             Report
           </Button>
         </div>
@@ -349,7 +341,7 @@ export function CommentItem({ comment, depth = 0, h }: Props) {
                 onClick={() => h.handleReplySubmit(comment.id)}
                 disabled={h.replySubmitting || h.replyText.trim().length === 0}
               >
-                {h.replySubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Post Reply"}
+                {h.replySubmitting ? <iconRegistry.loader className="w-4 h-4 animate-spin" /> : "Post Reply"}
               </Button>
             </div>
           </div>

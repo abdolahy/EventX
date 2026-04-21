@@ -36,9 +36,9 @@ env/
 *.tmp
 
 # Moderation data (large CSVs + retrained models)
-data/
+recommendation/data/
 *v2.pkl
-*.csv
+# *.csv
 
 # IDE / OS
 .vscode/
@@ -60,3 +60,4 @@ humble_design
 test*
 tags.json
 agents*
+.recommendation_system.md

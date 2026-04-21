@@ -8,7 +8,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Calendar, MapPin, Ban, Loader2 } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Button } from "@/components/ui/button";
 import type { BackendEvent } from "@/lib/api";
 
@@ -35,7 +35,7 @@ export function UpcomingEventsCard({
     >
       <div className="flex items-center gap-3 mb-6">
         <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-          <Calendar className="w-5 h-5 text-[var(--color-accent)]" />
+          <iconRegistry.calendar className="w-5 h-5 text-[var(--color-accent)]" />
         </div>
         <div>
           <h2 className="text-xl font-bold text-white">Upcoming Events</h2>
@@ -68,12 +68,12 @@ export function UpcomingEventsCard({
                   </h3>
                   <div className="flex items-center gap-3 text-xs text-white/50">
                     <span className="flex items-center gap-1">
-                      <Calendar className="w-3 h-3" />
+                      <iconRegistry.calendar className="w-3 h-3" />
                       {new Date(event.startTime).toLocaleDateString()}
                     </span>
                     {event.location && (
                       <span className="flex items-center gap-1">
-                        <MapPin className="w-3 h-3" />
+                        <iconRegistry.mapPin className="w-3 h-3" />
                         {event.location}
                       </span>
                     )}
@@ -93,10 +93,10 @@ export function UpcomingEventsCard({
                       title="Cancel as admin"
                     >
                       {cancellingEventId === event.id ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <iconRegistry.loader className="w-3.5 h-3.5 animate-spin" />
                       ) : (
                         <>
-                          <Ban className="w-3.5 h-3.5 mr-1" />
+                          <iconRegistry.ban className="w-3.5 h-3.5 mr-1" />
                           Cancel
                         </>
                       )}

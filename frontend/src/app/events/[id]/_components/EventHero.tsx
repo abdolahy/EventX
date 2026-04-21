@@ -3,7 +3,7 @@
 // Hero banner: title, organizer, and — for the organizer viewing their own
 // draft — a Publish button. Pure presentational; all state lives in page.tsx.
 
-import { Loader2 } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Button } from "@/components/ui/button";
 import type { EventDetail } from "./types";
 
@@ -125,7 +125,7 @@ export function EventHero({
               disabled={publishLoading}
               className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full px-6"
             >
-              {publishLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Publish Event"}
+              {publishLoading ? <iconRegistry.loader className="w-4 h-4 animate-spin" /> : "Publish Event"}
             </Button>
           </div>
         )}

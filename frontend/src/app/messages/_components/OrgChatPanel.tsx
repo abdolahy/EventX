@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ChatRoom, OrgMessage } from "../_hooks/useOrgChat";
-import { Building2, Loader2, MessageSquare, Send } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { cn } from "@/lib/utils";
 import { getImageUrl } from "@/lib/api/profile";
 
@@ -39,7 +39,7 @@ export function OrgChatPanel({
       <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
-            <Building2 className="w-5 h-5 text-[var(--color-accent)]" />
+            <iconRegistry.building className="w-5 h-5 text-[var(--color-accent)]" />
           </div>
           <div>
             <p className="font-semibold text-white">{org.name}</p>
@@ -54,12 +54,12 @@ export function OrgChatPanel({
       <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 min-h-[400px] max-h-[500px]">
         {loadingConversation ? (
           <div className="py-12 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent)]" />
+            <iconRegistry.loader className="w-6 h-6 animate-spin text-[var(--color-accent)]" />
           </div>
         ) : messages.length === 0 ? (
           <div className="py-12 text-center">
             <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
-              <MessageSquare className="w-8 h-8 text-white/30" />
+              <iconRegistry.message className="w-8 h-8 text-white/30" />
             </div>
             <p className="text-sm text-white/50">No messages yet.</p>
             <p className="text-xs text-white/30 mt-1">Be the first to send a message!</p>
@@ -171,9 +171,9 @@ export function OrgChatPanel({
             className="h-12 w-12 rounded-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] p-0 flex items-center justify-center shrink-0"
           >
             {sendingMessage ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
+              <iconRegistry.loader className="w-5 h-5 animate-spin" />
             ) : (
-              <Send className="w-5 h-5" />
+              <iconRegistry.send className="w-5 h-5" />
             )}
           </Button>
         </div>

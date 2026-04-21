@@ -6,7 +6,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import type { BackendNotification, BackendUser } from "@/lib/api";
 
 type Props = {
@@ -70,7 +70,7 @@ export function NavMobileDrawer({ user, unreadCount, notifications, onClose, onS
             }}
             className="w-full h-10 rounded-full border border-[var(--color-border)] text-[var(--color-text)] text-sm font-semibold hover:bg-[var(--color-surface-soft)] transition-all cursor-pointer flex items-center justify-center gap-2"
           >
-            <LogOut className="h-4 w-4" />
+            <iconRegistry.logout className="h-4 w-4" />
             Logout
           </button>
         </div>

@@ -11,7 +11,7 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowRight, UserPlus, Building2, X } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authApi, setTokens } from "@/lib/api";
@@ -27,6 +27,7 @@ interface SignupModalProps {
 export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
   const router = useRouter();
   const { refreshUser } = useAuth();
+  const ArrowRightIcon = iconRegistry.arrowRight;
   const [accountType, setAccountType] = useState<"user" | "org">("user");
   const [formData, setFormData] = useState({
     fullName: "",
@@ -135,7 +136,7 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
           onClick={onClose}
           className="absolute top-4 right-4 text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors rounded-xl p-1 hover:bg-[var(--color-surface-soft)]"
         >
-          <X className="w-5 h-5" />
+          <iconRegistry.x className="w-5 h-5" />
         </button>
 
         {/* Header */}
@@ -165,7 +166,7 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
                 : "bg-[var(--color-bg)]/60 border border-[var(--color-border)] hover:bg-[var(--color-surface-soft)]"
             }`}
           >
-            <UserPlus className={`h-7 w-7 mx-auto mb-2 ${accountType === "user" ? "text-[var(--color-accent)]" : "text-[var(--color-text-muted)]"}`} />
+            <iconRegistry.userPlus className={`h-7 w-7 mx-auto mb-2 ${accountType === "user" ? "text-[var(--color-accent)]" : "text-[var(--color-text-muted)]"}`} />
             <p className={`font-semibold text-sm ${accountType === "user" ? "text-[var(--color-text)]" : "text-[var(--color-text-muted)]"}`}>Attend Events</p>
             <p className={`text-xs mt-1 ${accountType === "user" ? "text-[var(--color-text-muted)]" : "text-[var(--color-text-muted)]/60"}`}>Discover &amp; book</p>
           </button>
@@ -178,7 +179,7 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
                 : "bg-[var(--color-bg)]/60 border border-[var(--color-border)] hover:bg-[var(--color-surface-soft)]"
             }`}
           >
-            <Building2 className={`h-7 w-7 mx-auto mb-2 ${accountType === "org" ? "text-[var(--color-accent-strong)]" : "text-[var(--color-text-muted)]"}`} />
+            <iconRegistry.building className={`h-7 w-7 mx-auto mb-2 ${accountType === "org" ? "text-[var(--color-accent-strong)]" : "text-[var(--color-text-muted)]"}`} />
             <p className={`font-semibold text-sm ${accountType === "org" ? "text-[var(--color-text)]" : "text-[var(--color-text-muted)]"}`}>Host Events</p>
             <p className={`text-xs mt-1 ${accountType === "org" ? "text-[var(--color-text-muted)]" : "text-[var(--color-text-muted)]/60"}`}>Create &amp; manage</p>
           </button>
@@ -296,7 +297,7 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
             className="w-full h-12 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold text-base hover:bg-[var(--color-accent-strong)] transition-all mt-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer group flex items-center justify-center gap-2"
           >
             {loading ? "Creating account..." : "Create Account"}
-            {!loading && <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />}
+            {!loading && <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />}
           </button>
         </form>
 

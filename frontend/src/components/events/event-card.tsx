@@ -8,7 +8,7 @@
 import { memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Calendar, MapPin, Users } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { cn } from "@/lib/utils";
 import { type BackendEvent } from "@/lib/api";
 import { getInterestImage } from "@/lib/interests";
@@ -100,7 +100,7 @@ function EventCardComponent({
         {/* Date & Time */}
         <div className="flex items-center gap-4 text-sm text-[var(--color-text-muted)] mb-3">
           <div className="flex items-center gap-1.5">
-            <Calendar className="h-4 w-4 text-[var(--color-accent)]" />
+            <iconRegistry.calendar className="h-4 w-4 text-[var(--color-accent)]" />
             <span>{date}</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -119,7 +119,7 @@ function EventCardComponent({
         {/* Location */}
         {location && (
           <div className="flex items-center gap-1.5 text-sm text-[var(--color-text-muted)] mb-4">
-            <MapPin className="h-4 w-4" />
+            <iconRegistry.mapPin className="h-4 w-4" />
             <span className="line-clamp-1" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>{location}</span>
           </div>
         )}
@@ -140,7 +140,7 @@ function EventCardComponent({
         {/* Footer */}
         <div className="flex items-center justify-between pt-4 border-t border-[var(--color-border)]">
           <div className="flex items-center gap-1.5 text-sm text-[var(--color-text-muted)]">
-            <Users className="h-4 w-4" />
+            <iconRegistry.users className="h-4 w-4" />
             <span style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
               {spotsAvailable === null ? "Unlimited" : `${spotsAvailable} spots left`}
             </span>

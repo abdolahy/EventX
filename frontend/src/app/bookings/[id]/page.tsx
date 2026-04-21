@@ -15,18 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import {
-  ArrowLeft,
-  Calendar,
-  MapPin,
-  Clock,
-  Users,
-  CheckCircle,
-  XCircle,
-  Loader2,
-  Download,
-  QrCode,
-} from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import QRCode from "qrcode";
 
@@ -127,7 +116,7 @@ export default function BookingDetailsPage() {
         <div className="pt-24 pb-16">
           <div className="container mx-auto px-4 flex items-center justify-center min-h-[60vh]">
             <div className="flex flex-col items-center gap-4">
-              <Loader2 className="h-8 w-8 text-[var(--color-accent)] animate-spin" />
+              <iconRegistry.loader className="h-8 w-8 text-[var(--color-accent)] animate-spin" />
               <p className="text-white/60">Loading booking details...</p>
             </div>
           </div>
@@ -148,14 +137,14 @@ export default function BookingDetailsPage() {
               onClick={() => router.back()}
               className="mb-6 border-white/20 text-white hover:bg-white/10"
             >
-              <ArrowLeft className="h-4 w-4 mr-2" />
+              <iconRegistry.arrowLeft className="h-4 w-4 mr-2" />
               Back
             </Button>
 
             <Card className="bg-white/5 border-red-500/20">
               <CardContent className="pt-6">
                 <div className="text-center py-20">
-                  <XCircle className="h-12 w-12 text-red-400 mx-auto mb-4" />
+                  <iconRegistry.x className="h-12 w-12 text-red-400 mx-auto mb-4" />
                   <h1 className="text-2xl font-bold text-white mb-2">Error Loading Booking</h1>
                   <p className="text-white/60 mb-6">{error || "Booking not found"}</p>
                   <Button
@@ -190,7 +179,7 @@ export default function BookingDetailsPage() {
             onClick={() => router.back()}
             className="mb-6 border-white/20 text-white hover:bg-white/10"
           >
-            <ArrowLeft className="h-4 w-4 mr-2" />
+            <iconRegistry.arrowLeft className="h-4 w-4 mr-2" />
             Back
           </Button>
 
@@ -201,12 +190,12 @@ export default function BookingDetailsPage() {
               <div className="flex items-center gap-2">
                 {isConfirmed ? (
                   <>
-                    <CheckCircle className="h-6 w-6 text-green-400" />
+                    <iconRegistry.check className="h-6 w-6 text-green-400" />
                     <span className="text-green-400 font-semibold">Confirmed</span>
                   </>
                 ) : isCancelled ? (
                   <>
-                    <XCircle className="h-6 w-6 text-red-400" />
+                    <iconRegistry.x className="h-6 w-6 text-red-400" />
                     <span className="text-red-400 font-semibold">Cancelled</span>
                   </>
                 ) : (
@@ -223,7 +212,7 @@ export default function BookingDetailsPage() {
           <Card className="mb-6 bg-white/5 border-white/10">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-white">
-                <QrCode className="h-5 w-5" />
+                <iconRegistry.qrCode className="h-5 w-5" />
                 Event Entry QR Code
               </CardTitle>
             </CardHeader>
@@ -243,7 +232,7 @@ export default function BookingDetailsPage() {
                       onClick={downloadQRCode}
                       className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold"
                     >
-                      <Download className="h-4 w-4 mr-2" />
+                      <iconRegistry.download className="h-4 w-4 mr-2" />
                       Download QR Code
                     </Button>
                   </>
@@ -262,7 +251,7 @@ export default function BookingDetailsPage() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex items-start gap-3">
-                  <Calendar className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
+                  <iconRegistry.calendar className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
                   <div>
                     <p className="text-white/60 text-sm">Date</p>
                     <p className="text-white font-semibold">
@@ -277,7 +266,7 @@ export default function BookingDetailsPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Clock className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
+                  <iconRegistry.clock className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
                   <div>
                     <p className="text-white/60 text-sm">Time</p>
                     <p className="text-white font-semibold">
@@ -301,7 +290,7 @@ export default function BookingDetailsPage() {
 
               {event.location && (
                 <div className="flex items-start gap-3">
-                  <MapPin className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
+                  <iconRegistry.mapPin className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
                   <div>
                     <p className="text-white/60 text-sm">Location</p>
                     <p className="text-white font-semibold">{event.location}</p>
@@ -311,7 +300,7 @@ export default function BookingDetailsPage() {
 
               {event.locationType && (
                 <div className="flex items-start gap-3">
-                  <Users className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
+                  <iconRegistry.users className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
                   <div>
                     <p className="text-white/60 text-sm">Event Type</p>
                     <p className="text-white font-semibold capitalize">{event.locationType}</p>

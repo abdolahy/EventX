@@ -2,7 +2,7 @@
 
 // "Event Details" form section: title + description.
 
-import { Zap } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,7 +18,7 @@ export function EventBasicsSection({ register, errors }: Props) {
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-2 text-[var(--color-accent)] mb-2">
-        <Zap className="w-5 h-5" />
+        <iconRegistry.sparkles className="w-5 h-5" />
         <span className="text-sm font-semibold uppercase tracking-wide">Event Details</span>
       </div>
 

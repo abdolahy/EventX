@@ -5,7 +5,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Calendar, MapPin } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 
 export interface ProfileEvent {
   id: string;
@@ -28,7 +28,7 @@ export function HostedEventsCard({ events }: Props) {
     >
       <div className="flex items-center gap-3 mb-6">
         <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-          <Calendar className="w-5 h-5 text-[var(--color-accent)]" />
+          <iconRegistry.calendar className="w-5 h-5 text-[var(--color-accent)]" />
         </div>
         <div>
           <h2 className="text-xl font-bold text-white">Hosted Events</h2>
@@ -39,7 +39,7 @@ export function HostedEventsCard({ events }: Props) {
       {events.length === 0 ? (
         <div className="text-center py-8">
           <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
-            <Calendar className="w-8 h-8 text-white/30" />
+            <iconRegistry.calendar className="w-8 h-8 text-white/30" />
           </div>
           <p className="text-white/50">No events published yet</p>
         </div>
@@ -55,12 +55,12 @@ export function HostedEventsCard({ events }: Props) {
               <h3 className="text-sm font-medium text-white mb-2 line-clamp-1">{event.title}</h3>
               <div className="flex items-center gap-3 text-xs text-white/50">
                 <span className="flex items-center gap-1">
-                  <Calendar className="w-3 h-3" />
+                  <iconRegistry.calendar className="w-3 h-3" />
                   {new Date(event.startTime).toLocaleDateString()}
                 </span>
                 {event.location && (
                   <span className="flex items-center gap-1">
-                    <MapPin className="w-3 h-3" />
+                    <iconRegistry.mapPin className="w-3 h-3" />
                     {event.location}
                   </span>
                 )}

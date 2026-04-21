@@ -2,4 +2,4 @@
 
 export { DSIcon } from "./DSIcon";
 export { iconRegistry } from "./iconRegistry";
-export type { DSIconName } from "./iconRegistry";
+export type { DSIconName, IconComponent } from "./iconRegistry";

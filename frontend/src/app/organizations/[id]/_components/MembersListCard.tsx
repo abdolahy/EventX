@@ -7,7 +7,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Users } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import type { PublicUserProfile } from "@/lib/api";
 
 type Props = { members: PublicUserProfile[] };
@@ -22,7 +22,7 @@ export function MembersListCard({ members }: Props) {
     >
       <div className="flex items-center gap-3 mb-6">
         <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-          <Users className="w-5 h-5 text-[var(--color-accent)]" />
+          <iconRegistry.users className="w-5 h-5 text-[var(--color-accent)]" />
         </div>
         <div>
           <h2 className="text-xl font-bold text-white">Members</h2>

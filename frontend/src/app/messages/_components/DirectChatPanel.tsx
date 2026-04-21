@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type DirectMessage, type DirectMessageUser } from "@/lib/api";
-import { Flag, Loader2, MessageSquare, MoreVertical, Send } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { cn } from "@/lib/utils";
 import { formatName } from "./ConversationList";
 import Image from "next/image";
@@ -77,7 +77,7 @@ export function DirectChatPanel({
           className="text-white/50 hover:text-white"
           onClick={() => router.push(`/public/${peer.username}`)}
         >
-          <MoreVertical className="w-4 h-4" />
+          <iconRegistry.moreVertical className="w-4 h-4" />
         </Button>
       </div>
 
@@ -85,12 +85,12 @@ export function DirectChatPanel({
       <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 min-h-[400px] max-h-[500px]">
         {loadingConversation ? (
           <div className="py-12 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent)]" />
+            <iconRegistry.loader className="w-6 h-6 animate-spin text-[var(--color-accent)]" />
           </div>
         ) : messages.length === 0 ? (
           <div className="py-12 text-center">
             <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
-              <MessageSquare className="w-8 h-8 text-white/30" />
+              <iconRegistry.message className="w-8 h-8 text-white/30" />
             </div>
             <p className="text-sm text-white/50">No messages yet.</p>
             <p className="text-xs text-white/30 mt-1">Start the conversation!</p>
@@ -170,9 +170,9 @@ export function DirectChatPanel({
                           className="text-[10px] text-white/40 hover:text-red-400 transition-colors flex items-center gap-1"
                         >
                           {reporting ? (
-                            <Loader2 className="w-3 h-3 animate-spin" />
+                            <iconRegistry.loader className="w-3 h-3 animate-spin" />
                           ) : (
-                            <Flag className="w-3 h-3" />
+                            <iconRegistry.flag className="w-3 h-3" />
                           )}
                           Report
                         </button>
@@ -213,9 +213,9 @@ export function DirectChatPanel({
             className="h-12 w-12 rounded-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] p-0 flex items-center justify-center shrink-0"
           >
             {sendingMessage ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
+              <iconRegistry.loader className="w-5 h-5 animate-spin" />
             ) : (
-              <Send className="w-5 h-5" />
+              <iconRegistry.send className="w-5 h-5" />
             )}
           </Button>
         </div>
