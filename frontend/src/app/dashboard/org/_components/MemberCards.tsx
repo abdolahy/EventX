@@ -170,9 +170,11 @@ export function MemberCard({ member, index, actionLoading, onRemove, canRemove }
             className="border-white/10 text-white/60 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30 h-8 w-8 p-0"
           >
             {actionLoading === member.id ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              // <Loader2 className="w-4 h-4 animate-spin" />
+              <iconRegistry.loader className="w-4 h-4 animate-spin" />
             ) : (
-              <Trash2 className="w-4 h-4" />
+              // <Trash2 className="w-4 h-4" />
+              <iconRegistry.trash className="w-4 h-4 "/>
             )}
           </Button>
         )}
