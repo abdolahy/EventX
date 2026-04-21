@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import type { ChatRoom } from "../_hooks/useOrgChat";
-import { Building2 } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +18,7 @@ export function OrgRoomList({ chatRooms, activeOrgId, onSelect }: Props) {
       {chatRooms.length === 0 ? (
         <div className="p-8 text-center">
           <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
-            <Building2 className="w-8 h-8 text-white/30" />
+            <iconRegistry.building className="w-8 h-8 text-white/30" />
           </div>
           <p className="text-sm text-white/50">No organization chat rooms.</p>
           <p className="text-xs text-white/30 mt-2">
@@ -44,7 +44,7 @@ export function OrgRoomList({ chatRooms, activeOrgId, onSelect }: Props) {
             >
               <div className="flex items-start gap-3">
                 <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
-                  <Building2 className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.building className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">

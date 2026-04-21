@@ -9,15 +9,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import {
-  CalendarDays,
-  Crown,
-  Flag,
-  Loader2,
-  MessageSquare,
-  Sparkles,
-  UserRound,
-} from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { FriendshipRequest, PublicUserProfile } from "@/lib/api";
@@ -95,13 +87,13 @@ export function ProfileHeaderCard({
             </h1>
             {isAdmin ? (
               <Badge className="bg-gradient-to-r from-red-500 to-red-600 text-white border-0 font-semibold">
-                <Crown className="w-3 h-3 mr-1" />
+                <iconRegistry.crown className="w-3 h-3 mr-1" />
                 Admin
               </Badge>
             ) : (
               profile.isOrganizer && (
                 <Badge className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] border-0 font-semibold">
-                  <Crown className="w-3 h-3 mr-1" />
+                  <iconRegistry.crown className="w-3 h-3 mr-1" />
                   Organizer
                 </Badge>
               )
@@ -114,11 +106,11 @@ export function ProfileHeaderCard({
 
           <div className="flex flex-wrap items-center gap-4 text-sm text-white/50">
             <span className="flex items-center gap-1.5">
-              <CalendarDays className="w-4 h-4 text-[var(--color-accent)]" />
+              <iconRegistry.calendar className="w-4 h-4 text-[var(--color-accent)]" />
               Joined {formatDate(profile.createdAt)}
             </span>
             <span className="flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-[var(--color-accent-strong)]" />
+              <iconRegistry.sparkles className="w-4 h-4 text-[var(--color-accent-strong)]" />
               {profile.interests.length} interests
             </span>
           </div>
@@ -140,7 +132,7 @@ export function ProfileHeaderCard({
               onClick={() => router.push(`/messages?userId=${profile.id}`)}
               className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
             >
-              <MessageSquare className="w-4 h-4 mr-2" />
+              <iconRegistry.message className="w-4 h-4 mr-2" />
               Message
             </Button>
             <Button
@@ -149,7 +141,7 @@ export function ProfileHeaderCard({
               disabled={reporting}
               className="border-white/20 text-white/70 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/30"
             >
-              {reporting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Flag className="w-4 h-4 mr-2" />}
+              {reporting ? <iconRegistry.loader className="w-4 h-4 mr-2 animate-spin" /> : <iconRegistry.flag className="w-4 h-4 mr-2" />}
               Report
             </Button>
           </div>
@@ -159,7 +151,7 @@ export function ProfileHeaderCard({
       {profile.interests.length > 0 && (
         <div className="mt-6 pt-6 border-t border-white/10">
           <h3 className="text-sm font-semibold text-white/70 mb-3 flex items-center gap-2">
-            <UserRound className="w-4 h-4 text-[var(--color-accent)]" />
+            <iconRegistry.user className="w-4 h-4 text-[var(--color-accent)]" />
             Interests
           </h3>
           <div className="flex flex-wrap gap-2">

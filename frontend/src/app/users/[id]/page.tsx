@@ -13,11 +13,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  ArrowLeft,
-  Loader2,
-  UserRound,
-} from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import {
   eventsApi,
   reportsApi,
@@ -179,7 +175,7 @@ export default function UserProfilePage() {
         <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
         <Navbar />
         <div className="relative z-10 pt-24 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-[var(--color-accent)]" />
+          <iconRegistry.loader className="w-8 h-8 animate-spin text-[var(--color-accent)]" />
         </div>
       </div>
     );
@@ -193,7 +189,7 @@ export default function UserProfilePage() {
         <main className="flex-1 pt-24 flex items-center justify-center px-4 relative z-10">
           <div className="text-center">
             <div className="h-20 w-20 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-6">
-              <UserRound className="h-10 w-10 text-[var(--color-accent)]" />
+              <iconRegistry.user className="h-10 w-10 text-[var(--color-accent)]" />
             </div>
             <h1 className="text-3xl font-bold text-white mb-4">
               {authRequired
@@ -213,7 +209,7 @@ export default function UserProfilePage() {
               onClick={() => router.push("/events")}
               className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" /> Back to Events
+              <iconRegistry.arrowLeft className="w-4 h-4 mr-2" /> Back to Events
             </Button>
           </div>
         </main>
@@ -256,7 +252,7 @@ export default function UserProfilePage() {
               onClick={() => router.back()}
               className="border-white/20 text-white/70 hover:bg-white/10"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
+              <iconRegistry.arrowLeft className="w-4 h-4 mr-2" />
               Back
             </Button>
           </div>

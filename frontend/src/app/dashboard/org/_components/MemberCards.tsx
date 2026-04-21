@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { PublicUserProfile } from "@/lib/api";
-import { Check, X, Loader2, Users, Trash2 } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -80,7 +80,7 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
           disabled={isLoading}
           className="bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border-0"
         >
-          {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+          {isLoading ? <iconRegistry.loader className="w-4 h-4 animate-spin" /> : <iconRegistry.check className="w-4 h-4" />}
         </Button>
         <Button
           size="sm"
@@ -89,7 +89,7 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
           disabled={isLoading}
           className="border-white/10 text-white/60 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30"
         >
-          <X className="w-4 h-4" />
+          <iconRegistry.x className="w-4 h-4" />
         </Button>
       </div>
     </motion.div>
@@ -187,7 +187,7 @@ export function EmptyMembersState() {
   return (
     <div className="rounded-3xl glass-card p-16 text-center border-dashed border-white/20">
       <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mx-auto mb-6">
-        <Users className="h-10 w-10 text-[var(--color-accent)]" />
+        <iconRegistry.users className="h-10 w-10 text-[var(--color-accent)]" />
       </div>
       <h3 className="text-xl font-bold text-white mb-2">No members yet</h3>
       <p className="text-white/60">Members will appear here once they join your organization</p>

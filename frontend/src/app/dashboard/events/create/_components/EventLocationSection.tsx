@@ -2,7 +2,7 @@
 
 // "Location" section: ONLINE vs PHYSICAL + free-text location input.
 
-import { MapPin, Zap } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import type { UseFormRegister } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,13 +21,13 @@ export function EventLocationSection({ locationType, onLocationTypeChange, regis
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-2 text-[var(--color-accent)] mb-2">
-        <MapPin className="w-5 h-5" />
+        <iconRegistry.mapPin className="w-5 h-5" />
         <span className="text-sm font-semibold uppercase tracking-wide">Location</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <OptionCard
-          icon={MapPin}
+          icon={iconRegistry.mapPin}
           iconColor="bg-blue-500/20 text-blue-400"
           title="Physical Location"
           description="In-person event at a venue"
@@ -35,7 +35,7 @@ export function EventLocationSection({ locationType, onLocationTypeChange, regis
           onClick={() => onLocationTypeChange("PHYSICAL")}
         />
         <OptionCard
-          icon={Zap}
+          icon={iconRegistry.sparkles}
           iconColor="bg-cyan-500/20 text-cyan-400"
           title="Online / Virtual"
           description="Remote event via video call"

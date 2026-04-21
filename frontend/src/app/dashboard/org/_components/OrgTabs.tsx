@@ -3,7 +3,7 @@
 // Pill-style tab nav for the org dashboard. Swaps the visible section
 // between "Events" (events list) and "Members" (requests + roster).
 
-import { CalendarDays, Users } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +29,7 @@ export function OrgTabs({ active, onChange, eventCount, pendingRequestCount }: P
               : "text-white/60 hover:text-white",
           )}
         >
-          <CalendarDays className="w-4 h-4" />
+          <iconRegistry.calendar className="w-4 h-4" />
           Events
           <Badge variant="secondary" className="ml-1 bg-[var(--color-bg)]/20 text-[var(--color-accent-contrast)] text-[10px]">
             {eventCount}
@@ -44,7 +44,7 @@ export function OrgTabs({ active, onChange, eventCount, pendingRequestCount }: P
               : "text-white/60 hover:text-white",
           )}
         >
-          <Users className="w-4 h-4" />
+          <iconRegistry.users className="w-4 h-4" />
           Members
           {pendingRequestCount > 0 && (
             <span className="ml-1 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center">

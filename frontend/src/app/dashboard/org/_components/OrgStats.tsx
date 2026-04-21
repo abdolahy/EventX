@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, TrendingUp, Ticket, Users } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import type { OrgEvent } from "./OrgEventCard";
 
 type Props = {
@@ -16,10 +16,10 @@ export function OrgStats({ events, upcomingCount, memberCount }: Props) {
   }, 0);
 
   const stats = [
-    { icon: Calendar, label: "Total Events", value: events.length },
-    { icon: TrendingUp, label: "Upcoming", value: upcomingCount },
-    { icon: Ticket, label: "Total Bookings", value: totalAttendees },
-    { icon: Users, label: "Members", value: memberCount },
+    { icon: iconRegistry.calendar, label: "Total Events", value: events.length },
+    { icon: iconRegistry.trendingUp, label: "Upcoming", value: upcomingCount },
+    { icon: iconRegistry.ticket, label: "Total Bookings", value: totalAttendees },
+    { icon: iconRegistry.users, label: "Members", value: memberCount },
   ];
 
   return (

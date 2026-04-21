@@ -13,7 +13,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { authApi, setTokens, clearTokens } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
-import { Loader2, AlertCircle } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Button } from "@/components/ui/button";
 import { logError } from "@/lib/logger";
 
@@ -94,7 +94,7 @@ function OAuth42CallbackInner() {
         >
           <div className="rounded-3xl glass-card p-8 md:p-10 text-center">
             <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-4">
-              <AlertCircle className="w-8 h-8 text-red-400" />
+              <iconRegistry.alertTriangle className="w-8 h-8 text-red-400" />
             </div>
             <h1 className="text-2xl font-bold text-white mb-4">Authentication Failed</h1>
             <p className="text-white/60 mb-6">{error}</p>
@@ -119,7 +119,7 @@ function OAuth42CallbackInner() {
       >
         <div className="rounded-3xl glass-card p-8 md:p-10 text-center">
           <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mx-auto mb-4">
-            <Loader2 className="w-8 h-8 text-[var(--color-accent)] animate-spin" />
+            <iconRegistry.loader className="w-8 h-8 text-[var(--color-accent)] animate-spin" />
           </div>
           <h1 className="text-2xl font-bold text-white mb-2">Authenticating...</h1>
           <p className="text-white/60">Please wait while we complete your login.</p>

@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Menu, X } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { SignupModal } from "@/components/auth/SignupModal";
 import { LoginModal } from "@/components/auth/LoginModal";
 
@@ -78,7 +78,7 @@ const NavbarLoggedOut = () => {
             className="md:hidden p-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors"
             onClick={() => setMobileOpen(!mobileOpen)}
           >
-            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {mobileOpen ? <iconRegistry.x className="h-6 w-6" /> : <iconRegistry.menu className="h-6 w-6" />}
           </button>
         </div>
 

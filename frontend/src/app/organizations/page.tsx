@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { organizationsApi, type OrganizationProfile } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
-import { Building2, Users, Search, Loader2, Clock, CheckCircle, UserPlus } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
@@ -93,7 +93,7 @@ export default function OrganizationsPage() {
         <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
         <Navbar />
         <div className="relative z-10 pt-24 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-[var(--color-accent)]" />
+          <iconRegistry.loader className="w-8 h-8 animate-spin text-[var(--color-accent)]" />
         </div>
       </div>
     );
@@ -117,7 +117,7 @@ export default function OrganizationsPage() {
             className="text-center mb-12"
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6">
-              <Building2 className="h-4 w-4 text-[var(--color-accent)]" />
+              <iconRegistry.building className="h-4 w-4 text-[var(--color-accent)]" />
               <span className="text-sm text-white/80">Discover Communities</span>
             </div>
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
@@ -133,7 +133,7 @@ export default function OrganizationsPage() {
           {/* Search Bar */}
           <div className="max-w-2xl mx-auto mb-10">
             <div className="relative">
-              <Search className="h-5 w-5 text-white/40 absolute left-4 top-1/2 -translate-y-1/2" />
+              <iconRegistry.search className="h-5 w-5 text-white/40 absolute left-4 top-1/2 -translate-y-1/2" />
               <Input
                 placeholder="Search organizations..."
                 value={search}
@@ -149,7 +149,7 @@ export default function OrganizationsPage() {
 
           {filteredOrgs.length === 0 ? (
             <div className="text-center py-20 glass-card rounded-3xl border border-white/10">
-              <Building2 className="w-16 h-16 mx-auto mb-4 text-white/20" />
+              <iconRegistry.building className="w-16 h-16 mx-auto mb-4 text-white/20" />
               <p className="text-white/60 text-lg font-medium">
                 {search ? "No organizations match your search" : "No organizations available yet"}
               </p>
@@ -172,13 +172,13 @@ export default function OrganizationsPage() {
                           <h3 className="text-xl font-bold text-white">{org.name}</h3>
                           {org.membershipStatus === "PENDING" && (
                             <Badge className="bg-[var(--color-accent)]/15 text-[var(--color-accent)] border border-[var(--color-accent)]/30 text-xs">
-                              <Clock className="w-3 h-3 mr-1" />
+                              <iconRegistry.clock className="w-3 h-3 mr-1" />
                               Pending
                             </Badge>
                           )}
                           {org.membershipStatus === "APPROVED" && (
                             <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 text-xs">
-                              <CheckCircle className="w-3 h-3 mr-1" />
+                              <iconRegistry.check className="w-3 h-3 mr-1" />
                               Member
                             </Badge>
                           )}
@@ -188,7 +188,7 @@ export default function OrganizationsPage() {
                         </p>
                         <div className="flex items-center gap-4 text-xs text-white/50">
                           <span className="flex items-center gap-1.5">
-                            <Users className="w-4 h-4 text-[var(--color-accent)]" />
+                            <iconRegistry.users className="w-4 h-4 text-[var(--color-accent)]" />
                             {org.memberCount || 0} members
                           </span>
                           <span>Created {new Date(org.createdAt).toLocaleDateString()}</span>
@@ -199,7 +199,7 @@ export default function OrganizationsPage() {
                     <div className="flex justify-end">
                       {!user ? (
                         <Button size="sm" onClick={(e) => { e.stopPropagation(); setShowSignup(true); }} className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full">
-                          <UserPlus className="w-4 h-4 mr-2" />
+                          <iconRegistry.userPlus className="w-4 h-4 mr-2" />
                           Join
                         </Button>
                       ) : org.userId === user.id ? (
@@ -214,7 +214,7 @@ export default function OrganizationsPage() {
                         </Button>
                       ) : org.membershipStatus === "PENDING" ? (
                         <Badge className="bg-[var(--color-accent)]/15 text-[var(--color-accent)] border border-[var(--color-accent)]/30">
-                          <Clock className="w-3 h-3 mr-1" />
+                          <iconRegistry.clock className="w-3 h-3 mr-1" />
                           Pending
                         </Badge>
                       ) : null}

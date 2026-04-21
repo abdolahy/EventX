@@ -8,7 +8,7 @@
 // interaction offered is sign-out; everything else is static content.
 
 import { Button } from "@/components/ui/button";
-import { Ban, AlertTriangle, Mail, LogOut } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/landing";
 
@@ -18,6 +18,8 @@ interface BannedScreenProps {
 }
 
 export function BannedScreen({ onSignOut, userName }: BannedScreenProps) {
+  const AlertTriangleIcon = iconRegistry.alertTriangle;
+
   return (
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
       <Navbar />
@@ -41,7 +43,7 @@ export function BannedScreen({ onSignOut, userName }: BannedScreenProps) {
                 transition={{ delay: 0.1 }}
                 className="w-24 h-24 rounded-full bg-gradient-to-br from-red-500/20 to-red-600/10 flex items-center justify-center mx-auto mb-6 border border-red-500/30"
               >
-                <Ban className="w-12 h-12 text-red-500" />
+                <iconRegistry.ban className="w-12 h-12 text-red-500" />
               </motion.div>
               
               {/* Title */}
@@ -64,7 +66,7 @@ export function BannedScreen({ onSignOut, userName }: BannedScreenProps) {
               <div className="rounded-2xl bg-white/5 border border-white/10 p-5 mb-6 text-left">
                 <div className="flex items-center gap-2 mb-4">
                   <div className="h-8 w-8 rounded-lg bg-red-500/20 flex items-center justify-center">
-                    <AlertTriangle className="w-4 h-4 text-red-500" />
+                    <AlertTriangleIcon className="w-4 h-4 text-red-500" />
                   </div>
                   <span className="font-semibold text-white">Why was I banned?</span>
                 </div>
@@ -86,7 +88,7 @@ export function BannedScreen({ onSignOut, userName }: BannedScreenProps) {
               
               {/* Contact info */}
               <div className="flex items-center justify-center gap-2 text-sm text-white/40 mb-8">
-                <Mail className="w-4 h-4" />
+                <iconRegistry.mail className="w-4 h-4" />
                 <span>If you believe this is a mistake, please contact the platform administrator</span>
               </div>
               
@@ -95,7 +97,7 @@ export function BannedScreen({ onSignOut, userName }: BannedScreenProps) {
                 onClick={onSignOut} 
                 className="w-full bg-red-500 hover:bg-red-600 text-white font-bold rounded-full py-6 text-lg group"
               >
-                <LogOut className="w-5 h-5 mr-2 group-hover:translate-x-1 transition-transform" />
+                <iconRegistry.logout className="w-5 h-5 mr-2 group-hover:translate-x-1 transition-transform" />
                 Sign Out
               </Button>
             </div>

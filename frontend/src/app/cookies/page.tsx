@@ -6,7 +6,7 @@
 
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
-import { Cookie, Settings, Info, ShieldCheck, Clock, Trash2 } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 
 export default function CookiePolicyPage() {
   return (
@@ -28,7 +28,7 @@ export default function CookiePolicyPage() {
             className="text-center mb-12"
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6">
-              <Cookie className="w-4 h-4 text-[var(--color-accent)]" />
+              <iconRegistry.cookie className="w-4 h-4 text-[var(--color-accent)]" />
               <span className="text-sm text-[var(--color-text-muted)]">Legal</span>
             </div>
             <h1
@@ -52,7 +52,7 @@ export default function CookiePolicyPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <Info className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.info className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">What Are Cookies</h2>
               </div>
@@ -67,7 +67,7 @@ export default function CookiePolicyPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <Settings className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.settings className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">How We Use Cookies</h2>
               </div>
@@ -85,7 +85,7 @@ export default function CookiePolicyPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <Clock className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.clock className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">Cookie Duration</h2>
               </div>
@@ -100,7 +100,7 @@ export default function CookiePolicyPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <ShieldCheck className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.shield className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">Third-Party Cookies</h2>
               </div>
@@ -115,7 +115,7 @@ export default function CookiePolicyPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <Trash2 className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.trash className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">Managing Cookies</h2>
               </div>

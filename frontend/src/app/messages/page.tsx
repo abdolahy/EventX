@@ -10,7 +10,7 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Building2, ChevronRight, Clock, Loader2, MessageSquare, UserCheck, UserX, Users, X } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -45,7 +45,7 @@ export default function MessagesPage() {
         <Navbar />
         <main className="flex-1 pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
+            <iconRegistry.loader className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
             <p className="text-white/60">Loading conversations...</p>
           </div>
         </main>
@@ -70,7 +70,7 @@ export default function MessagesPage() {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div className="flex items-start gap-4">
                 <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20">
-                  <MessageSquare className="h-7 w-7 text-[var(--color-accent-contrast)]" />
+                  <iconRegistry.message className="h-7 w-7 text-[var(--color-accent-contrast)]" />
                 </div>
                 <div>
                   <h1 className="text-3xl font-bold text-white">Messages</h1>
@@ -85,7 +85,7 @@ export default function MessagesPage() {
                 onClick={() => router.back()}
                 className="border-white/20 text-white hover:bg-white/10 rounded-full px-6"
               >
-                <ArrowLeft className="w-4 h-4 mr-2" />
+                <iconRegistry.arrowLeft className="w-4 h-4 mr-2" />
                 Back
               </Button>
             </div>
@@ -108,7 +108,7 @@ export default function MessagesPage() {
                           : "text-white/50 hover:text-white hover:bg-white/5"
                       )}
                     >
-                      <Users className="w-4 h-4" />
+                      <iconRegistry.users className="w-4 h-4" />
                       Friends
                     </button>
                   )}
@@ -122,7 +122,7 @@ export default function MessagesPage() {
                         : "text-white/50 hover:text-white hover:bg-white/5"
                     )}
                   >
-                    <Clock className="w-4 h-4" />
+                    <iconRegistry.clock className="w-4 h-4" />
                     Requests
                     {(incomingRequests.length > 0) && (
                       <span className="h-4 w-4 bg-[var(--color-accent)] rounded-full flex items-center justify-center text-[10px] font-bold text-white">
@@ -141,7 +141,7 @@ export default function MessagesPage() {
                           : "text-white/50 hover:text-white hover:bg-white/5"
                       )}
                     >
-                      <Building2 className="w-4 h-4" />
+                      <iconRegistry.building className="w-4 h-4" />
                       Organization
                     </button>
                   )}
@@ -160,13 +160,13 @@ export default function MessagesPage() {
                 <div className="max-h-[calc(100vh-280px)] overflow-y-auto">
                   {friendsLoading ? (
                     <div className="p-8 text-center">
-                      <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent)] mx-auto" />
+                      <iconRegistry.loader className="w-6 h-6 animate-spin text-[var(--color-accent)] mx-auto" />
                       <p className="text-sm text-white/50 mt-2">Loading friends...</p>
                     </div>
                   ) : friends.length === 0 ? (
                     <div className="p-8 text-center">
                       <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
-                        <Users className="w-8 h-8 text-white/30" />
+                        <iconRegistry.users className="w-8 h-8 text-white/30" />
                       </div>
                       <p className="text-sm text-white/50">No friends yet.</p>
                       <p className="text-xs text-white/30 mt-2">
@@ -216,7 +216,7 @@ export default function MessagesPage() {
                               ) : null}
                             </div>
                             <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                              <ChevronRight className="w-4 h-4 text-white/30" />
+                              <iconRegistry.chevronRight className="w-4 h-4 text-white/30" />
                             </div>
                           </div>
                         </motion.button>
@@ -230,12 +230,12 @@ export default function MessagesPage() {
                 <div className="max-h-[calc(100vh-280px)] overflow-y-auto divide-y divide-white/5">
                   {friendsLoading ? (
                     <div className="p-8 text-center">
-                      <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent)] mx-auto" />
+                      <iconRegistry.loader className="w-6 h-6 animate-spin text-[var(--color-accent)] mx-auto" />
                     </div>
                   ) : incomingRequests.length === 0 && outgoingRequests.length === 0 ? (
                     <div className="p-8 text-center">
                       <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
-                        <Clock className="w-8 h-8 text-white/30" />
+                        <iconRegistry.clock className="w-8 h-8 text-white/30" />
                       </div>
                       <p className="text-sm text-white/50">No pending requests</p>
                       <p className="text-xs text-white/30 mt-2">Visit user profiles to add friends</p>
@@ -270,14 +270,14 @@ export default function MessagesPage() {
                                   className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition-colors"
                                   title="Accept"
                                 >
-                                  <UserCheck className="w-4 h-4" />
+                                  <iconRegistry.userCheck className="w-4 h-4" />
                                 </button>
                                 <button
                                   onClick={() => void rejectFriendRequest(req.id)}
                                   className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
                                   title="Reject"
                                 >
-                                  <UserX className="w-4 h-4" />
+                                  <iconRegistry.userX className="w-4 h-4" />
                                 </button>
                               </div>
                             </motion.div>
@@ -305,7 +305,7 @@ export default function MessagesPage() {
                                   {req.receiver.username ? `@${req.receiver.username}` : `${req.receiver.firstName} ${req.receiver.lastName}`}
                                 </p>
                                 <p className="text-xs text-white/40 mt-0.5 flex items-center gap-1">
-                                  <Clock className="w-3 h-3" /> Request pending
+                                  <iconRegistry.clock className="w-3 h-3" /> Request pending
                                 </p>
                               </div>
                               <button
@@ -313,7 +313,7 @@ export default function MessagesPage() {
                                 className="p-1.5 rounded-lg bg-white/5 text-white/40 hover:bg-red-500/10 hover:text-red-400 transition-colors"
                                 title="Cancel request"
                               >
-                                <X className="w-4 h-4" />
+                                <iconRegistry.x className="w-4 h-4" />
                               </button>
                             </motion.div>
                           ))}
@@ -357,7 +357,7 @@ export default function MessagesPage() {
               ) : activeTab === "org" ? (
                 <div className="flex-1 flex flex-col items-center justify-center px-4 py-16">
                   <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mb-6">
-                    <Building2 className="h-10 w-10 text-[var(--color-accent)]" />
+                    <iconRegistry.building className="h-10 w-10 text-[var(--color-accent)]" />
                   </div>
                   <h3 className="text-xl font-bold text-white mb-2">Select an organization</h3>
                   <p className="text-sm text-white/50 text-center max-w-sm">
@@ -367,7 +367,7 @@ export default function MessagesPage() {
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center px-4 py-16">
                   <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mb-6">
-                    <MessageSquare className="h-10 w-10 text-[var(--color-accent)]" />
+                    <iconRegistry.message className="h-10 w-10 text-[var(--color-accent)]" />
                   </div>
                   <h3 className="text-xl font-bold text-white mb-2">Select a conversation</h3>
                   <p className="text-sm text-white/50 text-center max-w-sm">

@@ -47,7 +47,7 @@ export function DSPagination({
         disabled={disabled || currentPage <= 1}
         onClick={() => onPageChange(Math.max(1, currentPage - 1))}
       >
-        <DSIcon name="arrow-left" size="xs" />
+        <DSIcon name="arrowLeft" size="xs" />
         Prev
       </DSButton>
 

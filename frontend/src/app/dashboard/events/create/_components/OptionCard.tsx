@@ -1,11 +1,11 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
-import { Check } from "lucide-react";
+import type { IconComponent } from "@/design-system/icons/iconRegistry";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  icon: LucideIcon;
+  icon: IconComponent;
   iconColor: string;
   title: string;
   description: string;
@@ -27,7 +27,7 @@ export function OptionCard({ icon: Icon, iconColor, title, description, selected
     >
       {selected && (
         <div className="absolute top-3 right-3 h-6 w-6 rounded-full bg-[var(--color-accent)] flex items-center justify-center">
-          <Check className="h-4 w-4 text-[var(--color-accent-contrast)]" />
+          <iconRegistry.check className="h-4 w-4 text-[var(--color-accent-contrast)]" />
         </div>
       )}
       <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center shrink-0", iconColor)}>

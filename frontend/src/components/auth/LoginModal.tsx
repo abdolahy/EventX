@@ -10,7 +10,7 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LogIn, X } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { useRouter } from "next/navigation";
 import { API_URL, authApi, clearTokens, setTokens } from "@/lib/api";
 import { toast } from "sonner";
@@ -90,13 +90,13 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
           onClick={onClose}
           className="absolute top-4 right-4 text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors rounded-xl p-1 hover:bg-[var(--color-surface-soft)]"
         >
-          <X className="w-5 h-5" />
+          <iconRegistry.x className="w-5 h-5" />
         </button>
 
         {/* Header */}
         <div className="text-center mb-8">
           <div className="w-16 h-16 rounded-2xl bg-[var(--color-accent)]/15 flex items-center justify-center mx-auto mb-4">
-            <LogIn className="w-8 h-8 text-[var(--color-accent)]" />
+            <iconRegistry.login className="w-8 h-8 text-[var(--color-accent)]" />
           </div>
           <h2
             className="text-3xl font-bold text-[var(--color-text)] mb-2 tracking-tight"

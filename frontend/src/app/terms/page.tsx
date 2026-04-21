@@ -6,7 +6,7 @@
 
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
-import { Scale, FileText, Users, Calendar, AlertCircle, CheckCircle } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 
 export default function TermsPage() {
   return (
@@ -28,7 +28,7 @@ export default function TermsPage() {
             className="text-center mb-12"
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6">
-              <Scale className="w-4 h-4 text-[var(--color-accent)]" />
+              <iconRegistry.scale className="w-4 h-4 text-[var(--color-accent)]" />
               <span className="text-sm text-[var(--color-text-muted)]">Legal</span>
             </div>
             <h1
@@ -52,7 +52,7 @@ export default function TermsPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <FileText className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.fileText className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">Acceptance of Terms</h2>
               </div>
@@ -66,7 +66,7 @@ export default function TermsPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <Users className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.users className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">User Accounts</h2>
               </div>
@@ -81,7 +81,7 @@ export default function TermsPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <Calendar className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.calendar className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">Event Booking</h2>
               </div>
@@ -97,7 +97,7 @@ export default function TermsPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <AlertCircle className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.alertTriangle className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">Prohibited Activities</h2>
               </div>
@@ -116,7 +116,7 @@ export default function TermsPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <CheckCircle className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.check className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">Limitation of Liability</h2>
               </div>
@@ -131,7 +131,7 @@ export default function TermsPage() {
             <section>
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
-                  <Scale className="w-5 h-5 text-[var(--color-accent)]" />
+                  <iconRegistry.scale className="w-5 h-5 text-[var(--color-accent)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">Changes to Terms</h2>
               </div>

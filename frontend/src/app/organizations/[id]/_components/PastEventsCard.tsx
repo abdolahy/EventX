@@ -5,7 +5,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Calendar } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import type { BackendEvent } from "@/lib/api";
 
 type Props = { events: BackendEvent[] };
@@ -21,7 +21,7 @@ export function PastEventsCard({ events }: Props) {
     >
       <div className="flex items-center gap-3 mb-6">
         <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
-          <Calendar className="w-5 h-5 text-white/60" />
+          <iconRegistry.calendar className="w-5 h-5 text-white/60" />
         </div>
         <div>
           <h2 className="text-xl font-bold text-white">Past Events</h2>

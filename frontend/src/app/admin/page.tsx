@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { RefreshCw } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { adminApi, API_URL, setTokens } from "@/lib/api";
 import { logError } from "@/lib/logger";
 import { useAuth } from "@/contexts/AuthContext";
@@ -152,7 +152,7 @@ function FullscreenSpinner() {
       <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)] to-[var(--color-surface-soft)]" />
       <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
       <div className="relative z-10 flex items-center justify-center min-h-screen">
-        <RefreshCw className="w-8 h-8 animate-spin text-[var(--color-accent)]" />
+        <iconRegistry.refresh className="w-8 h-8 animate-spin text-[var(--color-accent)]" />
       </div>
     </div>
   );

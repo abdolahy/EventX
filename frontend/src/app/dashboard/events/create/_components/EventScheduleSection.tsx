@@ -2,7 +2,7 @@
 
 // "Date & Time" section: start + end datetime pickers.
 
-import { Calendar } from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +17,7 @@ export function EventScheduleSection({ register, errors }: Props) {
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-2 text-[var(--color-accent)] mb-2">
-        <Calendar className="w-5 h-5" />
+        <iconRegistry.calendar className="w-5 h-5" />
         <span className="text-sm font-semibold uppercase tracking-wide">Date & Time</span>
       </div>
 

@@ -15,17 +15,7 @@ import { bookingsApi, eventsApi, type BackendEvent } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  ArrowLeft,
-  Calendar,
-  MapPin,
-  Clock,
-  CheckCircle,
-  XCircle,
-  Loader2,
-  Ticket,
-  Plus,
-} from "lucide-react";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import Link from "next/link";
 import { logError } from "@/lib/logger";
@@ -71,7 +61,7 @@ export default function BookingsPage() {
         <Navbar />
         <div className="pt-24 pb-16">
           <div className="container mx-auto flex items-center justify-center min-h-[60vh]">
-            <Loader2 className="h-8 w-8 text-[var(--color-accent)] animate-spin" />
+            <iconRegistry.loader className="h-8 w-8 text-[var(--color-accent)] animate-spin" />
           </div>
         </div>
         <Footer />
@@ -97,7 +87,7 @@ export default function BookingsPage() {
                 onClick={() => router.push("/dashboard")}
                 className="mb-4 border-white/20 text-white hover:bg-white/10"
               >
-                <ArrowLeft className="h-4 w-4 mr-2" />
+                <iconRegistry.arrowLeft className="h-4 w-4 mr-2" />
                 Back to Dashboard
               </Button>
               <h1 className="text-3xl font-bold text-white">My Bookings</h1>
@@ -105,7 +95,7 @@ export default function BookingsPage() {
             </div>
             <Link href="/events" prefetch={true}>
               <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold">
-                <Plus className="h-4 w-4 mr-2" />
+                <iconRegistry.plus className="h-4 w-4 mr-2" />
                 Browse Events
               </Button>
             </Link>
@@ -114,14 +104,14 @@ export default function BookingsPage() {
           {isLoading ? (
             <div className="flex items-center justify-center py-20">
               <div className="flex flex-col items-center gap-4">
-                <Loader2 className="h-8 w-8 text-[var(--color-accent)] animate-spin" />
+                <iconRegistry.loader className="h-8 w-8 text-[var(--color-accent)] animate-spin" />
                 <p className="text-white/60">Loading bookings...</p>
               </div>
             </div>
           ) : error ? (
             <Card className="bg-white/5 border-red-500/20">
               <div className="p-6 text-center">
-                <XCircle className="h-12 w-12 text-red-400 mx-auto mb-4" />
+                <iconRegistry.x className="h-12 w-12 text-red-400 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold text-white mb-2">Error Loading Bookings</h3>
                 <p className="text-white/60">{error instanceof Error ? error.message : "Failed to load bookings"}</p>
               </div>
@@ -129,7 +119,7 @@ export default function BookingsPage() {
           ) : bookings.length === 0 ? (
             <Card className="bg-white/5 border-white/10">
               <div className="p-12 text-center">
-                <Ticket className="h-12 w-12 text-white/30 mx-auto mb-4" />
+                <iconRegistry.ticket className="h-12 w-12 text-white/30 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold text-white mb-2">No Bookings Yet</h3>
                 <p className="text-white/60 mb-6">
                   You haven&apos;t booked any events yet. Explore and book your first
@@ -160,9 +150,9 @@ export default function BookingsPage() {
                         <div className="flex items-center gap-3 mb-3">
                           <h3 className="text-lg font-semibold text-white">{event?.title || "Loading..."}</h3>
                           {isConfirmed ? (
-                            <CheckCircle className="h-5 w-5 text-green-400 shrink-0" />
+                            <iconRegistry.check className="h-5 w-5 text-green-400 shrink-0" />
                           ) : isCancelled ? (
-                            <XCircle className="h-5 w-5 text-red-400 shrink-0" />
+                            <iconRegistry.x className="h-5 w-5 text-red-400 shrink-0" />
                           ) : (
                             <div className="h-5 w-5 rounded-full bg-yellow-400/20 border border-yellow-400 shrink-0" />
                           )}
@@ -171,19 +161,19 @@ export default function BookingsPage() {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                           {startTime && (
                             <div className="flex items-center gap-2 text-white/70">
-                              <Calendar className="h-4 w-4 text-[var(--color-accent)]" />
+                              <iconRegistry.calendar className="h-4 w-4 text-[var(--color-accent)]" />
                               {startTime.toLocaleDateString()}
                             </div>
                           )}
                           {startTime && (
                             <div className="flex items-center gap-2 text-white/70">
-                              <Clock className="h-4 w-4 text-[var(--color-accent)]" />
+                              <iconRegistry.clock className="h-4 w-4 text-[var(--color-accent)]" />
                               {startTime.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
                             </div>
                           )}
                           {event?.location && (
                             <div className="flex items-center gap-2 text-white/70">
-                              <MapPin className="h-4 w-4 text-[var(--color-accent)]" />
+                              <iconRegistry.mapPin className="h-4 w-4 text-[var(--color-accent)]" />
                               {event.location}
                             </div>
                           )}
