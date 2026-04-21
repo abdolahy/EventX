@@ -149,6 +149,19 @@ export function useOrgDashboard() {
     setActionLoading(null);
   };
 
+  const handleRemoveMember = async (membershipId: string) => {
+    if (!window.confirm("Are you sure you want to remove this member from your organization?")) return;
+    setActionLoading(membershipId);
+    try {
+      await organizationsApi.removeMember(membershipId);
+      toast.success("Member removed successfully");
+      setMembers((prev) => prev.filter((m) => m.id !== membershipId));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to remove member");
+    }
+    setActionLoading(null);
+  };
+
   const handleDeleteEvent = async (eventId: string) => {
     if (!window.confirm("Are you sure you want to delete this event? This action cannot be undone.")) return;
     setActionLoading(eventId);
@@ -202,6 +215,7 @@ export function useOrgDashboard() {
     memberRequests,
     actionLoading,
     handleMemberAction,
+    handleRemoveMember,
     handleDeleteEvent,
     handleCancelEvent,
     handlePublishEvent,

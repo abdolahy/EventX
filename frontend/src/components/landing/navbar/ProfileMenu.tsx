@@ -5,7 +5,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { ChevronDown, LogOut, User } from "lucide-react";
 import type { BackendUser } from "@/lib/api";
@@ -20,7 +19,6 @@ type Props = {
 };
 
 export function ProfileMenu({ user, open, onToggle, onClose, onSignOut }: Props) {
-  const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   useOutsideClick(ref, onClose, open);
 
@@ -63,7 +61,6 @@ export function ProfileMenu({ user, open, onToggle, onClose, onSignOut }: Props)
             onClick={() => {
               onClose();
               onSignOut();
-              router.push("/");
             }}
             className="w-full flex items-center gap-3 px-4 py-3 text-[var(--color-danger)] hover:bg-[var(--color-surface-soft)] transition-colors border-t border-[var(--color-border)] text-sm"
           >

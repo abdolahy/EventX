@@ -77,6 +77,15 @@ export const organizationsApi = {
     );
   },
 
+  removeMember(membershipId: string) {
+    return apiFetch<{ message: string }>(
+      `/organizations/memberships/${membershipId}`,
+      {
+        method: "DELETE",
+      },
+    );
+  },
+
   me() {
     return apiFetch<OrganizationProfile | null>("/organizations/me");
   },

@@ -322,6 +322,38 @@ export class OrganizationsController {
     return { message: 'Request rejected' };
   }
 
+  @Delete('memberships/:id')
+  @UseGuards(JwtAuthGuard, OrganizerGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Remove a member from organization' })
+  async removeMember(
+    @Param('id', ParseUUIDPipe) membershipId: string,
+    @CurrentUser() user: any,
+  ) {
+    const membership = await this.prisma.organizationMembership.findUnique({
+      where: { id: membershipId },
+      include: { organization: true },
+    });
+
+    if (!membership) {
+      throw new NotFoundException('Member not found');
+    }
+
+    if (membership.organization.userId !== user.id) {
+      throw new NotFoundException('Member not found');
+    }
+
+    if (membership.status !== 'APPROVED') {
+      throw new ConflictException('Cannot remove pending member - use reject instead');
+    }
+
+    await this.prisma.organizationMembership.delete({
+      where: { id: membershipId },
+    });
+
+    return { message: 'Member removed successfully' };
+  }
+
   @Patch(':id/review')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('SUPER_ADMIN')

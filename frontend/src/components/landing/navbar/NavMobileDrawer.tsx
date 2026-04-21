@@ -5,7 +5,6 @@
 // the bottom.
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import type { BackendNotification, BackendUser } from "@/lib/api";
 
@@ -18,7 +17,6 @@ type Props = {
 };
 
 export function NavMobileDrawer({ user, unreadCount, notifications, onClose, onSignOut }: Props) {
-  const router = useRouter();
   const itemClass =
     "block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium";
 
@@ -66,7 +64,6 @@ export function NavMobileDrawer({ user, unreadCount, notifications, onClose, onS
             onClick={() => {
               onClose();
               onSignOut();
-              router.push("/");
             }}
             className="w-full h-10 rounded-full border border-[var(--color-border)] text-[var(--color-text)] text-sm font-semibold hover:bg-[var(--color-surface-soft)] transition-all cursor-pointer flex items-center justify-center gap-2"
           >

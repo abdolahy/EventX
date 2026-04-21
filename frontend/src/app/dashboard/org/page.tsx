@@ -76,6 +76,7 @@ export default function OrgDashboard() {
               members={d.members}
               actionLoading={d.actionLoading}
               onAction={d.handleMemberAction}
+              onRemove={d.handleRemoveMember}
             />
           )}
         </AnimatePresence>

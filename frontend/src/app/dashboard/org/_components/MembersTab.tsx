@@ -17,9 +17,10 @@ type Props = {
   members: OrgMember[];
   actionLoading: string | null;
   onAction: (id: string, action: "approve" | "reject") => void;
+  onRemove?: (id: string) => void;
 };
 
-export function MembersTab({ requests, members, actionLoading, onAction }: Props) {
+export function MembersTab({ requests, members, actionLoading, onAction, onRemove }: Props) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -63,7 +64,14 @@ export function MembersTab({ requests, members, actionLoading, onAction }: Props
         ) : (
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {members.map((member, i) => (
-              <MemberCard key={member.id} member={member} index={i} />
+              <MemberCard
+                key={member.id}
+                member={member}
+                index={i}
+                actionLoading={actionLoading}
+                onRemove={onRemove}
+                canRemove={member.role !== "OWNER"}
+              />
             ))}
           </div>
         )}

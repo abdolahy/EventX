@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { PublicUserProfile } from "@/lib/api";
-import { Check, X, Loader2, Users } from "lucide-react";
+import { Check, X, Loader2, Users, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -101,9 +101,12 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
 type MemberProps = {
   member: { id: string; role: string; joinedAt: string; user: PublicUserProfile };
   index: number;
+  actionLoading: string | null;
+  onRemove?: (id: string) => void;
+  canRemove?: boolean;
 };
 
-export function MemberCard({ member, index }: MemberProps) {
+export function MemberCard({ member, index, actionLoading, onRemove, canRemove }: MemberProps) {
   const router = useRouter();
   
   const handleViewProfile = () => {
@@ -149,14 +152,31 @@ export function MemberCard({ member, index }: MemberProps) {
         </button>
         <p className="text-sm text-white/50 truncate">@{member.user.username || member.user.id.slice(0, 8)}</p>
       </div>
-      <Badge className={cn(
-        "text-[10px] font-bold",
-        member.role === "OWNER"
-          ? "bg-[var(--color-accent)]/20 text-[var(--color-accent)] border-[var(--color-accent)]/30"
-          : "bg-white/10 text-white/60 border-white/20"
-      )}>
-        {member.role}
-      </Badge>
+      <div className="flex items-center gap-2">
+        <Badge className={cn(
+          "text-[10px] font-bold",
+          member.role === "OWNER"
+            ? "bg-[var(--color-accent)]/20 text-[var(--color-accent)] border-[var(--color-accent)]/30"
+            : "bg-white/10 text-white/60 border-white/20"
+        )}>
+          {member.role}
+        </Badge>
+        {canRemove && onRemove && member.role !== "OWNER" && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => onRemove(member.id)}
+            disabled={actionLoading === member.id}
+            className="border-white/10 text-white/60 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30 h-8 w-8 p-0"
+          >
+            {actionLoading === member.id ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Trash2 className="w-4 h-4" />
+            )}
+          </Button>
+        )}
+      </div>
     </motion.div>
   );
 }

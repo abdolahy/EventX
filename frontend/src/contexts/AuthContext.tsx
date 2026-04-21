@@ -79,6 +79,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(null);
     setIsBanned(false);
     queryClient.clear();
+    // Redirect to home page to avoid 404 on protected routes
+    window.location.href = "/";
   };
 
   return (
