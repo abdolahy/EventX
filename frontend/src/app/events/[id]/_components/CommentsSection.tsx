@@ -92,7 +92,7 @@ export function CommentsSection({ eventId }: Props) {
 
     setSubmitting(true);
     try {
-      const created = await commentsApi.create({ eventId, userId: user.id, content });
+      const created = await commentsApi.create({ eventId, content });
       setCommentText("");
       if (isDeletedComment(created)) {
         toast.error(
@@ -118,7 +118,7 @@ export function CommentsSection({ eventId }: Props) {
 
     setReplySubmitting(true);
     try {
-      const created = await commentsApi.create({ eventId, userId: user.id, content, parentId });
+      const created = await commentsApi.create({ eventId, content, parentId });
       setReplyText("");
       setReplyingToId(null);
       if (isDeletedComment(created)) {
@@ -156,7 +156,7 @@ export function CommentsSection({ eventId }: Props) {
 
     setEditSubmitting(true);
     try {
-      const updated = await commentsApi.update(commentId, { userId: user.id, content });
+      const updated = await commentsApi.update(commentId, { content });
       setComments((prev) =>
         patchCommentTree(prev, commentId, (c) => ({
           ...c,
@@ -177,7 +177,7 @@ export function CommentsSection({ eventId }: Props) {
     if (!user) return;
     setDeletingId(commentId);
     try {
-      await commentsApi.remove(commentId, user.id);
+      await commentsApi.remove(commentId);
       setComments((prev) =>
         patchCommentTree(prev, commentId, (c) => ({
           ...c,
@@ -224,7 +224,6 @@ export function CommentsSection({ eventId }: Props) {
     setVotingIds((prev) => ({ ...prev, [commentId]: true }));
     try {
       const result = await commentsApi.vote(commentId, {
-        userId: user.id,
         value: nextVote as -1 | 0 | 1,
       });
       setComments((prev) =>

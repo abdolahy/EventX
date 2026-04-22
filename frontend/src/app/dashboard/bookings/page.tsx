@@ -24,6 +24,7 @@ export default function BookingsPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [bookingEventMap, setBookingEventMap] = useState<Map<string, BackendEvent>>(new Map());
+  const [accessibleBookings, setAccessibleBookings] = useState<Awaited<ReturnType<typeof bookingsApi.listByUser>>>([]);
 
   const { data: bookings = [], isLoading, error } = useQuery({
     queryKey: ["bookings", user?.id],
@@ -36,22 +37,33 @@ export default function BookingsPage() {
   });
 
   // Fetch event details for each booking
+  // Bookings for events the user can no longer access (e.g., kicked from org's private event) are filtered out
   useEffect(() => {
     const loadEventDetails = async () => {
       const eventMap = new Map<string, BackendEvent>();
+      const accessibleBookingIds = new Set<string>();
+
       for (const booking of bookings) {
         try {
           const event = await eventsApi.get(booking.eventId);
           eventMap.set(booking.eventId, event);
+          accessibleBookingIds.add(booking.id);
         } catch (err) {
+          // User no longer has access to this event (e.g., kicked from org)
+          // Skip this booking - don't add to accessible list
           logError(`Failed to load event ${booking.eventId}:`, err);
         }
       }
+
       setBookingEventMap(eventMap);
+      // Filter bookings to only show those with accessible events
+      setAccessibleBookings(bookings.filter(b => accessibleBookingIds.has(b.id)));
     };
 
     if (bookings.length > 0) {
       loadEventDetails();
+    } else {
+      setAccessibleBookings([]);
     }
   }, [bookings]);
 
@@ -116,7 +128,7 @@ export default function BookingsPage() {
                 <p className="text-white/60">{error instanceof Error ? error.message : "Failed to load bookings"}</p>
               </div>
             </Card>
-          ) : bookings.length === 0 ? (
+          ) : accessibleBookings.length === 0 ? (
             <Card className="bg-white/5 border-white/10">
               <div className="p-12 text-center">
                 <iconRegistry.ticket className="h-12 w-12 text-white/30 mx-auto mb-4" />
@@ -134,7 +146,7 @@ export default function BookingsPage() {
             </Card>
           ) : (
             <div className="space-y-4">
-              {bookings.map((booking) => {
+              {accessibleBookings.map((booking) => {
                 const event = bookingEventMap.get(booking.eventId);
                 const startTime = event ? new Date(event.startTime) : null;
                 const isConfirmed = booking.status === "CONFIRMED";

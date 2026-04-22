@@ -24,7 +24,6 @@ export const commentsApi = {
 
   create(data: {
     eventId: string;
-    userId: string;
     content: string;
     parentId?: string;
   }) {
@@ -34,21 +33,20 @@ export const commentsApi = {
     });
   },
 
-  remove(commentId: string, userId: string) {
-    const suffix = `?userId=${encodeURIComponent(userId)}`;
-    return apiFetch<{ message: string }>(`/comments/${commentId}${suffix}`, {
+  remove(commentId: string) {
+    return apiFetch<{ message: string }>(`/comments/${commentId}`, {
       method: "DELETE",
     });
   },
 
-  update(commentId: string, data: { userId: string; content: string }) {
+  update(commentId: string, data: { content: string }) {
     return apiFetch<BackendComment>(`/comments/${commentId}`, {
       method: "PATCH",
       body: JSON.stringify(data),
     });
   },
 
-  vote(commentId: string, data: { userId: string; value: -1 | 0 | 1 }) {
+  vote(commentId: string, data: { value: -1 | 0 | 1 }) {
     return apiFetch<{
       commentId: string;
       userId: string;

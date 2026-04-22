@@ -115,7 +115,7 @@ export class CommentsService {
     };
   }
 
-  async create(dto: CreateCommentDto) {
+  async create(dto: CreateCommentDto, userId: string) {
     await this.ensureEventExists(dto.eventId);
 
     const content = dto.content.trim();
@@ -135,7 +135,7 @@ export class CommentsService {
     }
 
     const user = await this.prisma.user.findUnique({
-      where: { id: dto.userId },
+      where: { id: userId },
       select: {
         id: true,
         username: true,
@@ -174,7 +174,7 @@ export class CommentsService {
     if (moderation.flagged) {
       const flaggedResult = await this.handleFlaggedComment(
         created.id,
-        user.id,
+        userId,
         moderation.reason,
       );
 
@@ -323,7 +323,7 @@ export class CommentsService {
     };
   }
 
-  async update(commentId: string, dto: UpdateCommentDto) {
+  async update(commentId: string, dto: UpdateCommentDto, userId: string) {
     const content = dto.content.trim();
     if (!content) {
       throw new BadRequestException('Comment content cannot be empty');
@@ -338,7 +338,7 @@ export class CommentsService {
       throw new NotFoundException('Comment not found');
     }
 
-    if (comment.userId !== dto.userId) {
+    if (comment.userId !== userId) {
       throw new ForbiddenException('You can only edit your own comments');
     }
 
@@ -352,7 +352,7 @@ export class CommentsService {
 
       const flaggedResult = await this.handleFlaggedComment(
         comment.id,
-        dto.userId,
+        userId,
         moderation.reason,
       );
 
@@ -382,7 +382,7 @@ export class CommentsService {
     };
   }
 
-  async vote(commentId: string, dto: VoteCommentDto) {
+  async vote(commentId: string, dto: VoteCommentDto, userId: string) {
     const comment = await this.prisma.eventComment.findUnique({
       where: { id: commentId },
       select: { id: true, isDeleted: true },
@@ -393,7 +393,7 @@ export class CommentsService {
     }
 
     const user = await this.prisma.user.findUnique({
-      where: { id: dto.userId },
+      where: { id: userId },
       select: { id: true },
     });
 
@@ -405,7 +405,7 @@ export class CommentsService {
       await this.prisma.commentVote.deleteMany({
         where: {
           commentId,
-          userId: dto.userId,
+          userId: userId,
         },
       });
     } else {
@@ -413,12 +413,12 @@ export class CommentsService {
         where: {
           commentId_userId: {
             commentId,
-            userId: dto.userId,
+            userId: userId,
           },
         },
         create: {
           commentId,
-          userId: dto.userId,
+          userId: userId,
           value: dto.value,
         },
         update: {
@@ -436,7 +436,7 @@ export class CommentsService {
 
     return {
       commentId,
-      userId: dto.userId,
+      userId: userId,
       userVote: dto.value,
       voteScore: aggregate._sum.value ?? 0,
     };

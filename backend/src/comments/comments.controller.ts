@@ -18,6 +18,7 @@ import { ListCommentsQueryDto } from './dto/list-comments-query.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
 import { VoteCommentDto } from './dto/vote-comment.dto';
 import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
 @ApiTags('Comments')
@@ -26,9 +27,10 @@ export class CommentsController {
   constructor(private readonly commentsService: CommentsService) {}
 
   @Post('comments')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Create a comment for an event' })
-  create(@Body() dto: CreateCommentDto) {
-    return this.commentsService.create(dto);
+  create(@Body() dto: CreateCommentDto, @CurrentUser() user: any) {
+    return this.commentsService.create(dto, user.id);
   }
 
   @Get('events/:eventId/comments')
@@ -41,21 +43,25 @@ export class CommentsController {
   }
 
   @Patch('comments/:id')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Edit a comment' })
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCommentDto,
+    @CurrentUser() user: any,
   ) {
-    return this.commentsService.update(id, dto);
+    return this.commentsService.update(id, dto, user.id);
   }
 
   @Post('comments/:id/vote')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Upvote or downvote a comment' })
   vote(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: VoteCommentDto,
+    @CurrentUser() user: any,
   ) {
-    return this.commentsService.vote(id, dto);
+    return this.commentsService.vote(id, dto, user.id);
   }
 
   @Delete('comments/:id')

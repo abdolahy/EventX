@@ -18,10 +18,6 @@ export const usersApi = {
     return apiFetch<InterestOption[]>("/users/interests");
   },
 
-  getPublic(userId: string) {
-    return apiFetch<PublicUserProfile>(`/users/${userId}`);
-  },
-
   getPublicByUsername(username: string) {
     return apiFetch<PublicUserProfile & Record<string, unknown>>(
       `/users/public/${username}`,

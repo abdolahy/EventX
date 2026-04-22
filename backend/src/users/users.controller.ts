@@ -60,12 +60,6 @@ export class UsersController {
     return this.usersService.updateInterests(user.id, dto);
   }
 
-  @Get(':id')
-  @ApiOperation({ summary: 'Get public user profile by ID' })
-  getPublicProfile(@Param('id', ParseUUIDPipe) id: string) {
-    return this.usersService.getPublicProfile(id);
-  }
-
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('SUPER_ADMIN')

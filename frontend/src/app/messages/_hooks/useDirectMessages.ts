@@ -6,7 +6,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   messagesApi,
   reportsApi,
-  usersApi,
   type DirectConversationSummary,
   type DirectMessage,
   type DirectMessageUser,
@@ -96,32 +95,14 @@ export function useDirectMessages() {
     return () => { cancelled = true; window.clearInterval(intervalId); };
   }, [user]);
 
-  // Load fallback peer profile
+  // Fallback peer is no longer loaded via getPublic API (removed - now uses /public/username)
+  // Peer info comes from conversation list or message sender/receiver data
   useEffect(() => {
     if (!activePeerId) { setFallbackPeer(null); return; }
     const existing = conversations.find((c) => c.peer.id === activePeerId);
     if (existing) { setFallbackPeer(null); return; }
-
-    let cancelled = false;
-    const loadPeer = async () => {
-      try {
-        const profile = await usersApi.getPublic(activePeerId);
-        if (!cancelled) {
-          setFallbackPeer({
-            id: profile.id,
-            firstName: profile.firstName,
-            lastName: profile.lastName,
-            username: profile.username,
-            avatarUrl: profile.avatarUrl,
-          });
-        }
-      } catch {
-        if (!cancelled) setFallbackPeer(null);
-      }
-    };
-
-    void loadPeer();
-    return () => { cancelled = true; };
+    // If peer not in conversation list, we'll get their info from the first message's sender/receiver
+    setFallbackPeer(null);
   }, [activePeerId, conversations]);
 
   // Load + poll conversation

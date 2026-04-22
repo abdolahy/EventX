@@ -30,8 +30,8 @@ export default function MessagesPage() {
 
   const dm = useDirectMessages();
   const org = useOrgChat(activeTab === "org" ? "org" : "direct");
-  const { friends, pendingRequests, loading: friendsLoading, acceptFriendRequest, rejectFriendRequest } = useFriendships();
   const { user: currentUser } = useAuth();
+  const { friends, pendingRequests, loading: friendsLoading, acceptFriendRequest, rejectFriendRequest } = useFriendships(undefined, currentUser?.id);
   const incomingRequests = pendingRequests.filter((r) => r.receiverId === currentUser?.id);
   const outgoingRequests = pendingRequests.filter((r) => r.requesterId === currentUser?.id);
 
