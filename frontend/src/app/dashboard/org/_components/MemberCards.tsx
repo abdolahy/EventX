@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export interface MemberRequest {
   id: string;
@@ -32,6 +33,8 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
     const username = request.user.username;
     if (username) {
       router.push(`/public/${username}`);
+    } else {
+      toast.error("User has not set a username yet");
     }
   };
 
@@ -113,6 +116,8 @@ export function MemberCard({ member, index, actionLoading, onRemove, canRemove }
     const username = member.user.username;
     if (username) {
       router.push(`/public/${username}`);
+    } else {
+      toast.error("User has not set a username yet");
     }
   };
 

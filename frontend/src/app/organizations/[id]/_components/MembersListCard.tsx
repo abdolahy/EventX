@@ -1,8 +1,8 @@
 "use client";
 
 // Member roster on the public org profile. Each row links to the
-// member's public profile page so visitors can click through. Links to
-// /public/username when available, otherwise falls back to /users/id.
+// member's public profile page so visitors can click through.
+// All profiles use /public/username (username is mandatory).
 
 import Link from "next/link";
 import Image from "next/image";
@@ -66,11 +66,23 @@ export function MembersListCard({ members }: Props) {
               </>
             );
 
-            const profileUrl = m.username ? `/public/${m.username}` : `/users/${m.id}`;
+            // Profile link requires username (which is now mandatory)
+            if (!m.username) {
+              return (
+                <div
+                  key={m.id}
+                  className="bg-white/5 rounded-xl p-3 flex items-center gap-3 opacity-60 cursor-not-allowed"
+                  title="User profile unavailable - username not set"
+                >
+                  {content}
+                </div>
+              );
+            }
+
             return (
               <Link
                 key={m.id}
-                href={profileUrl}
+                href={`/public/${m.username}`}
                 className="bg-white/5 rounded-xl p-3 flex items-center gap-3 hover:bg-white/10 hover:ring-1 hover:ring-[var(--color-accent)]/30 transition-all"
                 prefetch={true}
               >
