@@ -1,16 +1,18 @@
 "use client";
 
-// Events page title, search input, and category pill row.
+// Events page title, search input, category pill row, and tag filters.
 
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { cn } from "@/lib/utils";
-import { EVENT_CATEGORIES } from "../_hooks/useEventsList";
+import { EVENT_CATEGORIES, EVENT_TAGS } from "../_hooks/useEventsList";
 
 type Props = {
   searchQuery: string;
   setSearchQuery: (v: string) => void;
   selectedCategory: string;
   setSelectedCategory: (v: string) => void;
+  selectedTag: string;
+  setSelectedTag: (v: string) => void;
   hasActiveFilters: boolean;
   onClearFilters: () => void;
 };
@@ -20,6 +22,8 @@ export function EventsHeader({
   setSearchQuery,
   selectedCategory,
   setSelectedCategory,
+  selectedTag,
+  setSelectedTag,
   hasActiveFilters,
   onClearFilters,
 }: Props) {
@@ -81,6 +85,38 @@ export function EventsHeader({
             Clear all
           </button>
         )}
+      </div>
+
+      {/* Tag Filters */}
+      <div className="mt-4">
+        <p className="text-sm text-[var(--color-text-muted)] mb-2">Filter by tag:</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setSelectedTag("")}
+            className={cn(
+              "px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer",
+              selectedTag === ""
+                ? "bg-[var(--color-accent)] text-[var(--color-accent-contrast)]"
+                : "bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:border-[var(--color-accent)]/40",
+            )}
+          >
+            All Tags
+          </button>
+          {EVENT_TAGS.map((tag) => (
+            <button
+              key={tag}
+              onClick={() => setSelectedTag(tag)}
+              className={cn(
+                "px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer",
+                selectedTag === tag
+                  ? "bg-[var(--color-accent)] text-[var(--color-accent-contrast)]"
+                  : "bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:border-[var(--color-accent)]/40",
+              )}
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

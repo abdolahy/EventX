@@ -14,6 +14,7 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export const EVENTS_PAGE_SIZE = 12;
 export const EVENT_CATEGORIES = ["All", "For You", "PUBLIC", "PRIVATE"] as const;
+export const EVENT_TAGS = ["Technology", "Music", "Sports", "Art", "Gaming", "Business", "Food", "Travel", "Science", "Health"] as const;
 
 export type EventsError = null | "login_required" | "recommendation_unavailable" | string;
 
@@ -23,6 +24,7 @@ export function useEventsList() {
 
   const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get("category") || "All");
+  const [selectedTag, setSelectedTag] = useState(searchParams.get("tag") || "");
 
   const [events, setEvents] = useState<BackendEvent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,11 +41,12 @@ export function useEventsList() {
       const params = new URLSearchParams();
       if (selectedCategory !== "All") params.set("category", selectedCategory);
       if (searchQuery) params.set("q", searchQuery);
+      if (selectedTag) params.set("tag", selectedTag);
       const qs = params.toString();
       window.history.replaceState(window.history.state, "", qs ? `/events?${qs}` : "/events");
     }, 100);
     return () => clearTimeout(tid);
-  }, [selectedCategory, searchQuery]);
+  }, [selectedCategory, searchQuery, selectedTag]);
 
   const getListType = useCallback((): "PUBLIC" | "PRIVATE" | undefined => {
     if (selectedCategory === "PUBLIC" || selectedCategory === "PRIVATE") return selectedCategory;
@@ -100,6 +103,7 @@ export function useEventsList() {
           page: 1,
           limit: EVENTS_PAGE_SIZE,
           type: getListType(),
+          tag: selectedTag || undefined,
         });
         if (cancelled) return;
 
@@ -120,7 +124,7 @@ export function useEventsList() {
     return () => {
       cancelled = true;
     };
-  }, [selectedCategory, user, authLoading, getListType]);
+  }, [selectedCategory, selectedTag, user, authLoading, getListType]);
 
   const loadMore = useCallback(async () => {
     if (selectedCategory === "For You" || authLoading || loading || loadingMore || !hasMore) return;
@@ -132,6 +136,7 @@ export function useEventsList() {
         page: nextPage,
         limit: EVENTS_PAGE_SIZE,
         type: getListType(),
+        tag: selectedTag || undefined,
       });
       appendUnique(response.data || []);
       setPage(nextPage);
@@ -143,7 +148,7 @@ export function useEventsList() {
     } finally {
       setLoadingMore(false);
     }
-  }, [selectedCategory, authLoading, loading, loadingMore, hasMore, page, getListType, appendUnique]);
+  }, [selectedCategory, selectedTag, authLoading, loading, loadingMore, hasMore, page, getListType, appendUnique]);
 
   // IntersectionObserver drives infinite scroll.
   useEffect(() => {
@@ -180,15 +185,18 @@ export function useEventsList() {
   const clearFilters = useCallback(() => {
     setSearchQuery("");
     setSelectedCategory("All");
+    setSelectedTag("");
   }, []);
 
-  const hasActiveFilters = Boolean(searchQuery) || selectedCategory !== "All";
+  const hasActiveFilters = Boolean(searchQuery) || selectedCategory !== "All" || Boolean(selectedTag);
 
   return {
     searchQuery,
     setSearchQuery,
     selectedCategory,
     setSelectedCategory,
+    selectedTag,
+    setSelectedTag,
     events: filteredEvents,
     loading,
     loadingMore,

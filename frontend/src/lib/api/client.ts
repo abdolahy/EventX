@@ -1,4 +1,6 @@
 
+import { toast } from "sonner";
+
 export class ApiError extends Error {
   status: number;
 
@@ -117,9 +119,16 @@ export function clearTokens() {
   localStorage.removeItem("refreshToken");
 }
 
+function showSessionExpiredToast() {
+  if (typeof window !== "undefined") {
+    toast.error("Session expired. Please log in again.");
+  }
+}
+
 async function tryRefresh(baseUrl = API_URL): Promise<boolean> {
   const refreshToken = getRefreshToken();
   if (!refreshToken) {
+    showSessionExpiredToast();
     return false;
   }
 
@@ -132,6 +141,7 @@ async function tryRefresh(baseUrl = API_URL): Promise<boolean> {
 
     if (!response.ok) {
       clearTokens();
+      showSessionExpiredToast();
       return false;
     }
 
@@ -140,6 +150,7 @@ async function tryRefresh(baseUrl = API_URL): Promise<boolean> {
     return true;
   } catch {
     clearTokens();
+    showSessionExpiredToast();
     return false;
   }
 }
@@ -159,37 +170,52 @@ export async function apiFetch<T = unknown>(
         headers,
       });
 
-      if (response.status === 401 && getRefreshToken()) {
-        const refreshed = await tryRefresh(base);
+      if (response.status === 401) {
+        // Try to refresh token if available
+        if (getRefreshToken()) {
+          const refreshed = await tryRefresh(base);
 
-        if (refreshed) {
-          const latestAccessToken = getAccessToken();
-          if (latestAccessToken) {
-            headers.set("Authorization", `Bearer ${latestAccessToken}`);
-          } else {
-            headers.delete("Authorization");
+          if (refreshed) {
+            const latestAccessToken = getAccessToken();
+            if (latestAccessToken) {
+              headers.set("Authorization", `Bearer ${latestAccessToken}`);
+            } else {
+              headers.delete("Authorization");
+            }
+
+            const retry = await fetchWithTimeout(`${base}${path}`, {
+              ...options,
+              headers,
+            });
+
+            if (!retry.ok) {
+              const errorBody = await parseJsonOrEmpty(retry);
+              throw new ApiError(
+                (errorBody as { message?: string }).message ||
+                  `Request failed: ${retry.status}`,
+                retry.status,
+              );
+            }
+
+            if (retry.status === 204) {
+              return {} as T;
+            }
+
+            return retry.json();
           }
-
-          const retry = await fetchWithTimeout(`${base}${path}`, {
-            ...options,
-            headers,
-          });
-
-          if (!retry.ok) {
-            const errorBody = await parseJsonOrEmpty(retry);
-            throw new ApiError(
-              (errorBody as { message?: string }).message ||
-                `Request failed: ${retry.status}`,
-              retry.status,
-            );
-          }
-
-          if (retry.status === 204) {
-            return {} as T;
-          }
-
-          return retry.json();
         }
+
+        // No refresh token or refresh failed - show session expired
+        if (!getAccessToken()) {
+          showSessionExpiredToast();
+        }
+
+        // After showing toast, throw the 401 error
+        const errorBody = await parseJsonOrEmpty(response);
+        throw new ApiError(
+          (errorBody as { message?: string }).message || "Session expired. Please log in again.",
+          response.status,
+        );
       }
 
       if (!response.ok) {

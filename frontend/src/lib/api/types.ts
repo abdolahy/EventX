@@ -88,6 +88,7 @@ export interface PublicUserProfile {
   avatarUrl?: string | null;
   isOrganizer: boolean;
   role?: string;
+  isBanned?: boolean;
   createdAt: string;
   interests: Array<{
     id: string;

@@ -29,6 +29,11 @@ type Props = {
   onRemoveFriend: (id: string) => void;
   onReport: () => void;
   reporting: boolean;
+  isSuperAdmin?: boolean;
+  canBan?: boolean;
+  onBan?: () => void;
+  onUnban?: () => void;
+  banLoading?: boolean;
 };
 
 const formatDate = (value: string) =>
@@ -51,6 +56,11 @@ export function ProfileHeaderCard({
   onRemoveFriend,
   onReport,
   reporting,
+  isSuperAdmin,
+  canBan,
+  onBan,
+  onUnban,
+  banLoading,
 }: Props) {
   const router = useRouter();
   const isAdmin = profile.role === "ADMIN" || profile.role === "SUPER_ADMIN";
@@ -85,6 +95,12 @@ export function ProfileHeaderCard({
             <h1 className="text-3xl font-bold text-white">
               {profile.firstName} {profile.lastName}
             </h1>
+            {profile.isBanned && (
+              <Badge className="bg-gradient-to-r from-red-600 to-red-700 text-white border-0 font-semibold">
+                <iconRegistry.ban className="w-3 h-3 mr-1" />
+                BANNED
+              </Badge>
+            )}
             {isAdmin ? (
               <Badge className="bg-gradient-to-r from-red-500 to-red-600 text-white border-0 font-semibold">
                 <iconRegistry.crown className="w-3 h-3 mr-1" />
@@ -116,34 +132,61 @@ export function ProfileHeaderCard({
           </div>
         </div>
 
-        {canAct && (
+        {(canAct || canBan) && (
           <div className="flex flex-col gap-2 sm:ml-auto">
-            <FriendActions
-              profileId={profile.id}
-              status={friendshipStatus}
-              loading={friendshipLoading}
-              pendingRequests={pendingRequests}
-              onSend={onSendFriend}
-              onAccept={onAcceptFriend}
-              onReject={onRejectFriend}
-              onRemove={onRemoveFriend}
-            />
-            <Button
-              onClick={() => router.push(`/messages?userId=${profile.id}`)}
-              className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
-            >
-              <iconRegistry.message className="w-4 h-4 mr-2" />
-              Message
-            </Button>
-            <Button
-              variant="outline"
-              onClick={onReport}
-              disabled={reporting}
-              className="border-white/20 text-white/70 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/30"
-            >
-              {reporting ? <iconRegistry.loader className="w-4 h-4 mr-2 animate-spin" /> : <iconRegistry.flag className="w-4 h-4 mr-2" />}
-              Report
-            </Button>
+            {canAct && (
+              <>
+                <FriendActions
+                  profileId={profile.id}
+                  status={friendshipStatus}
+                  loading={friendshipLoading}
+                  pendingRequests={pendingRequests}
+                  onSend={onSendFriend}
+                  onAccept={onAcceptFriend}
+                  onReject={onRejectFriend}
+                  onRemove={onRemoveFriend}
+                />
+                <Button
+                  onClick={() => router.push(`/messages?userId=${profile.id}`)}
+                  className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
+                >
+                  <iconRegistry.message className="w-4 h-4 mr-2" />
+                  Message
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={onReport}
+                  disabled={reporting}
+                  className="border-white/20 text-white/70 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/30"
+                >
+                  {reporting ? <iconRegistry.loader className="w-4 h-4 mr-2 animate-spin" /> : <iconRegistry.flag className="w-4 h-4 mr-2" />}
+                  Report
+                </Button>
+              </>
+            )}
+            {canBan && (
+              <>
+                {profile.isBanned ? (
+                  <Button
+                    onClick={onUnban}
+                    disabled={banLoading}
+                    className="bg-gradient-to-r from-green-600 to-green-700 hover:opacity-90 text-white font-bold"
+                  >
+                    {banLoading ? <iconRegistry.loader className="w-4 h-4 mr-2 animate-spin" /> : <iconRegistry.check className="w-4 h-4 mr-2" />}
+                    Unban User
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={onBan}
+                    disabled={banLoading}
+                    className="bg-gradient-to-r from-red-600 to-red-700 hover:opacity-90 text-white font-bold"
+                  >
+                    {banLoading ? <iconRegistry.loader className="w-4 h-4 mr-2 animate-spin" /> : <iconRegistry.ban className="w-4 h-4 mr-2" />}
+                    Ban User
+                  </Button>
+                )}
+              </>
+            )}
           </div>
         )}
       </div>

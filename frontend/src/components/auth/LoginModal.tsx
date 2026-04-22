@@ -28,6 +28,7 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isBanned, setIsBanned] = useState(false);
 
   // Lock the page behind the modal while it's open — restore on close so
   // we don't leave the body frozen if a parent unmounts the modal.
@@ -52,7 +53,7 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
 
       if (data.user.isBanned) {
         clearTokens();
-        toast.error("Your account is banned");
+        setIsBanned(true);
         return;
       }
 
@@ -72,11 +73,62 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
       toast.success("Welcome back!");
       onClose();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Invalid credentials");
+      const errorMessage = err instanceof Error ? err.message : "Invalid credentials";
+      // Check if the error message contains "banned" to show banned screen
+      if (errorMessage.toLowerCase().includes("banned")) {
+        setIsBanned(true);
+      } else {
+        toast.error(errorMessage);
+      }
     } finally {
       setLoading(false);
     }
   };
+
+  // Banned user screen
+  if (isBanned) {
+    return createPortal(
+      <div
+        className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+        onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      >
+        <div className="w-full max-w-lg surface rounded-3xl p-8 relative max-h-[90vh] overflow-y-auto bg-[var(--color-surface)]/95 backdrop-blur-xl text-center">
+          {/* Close button */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="absolute top-4 right-4 text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors rounded-xl p-1 hover:bg-[var(--color-surface-soft)]"
+          >
+            <iconRegistry.x className="w-5 h-5" />
+          </button>
+
+          {/* Banned Icon */}
+          <div className="w-20 h-20 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-6">
+            <iconRegistry.ban className="w-10 h-10 text-red-500" />
+          </div>
+
+          {/* Banned Message */}
+          <h2 className="text-3xl font-bold text-red-500 mb-4">
+            Account Banned
+          </h2>
+          <p className="text-[var(--color-text-muted)] mb-6" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+            Your account has been banned from using Evento. You can no longer access the platform.
+          </p>
+          <p className="text-[var(--color-text-muted)] text-sm mb-8">
+            If you believe this is a mistake, please contact support.
+          </p>
+
+          <button
+            onClick={onClose}
+            className="w-full h-12 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold text-base hover:bg-[var(--color-accent-strong)] transition-all cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      </div>,
+      document.body
+    );
+  }
 
   return createPortal(
     <div

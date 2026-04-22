@@ -18,6 +18,7 @@ import {
   eventsApi,
   reportsApi,
   usersApi,
+  adminApi,
   ApiError,
   type BackendEvent,
   type PublicUserProfile,
@@ -45,6 +46,7 @@ export default function UserProfilePage() {
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [signupModalOpen, setSignupModalOpen] = useState(false);
   const [authRequired, setAuthRequired] = useState(false);
+  const [banLoading, setBanLoading] = useState(false);
 
   const {
     friendshipStatus,
@@ -55,6 +57,41 @@ export default function UserProfilePage() {
     pendingRequests,
     loading: friendshipLoading,
   } = useFriendships(profile?.id, user?.id);
+
+  const isSuperAdmin = user?.role === "SUPER_ADMIN";
+  const canBan = isSuperAdmin && user?.id !== profile?.id && profile?.role !== "SUPER_ADMIN";
+
+  const handleBanUser = async () => {
+    if (!user || !profile || !isSuperAdmin) return;
+    if (!window.confirm(`Are you sure you want to ban ${profile.firstName} ${profile.lastName}?`)) return;
+
+    setBanLoading(true);
+    try {
+      const result = await adminApi.banUser(profile.id, user.username || user.email);
+      toast.success(result.message || "User has been banned");
+      setProfile((prev) => prev ? { ...prev, isBanned: true } : prev);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to ban user");
+    } finally {
+      setBanLoading(false);
+    }
+  };
+
+  const handleUnbanUser = async () => {
+    if (!user || !profile || !isSuperAdmin) return;
+    if (!window.confirm(`Are you sure you want to unban ${profile.firstName} ${profile.lastName}?`)) return;
+
+    setBanLoading(true);
+    try {
+      const result = await adminApi.unbanUser(profile.id, user.username || user.email);
+      toast.success(result.message || "User has been unbanned");
+      setProfile((prev) => prev ? { ...prev, isBanned: false } : prev);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to unban user");
+    } finally {
+      setBanLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (!userId) return;
@@ -270,6 +307,11 @@ export default function UserProfilePage() {
             onRemoveFriend={removeFriend}
             onReport={handleReportUser}
             reporting={reporting}
+            isSuperAdmin={isSuperAdmin}
+            canBan={canBan}
+            onBan={handleBanUser}
+            onUnban={handleUnbanUser}
+            banLoading={banLoading}
           />
 
           {profile.isOrganizer && <HostedEventsCard events={events} />}

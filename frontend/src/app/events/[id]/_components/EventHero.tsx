@@ -28,7 +28,7 @@ const tagBackgrounds: Record<string, string> = {
   technology: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&q=80",
   music: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=1200&q=80",
   concert: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1200&q=80",
-  sports: "https://images.unsplash.com/photo-1461896836934- voices-3e67e9c?w=1200&q=80",
+  sports: "https://images.unsplash.com/photo-1461896836934-33fe5ee597b3?w=1200&q=80",
   fitness: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1200&q=80",
   art: "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=1200&q=80",
   design: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1200&q=80",

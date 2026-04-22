@@ -31,7 +31,7 @@ LOOKALIKE_GROUPS = {
 }
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_DIR = "/goinfre/zelbassa/data/"
+DATA_DIR = os.path.join(BASE_DIR, "data")
 CIVIL_COMMENTS_DIR = os.path.join(DATA_DIR, "civil_comments")
 SINGLE_WORD = os.path.join(DATA_DIR, "single_word.csv")
 FEEDBACK = os.path.join(DATA_DIR, "feedback.csv")

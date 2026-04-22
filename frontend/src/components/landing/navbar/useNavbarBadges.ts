@@ -65,7 +65,7 @@ export function useNavbarBadges(user: BackendUser | null) {
     staleTime: 0,
   });
 
-  const { pendingRequests } = useFriendships();
+  const { pendingRequests } = useFriendships(undefined, user?.id);
   const incomingRequests = pendingRequests.filter((r) => r.receiverId === user?.id);
 
   // Hide the DM/org-request badges when the viewer is already on those

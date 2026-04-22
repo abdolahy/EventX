@@ -1,6 +1,6 @@
 "use client";
 
-// Events grid + infinite-scroll sentinel. The sentinel is hidden on the
+//Events grid + infinite-scroll sentinel. The sentinel is hidden on the
 // "For You" tab because recommendations aren't paginated.
 
 import type { RefObject } from "react";

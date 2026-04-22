@@ -74,4 +74,20 @@ export const adminApi = {
       body: JSON.stringify({ status }),
     });
   },
+
+  // Ban a user (super admin only)
+  banUser(userId: string, adminUsername: string) {
+    return apiFetch<{ success: boolean; message: string }>(`/admin/users/${userId}/ban`, {
+      method: "PATCH",
+      headers: { "x-admin-username": adminUsername },
+    });
+  },
+
+  // Unban a user (super admin only)
+  unbanUser(userId: string, adminUsername: string) {
+    return apiFetch<{ success: boolean; message: string }>(`/admin/users/${userId}/unban`, {
+      method: "PATCH",
+      headers: { "x-admin-username": adminUsername },
+    });
+  },
 };

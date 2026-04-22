@@ -97,7 +97,7 @@ export default function EventDetailsPage() {
         if (!cancelled) {
           // Check if it's a 403 (private event access denied) vs 404 (not found)
           if (err && typeof err === "object" && "status" in err && err.status === 403) {
-            setAccessDenied(true);
+            setAccessDenied(true)
           } else {
             setAccessDenied(false);
           }

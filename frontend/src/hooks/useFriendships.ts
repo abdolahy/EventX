@@ -190,24 +190,24 @@ export function useFriendships(targetUserId?: string, currentUserId?: string): U
 
   // Load initial data. Skipped entirely for logged-out visitors.
   useEffect(() => {
-    if (!hasAccessToken()) return;
+    if (!hasAccessToken() || !currentUserId) return;
     loadFriends();
     loadPendingRequests();
     void friendsApi.pingPresence().catch(() => undefined);
-  }, [loadFriends, loadPendingRequests]);
+  }, [loadFriends, loadPendingRequests, currentUserId]);
 
   // Poll for pending requests and friend presence every 8 seconds.
   // Again, only when the visitor is authenticated — otherwise the poll
   // would pollute the console with 401s on public pages.
   useEffect(() => {
-    if (!hasAccessToken()) return;
+    if (!hasAccessToken() || !currentUserId) return;
     const intervalId = window.setInterval(() => {
       void loadPendingRequests();
       void loadFriends();
       void friendsApi.pingPresence().catch(() => undefined);
     }, 8000);
     return () => window.clearInterval(intervalId);
-  }, [loadPendingRequests, loadFriends]);
+  }, [loadPendingRequests, loadFriends, currentUserId]);
 
   return {
     friends,

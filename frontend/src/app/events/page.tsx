@@ -27,6 +27,8 @@ function EventsPageContent() {
     setSearchQuery,
     selectedCategory,
     setSelectedCategory,
+    selectedTag,
+    setSelectedTag,
     events,
     loading,
     loadingMore,
@@ -63,6 +65,8 @@ function EventsPageContent() {
           setSearchQuery={setSearchQuery}
           selectedCategory={selectedCategory}
           setSelectedCategory={setSelectedCategory}
+          selectedTag={selectedTag}
+          setSelectedTag={setSelectedTag}
           hasActiveFilters={hasActiveFilters}
           onClearFilters={clearFilters}
         />
