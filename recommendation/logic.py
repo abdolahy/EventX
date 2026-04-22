@@ -34,6 +34,7 @@ SEGMENT_ALIASES: Dict[str, Set[str]] = {
         "rugby",
         "yoga",
         "cycling",
+        "swimming",
     },
     "music": {
         "concert",
@@ -47,6 +48,8 @@ SEGMENT_ALIASES: Dict[str, Set[str]] = {
         "reggae",
         "hip",
         "hop",
+        "dance",
+        "tunes",
     },
     "art": {
         "arts",
@@ -59,8 +62,9 @@ SEGMENT_ALIASES: Dict[str, Set[str]] = {
         "painting",
         "photography",
         "opera",
+        "sculpture",
     },
-    "science": {"science", "research", "biotech", "innovation", "stem"},
+    "science": {"science", "research", "biotech", "innovation", "stem", "space", "astronomy", "physics", "chemistry", "biology"},
     "business": {
         "startup",
         "entrepreneurship",
@@ -70,6 +74,7 @@ SEGMENT_ALIASES: Dict[str, Set[str]] = {
         "sales",
         "strategy",
         "networking",
+        "investing",
     },
     "health": {
         "health",
@@ -79,10 +84,13 @@ SEGMENT_ALIASES: Dict[str, Set[str]] = {
         "mental",
         "meditation",
         "mindfulness",
+        "outdoors",
+        "hiking",
+        "camping",
     },
-    "travel": {"travel", "adventure", "tour", "backpacking", "aviation"},
-    "food": {"food", "drink", "cooking", "baking", "bbq", "wine", "coffee"},
-    "gaming": {"gaming", "games", "esports", "competition"},
+    "travel": {"travel", "adventure", "tour", "backpacking", "aviation", "cruise", "road trip"},
+    "food": {"food", "drink", "cooking", "baking", "bbq", "wine", "coffee", "craft beer"},
+    "gaming": {"gaming", "games", "esports", "competition", "streaming", "tournament"},
     "education": {
         "education",
         "learning",
@@ -91,7 +99,7 @@ SEGMENT_ALIASES: Dict[str, Set[str]] = {
         "lecture",
         "training",
     },
-    "fashion": {"fashion", "design", "style", "runway"},
+    "fashion": {"fashion", "design", "style", "runway", "apparel", "clothing", "accessories"},
 }
 
 # Weights used when learning preferences from profile + interaction signals.

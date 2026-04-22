@@ -61,3 +61,6 @@ test*
 tags.json
 agents*
 .recommendation_system.md
+seed_data.py
+recommendation/README.md
+moderation/*.md
