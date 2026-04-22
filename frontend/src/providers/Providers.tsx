@@ -10,10 +10,11 @@
 import { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { Toaster } from "sonner";
 import { ErrorBoundary } from "@/components/system/ErrorBoundary";
 import { GlobalRuntimeMonitor } from "@/components/system/GlobalRuntimeMonitor";
+import { BannedScreen } from "@/components/auth/BannedScreen";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,6 +35,22 @@ const queryClient = new QueryClient({
   },
 });
 
+// Inner component that has access to auth context
+function BannedGuard({ children }: { children: ReactNode }) {
+  const { isBanned, user, signOut } = useAuth();
+
+  if (isBanned && user) {
+    return (
+      <BannedScreen
+        onSignOut={signOut}
+        userName={user.firstName || user.username || "User"}
+      />
+    );
+  }
+
+  return <>{children}</>;
+}
+
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <ErrorBoundary>
@@ -41,7 +58,9 @@ export function Providers({ children }: { children: ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <TooltipProvider>
-            {children}
+            <BannedGuard>
+              {children}
+            </BannedGuard>
           <Toaster 
             position="top-right" 
             richColors 

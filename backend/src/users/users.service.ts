@@ -368,6 +368,16 @@ export class UsersService implements OnModuleInit {
   }
 
   async getPublicProfile(userId: string, requesterId?: string) {
+    // Check if requester is admin to include isBanned field
+    let isRequesterAdmin = false;
+    if (requesterId) {
+      const requester = await this.prisma.user.findUnique({
+        where: { id: requesterId },
+        select: { role: true },
+      });
+      isRequesterAdmin = requester?.role === 'SUPER_ADMIN';
+    }
+
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -378,6 +388,7 @@ export class UsersService implements OnModuleInit {
         avatarUrl: true,
         isOrganizer: true,
         isPrivate: true,
+        isBanned: isRequesterAdmin, // Only fetch if requester is admin
         role: true,
         createdAt: true,
         interests: {
@@ -429,7 +440,7 @@ export class UsersService implements OnModuleInit {
       take: 10,
     });
 
-    return {
+    const result: any = {
       ...user,
       displayName: user.username || `${user.firstName} ${user.lastName}`,
       stats: {
@@ -439,6 +450,13 @@ export class UsersService implements OnModuleInit {
       events,
       _count: undefined,
     };
+
+    // Only include isBanned for admin requesters
+    if (!isRequesterAdmin) {
+      delete result.isBanned;
+    }
+
+    return result;
   }
 
   async getPublicProfileByUsername(username: string, requesterId?: string) {

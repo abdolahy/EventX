@@ -10,7 +10,7 @@ import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { usersApi, getImageUrl, ApiError } from "@/lib/api";
+import { usersApi, getImageUrl, ApiError, adminApi } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFriendships } from "@/hooks/useFriendships";
 import { FriendActionButton } from "./_components/FriendActionButton";
@@ -26,6 +26,7 @@ interface PublicUserProfile {
   avatarUrl: string | null;
   displayName: string;
   isOrganizer: boolean;
+  isBanned?: boolean;
   role?: string;
   createdAt: string;
   stats: { eventsCreated: number; bookingsTotal: number };
@@ -62,6 +63,10 @@ export default function PublicProfilePage() {
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [signupModalOpen, setSignupModalOpen] = useState(false);
   const [authRequired, setAuthRequired] = useState(false);
+  const [banLoading, setBanLoading] = useState(false);
+
+  const isAdmin = currentUser?.role === "SUPER_ADMIN";
+  const canBan = isAdmin && user && currentUser.id !== user.id && user.role !== "SUPER_ADMIN";
 
   const {
     pendingRequests,
@@ -265,6 +270,11 @@ export default function PublicProfilePage() {
                         <span>@{user.username}</span>
                       </p>
                     )}
+                    {user.isBanned && (
+                      <Badge className="mt-2 bg-red-500/20 text-red-400 border-red-500/30">
+                        <iconRegistry.ban className="w-3 h-3 mr-1" /> Banned
+                      </Badge>
+                    )}
                   </div>
 
                   {currentUser && currentUser.id !== user.id && (
@@ -278,6 +288,56 @@ export default function PublicProfilePage() {
                       onRejectRequest={rejectFriendRequest}
                       onRemoveFriend={() => removeFriend(user.id)}
                     />
+                  )}
+
+                  {/* Admin Ban/Unban Buttons */}
+                  {canBan && (
+                    <div className="flex items-center gap-2">
+                      {user.isBanned ? (
+                        <Button
+                          onClick={async () => {
+                            setBanLoading(true);
+                            try {
+                              await adminApi.unbanUser(user.id, currentUser?.username || "");
+                              setUser({ ...user, isBanned: false });
+                              toast.success("User has been unbanned");
+                            } catch (err) {
+                              toast.error(err instanceof Error ? err.message : "Failed to unban user");
+                            } finally {
+                              setBanLoading(false);
+                            }
+                          }}
+                          disabled={banLoading}
+                          variant="outline"
+                          className="border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10"
+                        >
+                          <iconRegistry.check className="w-4 h-4 mr-2" />
+                          {banLoading ? "Processing..." : "Unban User"}
+                        </Button>
+                      ) : (
+                        <Button
+                          onClick={async () => {
+                            if (!window.confirm(`Are you sure you want to ban ${user.displayName}?`)) return;
+                            setBanLoading(true);
+                            try {
+                              await adminApi.banUser(user.id, currentUser?.username || "");
+                              setUser({ ...user, isBanned: true });
+                              toast.success("User has been banned");
+                            } catch (err) {
+                              toast.error(err instanceof Error ? err.message : "Failed to ban user");
+                            } finally {
+                              setBanLoading(false);
+                            }
+                          }}
+                          disabled={banLoading}
+                          variant="outline"
+                          className="border-red-500/50 text-red-400 hover:bg-red-500/10"
+                        >
+                          <iconRegistry.ban className="w-4 h-4 mr-2" />
+                          {banLoading ? "Processing..." : "Ban User"}
+                        </Button>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
