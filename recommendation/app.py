@@ -3,21 +3,11 @@ import psycopg2
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 from psycopg2.extras import RealDictCursor
 from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
 from prometheus_fastapi_instrumentator import Instrumentator
-from src.logic import recommend
+from logic import recommend
 
 # Main FastAPI application serving recommendation endpoints.
 app = FastAPI(title="Event Recommendation Service")
-
-# Allow cross-origin requests so frontend clients can call this API.
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 # Expose Prometheus metrics (health endpoint is excluded).
 Instrumentator(

@@ -1,5 +1,4 @@
 import csv
-import string
 import pandas as pd
 import pickle
 import re
@@ -32,14 +31,15 @@ LOOKALIKE_GROUPS = {
 }
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_DIR = os.path.join(BASE_DIR, "data")
+DATA_DIR = "/goinfre/zelbassa/data/"
 CIVIL_COMMENTS_DIR = os.path.join(DATA_DIR, "civil_comments")
 SINGLE_WORD = os.path.join(DATA_DIR, "single_word.csv")
-PREPROCESSED = os.path.join(DATA_DIR, "preprocessed_data.csv")
 FEEDBACK = os.path.join(DATA_DIR, "feedback.csv")
 VECTOR_PATH = os.path.join(BASE_DIR, "vectorizer.pkl")
 MODEL_PATH = os.path.join(BASE_DIR, "model.pkl")
 FEEDBACK_RETRAIN_THRESHOLD = 5000
+SINGLE_WORD_BLOCK_THRESHOLD = 5
+SINGLE_WORD_HARD_BAN_THRESHOLD = 8
 
 LOOKALIKE_TO_CANON = {}
 for canonical, variations in LOOKALIKE_GROUPS.items():
@@ -47,20 +47,14 @@ for canonical, variations in LOOKALIKE_GROUPS.items():
 	for variation in variations:
 		LOOKALIKE_TO_CANON[variation.lower()] = canonical
 
-# with open("test.csv", "r") as f:
-#     reader = csv.reader(f, delimiter="\t")
-#     for i, line in enumerate(reader):
-#         print 'line[{}] = {}'.format(i, line)
-
-
-
+# add a new line to the feedback file, but only if the exact text isn't already present (to avoid duplicates)
 def write_toFeedback(text: str, label: str, feedback_file: str):
 	os.makedirs(os.path.dirname(feedback_file), exist_ok=True)
 	file_exists = os.path.exists(feedback_file)
 	with open(feedback_file, "a+", newline="", encoding="utf-8") as f:
 		f.seek(0)  # Move file pointer to beginning to read existing content
 		reader = csv.reader(f, delimiter=",")
-		for i, line in enumerate(reader):
+		for _, line in enumerate(reader):
 			if text in line:
 				return  # Avoid duplicate entries
 		writer = csv.writer(f, delimiter=",")  # Use comma delimiter to match reader and file format
@@ -82,7 +76,8 @@ def feedback_entries_count(feedback_file: str) -> int:
 	# Exclude CSV header from count
 	return max(0, len(feedback_lines) - 1)
 
-
+# Checks if the number of feedback entries has reached the threshold for retraining.
+# If the threshold is reached, it triggers retraining and clears the feedback file to start fresh.
 def retrain_if_threshold_reached(text: str):
 	if feedback_entries_count(FEEDBACK) < FEEDBACK_RETRAIN_THRESHOLD:
 		return None
@@ -119,41 +114,79 @@ def save_feedback(text: str, original_result: str):
 	retrain_if_threshold_reached(normalized_text)
 
 def check_text(text: str) -> bool:
-	# Placeholder for actual moderation logic
-	# For demonstration, let's assume any text containing "bad" is not ok
-	# words = sentence.split()
-	# word_count = len(words)
 	text = normalize_lookalikes(text.lower())
-	if (len(text.split()) == 1):
+	if len(text.split()) == 1:
 		return one_word(text)
-	else:
-		return sentence(text)
-	return True
+	return sentence(text)
 
 
 def normalize_lookalikes(text: str) -> str:
 	return "".join(LOOKALIKE_TO_CANON.get(char.lower(), char.lower()) for char in text)
 
+'''
+ Simply checks if the single word is present in the single_word.csv blocklist
+ and if it score is above the threshold, it blocks the word. Otherwise, it allows it.
+ This will also be used to catch sentences that are marked as clean by the model, 
+ but contain offensive words that should be blocked regardless of context.
+'''
 def one_word(text: str) -> bool:
-	if not os.path.exists(SINGLE_WORD):
-		return True
-
-	with open(SINGLE_WORD, "r") as f:
-		reader = csv.reader(f, delimiter=",")
-		for i, line in enumerate(reader):
-			# print('line[{}] = {}'.format(i, line))
-			if len(line) < 2:
-				continue
-			word = normalize_lookalikes(line[1].strip().lower())
-			score = line[0].strip()
-			# print("Score: ", score)
-			if (word == text):
-				if (int(scoring(word, score)) >= 5):
-					return False
-	return True
+	return one_word_score(text) < SINGLE_WORD_BLOCK_THRESHOLD
 
 loaded_vectorizer = None
 loaded_model = None
+loaded_blocklist_scores = None
+loaded_hard_ban_words = None
+
+def get_blocklist_maps():
+	"""
+	Load and split blocklist entries into scored words and hard-ban words.
+	Hard-ban words are used only for sentence fallback overrides.
+	"""
+	global loaded_blocklist_scores, loaded_hard_ban_words
+
+	if loaded_blocklist_scores is not None and loaded_hard_ban_words is not None:
+		return loaded_blocklist_scores, loaded_hard_ban_words
+
+	score_by_word = {}
+	hard_ban_words = set()
+
+	if os.path.exists(SINGLE_WORD):
+		with open(SINGLE_WORD, "r", encoding="utf-8") as f:
+			reader = csv.reader(f, delimiter=",")
+			for line in reader:
+				if len(line) < 2:
+					continue
+
+				word = normalize_lookalikes(line[1].strip().lower())
+				if not word:
+					continue
+
+				try:
+					score = int(line[0].strip())
+				except ValueError:
+					continue
+
+				# Keep the highest score when a word appears more than once.
+				if score > score_by_word.get(word, 0):
+					score_by_word[word] = score
+
+	for word, score in score_by_word.items():
+		if score >= SINGLE_WORD_HARD_BAN_THRESHOLD:
+			hard_ban_words.add(word)
+
+	loaded_blocklist_scores = score_by_word
+	loaded_hard_ban_words = hard_ban_words
+	return loaded_blocklist_scores, loaded_hard_ban_words
+
+
+def one_word_score(text: str) -> int:
+	score_by_word, _ = get_blocklist_maps()
+	return score_by_word.get(text, 0)
+
+
+def is_hard_ban_word(text: str) -> bool:
+	_, hard_ban_words = get_blocklist_maps()
+	return text in hard_ban_words
 
 def get_model():
 	global loaded_vectorizer, loaded_model
@@ -174,12 +207,13 @@ def clean_tweet(text):
 	if text.startswith('RT '):
 		text = text[3:].strip()
 
-	
+	# This regex looks for clusters of 4 or more short words (1-2 chars) separated by spaces, which may indicate obfuscated offensive language. It removes the spaces to help the model recognize them as a single token.
 	pattern = r'\b(?:\w{1,2}\s+){3,}\w{1,2}\b'
 
 	# The lambda takes the matched cluster and removes its spaces
 	text = re.sub(pattern, lambda m: m.group(0).replace(' ', ''), text)
 	text = text.lower()
+	text = text.replace("you are", "you_are")
 	return text
 
 def sentence(text) -> bool:
@@ -193,7 +227,7 @@ def sentence(text) -> bool:
 	if vec is None or mod is None:
 		# Try to train from civil comments data if available.
 		try:
-			preprocessing(text)
+			feature_extraction()
 			vec, mod = get_model()
 		except Exception:
 			# No training data available — allow the comment through.
@@ -207,12 +241,13 @@ def sentence(text) -> bool:
 	try:
 		cleaned = clean_tweet(text)
 		X_test = vec.transform([cleaned])
-		prediction = mod.predict(X_test)[0]
+		prediction = int(mod.predict_proba(X_test)[0, 1] >= 0.45)
 
 		# Model says clean (0) — double-check individual words against the blocklist.
 		if prediction == 0:
 			for word in cleaned.split():
-				if not one_word(word):
+				# Only hard-ban words should override a clean sentence prediction.
+				if is_hard_ban_word(word):
 					write_toFeedback(cleaned, "1", FEEDBACK)
 					retrain_if_threshold_reached(cleaned)
 					return False
@@ -226,45 +261,14 @@ def sentence(text) -> bool:
 		# Any unexpected model error — allow through rather than blocking content.
 		return True
 
-def preprocessing(text):
-	'''
-	This is the first step in parsing the word/sentence
-	Removing white space, ponctuation and lowercasing the word.
-	the end result should be a clear sentence. 
-	'''
-	translator = str.maketrans('', '', string.punctuation)
-	# Apply the translation table to the sentence
-	words = text.translate(translator).split()
-	tokenize(words)
-	# =========================
-	# Step 1 — Load Dataset
-	# =========================
-	# pd.set_option("display.max_colwidth", None)
-	# df = pd.read_csv(DATA_PATH)
-
-	
-
-def tokenize(words: list):
-	bigrams = []
-	for i in range(len(words)):
-		if i < len(words) - 1:
-			bigrams.append(words[i] + " " + words[i + 1])
-
-	'''
-	Split the sentence into words, will use that to better pair those words with the preprocessed data
-	and decide the result
-	'''
-	feature_extraction(bigrams, words)
-
 
 def logistic_regression(X_train, y_train, X_test, y_test):
-	vectorizer = TfidfVectorizer(ngram_range=(1,2), max_features=10000)
+	vectorizer = TfidfVectorizer(ngram_range=(1,2), max_features=50000, min_df=2, max_df=0.95)
 	X_train_vectorized = vectorizer.fit_transform(X_train)
 	X_test_vectorized = vectorizer.transform(X_test)
 
-	model = LogisticRegression(class_weight='balanced')
+	model = LogisticRegression(class_weight='balanced', C=2.0, max_iter=2000)
 	model.fit(X_train_vectorized, y_train)
-	model.predict(X_test_vectorized)
 	accuracy = model.score(X_test_vectorized, y_test) * 100
 
 	with open(VECTOR_PATH, 'wb') as file:
@@ -276,8 +280,6 @@ def logistic_regression(X_train, y_train, X_test, y_test):
 		print("Model saved successfully!")
 
 	print(accuracy)
-
-	return model
 
 
 def load_training_dataframe() -> pd.DataFrame:
@@ -334,37 +336,22 @@ def load_training_dataframe() -> pd.DataFrame:
 	combined_df = pd.concat(dataframes, ignore_index=True)
 	combined_df["tweet"] = combined_df["tweet"].astype(str).fillna("").str.strip()
 	combined_df = combined_df[combined_df["tweet"] != ""]
+	combined_df = combined_df.drop_duplicates(subset=["tweet", "label"])
 	return combined_df
 
-def feature_extraction(bigrams, words):
+def feature_extraction():
 	# Load and combine civil comments files into a binary dataset
 	df_subset = load_training_dataframe()
 
-	df_subset['tweet'] = df_subset['tweet'].apply(clean_tweet)
+	df_subset['tweet'] = df_subset['tweet'].apply(lambda t: clean_tweet(normalize_lookalikes(str(t))))
 
 	X = df_subset["tweet"]
 	y = df_subset["label"]
 
 	# split the dataset 80/20 to train and test the model
-	X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+	X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 
-	model = logistic_regression(X_train, y_train, X_test, y_test)
-
-	return df_subset
-
-'''
-# Source - https://stackoverflow.com/a/8858026
-# Posted by ig0774, modified by community. See post 'Timeline' for change history
-# Retrieved 2026-03-04, License - CC BY-SA 4.0
-
-import os
-import shutil
-
-os.rename("path/to/current/file.foo", "path/to/new/destination/for/file.foo")
-os.replace("path/to/current/file.foo", "path/to/new/destination/for/file.foo")
-shutil.move("path/to/current/file.foo", "path/to/new/destination/for/file.foo")
-
-'''
+	logistic_regression(X_train, y_train, X_test, y_test)
 
 def retrain(text):
 	global loaded_vectorizer, loaded_model
@@ -385,26 +372,10 @@ def retrain(text):
 	loaded_vectorizer = None
 	loaded_model = None
 
-	preprocessing(text)
+	feature_extraction()
 	vec, mod = get_model()
 		
 	cleaned = clean_tweet(text)
 	X_test = vec.transform([cleaned])
 	prediction = mod.predict(X_test)[0]
 	return prediction
-
-
-def scoring(text: str, score: int) -> int:
-	return score
-
-#Input text
-# ↓
-# Preprocessing
-# ↓
-# Tokenization
-# ↓
-# Feature extraction
-# ↓
-# Scoring
-# ↓
-# Decision (allow / warn / block)
