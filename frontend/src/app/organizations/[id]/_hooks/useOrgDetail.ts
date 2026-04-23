@@ -112,7 +112,7 @@ export function useOrgDetail() {
       toast.success("You have left the organization");
       setOrg((prev) =>
         prev
-          ? { ...prev, membershipStatus: null, isMember: false, memberCount: prev.memberCount - 1 }
+          ? { ...prev, membershipStatus: null, isMember: false, memberCount: (prev.memberCount ?? 0) - 1 }
           : null,
       );
     } catch (err: unknown) {
