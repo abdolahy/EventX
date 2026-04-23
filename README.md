@@ -67,6 +67,10 @@ make re       # full reset: clean + build + up
 ### Access
 - Web application: `https://localhost:8443`
 
+### Documentation
+- General architecture guide: [`docs/architecture.md`](docs/architecture.md)
+- Backend deep dive: [`docs/backend-deep-dive.md`](docs/backend-deep-dive.md)
+
 ---
 
 ## Team Information

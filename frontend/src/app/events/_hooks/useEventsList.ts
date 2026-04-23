@@ -176,8 +176,13 @@ export function useEventsList() {
         event.title.toLowerCase().includes(q) ||
         (event.description && event.description.toLowerCase().includes(q)) ||
         (event.location && event.location.toLowerCase().includes(q));
+      // API already filters by category; only apply client-side category filter
+      // when NOT searching (otherwise search should find across all events)
       const matchesCategory =
-        selectedCategory === "All" || selectedCategory === "For You" || event.type === selectedCategory;
+        searchQuery ||
+        selectedCategory === "All" ||
+        selectedCategory === "For You" ||
+        event.type === selectedCategory;
       return matchesSearch && matchesCategory;
     });
   }, [events, searchQuery, selectedCategory]);
