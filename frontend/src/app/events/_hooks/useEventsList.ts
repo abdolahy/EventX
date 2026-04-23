@@ -167,25 +167,16 @@ export function useEventsList() {
   }, [selectedCategory, loadMore]);
 
   const filteredEvents = useMemo(() => {
-    if (!searchQuery && (selectedCategory === "All" || selectedCategory === "For You")) return events;
+    // API already filters by category and tag; only apply client-side search filtering
+    if (!searchQuery) return events;
 
     const q = searchQuery.toLowerCase();
-    return events.filter((event) => {
-      const matchesSearch =
-        !searchQuery ||
-        event.title.toLowerCase().includes(q) ||
-        (event.description && event.description.toLowerCase().includes(q)) ||
-        (event.location && event.location.toLowerCase().includes(q));
-      // API already filters by category; only apply client-side category filter
-      // when NOT searching (otherwise search should find across all events)
-      const matchesCategory =
-        searchQuery ||
-        selectedCategory === "All" ||
-        selectedCategory === "For You" ||
-        event.type === selectedCategory;
-      return matchesSearch && matchesCategory;
-    });
-  }, [events, searchQuery, selectedCategory]);
+    return events.filter((event) =>
+      event.title.toLowerCase().includes(q) ||
+      (event.description && event.description.toLowerCase().includes(q)) ||
+      (event.location && event.location.toLowerCase().includes(q))
+    );
+  }, [events, searchQuery]);
 
   const clearFilters = useCallback(() => {
     setSearchQuery("");
