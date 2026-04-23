@@ -417,7 +417,8 @@ export class UsersService implements OnModuleInit {
       throw new NotFoundException('User not found');
     }
 
-    if (user.isPrivate && requesterId !== userId) {
+    // Allow profile owner or SUPER_ADMIN to view private profiles
+    if (user.isPrivate && requesterId !== userId && !isRequesterAdmin) {
       throw new ForbiddenException('This profile is private');
     }
 
