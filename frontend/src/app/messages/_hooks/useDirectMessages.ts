@@ -11,6 +11,7 @@ import {
   type DirectMessageUser,
 } from "@/lib/api";
 import { toast } from "sonner";
+import { FRIEND_REMOVED_EVENT } from "@/hooks/useFriendships";
 
 export function useDirectMessages() {
   const { user, loading } = useAuth();
@@ -94,6 +95,26 @@ export function useDirectMessages() {
     const intervalId = window.setInterval(() => void refreshInbox(), 6000);
     return () => { cancelled = true; window.clearInterval(intervalId); };
   }, [user]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleFriendRemoved = (event: Event) => {
+      const friendId = (event as CustomEvent<{ friendId?: string }>).detail?.friendId;
+      if (!friendId) return;
+
+      setConversations((prev) => prev.filter((conversation) => conversation.peer.id !== friendId));
+
+      if (activePeerId === friendId) {
+        setActivePeerId(null);
+        setMessages([]);
+        setDraft("");
+      }
+    };
+
+    window.addEventListener(FRIEND_REMOVED_EVENT, handleFriendRemoved);
+    return () => window.removeEventListener(FRIEND_REMOVED_EVENT, handleFriendRemoved);
+  }, [activePeerId]);
 
   // Fallback peer is no longer loaded via getPublic API (removed - now uses /public/username)
   // Peer info comes from conversation list or message sender/receiver data

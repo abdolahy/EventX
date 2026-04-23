@@ -18,6 +18,26 @@ export const EVENT_TAGS = ["Technology", "Music", "Sports", "Art", "Gaming", "Bu
 
 export type EventsError = null | "login_required" | "recommendation_unavailable" | string;
 
+function normalizeFilterValue(value: string) {
+  return value.trim().toLowerCase();
+}
+
+function eventMatchesTag(event: BackendEvent, selectedTag: string) {
+  if (!selectedTag) return true;
+
+  const normalizedSelectedTag = normalizeFilterValue(selectedTag);
+  const eventTags = (event.tags ?? [])
+    .map((entry) => normalizeFilterValue(entry.tag))
+    .filter(Boolean);
+
+  return eventTags.some(
+    (tag) =>
+      tag === normalizedSelectedTag ||
+      tag.includes(normalizedSelectedTag) ||
+      normalizedSelectedTag.includes(tag),
+  );
+}
+
 export function useEventsList() {
   const searchParams = useSearchParams();
   const { user, loading: authLoading } = useAuth();
@@ -103,7 +123,7 @@ export function useEventsList() {
           page: 1,
           limit: EVENTS_PAGE_SIZE,
           type: getListType(),
-          tag: selectedTag || undefined,
+          tag: selectedTag ? normalizeFilterValue(selectedTag) : undefined,
         });
         if (cancelled) return;
 
@@ -136,7 +156,7 @@ export function useEventsList() {
         page: nextPage,
         limit: EVENTS_PAGE_SIZE,
         type: getListType(),
-        tag: selectedTag || undefined,
+        tag: selectedTag ? normalizeFilterValue(selectedTag) : undefined,
       });
       appendUnique(response.data || []);
       setPage(nextPage);
@@ -167,16 +187,23 @@ export function useEventsList() {
   }, [selectedCategory, loadMore]);
 
   const filteredEvents = useMemo(() => {
-    // API already filters by category and tag; only apply client-side search filtering
-    if (!searchQuery) return events;
+    const normalizedSearchQuery = normalizeFilterValue(searchQuery);
 
-    const q = searchQuery.toLowerCase();
-    return events.filter((event) =>
-      event.title.toLowerCase().includes(q) ||
-      (event.description && event.description.toLowerCase().includes(q)) ||
-      (event.location && event.location.toLowerCase().includes(q))
-    );
-  }, [events, searchQuery]);
+    return events.filter((event) => {
+      const matchesTag = eventMatchesTag(event, selectedTag);
+      const matchesCategory =
+        selectedCategory === "All" ||
+        selectedCategory === "For You" ||
+        event.type === selectedCategory;
+      const matchesSearch =
+        !normalizedSearchQuery ||
+        event.title.toLowerCase().includes(normalizedSearchQuery) ||
+        (event.description && event.description.toLowerCase().includes(normalizedSearchQuery)) ||
+        (event.location && event.location.toLowerCase().includes(normalizedSearchQuery));
+
+      return matchesTag && matchesCategory && matchesSearch;
+    });
+  }, [events, searchQuery, selectedCategory, selectedTag]);
 
   const clearFilters = useCallback(() => {
     setSearchQuery("");

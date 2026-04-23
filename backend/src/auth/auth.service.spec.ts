@@ -178,6 +178,26 @@ describe('AuthService', () => {
       ).rejects.toThrow(BadRequestException);
       expect(usersService.create).not.toHaveBeenCalled();
     });
+
+    it('should throw BadRequestException when username is whitespace only', async () => {
+      await expect(
+        service.register({
+          ...registerDto,
+          username: '   ',
+        }),
+      ).rejects.toThrow(BadRequestException);
+      expect(usersService.create).not.toHaveBeenCalled();
+    });
+
+    it('should throw BadRequestException when username contains invalid characters', async () => {
+      await expect(
+        service.register({
+          ...registerDto,
+          username: 'john-doe',
+        }),
+      ).rejects.toThrow(BadRequestException);
+      expect(usersService.create).not.toHaveBeenCalled();
+    });
   });
 
   describe('login', () => {

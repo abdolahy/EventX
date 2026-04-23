@@ -11,7 +11,7 @@ export const authApi = {
     password: string;
     firstName: string;
     lastName: string;
-    username?: string;
+    username: string;
     isOrganizer?: boolean;
     organizationName?: string;
     organizationDescription?: string;

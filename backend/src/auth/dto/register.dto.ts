@@ -1,8 +1,10 @@
 import {
+  IsNotEmpty,
   IsBoolean,
   IsEmail,
   IsOptional,
   IsString,
+  Matches,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -15,8 +17,13 @@ export class RegisterDto {
 
   @ApiProperty({ example: 'john_doe' })
   @IsString()
+  @IsNotEmpty()
   @MinLength(3)
   @MaxLength(30)
+  @Matches(/^[A-Za-z0-9_]+$/, {
+    message:
+      'username must contain only letters, numbers, and underscores',
+  })
   username: string;
 
   @ApiProperty({ example: 'SecurePass123!' })

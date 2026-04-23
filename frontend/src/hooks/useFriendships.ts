@@ -5,6 +5,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { friendsApi, hasAccessToken, type Friend, type FriendshipRequest } from "@/lib/api";
 import { toast } from "sonner";
 
+export const FRIEND_REMOVED_EVENT = "friend:removed";
+
 export type FriendshipStatus = "friends" | "pending" | "received_pending" | "none";
 
 interface UseFriendshipsReturn {
@@ -177,6 +179,12 @@ export function useFriendships(targetUserId?: string, currentUserId?: string): U
 
       // Invalidate conversations cache so badge updates immediately (issue #41)
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
+
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent(FRIEND_REMOVED_EVENT, { detail: { friendId } }),
+        );
+      }
 
       toast.success("Friend removed");
     } catch (err) {

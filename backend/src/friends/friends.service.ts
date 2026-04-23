@@ -112,6 +112,15 @@ export class FriendsService {
             avatarUrl: true,
           },
         },
+        receiver: {
+          select: {
+            id: true,
+            username: true,
+            firstName: true,
+            lastName: true,
+            avatarUrl: true,
+          },
+        },
       },
     });
 
@@ -140,6 +149,15 @@ export class FriendsService {
             avatarUrl: true,
           },
         },
+        receiver: {
+          select: {
+            id: true,
+            username: true,
+            firstName: true,
+            lastName: true,
+            avatarUrl: true,
+          },
+        },
       },
     });
 
@@ -147,7 +165,7 @@ export class FriendsService {
       userId: friendship.requesterId,
       type: 'GENERAL',
       title: 'Friend Request Accepted',
-      message: `${friendship.requester.firstName} ${friendship.requester.lastName} accepted your friend request`,
+      message: `${updated.receiver.firstName} ${updated.receiver.lastName} accepted your friend request`,
       metadata: {
         friendshipId: friendship.id,
       },

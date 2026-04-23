@@ -138,6 +138,20 @@ describe('RegisterDto', () => {
     const usernameErrors = errors.filter((e) => e.property === 'username');
     expect(usernameErrors.length).toBeGreaterThan(0);
   });
+
+  it('should fail with empty username', async () => {
+    const dto = createDto({ username: '' });
+    const errors = await validate(dto);
+    const usernameErrors = errors.filter((e) => e.property === 'username');
+    expect(usernameErrors.length).toBeGreaterThan(0);
+  });
+
+  it('should fail with invalid username characters', async () => {
+    const dto = createDto({ username: 'john-doe' });
+    const errors = await validate(dto);
+    const usernameErrors = errors.filter((e) => e.property === 'username');
+    expect(usernameErrors.length).toBeGreaterThan(0);
+  });
 });
 
 // ═══════════════════════════════════════════════════════════════

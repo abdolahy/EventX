@@ -35,6 +35,8 @@ export interface TokenResponse {
   };
 }
 
+const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,30}$/;
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -44,12 +46,21 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto): Promise<TokenResponse> {
+    const normalizedUsername = dto.username?.trim();
+    if (!normalizedUsername) {
+      throw new BadRequestException('Username is required');
+    }
+    if (!USERNAME_PATTERN.test(normalizedUsername)) {
+      throw new BadRequestException(
+        'Username must be 3-30 characters and use only letters, numbers, and underscores',
+      );
+    }
+
     const existingUser = await this.usersService.findByEmail(dto.email);
     if (existingUser) {
       throw new ConflictException('Email already registered');
     }
 
-    const normalizedUsername = dto.username.trim();
     const existingByUsername = await this.usersService.findByUsername(
       normalizedUsername,
     );

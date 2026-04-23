@@ -24,6 +24,8 @@ interface SignupModalProps {
   onSwitchToLogin?: () => void;
 }
 
+const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,30}$/;
+
 export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
   const router = useRouter();
   const { refreshUser } = useAuth();
@@ -63,6 +65,10 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
     }
     if (!formData.username.trim()) {
       toast.error("Please enter a username");
+      return;
+    }
+    if (!USERNAME_PATTERN.test(formData.username.trim())) {
+      toast.error("Username must be 3-30 characters and use only letters, numbers, and underscores");
       return;
     }
     if (accountType === "org" && !formData.orgName.trim()) {
@@ -207,7 +213,11 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
                   onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                   className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-11 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
                   required
+                  minLength={3}
+                  maxLength={30}
+                  pattern="[A-Za-z0-9_]{3,30}"
                 />
+                <p className="text-xs text-[var(--color-text-muted)]/60">3-30 characters. Letters, numbers, and underscores only.</p>
               </div>
             </>
           ) : (
@@ -230,7 +240,11 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
                   onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                   className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-11 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
                   required
+                  minLength={3}
+                  maxLength={30}
+                  pattern="[A-Za-z0-9_]{3,30}"
                 />
+                <p className="text-xs text-[var(--color-text-muted)]/60">3-30 characters. Letters, numbers, and underscores only.</p>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-[var(--color-text)] font-semibold text-sm">Description (optional)</Label>
