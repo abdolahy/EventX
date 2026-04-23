@@ -81,7 +81,7 @@ export function ProfileForm({
         <div className="sm:col-span-2">
           <label className="text-sm font-medium text-white/80 flex items-center gap-2 mb-2">
             <iconRegistry.atSign className="w-4 h-4 text-[var(--color-accent)]" />
-            Username <span className="text-white/40">(Optional)</span>
+            Username <span className="text-[var(--color-accent-strong)]">*</span>
           </label>
           <div className="relative">
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40">@</span>
@@ -93,7 +93,7 @@ export function ProfileForm({
               placeholder="username"
             />
           </div>
-          <p className="text-xs text-white/40 mt-1">This will be your public display name</p>
+          <p className="text-xs text-white/40 mt-1">This is your public handle. Use 3-30 letters, numbers, or underscores.</p>
         </div>
 
         <div className="sm:col-span-2 mt-4">

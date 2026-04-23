@@ -22,6 +22,8 @@ import {
   type BackendEvent,
 } from "@/lib/api";
 
+const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,30}$/;
+
 export function useProfile() {
   const { user, loading, refreshUser } = useAuth();
 
@@ -92,14 +94,23 @@ export function useProfile() {
 
   const handleSave = async () => {
     if (!user) return;
+    const normalizedUsername = username.trim();
     const payload = {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
-      username: username.trim() || undefined,
+      username: normalizedUsername,
       isPrivate,
     };
     if (!payload.firstName || !payload.lastName) {
       toast.error("First and last name are required");
+      return;
+    }
+    if (!normalizedUsername) {
+      toast.error("Username is required");
+      return;
+    }
+    if (!USERNAME_PATTERN.test(normalizedUsername)) {
+      toast.error("Username must be 3-30 characters and use only letters, numbers, and underscores");
       return;
     }
     setSaving(true);
