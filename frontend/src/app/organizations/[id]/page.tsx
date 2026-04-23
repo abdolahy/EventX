@@ -56,7 +56,9 @@ export default function OrganizationDetailPage() {
             isAdmin={d.isAdmin}
             isLoggedIn={!!d.user}
             joining={d.joining}
+            leaving={d.leaving}
             onJoin={d.handleJoin}
+            onLeave={d.handleLeave}
             onSignup={() => setShowSignup(true)}
           />
 

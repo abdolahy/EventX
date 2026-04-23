@@ -34,6 +34,7 @@ export function useOrgDetail() {
   const [org, setOrg] = useState<OrgDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [cancellingEventId, setCancellingEventId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -103,6 +104,24 @@ export function useOrgDetail() {
     }
   };
 
+  const handleLeave = async () => {
+    if (!window.confirm("Are you sure you want to leave this organization?")) return;
+    setLeaving(true);
+    try {
+      await organizationsApi.leave(id);
+      toast.success("You have left the organization");
+      setOrg((prev) =>
+        prev
+          ? { ...prev, membershipStatus: null, isMember: false, memberCount: prev.memberCount - 1 }
+          : null,
+      );
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to leave organization");
+    } finally {
+      setLeaving(false);
+    }
+  };
+
   const handleAdminCancelEvent = async (eventId: string, title: string) => {
     if (!window.confirm(`Cancel "${title}"? Attendees will be notified and bookings cancelled.`)) {
       return;
@@ -140,12 +159,14 @@ export function useOrgDetail() {
     org,
     loading,
     joining,
+    leaving,
     cancellingEventId,
     isOwner,
     isAdmin,
     upcomingEvents,
     pastEvents,
     handleJoin,
+    handleLeave,
     handleAdminCancelEvent,
   };
 }

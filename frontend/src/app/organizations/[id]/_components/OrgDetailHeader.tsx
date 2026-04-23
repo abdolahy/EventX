@@ -20,7 +20,9 @@ type Props = {
   isAdmin: boolean;
   isLoggedIn: boolean;
   joining: boolean;
+  leaving: boolean;
   onJoin: () => void;
+  onLeave: () => void;
   onSignup: () => void;
 };
 
@@ -30,7 +32,9 @@ export function OrgDetailHeader({
   isAdmin,
   isLoggedIn,
   joining,
+  leaving,
   onJoin,
+  onLeave,
   onSignup,
 }: Props) {
   const router = useRouter();
@@ -103,10 +107,17 @@ export function OrgDetailHeader({
           </Button>
         ) : org.membershipStatus === "APPROVED" ? (
           <Button
-            onClick={() => router.push("/dashboard")}
-            className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
+            onClick={onLeave}
+            disabled={leaving}
+            variant="outline"
+            className="border-rose-500/50 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 font-bold"
           >
-            Go to Dashboard
+            {leaving ? (
+              <iconRegistry.loader className="w-4 h-4 mr-2 animate-spin" />
+            ) : (
+              <iconRegistry.logout className="w-4 h-4 mr-2" />
+            )}
+            Leave Organization
           </Button>
         ) : org.membershipStatus === "PENDING" ? (
           <Button
