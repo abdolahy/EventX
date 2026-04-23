@@ -28,6 +28,7 @@ describe('UsersService', () => {
       user: {
         create: jest.fn(),
         findUnique: jest.fn(),
+        findFirst: jest.fn(),
         update: jest.fn(),
         findMany: jest.fn(),
         count: jest.fn(),
@@ -109,12 +110,14 @@ describe('UsersService', () => {
 
   describe('findByUsername', () => {
     it('should find user by username', async () => {
-      prisma.user.findUnique.mockResolvedValue(mockUser);
+      prisma.user.findFirst.mockResolvedValue(mockUser);
 
       const result = await service.findByUsername('john_doe');
 
-      expect(prisma.user.findUnique).toHaveBeenCalledWith({
-        where: { username: 'john_doe' },
+      expect(prisma.user.findFirst).toHaveBeenCalledWith({
+        where: {
+          username: { equals: 'john_doe', mode: 'insensitive' },
+        },
       });
       expect(result).toEqual(mockUser);
     });
@@ -180,9 +183,9 @@ describe('UsersService', () => {
       expect(prisma.user.update).toHaveBeenCalledWith({
         where: { id: 'user-uuid-1' },
         data: {
-          username: undefined,
           firstName: 'Jane',
           lastName: undefined,
+          isPrivate: undefined,
         },
         select: expect.objectContaining({
           id: true,

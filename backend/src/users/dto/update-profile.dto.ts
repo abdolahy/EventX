@@ -1,13 +1,7 @@
-import { IsString, IsOptional, MaxLength, IsUrl, IsBoolean, IsNotEmpty } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsString, IsOptional, MaxLength, IsBoolean } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateProfileDto {
-  @ApiProperty({ example: 'john_doe', description: 'Username is mandatory and unique' })
-  @IsNotEmpty({ message: 'Username is required' })
-  @IsString()
-  @MaxLength(30)
-  username: string;
-
   @ApiPropertyOptional({ example: 'John' })
   @IsOptional()
   @IsString()

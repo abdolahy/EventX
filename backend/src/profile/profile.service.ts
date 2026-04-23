@@ -64,10 +64,6 @@ export class ProfileService {
       updateData.lastName = dto.lastName;
     }
 
-    if (dto.username) {
-      updateData.username = dto.username;
-    }
-
     if (dto.isPrivate !== undefined) {
       updateData.isPrivate = dto.isPrivate;
     }

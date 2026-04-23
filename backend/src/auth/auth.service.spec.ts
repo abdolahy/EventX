@@ -37,6 +37,9 @@ describe('AuthService', () => {
     usersService = {
       findByEmail: jest.fn(),
       findByUsername: jest.fn(),
+      findByOAuthProvider: jest.fn(),
+      linkOAuthAccount: jest.fn(),
+      generateUniqueUsername: jest.fn(),
       create: jest.fn(),
       findById: jest.fn(),
     };
@@ -335,6 +338,7 @@ describe('AuthService', () => {
         password: 'Pass1234!',
         firstName: 'John',
         lastName: 'Doe',
+        username: 'john_doe',
       });
 
       expect(jwtService.sign).toHaveBeenCalledWith({
@@ -344,6 +348,54 @@ describe('AuthService', () => {
         isOrganizer: mockUser.isOrganizer,
         tokenType: 'access',
       });
+    });
+  });
+
+  describe('validateOrCreateOAuthUser', () => {
+    const oauthProfile = {
+      provider: '42',
+      providerId: '42-user-1',
+      email: 'oauth@example.com',
+      firstName: 'OAuth',
+      lastName: 'User',
+    };
+
+    it('should create a new OAuth user with a generated username', async () => {
+      usersService.findByOAuthProvider.mockResolvedValue(null);
+      usersService.findByEmail.mockResolvedValue(null);
+      usersService.generateUniqueUsername.mockResolvedValue('oauthuser_123456');
+      usersService.create.mockResolvedValue({
+        ...mockUser,
+        email: oauthProfile.email,
+        username: 'oauthuser_123456',
+      });
+
+      const result = await service.validateOrCreateOAuthUser(oauthProfile);
+
+      expect(usersService.generateUniqueUsername).toHaveBeenCalledWith('oauth');
+      expect(usersService.create).toHaveBeenCalledWith({
+        email: oauthProfile.email,
+        firstName: oauthProfile.firstName,
+        lastName: oauthProfile.lastName,
+        username: 'oauthuser_123456',
+        oauthProvider: oauthProfile.provider,
+        oauthProviderId: oauthProfile.providerId,
+        password: null,
+        isOrganizer: false,
+      });
+      expect(result.username).toBe('oauthuser_123456');
+    });
+
+    it('should backfill a generated username when linking an OAuth account without one', async () => {
+      usersService.findByOAuthProvider.mockResolvedValue(null);
+      usersService.findByEmail.mockResolvedValue({ ...mockUser, id: 'user-1', username: null });
+      usersService.linkOAuthAccount.mockResolvedValue({ ...mockUser, id: 'user-1', username: 'linked_123456' });
+
+      const result = await service.validateOrCreateOAuthUser(oauthProfile);
+
+      expect(usersService.linkOAuthAccount).toHaveBeenCalledWith('user-1', '42', '42-user-1');
+      expect(result.username).toBe('linked_123456');
+      expect(usersService.create).not.toHaveBeenCalled();
     });
   });
 });

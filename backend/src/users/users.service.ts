@@ -5,6 +5,7 @@ import {
   ForbiddenException,
   OnModuleInit,
 } from '@nestjs/common';
+import { randomInt } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { PrismaService } from '../prisma/prisma.service';
@@ -17,6 +18,25 @@ export class UsersService implements OnModuleInit {
   private readonly logger = new Logger(UsersService.name);
 
   constructor(private readonly prisma: PrismaService) {}
+
+  async generateUniqueUsername(seed?: string) {
+    const normalizedSeed = (seed ?? 'user')
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, '')
+      .slice(0, 18);
+    const base = normalizedSeed.length >= 3 ? normalizedSeed : 'user';
+
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const suffix = randomInt(100000, 999999).toString();
+      const candidate = `${base}_${suffix}`.slice(0, 30);
+      const existing = await this.findByUsername(candidate);
+      if (!existing) {
+        return candidate;
+      }
+    }
+
+    throw new Error('Unable to generate a unique username');
+  }
 
   async onModuleInit() {
     await this.backfillMissingAvatars();
@@ -214,7 +234,6 @@ export class UsersService implements OnModuleInit {
       data: {
         firstName: dto.firstName,
         lastName: dto.lastName,
-        username: dto.username,
         isPrivate: dto.isPrivate,
       },
       select: {
@@ -559,12 +578,19 @@ export class UsersService implements OnModuleInit {
   }
 
   async linkOAuthAccount(userId: string, provider: string, providerId: string) {
+    const existingUser = await this.findByIdOrThrow(userId);
+    const data: Record<string, string> = {
+      oauthProvider: provider,
+      oauthProviderId: providerId,
+    };
+
+    if (!existingUser.username) {
+      data.username = await this.generateUniqueUsername(existingUser.email);
+    }
+
     return this.prisma.user.update({
       where: { id: userId },
-      data: {
-        oauthProvider: provider,
-        oauthProviderId: providerId,
-      },
+      data,
     });
   }
 }

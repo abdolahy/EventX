@@ -25,7 +25,6 @@ export const usersApi = {
   },
 
   updateProfile(data: {
-    username?: string;
     firstName?: string;
     lastName?: string;
     isPrivate?: boolean;

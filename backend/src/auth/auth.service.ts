@@ -183,15 +183,26 @@ export class AuthService {
     }
 
     if (!user) {
+      const generatedUsername = await this.usersService.generateUniqueUsername(
+        oauthProfile.email.split('@')[0] ||
+          `${oauthProfile.firstName}${oauthProfile.lastName}`,
+      );
       user = await this.usersService.create({
         email: oauthProfile.email,
         firstName: oauthProfile.firstName,
         lastName: oauthProfile.lastName,
+        username: generatedUsername,
         oauthProvider: oauthProfile.provider,
         oauthProviderId: oauthProfile.providerId,
         password: null,
         isOrganizer: oauthProfile.isOrganizer || false,
       });
+    } else if (!user.username) {
+      user = await this.usersService.linkOAuthAccount(
+        user.id,
+        oauthProfile.provider,
+        oauthProfile.providerId,
+      );
     }
 
     return user;

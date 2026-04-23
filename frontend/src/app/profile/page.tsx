@@ -2,8 +2,8 @@
 
 // Signed-in user's own profile page.
 //
-// Editable: username, first/last name, privacy, avatar.
-// Read-only: email, account type, recent events/bookings.
+// Editable: first/last name, privacy, avatar.
+// Read-only: username, email, account type, recent events/bookings.
 // Organization accounts belong on /dashboard/org — route guard handled elsewhere.
 
 import { useEffect } from "react";
@@ -57,7 +57,6 @@ export default function ProfilePage() {
             lastName={p.lastName}
             setLastName={p.setLastName}
             username={p.username}
-            setUsername={p.setUsername}
             email={p.email}
             isPrivate={p.isPrivate}
             setIsPrivate={p.setIsPrivate}

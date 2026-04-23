@@ -13,7 +13,6 @@ type Props = {
   lastName: string;
   setLastName: (v: string) => void;
   username: string;
-  setUsername: (v: string) => void;
   email: string;
   isPrivate: boolean;
   setIsPrivate: (v: boolean) => void;
@@ -24,7 +23,7 @@ type Props = {
 export function ProfileForm({
   firstName, setFirstName,
   lastName, setLastName,
-  username, setUsername,
+  username,
   email,
   isPrivate, setIsPrivate,
   saving,
@@ -81,19 +80,19 @@ export function ProfileForm({
         <div className="sm:col-span-2">
           <label className="text-sm font-medium text-white/80 flex items-center gap-2 mb-2">
             <iconRegistry.atSign className="w-4 h-4 text-[var(--color-accent)]" />
-            Username <span className="text-[var(--color-accent-strong)]">*</span>
+            Username
           </label>
           <div className="relative">
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40">@</span>
             <Input
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 pl-10 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
+              disabled
+              className="bg-white/5 border-white/10 text-white/60 placeholder:text-white/30 rounded-xl h-12 pl-10"
               maxLength={30}
               placeholder="username"
             />
           </div>
-          <p className="text-xs text-white/40 mt-1">This is your public handle. Use 3-30 letters, numbers, or underscores.</p>
+          <p className="text-xs text-white/40 mt-1">Your public handle is assigned once and cannot be changed.</p>
         </div>
 
         <div className="sm:col-span-2 mt-4">

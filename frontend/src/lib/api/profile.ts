@@ -34,7 +34,7 @@ export const profileApi = {
     return apiFetch<UserProfile>("/profile");
   },
 
-  updateProfile(data: { username?: string; firstName?: string; lastName?: string }) {
+  updateProfile(data: { firstName?: string; lastName?: string; isPrivate?: boolean }) {
     return apiFetch<UserProfile>("/profile", {
       method: "PATCH",
       body: JSON.stringify(data),
