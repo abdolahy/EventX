@@ -6,7 +6,7 @@
 // Organization tab shows organization group chats.
 // Direct chat panel appears when a friend is selected.
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,25 @@ export default function MessagesPage() {
   const { friends, pendingRequests, loading: friendsLoading, acceptFriendRequest, rejectFriendRequest } = useFriendships(undefined, currentUser?.id);
   const incomingRequests = pendingRequests.filter((r) => r.receiverId === currentUser?.id);
   const outgoingRequests = pendingRequests.filter((r) => r.requesterId === currentUser?.id);
+  const selectedDirectPeer = useMemo(() => {
+    if (dm.activePeer) return dm.activePeer;
+    if (!dm.activePeerId) return null;
+
+    const selectedFriend = friends.find(
+      (friendship) => friendship.friend.id === dm.activePeerId,
+    );
+
+    if (!selectedFriend) return null;
+
+    return {
+      id: selectedFriend.friend.id,
+      firstName: selectedFriend.friend.firstName,
+      lastName: selectedFriend.friend.lastName,
+      username: selectedFriend.friend.username,
+      avatarUrl: selectedFriend.friend.avatarUrl,
+      isOnline: selectedFriend.isOnline,
+    };
+  }, [dm.activePeer, dm.activePeerId, friends]);
 
   // Shared draft: both DM and org chat write to the same input
   const draft = activeTab === "org" ? org.draft : dm.draft;
@@ -340,9 +359,9 @@ export default function MessagesPage() {
                   messagesEndRef={org.orgMessagesEndRef}
                   inputRef={org.orgInputRef}
                 />
-              ) : dm.activePeer ? (
+              ) : selectedDirectPeer ? (
                 <DirectChatPanel
-                  peer={dm.activePeer}
+                  peer={selectedDirectPeer}
                   messages={dm.messages}
                   loadingConversation={dm.loadingConversation}
                   draft={draft}
@@ -352,6 +371,9 @@ export default function MessagesPage() {
                   reportingMessageIds={dm.reportingMessageIds}
                   onReport={dm.reportMessage}
                   currentUserId={dm.user?.id}
+                  currentUserAvatarUrl={dm.user?.avatarUrl}
+                  currentUserFirstName={dm.user?.firstName}
+                  currentUserUsername={dm.user?.username}
                   messagesEndRef={dm.messagesEndRef}
                 />
               ) : activeTab === "org" ? (

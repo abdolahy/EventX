@@ -21,6 +21,9 @@ type Props = {
   reportingMessageIds: Record<string, boolean>;
   onReport: (messageId: string) => void;
   currentUserId: string | undefined;
+  currentUserAvatarUrl?: string | null;
+  currentUserFirstName?: string;
+  currentUserUsername?: string | null;
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
 };
 
@@ -35,6 +38,9 @@ export function DirectChatPanel({
   reportingMessageIds,
   onReport,
   currentUserId,
+  currentUserAvatarUrl,
+  currentUserFirstName,
+  currentUserUsername,
   messagesEndRef,
 }: Props) {
   const router = useRouter();
@@ -100,6 +106,13 @@ export function DirectChatPanel({
             const isMine = currentUserId === message.senderId;
             const isAdmin = message.sender?.role === "SUPER_ADMIN";
             const reporting = Boolean(reportingMessageIds[message.id]);
+            const avatarUrl = isMine
+              ? message.sender?.avatarUrl ?? currentUserAvatarUrl
+              : message.sender?.avatarUrl;
+            const avatarInitial =
+              (isMine
+                ? message.sender?.firstName?.[0] ?? currentUserFirstName?.[0] ?? currentUserUsername?.[0]
+                : message.sender?.firstName?.[0] ?? message.sender?.username?.[0]) || "U";
             const showDate =
               i === 0 ||
               new Date(message.createdAt).toDateString() !==
@@ -124,10 +137,10 @@ export function DirectChatPanel({
                         ? "bg-gradient-to-br from-yellow-500/30 to-amber-500/30 ring-2 ring-yellow-400/50"
                         : "bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20"
                     }`}>
-                      {getImageUrl(message.sender?.avatarUrl) ? (
+                      {getImageUrl(avatarUrl) ? (
                         <Image
-                          src={getImageUrl(message.sender?.avatarUrl)!}
-                          alt={`${message.sender?.firstName || 'User'} avatar`}
+                          src={getImageUrl(avatarUrl)!}
+                          alt={`${isMine ? currentUserFirstName || message.sender?.firstName || 'User' : message.sender?.firstName || 'User'} avatar`}
                           width={32}
                           height={32}
                           unoptimized
@@ -135,7 +148,7 @@ export function DirectChatPanel({
                         />
                       ) : (
                         <span className={`text-xs font-bold ${isAdmin && !isMine ? "text-yellow-400" : "text-[var(--color-accent)]"}`}>
-                          {message.sender?.firstName?.[0] || message.sender?.username?.[0] || "U"}
+                          {avatarInitial}
                         </span>
                       )}
                     </div>
