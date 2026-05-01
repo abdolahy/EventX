@@ -9,8 +9,10 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
-import { SignupModal } from "@/components/auth/SignupModal";
-import { LoginModal } from "@/components/auth/LoginModal";
+import dynamic from "next/dynamic";
+
+const SignupModal = dynamic(() => import("@/components/auth/SignupModal").then((m) => m.SignupModal), { ssr: false });
+const LoginModal = dynamic(() => import("@/components/auth/LoginModal").then((m) => m.LoginModal), { ssr: false });
 
 const NavbarLoggedOut = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -42,7 +44,7 @@ const NavbarLoggedOut = () => {
               className="text-xl font-bold text-[var(--color-text)] tracking-tight block"
               style={{ fontFamily: "var(--font-heading), serif" }}
             >
-              Evento
+              EventX
             </span>
           </Link>
 

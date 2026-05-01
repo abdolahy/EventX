@@ -13,6 +13,7 @@ import { Navbar, Footer } from "@/components/landing";
 import { ProfileHero } from "./_components/ProfileHero";
 import { ProfileForm } from "./_components/ProfileForm";
 import { AccountInfoCard } from "./_components/AccountInfoCard";
+import { ChangePasswordCard } from "./_components/ChangePasswordCard";
 import { UserEventsCard } from "./_components/UserEventsCard";
 import { useProfile } from "./_hooks/useProfile";
 
@@ -69,6 +70,8 @@ export default function ProfilePage() {
             role={p.user?.role}
             isOrganizer={p.user?.isOrganizer}
           />
+
+          <ChangePasswordCard />
 
           {p.user?.isOrganizer ? (
             <UserEventsCard variant="organizer" loading={p.eventsLoading} events={p.hostedEvents} />

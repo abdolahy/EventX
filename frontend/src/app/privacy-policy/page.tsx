@@ -88,7 +88,7 @@ export default function PrivacyPolicyPage() {
               </div>
               <p className="text-white/70 leading-relaxed">
                 We do not share your personal information with third parties except as described 
-                in this policy. We may share information with event organizers when you Evento 
+                in this policy. We may share information with event organizers when you EventX 
                 their events, and with service providers who perform services on our behalf. 
                 We may also share information if required by law.
               </p>

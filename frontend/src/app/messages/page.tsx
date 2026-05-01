@@ -26,6 +26,7 @@ export default function MessagesPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialTab = searchParams.get("tab") as "org" | "friends" | "requests" | null;
+  const embed = searchParams.get("embed") === "1";
   const [activeTab, setActiveTab] = useState<"org" | "friends" | "requests">(initialTab === "friends" ? "requests" : initialTab ?? "friends");
 
   const dm = useDirectMessages();
@@ -61,14 +62,14 @@ export default function MessagesPage() {
   if (dm.loading || dm.loadingInbox) {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
-        <Navbar />
+        {!embed && <Navbar />}
         <main className="flex-1 pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
             <iconRegistry.loader className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
             <p className="text-white/60">Loading conversations...</p>
           </div>
         </main>
-        <Footer />
+        {!embed && <Footer />}
       </div>
     );
   }
@@ -76,7 +77,7 @@ export default function MessagesPage() {
   return (
     <ErrorBoundary>
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
-      <Navbar />
+      {!embed && <Navbar />}
       
       <main className="flex-1 pt-24 pb-10 px-4">
         <div className="container mx-auto max-w-6xl">
@@ -401,7 +402,7 @@ export default function MessagesPage() {
           </div>
         </div>
       </main>
-      <Footer />
+      {!embed && <Footer />}
     </div>
     </ErrorBoundary>
   );

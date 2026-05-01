@@ -126,7 +126,7 @@ export class AdminController {
       throw new UnauthorizedException('Username and password are required');
     }
 
-    const isValid = this.adminService.validateAdminCredentials(username, password);
+    const isValid = await this.adminService.validateAdminCredentialsAsync(username, password);
 
     if (!isValid) {
       throw new UnauthorizedException('Invalid admin credentials');

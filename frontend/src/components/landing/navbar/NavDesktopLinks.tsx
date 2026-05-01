@@ -42,7 +42,7 @@ export function NavDesktopLinks({
         My Bookings
       </Link>
       <Link href="/organizations" className={linkClass("/organizations")} prefetch={true}>
-        Organizations
+        Discover
       </Link>
       {user?.isOrganizer && user?.role !== "SUPER_ADMIN" && (
         <Link href="/dashboard/org" className={`${linkClass("/dashboard")} relative`} prefetch={true}>

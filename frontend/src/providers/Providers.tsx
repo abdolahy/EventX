@@ -20,7 +20,6 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: (failureCount, error) => {
-        // Don't retry on auth/forbidden/not-found errors
         if (error && "status" in error) {
           const status = (error as { status: number }).status;
           if (status === 401 || status === 403 || status === 404) return false;
@@ -28,6 +27,11 @@ const queryClient = new QueryClient({
         return failureCount < 2;
       },
       refetchOnWindowFocus: false,
+      // Stale-while-revalidate: show cached data instantly on revisit,
+      // refetch in the background. Major perceived-speed win.
+      staleTime: 5 * 60 * 1000,
+      gcTime: 30 * 60 * 1000,
+      refetchOnMount: false,
     },
     mutations: {
       retry: false,

@@ -17,8 +17,9 @@ import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { SignupModal } from "@/components/auth/SignupModal";
+import dynamic from "next/dynamic";
 
+const SignupModal = dynamic(() => import("@/components/auth/SignupModal").then((m) => m.SignupModal), { ssr: false });
 interface OrgWithMembership extends OrganizationProfile {
   membershipStatus?: "PENDING" | "APPROVED" | null;
 }
@@ -39,22 +40,15 @@ export default function OrganizationsPage() {
 
     const loadData = async () => {
       try {
-        // Load all approved organizations
-        const orgsData = await organizationsApi.listApproved();
-        
-        // Load my memberships if logged in
-        let membershipsMap: Record<string, string> = {};
-        if (user) {
-          try {
-            const memberships = await organizationsApi.getMyMemberships();
-            membershipsMap = memberships.reduce((acc, m) => {
-              acc[m.organizationId] = m.status;
-              return acc;
-            }, {} as Record<string, string>);
-          } catch {
-            // Ignore error
-          }
-        }
+        const orgsPromise = organizationsApi.listApproved();
+        const membershipsPromise = user
+          ? organizationsApi.getMyMemberships().catch(() => [])
+          : Promise.resolve([]);
+        const [orgsData, memberships] = await Promise.all([orgsPromise, membershipsPromise]);
+        const membershipsMap = memberships.reduce((acc, m) => {
+          acc[m.organizationId] = m.status;
+          return acc;
+        }, {} as Record<string, string>);
 
         if (!cancelled) {
           const orgsWithStatus = orgsData.map((org) => ({

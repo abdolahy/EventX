@@ -19,6 +19,7 @@ import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import QRCode from "qrcode";
 
+import PageLoader from "@/components/PageLoader";
 export default function BookingDetailsPage() {
   const params = useParams();
   const bookingId = params.id as string;
@@ -110,20 +111,7 @@ export default function BookingDetailsPage() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[var(--color-bg)]">
-        <Navbar />
-        <div className="pt-24 pb-16">
-          <div className="container mx-auto px-4 flex items-center justify-center min-h-[60vh]">
-            <div className="flex flex-col items-center gap-4">
-              <iconRegistry.loader className="h-8 w-8 text-[var(--color-accent)] animate-spin" />
-              <p className="text-white/60">Loading booking details...</p>
-            </div>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
+    return <PageLoader />;
   }
 
   if (error || !booking || !event) {

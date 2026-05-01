@@ -18,6 +18,7 @@ import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { Guard42 } from './guards/42-auth.guard';
 
@@ -111,5 +112,14 @@ export class AuthController {
     const redirectUrl = `${frontendUrl}/auth/42/callback?accessToken=${encodeURIComponent(tokenResponse.accessToken)}&refreshToken=${encodeURIComponent(tokenResponse.refreshToken)}`;
     
     return { url: redirectUrl };
+  }
+
+  @Post('change-password')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Change the authenticated user password' })
+  async changePassword(@Req() req: any, @Body() dto: ChangePasswordDto) {
+    return this.authService.changePassword(req.user.id, dto);
   }
 }

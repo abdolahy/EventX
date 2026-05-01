@@ -9,9 +9,13 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "@/providers/Providers";
+import NavigationProgress from "@/components/NavigationProgress";
+import FloatingChat from "@/components/FloatingChat";
+import { Suspense } from "react";
+import Script from "next/script";
 
 export const metadata: Metadata = {
-  title: "Evento — Book Your Events",
+  title: "EventX — Book Your Events",
   description: "Discover conferences, workshops, and experiences. A warm, premium event collaboration workspace.",
 };
 
@@ -28,7 +32,14 @@ export default function RootLayout({
       className="dark min-h-full antialiased"
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
-        <Providers>{children}</Providers>
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9280436569218720"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
+        <Suspense fallback={null}><NavigationProgress /></Suspense>
+        <Providers>{children}<FloatingChat /></Providers>
       </body>
     </html>
   );

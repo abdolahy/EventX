@@ -14,6 +14,17 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export const EVENTS_PAGE_SIZE = 12;
 export const EVENT_CATEGORIES = ["All", "For You", "PUBLIC", "PRIVATE"] as const;
+
+// Module-level cache so navigating away and back to /events shows the
+// previously-loaded list instantly while a fresh fetch revalidates in
+// the background. Keyed by category + tag (logged-in flag included so
+// the For You feed isn't shared across users).
+type CachedList = { events: BackendEvent[]; hasMore: boolean; page: number };
+const eventsListCache = new Map<string, CachedList>();
+function cacheKey(category: string, tag: string, userId: string | undefined) {
+  return [category, tag, category === "For You" ? userId ?? "anon" : "any"].join("::");
+}
+
 export const EVENT_TAGS = ["Technology", "Music", "Sports", "Art", "Gaming", "Business", "Food", "Travel", "Science", "Health"] as const;
 
 export type EventsError = null | "login_required" | "recommendation_unavailable" | string;
@@ -46,12 +57,14 @@ export function useEventsList() {
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get("category") || "All");
   const [selectedTag, setSelectedTag] = useState(searchParams.get("tag") || "");
 
-  const [events, setEvents] = useState<BackendEvent[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialKey = cacheKey(searchParams.get("category") || "All", searchParams.get("tag") || "", user?.id);
+  const initialCached = eventsListCache.get(initialKey);
+  const [events, setEvents] = useState<BackendEvent[]>(initialCached?.events ?? []);
+  const [loading, setLoading] = useState(!initialCached);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<EventsError>(null);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
+  const [page, setPage] = useState(initialCached?.page ?? 1);
+  const [hasMore, setHasMore] = useState(initialCached?.hasMore ?? false);
 
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
@@ -91,12 +104,21 @@ export function useEventsList() {
     if (authLoading) return;
     let cancelled = false;
 
+    const key = cacheKey(selectedCategory, selectedTag, user?.id);
+    const cached = eventsListCache.get(key);
+    if (cached) {
+      setEvents(cached.events);
+      setHasMore(cached.hasMore);
+      setPage(cached.page);
+      setLoading(false);
+    }
+
     const run = async () => {
       try {
-        setLoading(true);
+        if (!cached) setLoading(true);
         setLoadingMore(false);
         setError(null);
-        setPage(1);
+        if (!cached) setPage(1);
 
         if (selectedCategory === "For You") {
           if (!user) {
@@ -108,8 +130,10 @@ export function useEventsList() {
           try {
             const data = await eventsApi.getRecommendations();
             if (cancelled) return;
-            setEvents(data || []);
+            const list = data || [];
+            setEvents(list);
             setHasMore(false);
+            eventsListCache.set(key, { events: list, hasMore: false, page: 1 });
           } catch {
             if (cancelled) return;
             setError("recommendation_unavailable");
@@ -128,8 +152,10 @@ export function useEventsList() {
         if (cancelled) return;
 
         const initial = response.data || [];
+        const more = response.meta ? response.meta.page < response.meta.totalPages : initial.length >= EVENTS_PAGE_SIZE;
         setEvents(initial);
-        setHasMore(response.meta ? response.meta.page < response.meta.totalPages : initial.length >= EVENTS_PAGE_SIZE);
+        setHasMore(more);
+        eventsListCache.set(key, { events: initial, hasMore: more, page: 1 });
       } catch (err) {
         if (cancelled) return;
         setError(err instanceof Error ? err.message : "Failed to fetch events");

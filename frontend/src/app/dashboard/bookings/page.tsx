@@ -20,6 +20,7 @@ import { Navbar, Footer } from "@/components/landing";
 import Link from "next/link";
 import { logError } from "@/lib/logger";
 
+import PageLoader from "@/components/PageLoader";
 export default function BookingsPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
@@ -43,16 +44,21 @@ export default function BookingsPage() {
       const eventMap = new Map<string, BackendEvent>();
       const accessibleBookingIds = new Set<string>();
 
-      for (const booking of bookings) {
-        try {
-          const event = await eventsApi.get(booking.eventId);
-          eventMap.set(booking.eventId, event);
-          accessibleBookingIds.add(booking.id);
-        } catch (err) {
-          // User no longer has access to this event (e.g., kicked from org)
-          // Skip this booking - don't add to accessible list
-          logError(`Failed to load event ${booking.eventId}:`, err);
-        }
+      const results = await Promise.all(
+        bookings.map(async (booking) => {
+          try {
+            const event = await eventsApi.get(booking.eventId);
+            return { booking, event } as const;
+          } catch (err) {
+            logError(`Failed to load event ${booking.eventId}:`, err);
+            return null;
+          }
+        })
+      );
+      for (const r of results) {
+        if (!r) continue;
+        eventMap.set(r.booking.eventId, r.event);
+        accessibleBookingIds.add(r.booking.id);
       }
 
       setBookingEventMap(eventMap);
@@ -68,17 +74,7 @@ export default function BookingsPage() {
   }, [bookings]);
 
   if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[var(--color-bg)]">
-        <Navbar />
-        <div className="pt-24 pb-16">
-          <div className="container mx-auto flex items-center justify-center min-h-[60vh]">
-            <iconRegistry.loader className="h-8 w-8 text-[var(--color-accent)] animate-spin" />
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
+    return <PageLoader />;
   }
 
   if (!user) {

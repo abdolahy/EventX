@@ -112,7 +112,7 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
             Account Banned
           </h2>
           <p className="text-[var(--color-text-muted)] mb-6" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
-            Your account has been banned from using Evento. You can no longer access the platform.
+            Your account has been banned from using EventX. You can no longer access the platform.
           </p>
           <p className="text-[var(--color-text-muted)] text-sm mb-8">
             If you believe this is a mistake, please contact support.
@@ -156,7 +156,7 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
           >
             Welcome to{" "}
             <span className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] bg-clip-text text-transparent">
-              Evento
+              EventX
             </span>
           </h2>
           <p className="text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>

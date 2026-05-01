@@ -15,9 +15,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useFriendships } from "@/hooks/useFriendships";
 import { FriendActionButton } from "./_components/FriendActionButton";
 import { PublicEventCard } from "./_components/PublicEventCard";
-import { LoginModal } from "@/components/auth/LoginModal";
-import { SignupModal } from "@/components/auth/SignupModal";
+import PageLoader from "@/components/PageLoader";
 
+import dynamic from "next/dynamic";
+
+const LoginModal = dynamic(() => import("@/components/auth/LoginModal").then((m) => m.LoginModal), { ssr: false });
+const SignupModal = dynamic(() => import("@/components/auth/SignupModal").then((m) => m.SignupModal), { ssr: false });
 interface PublicUserProfile {
   id: string;
   username: string | null;
@@ -134,18 +137,7 @@ export default function PublicProfilePage() {
   }, [currentUser, authRequired, username]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
-        <Navbar />
-        <main className="flex-1 pt-32 flex items-center justify-center">
-          <div className="flex flex-col items-center gap-4">
-            <iconRegistry.loader className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
-            <p className="text-white/60">Loading profile...</p>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
+    return <PageLoader />;
   }
 
   if (error || !user) {

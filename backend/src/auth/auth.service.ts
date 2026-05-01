@@ -10,6 +10,7 @@ import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 export interface JwtPayload {
   sub: string;
@@ -41,6 +42,7 @@ const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,30}$/;
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
+    private readonly configService: ConfigService,
     private readonly jwtService: JwtService,
     private readonly config: ConfigService,
   ) {}
@@ -247,5 +249,45 @@ export class AuthService {
         isBanned,
       },
     };
+  }
+
+  async changePassword(userId: string, dto: ChangePasswordDto) {
+    if (dto.currentPassword === dto.newPassword) {
+      throw new BadRequestException('New password must be different');
+    }
+    const user = await this.usersService.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+    let ok = false;
+    if (user.password) {
+      ok = await bcrypt.compare(dto.currentPassword, user.password);
+    }
+    // SUPER_ADMINs may be using their SUPER_ADMINS env credential as
+    // their "current" password (since /admin/login validates against
+    // that env, not against the bcrypt hash). Accept it as a fallback so
+    // they can change their password without first knowing the seeded
+    // bcrypt password.
+    if (!ok && user.role === 'SUPER_ADMIN' && user.username) {
+      const env = this.configService.get<string>('SUPER_ADMINS', '');
+      const stripQ = (v: string) => {
+        const t = v.trim();
+        return (t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))
+          ? t.slice(1, -1)
+          : t;
+      };
+      const cleaned = stripQ(env);
+      for (const entry of cleaned.split(',')) {
+        const sep = entry.indexOf(':');
+        if (sep <= 0) continue;
+        const u = stripQ(entry.slice(0, sep));
+        const pw = stripQ(entry.slice(sep + 1));
+        if (u === user.username && pw === dto.currentPassword) { ok = true; break; }
+      }
+    }
+    if (!ok) throw new UnauthorizedException('Current password is incorrect');
+    const hashed = await bcrypt.hash(dto.newPassword, 12);
+    await this.usersService.updatePassword(userId, hashed);
+    return { success: true };
   }
 }

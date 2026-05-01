@@ -13,19 +13,28 @@ import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { toast } from "sonner";
+import PageLoader from "@/components/PageLoader";
 
 import { eventsApi, bookingsApi, type BackendBooking } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
-import { LoginModal } from "@/components/auth/LoginModal";
-import { SignupModal } from "@/components/auth/SignupModal";
-
 import type { EventDetail } from "./_components/types";
 import { EventHero, getBackgroundImage } from "./_components/EventHero";
 import { EventInfoGrid } from "./_components/EventInfoGrid";
 import { EventBookingCard } from "./_components/EventBookingCard";
 import { CommentsSection } from "./_components/CommentsSection";
+
+import dynamic from "next/dynamic";
+
+const LoginModal = dynamic(() => import("@/components/auth/LoginModal").then((m) => m.LoginModal), { ssr: false });
+const SignupModal = dynamic(() => import("@/components/auth/SignupModal").then((m) => m.SignupModal), { ssr: false });
+
+// Module-level cache so re-visiting an event after navigating away
+// shows the previously-loaded data instantly while a fresh fetch
+// revalidates in the background.
+type CachedDetail = { event: EventDetail | null; rsvpCount: number; bookingId: string | null };
+const eventDetailCache = new Map<string, CachedDetail>();
 
 export default function EventDetailsPage() {
   const params = useParams();
@@ -33,10 +42,11 @@ export default function EventDetailsPage() {
   const { user } = useAuth();
   const router = useRouter();
 
-  const [event, setEvent] = useState<EventDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [rsvpCount, setRsvpCount] = useState(0);
-  const [bookingId, setBookingId] = useState<string | null>(null);
+  const cached = eventDetailCache.get(id);
+  const [event, setEvent] = useState<EventDetail | null>(cached?.event ?? null);
+  const [loading, setLoading] = useState(!cached);
+  const [rsvpCount, setRsvpCount] = useState(cached?.rsvpCount ?? 0);
+  const [bookingId, setBookingId] = useState<string | null>(cached?.bookingId ?? null);
   const [actionLoading, setActionLoading] = useState(false);
   const [publishLoading, setPublishLoading] = useState(false);
   const [cancelLoading, setCancelLoading] = useState(false);
@@ -52,10 +62,13 @@ export default function EventDetailsPage() {
 
     const loadEvent = async () => {
       try {
-        const data = await eventsApi.get(id);
+        if (!cached) setLoading(true);
+        const dataPromise = eventsApi.get(id);
+        const myBookingsPromise = user ? bookingsApi.listByEvent(id).catch(() => []) : Promise.resolve([]);
+        const data = await dataPromise;
         if (!data || cancelled) return;
 
-        setEvent({
+        const built = {
           id: data.id,
           title: data.title,
           description: data.description,
@@ -73,7 +86,9 @@ export default function EventDetailsPage() {
             : null,
           organizer_username: data.organizer?.username ?? null,
           status: data.status,
-        });
+        };
+        setEvent(built);
+        eventDetailCache.set(id, { event: built, rsvpCount: 0, bookingId: null });
 
         // Backend exposes remaining capacity; we want the count of booked seats.
         const bookedCount =
@@ -82,16 +97,25 @@ export default function EventDetailsPage() {
             : 0;
         setRsvpCount(bookedCount);
 
+        let nextBookingId: string | null = null;
         if (user) {
-          try {
-            const bookings = await bookingsApi.listByEvent(id);
+          const bookings = await myBookingsPromise;
+          if (!cancelled) {
             const myBooking = bookings.find(
               (b: BackendBooking) => b.userId === user.id && b.status !== "CANCELLED",
             );
-            if (myBooking && !cancelled) setBookingId(myBooking.id);
-          } catch {
-            if (!cancelled) setBookingId(null);
+            nextBookingId = myBooking ? myBooking.id : null;
+            setBookingId(nextBookingId);
           }
+        }
+        if (!cancelled) {
+          // Snapshot what we just rendered so a re-mount shows it instantly.
+          const snap = eventDetailCache.get(id);
+          eventDetailCache.set(id, {
+            event: snap?.event ?? null,
+            rsvpCount: bookedCount,
+            bookingId: nextBookingId,
+          });
         }
       } catch (err) {
         if (!cancelled) {
@@ -200,14 +224,7 @@ export default function EventDetailsPage() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[var(--color-bg)]">
-        <Navbar />
-        <div className="pt-24 flex items-center justify-center min-h-[60vh]">
-          <iconRegistry.loader className="w-6 h-6 animate-spin text-[var(--color-accent)]" />
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   if (!event) {

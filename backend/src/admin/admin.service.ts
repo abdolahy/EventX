@@ -1,4 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+import { UsersService } from '../users/users.service';
 import { ConfigService } from '@nestjs/config';
 
 export interface AdminCredentials {
@@ -11,7 +13,7 @@ export class AdminService {
   private readonly logger = new Logger(AdminService.name);
   private admins: AdminCredentials[] = [];
 
-  constructor(private configService: ConfigService) {
+  constructor(private configService: ConfigService, private usersService: UsersService) {
     this.loadAdmins();
   }
 
@@ -73,6 +75,15 @@ export class AdminService {
     return this.admins.some(
       (admin) => admin.username === normalizedUsername && admin.password === password,
     );
+  }
+
+  async validateAdminCredentialsAsync(username: string, password: string): Promise<boolean> {
+    if (this.validateAdminCredentials(username, password)) return true;
+    // Fallback: bcrypt hash stored on the SUPER_ADMIN user row in the DB
+    // (this is what /auth/change-password updates).
+    const user = await this.usersService.findByUsername(username.trim());
+    if (!user || user.role !== 'SUPER_ADMIN' || !user.password) return false;
+    return bcrypt.compare(password, user.password);
   }
 
   getAdminByUsername(username: string): AdminCredentials | undefined {

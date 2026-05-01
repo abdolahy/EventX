@@ -6,8 +6,6 @@ import { toast } from "sonner";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { commentsApi, reportsApi, type BackendComment } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
-import { LoginModal } from "@/components/auth/LoginModal";
-import { SignupModal } from "@/components/auth/SignupModal";
 import { Button } from "@/components/ui/button";
 import {
   COMMENTS_PAGE_SIZE,
@@ -20,6 +18,10 @@ import {
 import { CommentItem, type CommentItemHandlers } from "./CommentItem";
 import { CommentComposer } from "./CommentComposer";
 
+import dynamic from "next/dynamic";
+
+const LoginModal = dynamic(() => import("@/components/auth/LoginModal").then((m) => m.LoginModal), { ssr: false });
+const SignupModal = dynamic(() => import("@/components/auth/SignupModal").then((m) => m.SignupModal), { ssr: false });
 type Props = { eventId: string };
 
 export function CommentsSection({ eventId }: Props) {

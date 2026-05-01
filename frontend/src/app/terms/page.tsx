@@ -57,7 +57,7 @@ export default function TermsPage() {
                 <h2 className="text-xl font-bold text-white">Acceptance of Terms</h2>
               </div>
               <p className="text-white/70 leading-relaxed">
-                By accessing or using Evento, you agree to be bound by these Terms & Conditions. 
+                By accessing or using EventX, you agree to be bound by these Terms & Conditions. 
                 If you disagree with any part of the terms, you may not access the service. 
                 These terms apply to all users, including visitors, registered users, and organizers.
               </p>
@@ -121,7 +121,7 @@ export default function TermsPage() {
                 <h2 className="text-xl font-bold text-white">Limitation of Liability</h2>
               </div>
               <p className="text-white/70 leading-relaxed">
-                Evento shall not be liable for any indirect, incidental, special, consequential, 
+                EventX shall not be liable for any indirect, incidental, special, consequential, 
                 or punitive damages resulting from your use of or inability to use the service. 
                 We do not guarantee the accuracy, completeness, or usefulness of any event information 
                 provided by organizers.

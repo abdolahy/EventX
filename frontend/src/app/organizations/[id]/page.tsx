@@ -12,7 +12,6 @@ import { useState } from "react";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
-import { SignupModal } from "@/components/auth/SignupModal";
 import { useOrgDetail } from "./_hooks/useOrgDetail";
 import { OrgDetailHeader } from "./_components/OrgDetailHeader";
 import { UpcomingEventsCard } from "./_components/UpcomingEventsCard";
@@ -20,6 +19,9 @@ import { PastEventsCard } from "./_components/PastEventsCard";
 import { MembersListCard } from "./_components/MembersListCard";
 import { OrgDetailLoading, OrgDetailNotFound } from "./_components/OrgDetailStates";
 
+import dynamic from "next/dynamic";
+
+const SignupModal = dynamic(() => import("@/components/auth/SignupModal").then((m) => m.SignupModal), { ssr: false });
 export default function OrganizationDetailPage() {
   const router = useRouter();
   const [showSignup, setShowSignup] = useState(false);

@@ -31,7 +31,7 @@ export function NavMobileDrawer({ user, unreadCount, notifications, onClose, onS
           My Bookings
         </Link>
         <Link href="/organizations" className={itemClass} onClick={onClose} prefetch={true}>
-          Organizations
+          Discover
         </Link>
         {user?.isOrganizer && user?.role !== "SUPER_ADMIN" && (
           <Link href="/dashboard/org" className={itemClass} onClick={onClose} prefetch={true}>
