@@ -19,6 +19,7 @@ async function fetchInitialEvents(params: Awaited<SearchParams>) {
   if (category !== "All" || params.tag) return null;
 
   try {
+    console.log("[events SSR] fetching page=1 limit=" + EVENTS_PAGE_SIZE);
     const response = await eventsApi.list({ page: 1, limit: EVENTS_PAGE_SIZE });
     const events: BackendEvent[] = response.data || [];
     const hasMore = response.meta
