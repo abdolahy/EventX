@@ -25,7 +25,8 @@ async function fetchInitialEvents(params: Awaited<SearchParams>) {
       ? response.meta.page < response.meta.totalPages
       : events.length >= EVENTS_PAGE_SIZE;
     return { events, hasMore };
-  } catch {
+  } catch (err) {
+    console.error("[events SSR] initial fetch failed:", err);
     return null;
   }
 }
