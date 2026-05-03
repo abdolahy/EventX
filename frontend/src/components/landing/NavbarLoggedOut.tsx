@@ -5,7 +5,7 @@
 // React portal so their fixed-position backdrops escape any
 // `transform` ancestors in the landing page.
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
@@ -13,6 +13,18 @@ import dynamic from "next/dynamic";
 
 const SignupModal = dynamic(() => import("@/components/auth/SignupModal").then((m) => m.SignupModal), { ssr: false });
 const LoginModal = dynamic(() => import("@/components/auth/LoginModal").then((m) => m.LoginModal), { ssr: false });
+
+function ExploreEventsLabel({ children }: { children: React.ReactNode }) {
+  const { pending } = useLinkStatus();
+  return (
+    <span className="inline-flex items-center gap-2">
+      {children}
+      {pending && (
+        <span className="h-3.5 w-3.5 inline-block animate-spin rounded-full border-2 border-current border-t-transparent" />
+      )}
+    </span>
+  );
+}
 
 const NavbarLoggedOut = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -55,7 +67,7 @@ const NavbarLoggedOut = () => {
               className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors font-medium"
               prefetch={true}
             >
-              Explore Events
+              <ExploreEventsLabel>Explore Events</ExploreEventsLabel>
             </Link>
           </div>
 
@@ -94,7 +106,7 @@ const NavbarLoggedOut = () => {
                 onClick={() => setMobileOpen(false)}
                 prefetch={true}
               >
-                Explore Events
+                <ExploreEventsLabel>Explore Events</ExploreEventsLabel>
               </Link>
               <div className="pt-4 space-y-3 border-t border-[var(--color-border)]/40">
                 <button

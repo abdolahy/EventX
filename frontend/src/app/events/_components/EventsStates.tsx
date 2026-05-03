@@ -5,14 +5,17 @@
 
 import { useRouter } from "next/navigation";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
-import { OriginalLoader } from "@/design-system/feedback/OriginalLoader";
 
 export function LoadingState() {
   return (
     <div className="flex items-center justify-center py-20">
       <div className="flex flex-col items-center gap-4">
-        <div className="h-16 w-16 text-[var(--color-accent)]">
-          <OriginalLoader />
+        <div className="relative h-12 w-12">
+          <div className="absolute inset-0 rounded-full border-2 border-[var(--color-border)]" />
+          <div
+            className="absolute inset-0 rounded-full border-2 border-[var(--color-accent)] border-t-transparent animate-spin"
+            style={{ animationDuration: "0.6s" }}
+          />
         </div>
         <p className="text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
           Loading events...
