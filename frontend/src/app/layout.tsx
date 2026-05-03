@@ -32,8 +32,8 @@ window.__npSeq=0;
 window.__npListeners=[];
 var of=window.fetch?window.fetch.bind(window):null;
 if(of){window.fetch=function(){var id=++window.__npSeq;window.__npPending.add(id);return of.apply(null,arguments).finally(function(){window.__npPending.delete(id);for(var i=0;i<window.__npListeners.length;i++)window.__npListeners[i]();});};}
-window.__npShow=function(){var el=document.getElementById('__nav_progress_root');if(!el)return;el.style.transition='none';el.style.opacity='1';el.style.visibility='visible';window.__npStartedAt=Date.now();};
-window.__npHide=function(){var el=document.getElementById('__nav_progress_root');if(!el)return;el.style.transition='opacity 120ms ease';el.style.opacity='0';window.__npStartedAt=null;setTimeout(function(){if(!window.__npStartedAt&&el)el.style.visibility='hidden';},140);};
+window.__npShow=function(){var el=document.getElementById('__nav_progress_root');if(!el)return;el.style.transition='none';el.style.opacity='1';window.__npStartedAt=Date.now();};
+window.__npHide=function(){var el=document.getElementById('__nav_progress_root');if(!el)return;el.style.transition='opacity 120ms ease';el.style.opacity='0';window.__npStartedAt=null;};
 function trig(e){if(e.defaultPrevented)return;if('button' in e && e.button!==0)return;if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var t=e.target;var a=t&&t.closest?t.closest('a'):null;if(!a)return;var h=a.getAttribute('href');if(!h||h.charAt(0)==='#'||h.indexOf('mailto:')===0||h.indexOf('tel:')===0)return;if(a.target&&a.target!==''&&a.target!=='_self')return;var u;try{u=new URL(h,window.location.href);}catch(_){return;}if(u.origin!==window.location.origin)return;if(u.pathname===window.location.pathname&&u.search===window.location.search)return;window.__npShow();}
 document.addEventListener('pointerdown',trig,true);
 document.addEventListener('mousedown',trig,true);
@@ -67,11 +67,10 @@ export default function RootLayout({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background: "rgba(0,0,0,0.45)",
-            backdropFilter: "blur(4px)",
-            WebkitBackdropFilter: "blur(4px)",
-            opacity: 1,
-            visibility: "hidden",
+            background: "rgba(0,0,0,0.55)",
+            opacity: 0,
+            willChange: "opacity",
+            transform: "translateZ(0)",
           }}
         >
           <div
