@@ -10,7 +10,7 @@
 // This is the only page that uses the landing-ui component variants;
 // the rest of the app runs on the shadcn/DS surface.
 
-import Link, { useLinkStatus } from "next/link";
+import Link from "next/link";
 import { useState, useEffect } from "react";
 import { VideoBackground } from "@/components/landing-ui/video-background";
 import { HumbleButton } from "@/components/landing-ui/ui/button";
@@ -23,15 +23,6 @@ import {
   Navbar,
   Footer,
 } from "@/components/landing";
-function ExploreEventsTrailingIcon() {
-  const { pending } = useLinkStatus();
-  return pending ? (
-    <span className="ml-1 h-4 w-4 inline-block animate-spin rounded-full border-2 border-current border-t-transparent" />
-  ) : (
-    <ArrowRightIcon className="ml-1 h-4 w-4" />
-  );
-}
-
 /* ─── Countdown ─── */
 
 interface TimeBoxProps {
@@ -168,7 +159,7 @@ export function LandingContent() {
                 <Link href="/events" prefetch={true}>
                   <HumbleButton purpose="default" size="lg" className="rounded-full px-7 text-base">
                     Explore Events
-                    <ExploreEventsTrailingIcon />
+                    <ArrowRightIcon className="ml-1 h-4 w-4" />
                   </HumbleButton>
                 </Link>
                 <HumbleButton

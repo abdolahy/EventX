@@ -49,7 +49,12 @@ function eventMatchesTag(event: BackendEvent, selectedTag: string) {
   );
 }
 
-export function useEventsList() {
+interface UseEventsListOptions {
+  initialEvents?: BackendEvent[];
+  initialHasMore?: boolean;
+}
+
+export function useEventsList(options: UseEventsListOptions = {}) {
   const searchParams = useSearchParams();
   const { user, loading: authLoading } = useAuth();
 
@@ -59,12 +64,27 @@ export function useEventsList() {
 
   const initialKey = cacheKey(searchParams.get("category") || "All", searchParams.get("tag") || "", user?.id);
   const initialCached = eventsListCache.get(initialKey);
-  const [events, setEvents] = useState<BackendEvent[]>(initialCached?.events ?? []);
-  const [loading, setLoading] = useState(!initialCached);
+
+  // SSR seed only applies to the default unfiltered view (server fetches that
+  // path so we can ship HTML with cards already in it). Once we have a seed
+  // we also write it to the module cache so back-navigation keeps it warm.
+  const isDefaultView =
+    (searchParams.get("category") || "All") === "All" && !searchParams.get("tag");
+  const ssrSeed =
+    isDefaultView && options.initialEvents && !initialCached
+      ? { events: options.initialEvents, hasMore: options.initialHasMore ?? false, page: 1 }
+      : null;
+  if (ssrSeed) eventsListCache.set(initialKey, ssrSeed);
+
+  const seed = initialCached ?? ssrSeed;
+
+  const [events, setEvents] = useState<BackendEvent[]>(seed?.events ?? []);
+  const [loading, setLoading] = useState(!seed);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<EventsError>(null);
-  const [page, setPage] = useState(initialCached?.page ?? 1);
-  const [hasMore, setHasMore] = useState(initialCached?.hasMore ?? false);
+  const [page, setPage] = useState(seed?.page ?? 1);
+  const [hasMore, setHasMore] = useState(seed?.hasMore ?? false);
+  const skipInitialFetchRef = useRef(Boolean(ssrSeed));
 
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
@@ -102,6 +122,10 @@ export function useEventsList() {
   // Initial load / category switch.
   useEffect(() => {
     if (authLoading) return;
+    if (skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
     let cancelled = false;
 
     const key = cacheKey(selectedCategory, selectedTag, user?.id);

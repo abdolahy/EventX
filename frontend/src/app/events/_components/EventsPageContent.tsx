@@ -13,8 +13,14 @@ import {
   RecommendationUnavailableState,
 } from "./EventsStates";
 import { useEventsList } from "../_hooks/useEventsList";
+import type { BackendEvent } from "@/lib/api";
 
-export function EventsPageContent() {
+interface EventsPageContentProps {
+  initialEvents?: BackendEvent[];
+  initialHasMore?: boolean;
+}
+
+export function EventsPageContent({ initialEvents, initialHasMore }: EventsPageContentProps = {}) {
   const {
     searchQuery,
     setSearchQuery,
@@ -30,7 +36,7 @@ export function EventsPageContent() {
     loadMoreRef,
     clearFilters,
     hasActiveFilters,
-  } = useEventsList();
+  } = useEventsList({ initialEvents, initialHasMore });
 
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
