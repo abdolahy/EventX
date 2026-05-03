@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import PageLoader from "@/components/PageLoader";
 import { EventsPageContent } from "./_components/EventsPageContent";
 import { eventsApi, type BackendEvent } from "@/lib/api";
-import { EVENTS_PAGE_SIZE } from "./_hooks/useEventsList";
+import { EVENTS_PAGE_SIZE } from "./_hooks/eventsConstants";
 
 type SearchParams = Promise<{ category?: string; tag?: string; q?: string }>;
 
@@ -19,15 +19,13 @@ async function fetchInitialEvents(params: Awaited<SearchParams>) {
   if (category !== "All" || params.tag) return null;
 
   try {
-    console.log("[events SSR] fetching page=1 limit=" + EVENTS_PAGE_SIZE);
     const response = await eventsApi.list({ page: 1, limit: EVENTS_PAGE_SIZE });
     const events: BackendEvent[] = response.data || [];
     const hasMore = response.meta
       ? response.meta.page < response.meta.totalPages
       : events.length >= EVENTS_PAGE_SIZE;
     return { events, hasMore };
-  } catch (err) {
-    console.error("[events SSR] initial fetch failed:", err);
+  } catch {
     return null;
   }
 }

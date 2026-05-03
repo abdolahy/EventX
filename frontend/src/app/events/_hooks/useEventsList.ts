@@ -11,9 +11,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { eventsApi, type BackendEvent } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
+import { EVENTS_PAGE_SIZE, EVENT_CATEGORIES, EVENT_TAGS } from "./eventsConstants";
 
-export const EVENTS_PAGE_SIZE = 12;
-export const EVENT_CATEGORIES = ["All", "For You", "PUBLIC", "PRIVATE"] as const;
+export { EVENTS_PAGE_SIZE, EVENT_CATEGORIES, EVENT_TAGS };
 
 // Module-level cache so navigating away and back to /events shows the
 // previously-loaded list instantly while a fresh fetch revalidates in
@@ -24,8 +24,6 @@ const eventsListCache = new Map<string, CachedList>();
 function cacheKey(category: string, tag: string, userId: string | undefined) {
   return [category, tag, category === "For You" ? userId ?? "anon" : "any"].join("::");
 }
-
-export const EVENT_TAGS = ["Technology", "Music", "Sports", "Art", "Gaming", "Business", "Food", "Travel", "Science", "Health"] as const;
 
 export type EventsError = null | "login_required" | "recommendation_unavailable" | string;
 
