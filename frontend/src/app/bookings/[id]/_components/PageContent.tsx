@@ -9,7 +9,8 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { bookingsApi, eventsApi, type BackendBooking, type BackendEvent } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,7 @@ export function PageContent() {
   const params = useParams();
   const bookingId = params.id as string;
   const { user } = useAuth();
-  const router = useRouter();
+  const router = useProgressRouter();
 
   const [booking, setBooking] = useState<BackendBooking | null>(null);
   const [event, setEvent] = useState<BackendEvent | null>(null);

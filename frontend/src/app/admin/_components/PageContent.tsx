@@ -6,7 +6,7 @@
 // now available inline on the main site for SUPER_ADMIN users.
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { toast } from "sonner";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { adminApi, API_URL, setTokens } from "@/lib/api";
@@ -19,7 +19,7 @@ import { AdminLoginForm } from "./AdminLoginForm";
 const ADMIN_STORAGE_KEY = "adminUsername";
 
 export function PageContent() {
-  const router = useRouter();
+  const router = useProgressRouter();
   const { user, loading: authLoading, refreshUser } = useAuth();
 
   // If the visitor is already signed in as a SUPER_ADMIN (regular JWT

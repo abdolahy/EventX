@@ -7,7 +7,7 @@
 // signOut; TooltipProvider is placed last so every route gets shadcn
 // tooltips without having to remember to wrap them individually.
 
-import { ReactNode } from "react";
+import { ReactNode, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
@@ -15,6 +15,7 @@ import { Toaster } from "sonner";
 import { ErrorBoundary } from "@/components/system/ErrorBoundary";
 import { GlobalRuntimeMonitor } from "@/components/system/GlobalRuntimeMonitor";
 import { BannedScreen } from "@/components/auth/BannedScreen";
+import NavigationProgress from "@/components/NavigationProgress";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -58,6 +59,9 @@ function BannedGuard({ children }: { children: ReactNode }) {
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <ErrorBoundary>
+      <Suspense fallback={null}>
+        <NavigationProgress />
+      </Suspense>
       <GlobalRuntimeMonitor />
       <QueryClientProvider client={queryClient}>
         <AuthProvider>

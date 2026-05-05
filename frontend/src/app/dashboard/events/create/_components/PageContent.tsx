@@ -8,7 +8,7 @@
 // handles submit.
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,7 +30,7 @@ import { EventLocationSection } from "./EventLocationSection";
 import { EventCapacityTagsSection } from "./EventCapacityTagsSection";
 
 export function PageContent() {
-  const router = useRouter();
+  const router = useProgressRouter();
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [tagInput, setTagInput] = useState("");

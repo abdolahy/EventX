@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { authApi, setTokens } from "@/lib/api";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -27,7 +27,7 @@ interface SignupModalProps {
 const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,30}$/;
 
 export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
-  const router = useRouter();
+  const router = useProgressRouter();
   const { refreshUser } = useAuth();
   const ArrowRightIcon = iconRegistry.arrowRight;
   const [accountType, setAccountType] = useState<"user" | "org">("user");

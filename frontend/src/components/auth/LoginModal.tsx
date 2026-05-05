@@ -11,7 +11,7 @@ import { createPortal } from "react-dom";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { API_URL, authApi, clearTokens, setTokens } from "@/lib/api";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -23,7 +23,7 @@ interface LoginModalProps {
 }
 
 export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
-  const router = useRouter();
+  const router = useProgressRouter();
   const { refreshUser } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

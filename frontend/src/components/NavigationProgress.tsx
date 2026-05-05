@@ -1,36 +1,11 @@
 "use client";
 
-// Hides the overlay spinner once the URL change has committed. The SHOW
-// is handled by the inline boot script in `app/layout.tsx` so it fires
-// before any JS chunk loads. Hide-on-pathname-change is enough now that
-// /events SSRs initial data — there's no client fetch waterfall to wait
-// on, so the spinner duration matches the genuine server-render wait.
+// Previously triggered a global navigation spinner. Now a no-op.
+// Kept as a placeholder so imports don't break.
 
-import { useEffect, useRef } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
-
-declare global {
-  interface Window {
-    __npInit?: boolean;
-    __npStartedAt?: number | null;
-    __npShow?: () => void;
-    __npHide?: () => void;
-  }
-}
+export const NAVIGATION_PROGRESS_START_EVENT = "eventx:navigation-progress-start";
+export const NAVIGATION_PROGRESS_DONE_EVENT = "eventx:navigation-progress-done";
 
 export default function NavigationProgress() {
-  const pathname = usePathname();
-  const search = useSearchParams();
-  const firstRender = useRef(true);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    window.__npHide?.();
-  }, [pathname, search?.toString()]);
-
   return null;
 }

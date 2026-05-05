@@ -8,7 +8,7 @@
 // handled by the page component.
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { toast } from "sonner";
 import {
   eventsApi,
@@ -36,7 +36,7 @@ export type OrgProfile = {
 
 export function useOrgDashboard() {
   const { user, loading: authLoading } = useAuth();
-  const router = useRouter();
+  const router = useProgressRouter();
 
   const [events, setEvents] = useState<OrgEvent[]>([]);
   const [memberRequests, setMemberRequests] = useState<MemberRequest[]>([]);

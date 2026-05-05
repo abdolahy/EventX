@@ -9,14 +9,14 @@
 // the wrong route.
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { useEffect } from "react";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 
 export function PageContent() {
   const { user, loading } = useAuth();
-  const router = useRouter();
+  const router = useProgressRouter();
 
   useEffect(() => {
     if (!loading && !user) {

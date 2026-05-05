@@ -7,7 +7,7 @@
 // "Sign up", "Manage", "Go to Dashboard", "Pending", or "Join" based on
 // the viewer's relationship to the org.
 
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { motion } from "framer-motion";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Badge } from "@/components/ui/badge";
@@ -37,7 +37,7 @@ export function OrgDetailHeader({
   onLeave,
   onSignup,
 }: Props) {
-  const router = useRouter();
+  const router = useProgressRouter();
 
   return (
     <motion.div

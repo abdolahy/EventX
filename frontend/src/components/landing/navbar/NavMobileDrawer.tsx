@@ -5,7 +5,6 @@
 // the bottom.
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import type { BackendNotification, BackendUser } from "@/lib/api";
 

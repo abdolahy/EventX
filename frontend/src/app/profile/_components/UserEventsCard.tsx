@@ -4,7 +4,7 @@
 //   - organizers: events they host
 //   - regular users: bookings they've made
 
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +26,7 @@ type AttendeeProps = {
 type Props = OrganizerProps | AttendeeProps;
 
 export function UserEventsCard(props: Props) {
-  const router = useRouter();
+  const router = useProgressRouter();
   const isOrg = props.variant === "organizer";
 
   const items = isOrg ? props.events : props.bookings;

@@ -9,7 +9,8 @@
 // `useSearchParams` requires it in the Next.js app router.
 
 import { Suspense, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { authApi, setTokens, clearTokens } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
@@ -26,7 +27,7 @@ export function PageContent() {
 }
 
 function OAuth42CallbackInner() {
-  const router = useRouter();
+  const router = useProgressRouter();
   const searchParams = useSearchParams();
   const { refreshUser } = useAuth();
   const [error, setError] = useState<string | null>(null);

@@ -9,7 +9,7 @@
 // has no bookings yet.
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { useQuery } from "@tanstack/react-query";
 import { bookingsApi, eventsApi, type BackendEvent } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
@@ -22,7 +22,7 @@ import { logError } from "@/lib/logger";
 
 import PageLoader from "@/components/PageLoader";
 export function PageContent() {
-  const router = useRouter();
+  const router = useProgressRouter();
   const { user, loading: authLoading } = useAuth();
   const [bookingEventMap, setBookingEventMap] = useState<Map<string, BackendEvent>>(new Map());
   const [accessibleBookings, setAccessibleBookings] = useState<Awaited<ReturnType<typeof bookingsApi.listByUser>>>([]);

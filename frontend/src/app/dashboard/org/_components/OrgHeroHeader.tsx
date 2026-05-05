@@ -2,7 +2,7 @@
 
 // Org dashboard hero: org name + description + "Create Event" CTA + stat tiles.
 
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { motion } from "framer-motion";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ type Props = {
 };
 
 export function OrgHeroHeader({ orgProfile, events, upcomingCount, memberCount }: Props) {
-  const router = useRouter();
+  const router = useProgressRouter();
 
   return (
     <motion.div

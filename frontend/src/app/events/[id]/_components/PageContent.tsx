@@ -9,7 +9,8 @@
 // its own file under ./_components so each piece stays easy to read.
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { motion } from "framer-motion";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { toast } from "sonner";
@@ -40,7 +41,7 @@ export function PageContent() {
   const params = useParams();
   const id = params.id as string;
   const { user } = useAuth();
-  const router = useRouter();
+  const router = useProgressRouter();
 
   const cached = eventDetailCache.get(id);
   const [event, setEvent] = useState<EventDetail | null>(cached?.event ?? null);

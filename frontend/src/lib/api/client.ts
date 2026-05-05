@@ -17,6 +17,15 @@ const EDGE_ENDPOINT_HINT =
 const SSR_API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://backend:4000/api/v1";
 
+const SERVER_FETCH_START_EVENT = "eventx:server-fetch-start";
+const SERVER_FETCH_DONE_EVENT = "eventx:server-fetch-done";
+
+function emitServerFetchEvent(eventName: string) {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(eventName));
+  }
+}
+
 function getBrowserApiUrl(): string {
   if (typeof window === "undefined") return SSR_API_URL;
   const { protocol, hostname, port } = window.location;
@@ -59,11 +68,13 @@ async function fetchWithTimeout(
 ) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  emitServerFetchEvent(SERVER_FETCH_START_EVENT);
 
   try {
     return await fetch(input, { ...init, signal: controller.signal });
   } finally {
     clearTimeout(timeout);
+    emitServerFetchEvent(SERVER_FETCH_DONE_EVENT);
   }
 }
 
@@ -159,14 +170,15 @@ export async function apiFetch<T = unknown>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const headers = buildHeaders(options.headers);
+  const fetchOptions = options;
+  const headers = buildHeaders(fetchOptions.headers);
   const bases = getApiBaseCandidates();
   let lastNetworkError: Error | null = null;
 
   for (const base of bases) {
     try {
       const response = await fetchWithTimeout(`${base}${path}`, {
-        ...options,
+        ...fetchOptions,
         headers,
       });
 
@@ -184,7 +196,7 @@ export async function apiFetch<T = unknown>(
             }
 
             const retry = await fetchWithTimeout(`${base}${path}`, {
-              ...options,
+              ...fetchOptions,
               headers,
             });
 

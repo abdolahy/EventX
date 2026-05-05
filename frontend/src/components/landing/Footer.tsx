@@ -96,6 +96,17 @@ const Footer = () => {
             <p className="text-sm text-[var(--color-text-muted)]/60">
               © {currentYear} EventX. All rights reserved.
             </p>
+            <p className="text-sm text-[var(--color-text-muted)]/60">
+              Credit: Abdellah Charik &amp;{" "}
+              <a
+                href="https://zaid-elb.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--color-accent)] hover:underline"
+              >
+                Zaid Elb
+              </a>
+            </p>
           </div>
         </div>
       </div>

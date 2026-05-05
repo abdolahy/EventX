@@ -3,7 +3,7 @@
 // "Events" tab body: upcoming + past sections, or an empty state
 // prompting the org to create their first event.
 
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { motion } from "framer-motion";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +20,7 @@ type Props = {
 };
 
 export function EventsTab({ upcoming, past, actionLoading, onPublish, onCancel, onDelete }: Props) {
-  const router = useRouter();
+  const router = useProgressRouter();
 
   if (upcoming.length === 0 && past.length === 0) {
     return (

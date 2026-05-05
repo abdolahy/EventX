@@ -7,7 +7,7 @@
 // footer. Data loading lives in `useOrgDetail` so this file is just
 // composition and a couple of early-return branches.
 
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { useState } from "react";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
@@ -23,7 +23,7 @@ import dynamic from "next/dynamic";
 
 const SignupModal = dynamic(() => import("@/components/auth/SignupModal").then((m) => m.SignupModal), { ssr: false });
 export function PageContent() {
-  const router = useRouter();
+  const router = useProgressRouter();
   const [showSignup, setShowSignup] = useState(false);
   const d = useOrgDetail();
 

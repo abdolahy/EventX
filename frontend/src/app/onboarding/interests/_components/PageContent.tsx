@@ -8,7 +8,7 @@
 // stops redirecting to this page on subsequent logins.
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +25,7 @@ const MAX_SELECTIONS = 5;
 const MIN_SELECTIONS = 3;
 
 export function PageContent() {
-  const router = useRouter();
+  const router = useProgressRouter();
   const { user, loading, refreshUser } = useAuth();
 
   const [availableInterests, setAvailableInterests] = useState<InterestOption[]>([]);

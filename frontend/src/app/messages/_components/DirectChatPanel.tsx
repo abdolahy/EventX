@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type DirectMessage, type DirectMessageUser } from "@/lib/api";
@@ -43,7 +43,7 @@ export function DirectChatPanel({
   currentUserUsername,
   messagesEndRef,
 }: Props) {
-  const router = useRouter();
+  const router = useProgressRouter();
 
   return (
     <>

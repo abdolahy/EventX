@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { toast } from "sonner";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { commentsApi, reportsApi, type BackendComment } from "@/lib/api";
@@ -26,7 +26,7 @@ type Props = { eventId: string };
 
 export function CommentsSection({ eventId }: Props) {
   const { user } = useAuth();
-  const router = useRouter();
+  const router = useProgressRouter();
 
   const [comments, setComments] = useState<BackendComment[]>([]);
   const [loading, setLoading] = useState(true);

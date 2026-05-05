@@ -7,7 +7,7 @@ import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { toast } from "sonner";
 
 export interface MemberRequest {
@@ -27,7 +27,7 @@ type RequestProps = {
 
 export function JoinRequestCard({ request, index, actionLoading, onAction }: RequestProps) {
   const isLoading = actionLoading === request.id;
-  const router = useRouter();
+  const router = useProgressRouter();
   
   const handleViewProfile = () => {
     const username = request.user.username;
@@ -110,7 +110,7 @@ type MemberProps = {
 };
 
 export function MemberCard({ member, index, actionLoading, onRemove, canRemove }: MemberProps) {
-  const router = useRouter();
+  const router = useProgressRouter();
   
   const handleViewProfile = () => {
     const username = member.user.username;

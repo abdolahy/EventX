@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   messagesApi,
@@ -15,7 +15,7 @@ import { FRIEND_REMOVED_EVENT } from "@/hooks/useFriendships";
 
 export function useDirectMessages() {
   const { user, loading } = useAuth();
-  const router = useRouter();
+  const router = useProgressRouter();
 
   const [requestedPeerId, setRequestedPeerId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<DirectConversationSummary[]>([]);

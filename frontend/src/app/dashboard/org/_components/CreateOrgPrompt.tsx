@@ -2,12 +2,12 @@
 
 // Shown when an organizer user hasn't yet set up their organization profile.
 
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Button } from "@/components/ui/button";
 
 export function CreateOrgPrompt() {
-  const router = useRouter();
+  const router = useProgressRouter();
   return (
     <main className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
       <div className="rounded-3xl glass-card p-12 text-center">

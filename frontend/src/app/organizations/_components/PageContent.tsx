@@ -10,7 +10,7 @@
 import { useEffect, useState } from "react";
 import { organizationsApi, type OrganizationProfile } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import { motion } from "framer-motion";
@@ -26,7 +26,7 @@ interface OrgWithMembership extends OrganizationProfile {
 
 export function PageContent() {
   const { user, loading: authLoading } = useAuth();
-  const router = useRouter();
+  const router = useProgressRouter();
   const [organizations, setOrganizations] = useState<OrgWithMembership[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");

@@ -7,7 +7,7 @@
 // Organization accounts belong on /dashboard/org — route guard handled elsewhere.
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import { ProfileHero } from "./ProfileHero";
@@ -18,7 +18,7 @@ import { UserEventsCard } from "./UserEventsCard";
 import { useProfile } from "../_hooks/useProfile";
 
 export function PageContent() {
-  const router = useRouter();
+  const router = useProgressRouter();
   const p = useProfile();
 
   useEffect(() => {

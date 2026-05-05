@@ -3,7 +3,7 @@
 // Top of the /profile screen: avatar (clickable to upload) + page title.
 
 import type { RefObject } from "react";
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ type Props = {
 };
 
 export function ProfileHero({ avatarUrl, uploading, fileInputRef, onAvatarUpload }: Props) {
-  const router = useRouter();
+  const router = useProgressRouter();
 
   return (
     <motion.div

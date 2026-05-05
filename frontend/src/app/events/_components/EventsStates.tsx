@@ -3,7 +3,7 @@
 // The several "no events" / error / login-required states the events
 // page can be in. Kept together so the parent page has a thin switch.
 
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 
 export function LoadingState() {
@@ -26,7 +26,7 @@ export function LoadingState() {
 }
 
 export function LoginRequiredState() {
-  const router = useRouter();
+  const router = useProgressRouter();
   return (
     <div className="text-center py-20">
       <div className="h-20 w-20 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-4">

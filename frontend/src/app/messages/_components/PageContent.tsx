@@ -7,7 +7,8 @@
 // Direct chat panel appears when a friend is selected.
 
 import { useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
@@ -23,7 +24,7 @@ import { useFriendships } from "@/hooks/useFriendships";
 import { ErrorBoundary } from "@/components/system/ErrorBoundary";
 
 export function PageContent() {
-  const router = useRouter();
+  const router = useProgressRouter();
   const searchParams = useSearchParams();
   const initialTab = searchParams.get("tab") as "org" | "friends" | "requests" | null;
   const embed = searchParams.get("embed") === "1";

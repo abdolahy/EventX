@@ -4,7 +4,7 @@
 // Both include the shared background + navbar so the layout doesn't
 // jump when the real content arrives.
 
-import { useRouter } from "next/navigation";
+import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar } from "@/components/landing";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,7 @@ export function OrgDetailLoading() {
 }
 
 export function OrgDetailNotFound() {
-  const router = useRouter();
+  const router = useProgressRouter();
   return (
     <Shell>
       <div className="text-center">
