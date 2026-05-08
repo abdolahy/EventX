@@ -1,10 +1,5 @@
 "use client";
 
-// React-query polling + derived counts that drive every badge on the
-// logged-in navbar (unread notifications, unread DMs, pending org
-// join requests, incoming friend requests). All queries are keyed by
-// `user.id` so they don't bleed across accounts after sign-out.
-
 import { useQuery } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { notificationsApi, type BackendNotification } from "@/lib/api";
@@ -13,6 +8,11 @@ import { organizationsApi } from "@/lib/api/organizations";
 import { useFriendships } from "@/hooks/useFriendships";
 import { logError } from "@/lib/logger";
 import type { BackendUser } from "@/lib/api";
+
+// Poll intervals: fast enough to feel live, slow enough not to hammer the server.
+const NOTIFICATION_INTERVAL = 30_000;
+const MESSAGES_INTERVAL = 30_000;
+const ORG_REQUESTS_INTERVAL = 30_000;
 
 export function useNavbarBadges(user: BackendUser | null) {
   const pathname = usePathname();
@@ -28,9 +28,9 @@ export function useNavbarBadges(user: BackendUser | null) {
         return [];
       }
     },
-    refetchInterval: 8000,
+    refetchInterval: NOTIFICATION_INTERVAL,
+    staleTime: NOTIFICATION_INTERVAL - 5_000,
     enabled: !!user?.id,
-    staleTime: 0,
   });
 
   const { data: conversationsData = [] } = useQuery<DirectConversationSummary[]>({
@@ -44,9 +44,9 @@ export function useNavbarBadges(user: BackendUser | null) {
         return [];
       }
     },
-    refetchInterval: 5000,
+    refetchInterval: MESSAGES_INTERVAL,
+    staleTime: MESSAGES_INTERVAL - 5_000,
     enabled: !!user?.id,
-    staleTime: 0,
   });
 
   const { data: orgRequests = [] } = useQuery({
@@ -60,16 +60,14 @@ export function useNavbarBadges(user: BackendUser | null) {
         return [];
       }
     },
-    refetchInterval: 8000,
+    refetchInterval: ORG_REQUESTS_INTERVAL,
+    staleTime: ORG_REQUESTS_INTERVAL - 5_000,
     enabled: !!user?.id && user?.isOrganizer,
-    staleTime: 0,
   });
 
   const { pendingRequests } = useFriendships(undefined, user?.id);
   const incomingRequests = pendingRequests.filter((r) => r.receiverId === user?.id);
 
-  // Hide the DM/org-request badges when the viewer is already on those
-  // pages — otherwise the counter feels stale while they're reading.
   const isOnMessagesPage = pathname === "/messages" || pathname.startsWith("/messages/");
   const isOnOrgDashboard = pathname === "/dashboard/org" || pathname.startsWith("/dashboard/org/");
 

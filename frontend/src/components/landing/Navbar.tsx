@@ -1,20 +1,25 @@
 "use client";
 
-// Switcher component — picks the logged-in or logged-out navbar based
-// on auth state. While the initial `authApi.me()` check is still in
-// flight we render a transparent placeholder of the same height so
-// the page doesn't jump when the real navbar takes over.
-
 import { useAuth } from "@/contexts/AuthContext";
 import NavbarLoggedOut from "./NavbarLoggedOut";
 import NavbarLoggedIn from "./NavbarLoggedIn";
 
+// While the background auth-revalidation is in flight we still know
+// which variant to render thanks to the cached user in AuthContext.
+// Only show the skeleton if we genuinely don't know yet (first render,
+// token exists but cache miss — very rare).
 const Navbar = () => {
   const { user, loading } = useAuth();
 
-  if (loading) {
-    // Height-matched spacer prevents layout shift once auth resolves.
-    return <div className="h-16" />;
+  if (loading && user === null) {
+    return (
+      <div className="fixed top-0 left-0 right-0 z-50 h-16 border-b border-white/5 bg-[var(--color-bg)]/80 backdrop-blur-md flex items-center px-6 gap-4">
+        <div className="h-7 w-24 rounded-lg bg-white/10 animate-pulse" />
+        <div className="flex-1" />
+        <div className="h-8 w-20 rounded-full bg-white/10 animate-pulse" />
+        <div className="h-8 w-20 rounded-full bg-white/10 animate-pulse" />
+      </div>
+    );
   }
 
   return user ? <NavbarLoggedIn /> : <NavbarLoggedOut />;

@@ -1,12 +1,11 @@
 "use client";
 
-//Events grid + infinite-scroll sentinel. The sentinel is hidden on the
-// "For You" tab because recommendations aren't paginated.
-
+import { useEffect } from "react";
 import type { RefObject } from "react";
 import { EventCard } from "@/components/events/event-card";
 import { OriginalLoader } from "@/design-system/feedback/OriginalLoader";
 import type { BackendEvent } from "@/lib/api";
+import { cacheEventFromList } from "@/lib/sharedEventCache";
 
 type Props = {
   events: BackendEvent[];
@@ -17,6 +16,10 @@ type Props = {
 };
 
 export function EventsGrid({ events, selectedCategory, loadingMore, hasMore, loadMoreRef }: Props) {
+  useEffect(() => {
+    events.forEach(cacheEventFromList);
+  }, [events]);
+
   return (
     <div>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">

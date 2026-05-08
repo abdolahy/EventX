@@ -1,12 +1,5 @@
 "use client";
 
-// Events browse page data layer.
-//
-// Owns: search query, selected category, paginated events, infinite-scroll
-// trigger, loading/error state. URL is kept in sync (debounced) so the
-// view is shareable. "For You" hits a separate recommendations endpoint
-// and disables pagination.
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { eventsApi, type BackendEvent } from "@/lib/api";
@@ -15,10 +8,6 @@ import { EVENTS_PAGE_SIZE, EVENT_CATEGORIES, EVENT_TAGS } from "./eventsConstant
 
 export { EVENTS_PAGE_SIZE, EVENT_CATEGORIES, EVENT_TAGS };
 
-// Module-level cache so navigating away and back to /events shows the
-// previously-loaded list instantly while a fresh fetch revalidates in
-// the background. Keyed by category + tag (logged-in flag included so
-// the For You feed isn't shared across users).
 type CachedList = { events: BackendEvent[]; hasMore: boolean; page: number };
 const eventsListCache = new Map<string, CachedList>();
 function cacheKey(category: string, tag: string, userId: string | undefined) {
@@ -33,12 +22,10 @@ function normalizeFilterValue(value: string) {
 
 function eventMatchesTag(event: BackendEvent, selectedTag: string) {
   if (!selectedTag) return true;
-
   const normalizedSelectedTag = normalizeFilterValue(selectedTag);
   const eventTags = (event.tags ?? [])
     .map((entry) => normalizeFilterValue(entry.tag))
     .filter(Boolean);
-
   return eventTags.some(
     (tag) =>
       tag === normalizedSelectedTag ||
@@ -63,9 +50,6 @@ export function useEventsList(options: UseEventsListOptions = {}) {
   const initialKey = cacheKey(searchParams.get("category") || "All", searchParams.get("tag") || "", user?.id);
   const initialCached = eventsListCache.get(initialKey);
 
-  // SSR seed only applies to the default unfiltered view (server fetches that
-  // path so we can ship HTML with cards already in it). Once we have a seed
-  // we also write it to the module cache so back-navigation keeps it warm.
   const isDefaultView =
     (searchParams.get("category") || "All") === "All" && !searchParams.get("tag");
   const ssrSeed =
@@ -86,7 +70,7 @@ export function useEventsList(options: UseEventsListOptions = {}) {
 
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
-  // Debounced URL sync (avoid a replaceState on every keystroke).
+  // Debounced URL sync.
   useEffect(() => {
     const tid = setTimeout(() => {
       const params = new URLSearchParams();
@@ -118,8 +102,11 @@ export function useEventsList(options: UseEventsListOptions = {}) {
   }, []);
 
   // Initial load / category switch.
+  // For the "For You" feed we wait for auth (needs the user id).
+  // For every other category we fetch immediately — no reason to stall
+  // a public list on an auth round-trip.
   useEffect(() => {
-    if (authLoading) return;
+    if (authLoading && selectedCategory === "For You") return;
     if (skipInitialFetchRef.current) {
       skipInitialFetchRef.current = false;
       return;
@@ -196,7 +183,6 @@ export function useEventsList(options: UseEventsListOptions = {}) {
 
   const loadMore = useCallback(async () => {
     if (selectedCategory === "For You" || authLoading || loading || loadingMore || !hasMore) return;
-
     const nextPage = page + 1;
     setLoadingMore(true);
     try {
@@ -218,12 +204,10 @@ export function useEventsList(options: UseEventsListOptions = {}) {
     }
   }, [selectedCategory, selectedTag, authLoading, loading, loadingMore, hasMore, page, getListType, appendUnique]);
 
-  // IntersectionObserver drives infinite scroll.
   useEffect(() => {
     if (selectedCategory === "For You") return;
     const marker = loadMoreRef.current;
     if (!marker) return;
-
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) void loadMore();
@@ -236,7 +220,6 @@ export function useEventsList(options: UseEventsListOptions = {}) {
 
   const filteredEvents = useMemo(() => {
     const normalizedSearchQuery = normalizeFilterValue(searchQuery);
-
     return events.filter((event) => {
       const matchesTag = eventMatchesTag(event, selectedTag);
       const matchesCategory =
@@ -248,7 +231,6 @@ export function useEventsList(options: UseEventsListOptions = {}) {
         event.title.toLowerCase().includes(normalizedSearchQuery) ||
         (event.description && event.description.toLowerCase().includes(normalizedSearchQuery)) ||
         (event.location && event.location.toLowerCase().includes(normalizedSearchQuery));
-
       return matchesTag && matchesCategory && matchesSearch;
     });
   }, [events, searchQuery, selectedCategory, selectedTag]);

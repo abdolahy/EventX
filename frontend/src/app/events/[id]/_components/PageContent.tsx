@@ -21,6 +21,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import type { EventDetail } from "./types";
+import { sharedEventCache } from "@/lib/sharedEventCache";
 import { EventHero, getBackgroundImage } from "./EventHero";
 import { EventInfoGrid } from "./EventInfoGrid";
 import { EventBookingCard } from "./EventBookingCard";
@@ -44,8 +45,11 @@ export function PageContent() {
   const router = useProgressRouter();
 
   const cached = eventDetailCache.get(id);
-  const [event, setEvent] = useState<EventDetail | null>(cached?.event ?? null);
-  const [loading, setLoading] = useState(!cached);
+  // sharedEventCache is populated when the events list renders, giving us the
+  // basic event shape immediately so there is no blank spinner on first visit.
+  const preloaded = cached?.event ?? sharedEventCache.get(id) ?? null;
+  const [event, setEvent] = useState<EventDetail | null>(preloaded);
+  const [loading, setLoading] = useState(!preloaded);
   const [rsvpCount, setRsvpCount] = useState(cached?.rsvpCount ?? 0);
   const [bookingId, setBookingId] = useState<string | null>(cached?.bookingId ?? null);
   const [actionLoading, setActionLoading] = useState(false);
