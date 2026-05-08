@@ -112,6 +112,9 @@ export default function NavigationProgress() {
           alignItems: "center",
           justifyContent: "center",
           pointerEvents: "none",
+          backgroundColor: "rgba(0, 0, 0, 0.35)",
+          backdropFilter: "blur(3px)",
+          WebkitBackdropFilter: "blur(3px)",
         }}
       >
         <div style={{ position: "relative", height: 40, width: 40 }}>
