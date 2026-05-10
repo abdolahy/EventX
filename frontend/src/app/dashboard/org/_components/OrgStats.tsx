@@ -25,7 +25,7 @@ export function OrgStats({ events, upcomingCount, memberCount }: Props) {
   return (
     <div className="relative z-10 mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
       {stats.map(({ icon: Icon, label, value }) => (
-        <div key={label} className="rounded-2xl bg-white/5 border border-white/10 p-4">
+        <div key={label} className=" bg-white/5 border border-white/10 p-4">
           <div className="flex items-center gap-2 text-white/60 text-sm mb-1">
             <Icon className="w-4 h-4" />
             {label}

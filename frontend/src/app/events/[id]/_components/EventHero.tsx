@@ -1,8 +1,5 @@
 "use client";
 
-// Hero banner: title, organizer, and — for the organizer viewing their own
-// draft — a Publish button. Pure presentational; all state lives in page.tsx.
-
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Button } from "@/components/ui/button";
 import type { EventDetail } from "./types";
@@ -15,12 +12,8 @@ type Props = {
   onOrganizerClick: (organizerUsername: string) => void;
 };
 
-const eventEmoji = (type: string): string => {
-  const map: Record<string, string> = { PUBLIC: "🌐", PRIVATE: "🔒", general: "📅" };
-  return map[type] || map.general;
-};
+const TYPE_LABEL: Record<string, string> = { PUBLIC: "Public", PRIVATE: "Private" };
 
-// Tag-based background images - subtle professional images matching site palette
 const tagBackgrounds: Record<string, string> = {
   coding: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&q=80",
   programming: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=1200&q=80",
@@ -49,82 +42,84 @@ const tagBackgrounds: Record<string, string> = {
   health: "https://images.unsplash.com/photo-1505576399279-565b52d4ac71?w=1200&q=80",
   wellness: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1200&q=80",
   startup: "https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=1200&q=80",
-  crypto: "https://images.unsplash.com/photo-1518546305927-5a555bb7020d?w=1200&q=80",
-  blockchain: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=1200&q=80",
   ai: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&q=80",
- 人工智能: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&q=80",
- 机器学习: "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=1200&q=80",
   data: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&q=80",
   science: "https://images.unsplash.com/photo-1507413245164-6160d8298b31?w=1200&q=80",
   research: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=1200&q=80",
 };
 
 function getBackgroundImage(event: EventDetail): string | null {
-  // Priority 1: Event's own image
   if (event.imageUrl) return event.imageUrl;
-
-  // Priority 2: First tag-based background
-  if (event.tags && event.tags.length > 0) {
-    const firstTag = event.tags[0].toLowerCase();
-    const tagImage = tagBackgrounds[firstTag];
-    if (tagImage) return tagImage;
-
-    // Try partial match
-    for (const [tag, image] of Object.entries(tagBackgrounds)) {
-      if (firstTag.includes(tag) || tag.includes(firstTag)) {
-        return image;
-      }
+  if (event.tags?.length) {
+    const first = event.tags[0].toLowerCase();
+    if (tagBackgrounds[first]) return tagBackgrounds[first];
+    for (const [tag, img] of Object.entries(tagBackgrounds)) {
+      if (first.includes(tag) || tag.includes(first)) return img;
     }
   }
-
   return null;
 }
-
 export { getBackgroundImage };
 
-export function EventHero({
-  event,
-  isOrganizerViewingDraft,
-  publishLoading,
-  onPublish,
-  onOrganizerClick,
-}: Props) {
+export function EventHero({ event, isOrganizerViewingDraft, publishLoading, onPublish, onOrganizerClick }: Props) {
+  const bg = getBackgroundImage(event);
+
   return (
-    <div className="relative mb-6 overflow-hidden rounded-3xl border border-white/10 glass-card">
-      <div className="p-8 sm:p-12 min-h-[260px] flex flex-col justify-end">
-        <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mb-5 bg-gradient-to-br from-[var(--color-accent)]/30 to-[var(--color-accent-strong)]/30 border border-white/20 text-white backdrop-blur-sm">
-          {eventEmoji(event.event_type)}
+    <div className="relative mb-6 overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)]">
+      {/* Background image with dark overlay */}
+      {bg && (
+        <>
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url("${bg}")`, opacity: 0.12 }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-surface)] via-[var(--color-surface)]/80 to-[var(--color-surface)]/60" />
+        </>
+      )}
+
+      <div className="relative z-10 p-8 sm:p-10 min-h-[220px] flex flex-col justify-end">
+        {/* Type badge */}
+        <div className="flex items-center gap-3 mb-4">
+          <span
+            className="text-[9px] font-bold uppercase tracking-[0.3em] px-3 py-1 border"
+            style={{ borderColor: "rgba(201,153,58,0.4)", color: "#c9993a", background: "rgba(201,153,58,0.08)" }}
+          >
+            {TYPE_LABEL[event.event_type] ?? event.event_type}
+          </span>
+          {isOrganizerViewingDraft && (
+            <span className="text-[9px] font-bold uppercase tracking-[0.3em] px-3 py-1 border border-yellow-500/30 text-yellow-400 bg-yellow-500/8">
+              Draft
+            </span>
+          )}
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] mb-3 text-white">
+        {/* Title */}
+        <h1
+          className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.05] mb-4 text-[var(--color-text)]"
+          style={{ fontFamily: "var(--font-page), sans-serif" }}
+        >
           {event.title}
         </h1>
 
-        <p className="text-sm text-white/80">
+        {/* Organizer */}
+        <p className="text-sm text-[var(--color-text-muted)]">
           Hosted by{" "}
           {event.organizer_username ? (
             <button
               type="button"
-              className="font-semibold text-[var(--color-accent)] hover:text-[var(--color-accent-strong)] transition-colors"
+              className="font-semibold text-[var(--color-accent)] hover:underline transition-colors"
               onClick={() => onOrganizerClick(event.organizer_username!)}
             >
               {event.organizer_name || "Unknown"}
             </button>
           ) : (
-            <span className="font-semibold text-white">{event.organizer_name || "Unknown"}</span>
+            <span className="font-semibold text-[var(--color-text)]">{event.organizer_name || "Unknown"}</span>
           )}
         </p>
 
         {isOrganizerViewingDraft && (
-          <div className="mt-4 flex items-center gap-3">
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/30 text-yellow-400">
-              DRAFT — not visible to others
-            </span>
-            <Button
-              onClick={onPublish}
-              disabled={publishLoading}
-              className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full px-6"
-            >
+          <div className="mt-5 flex items-center gap-3">
+            <Button onClick={onPublish} disabled={publishLoading} size="sm">
               {publishLoading ? <iconRegistry.loader className="w-4 h-4 animate-spin" /> : "Publish Event"}
             </Button>
           </div>

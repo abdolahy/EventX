@@ -92,7 +92,7 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
         className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
         onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       >
-        <div className="w-full max-w-lg surface rounded-3xl p-8 relative max-h-[90vh] overflow-y-auto bg-[var(--color-surface)]/95 backdrop-blur-xl text-center">
+        <div className="w-full max-w-lg surface  p-8 relative max-h-[90vh] overflow-y-auto bg-[var(--color-surface)]/95 backdrop-blur-xl text-center">
           {/* Close button */}
           <button
             type="button"
@@ -120,7 +120,7 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
 
           <button
             onClick={onClose}
-            className="w-full h-12 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold text-base hover:bg-[var(--color-accent-strong)] transition-all cursor-pointer"
+            className="w-full h-12 rounded-sm bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold text-base hover:bg-[var(--color-accent-strong)] transition-all cursor-pointer"
           >
             Close
           </button>
@@ -135,7 +135,7 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-md p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full max-w-lg surface rounded-3xl p-8 relative max-h-[90vh] overflow-y-auto bg-[var(--color-surface)]/95 backdrop-blur-xl">
+      <div className="w-full max-w-lg surface  p-8 relative max-h-[90vh] overflow-y-auto bg-[var(--color-surface)]/95 backdrop-blur-xl">
         {/* Close button */}
         <button
           type="button"
@@ -147,7 +147,7 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
 
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-[var(--color-accent)]/15 flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16  bg-[var(--color-accent)]/15 flex items-center justify-center mx-auto mb-4">
             <iconRegistry.login className="w-8 h-8 text-[var(--color-accent)]" />
           </div>
           <h2
@@ -192,7 +192,7 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-12 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold text-base hover:bg-[var(--color-accent-strong)] transition-all mt-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full h-12 rounded-sm bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold text-base hover:bg-[var(--color-accent-strong)] transition-all mt-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {loading ? "Logging in..." : "Log In"}
           </button>

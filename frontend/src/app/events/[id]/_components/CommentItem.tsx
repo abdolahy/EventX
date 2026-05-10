@@ -82,7 +82,7 @@ function CommentHeader({
   muted?: boolean;
   goToUserProfile: (u: string | null) => void;
 }) {
-  const nameColor = muted ? "text-white/70" : "text-white";
+  const nameColor = muted ? "text-[var(--color-text-muted)]" : "text-white";
   const isAdmin = comment.role === "SUPER_ADMIN";
   
   // Display full name if available, otherwise fall back to username
@@ -156,7 +156,7 @@ export const CommentItem = memo(function CommentItem({ comment, depth = 0, h }: 
 
   if (isDeleted) {
     return (
-      <div className={`${depth > 0 ? "mt-3" : ""} rounded-xl border border-white/10 bg-white/5 p-4`}>
+      <div className={`${depth > 0 ? "mt-3" : ""} border border-[var(--color-border)] bg-white/5 p-4`}>
         <div className="flex items-start justify-between gap-3">
           <CommentHeader comment={comment} muted goToUserProfile={h.goToUserProfile} />
         </div>
@@ -327,7 +327,7 @@ export const CommentItem = memo(function CommentItem({ comment, depth = 0, h }: 
             value={h.replyText}
             onChange={(e) => h.setReplyText(e.target.value)}
             placeholder={`Reply to ${comment.username}...`}
-            className="w-full min-h-16 rounded-xl border border-white/10 bg-white/5 text-white placeholder:text-white/30 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40"
+            className="w-full min-h-16 border border-[var(--color-border)] bg-white/5 text-white placeholder:text-white/30 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40"
             maxLength={1000}
             disabled={h.replySubmitting}
           />

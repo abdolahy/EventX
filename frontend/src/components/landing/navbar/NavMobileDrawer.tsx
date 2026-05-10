@@ -65,7 +65,7 @@ export function NavMobileDrawer({ user, unreadCount, notifications, onClose, onS
               onClose();
               onSignOut();
             }}
-            className="w-full h-10 rounded-full border border-[var(--color-border)] text-[var(--color-text)] text-sm font-semibold hover:bg-[var(--color-surface-soft)] transition-all cursor-pointer flex items-center justify-center gap-2"
+            className="w-full h-10 rounded-sm border border-[var(--color-border)] text-[var(--color-text)] text-sm font-semibold hover:bg-[var(--color-surface-soft)] transition-all cursor-pointer flex items-center justify-center gap-2"
           >
             <iconRegistry.logout className="h-4 w-4" />
             Logout

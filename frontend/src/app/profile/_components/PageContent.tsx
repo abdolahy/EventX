@@ -32,7 +32,7 @@ export function PageContent() {
         <main className="flex-1 pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
             <iconRegistry.loader className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
-            <p className="text-white/60">Loading profile...</p>
+            <p className="text-[var(--color-text-muted)]">Loading profile...</p>
           </div>
         </main>
         <Footer />

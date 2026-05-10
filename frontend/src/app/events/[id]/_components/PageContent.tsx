@@ -238,7 +238,7 @@ export function PageContent() {
         <Navbar />
         <div className="pt-24 text-center px-4">
           <div className="max-w-md mx-auto">
-            <div className="h-20 w-20 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-6">
+            <div className="h-20 w-20 rounded-sm bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-6">
               <iconRegistry.ban className="h-10 w-10 text-[var(--color-accent)]" />
             </div>
             <h1 className="text-2xl font-bold text-white mb-2">
@@ -322,7 +322,7 @@ export function PageContent() {
             />
 
             {isAdmin && (
-              <div className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 px-4 py-3">
+              <div className="mb-6 flex items-center justify-between gap-3  border border-rose-500/30 bg-rose-500/5 px-4 py-3">
                 <span className="flex items-center gap-2 text-sm text-rose-200">
                   <iconRegistry.shield className="w-4 h-4" />
                   Admin tools

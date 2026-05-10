@@ -78,7 +78,7 @@ export function Providers({ children }: { children: ReactNode }) {
                 color: "#fff",
                 backdropFilter: "blur(20px)",
               },
-              className: "glass-card",
+              className: "bg-[var(--color-surface)] border border-[var(--color-border)]",
             }}
           />
         </TooltipProvider>

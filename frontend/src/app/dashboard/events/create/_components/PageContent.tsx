@@ -116,7 +116,7 @@ export function PageContent() {
         <div className="pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
             <iconRegistry.loader className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
-            <p className="text-white/60">Loading...</p>
+            <p className="text-[var(--color-text-muted)]">Loading...</p>
           </div>
         </div>
       </div>
@@ -139,7 +139,7 @@ export function PageContent() {
 
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex items-start gap-4">
-              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20">
+              <div className="h-16 w-16  bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20">
                 <iconRegistry.sparkles className="h-8 w-8 text-[var(--color-accent-contrast)]" />
               </div>
               <div>
@@ -154,7 +154,7 @@ export function PageContent() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="rounded-3xl glass-card border border-white/10 p-6 md:p-10"
+          className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-10"
         >
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             <EventBasicsSection register={register} errors={errors} />
@@ -212,7 +212,7 @@ export function PageContent() {
                 variant="outline"
                 onClick={() => router.push("/dashboard/org")}
                 disabled={isSubmitting}
-                className="border-white/20 text-white hover:bg-white/10 rounded-full py-6 px-8"
+                className="border-white/20 text-white hover:bg-white/10 rounded-sm py-6 px-8"
               >
                 Cancel
               </Button>

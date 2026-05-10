@@ -46,7 +46,7 @@ export function AdminLoginForm({
 
       <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-8">
-          <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center mx-auto mb-6 shadow-lg">
+          <div className="w-20 h-20  bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center mx-auto mb-6 shadow-lg">
             <iconRegistry.shield className="w-10 h-10 text-[var(--color-accent-contrast)]" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-3 tracking-tight">
@@ -57,7 +57,7 @@ export function AdminLoginForm({
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-6 glass-card rounded-3xl border border-white/10 p-8"
+          className="space-y-6 bg-[var(--color-surface)] border border-[var(--color-border)] border border-[var(--color-border)] p-8"
         >
           <div className="space-y-2">
             <Label htmlFor="username" className="text-white text-sm font-medium">
@@ -70,7 +70,7 @@ export function AdminLoginForm({
               placeholder="e.g. prizmo"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl h-12"
+              className="bg-white/5 border-white/10 text-white placeholder:text-white/30  h-12"
             />
           </div>
           <div className="space-y-2">
@@ -83,7 +83,7 @@ export function AdminLoginForm({
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl h-12"
+              className="bg-white/5 border-white/10 text-white placeholder:text-white/30  h-12"
             />
           </div>
           <Button

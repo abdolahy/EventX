@@ -43,7 +43,7 @@ export function EventCapacityTagsSection({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="capacity" className="text-white/80">
-            Capacity <span className="text-white/40">(Optional)</span>
+            Capacity <span className="text-[var(--color-text-muted)]/60">(Optional)</span>
           </Label>
           <Input
             id="capacity"

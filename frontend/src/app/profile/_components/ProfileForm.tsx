@@ -34,7 +34,7 @@ export function ProfileForm({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1 }}
-      className="rounded-3xl glass-card border border-white/10 p-8"
+      className="border border-[var(--color-border)] bg-[var(--color-surface)] p-8"
     >
       <div className="flex items-center gap-2 text-[var(--color-accent)] mb-6">
         <iconRegistry.sparkles className="w-5 h-5" />
@@ -136,7 +136,7 @@ export function ProfileForm({
         <Button
           onClick={onSave}
           disabled={saving}
-          className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full px-8 h-12 group"
+          className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-sm px-8 h-12 group"
         >
           {saving ? (
             <iconRegistry.loader className="w-5 h-5 animate-spin" />

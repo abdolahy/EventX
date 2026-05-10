@@ -149,7 +149,7 @@ export function PageContent() {
         <Navbar />
         <main className="flex-1 pt-24 flex items-center justify-center px-4">
           <div className="text-center">
-            <div className="h-20 w-20 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-6">
+            <div className="h-20 w-20 rounded-sm bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-6">
               <iconRegistry.user className="h-10 w-10 text-[var(--color-accent)]" />
             </div>
             <h1 className="text-3xl font-bold text-white mb-4">
@@ -221,14 +221,14 @@ export function PageContent() {
               <Button
                 variant="outline"
                 size="sm"
-                className="mb-6 border-white/20 text-white hover:bg-white/10 rounded-full px-4"
+                className="mb-6 border-white/20 text-white hover:bg-white/10 rounded-sm px-4"
               >
                 <iconRegistry.arrowLeft className="w-4 h-4 mr-2" /> Back
               </Button>
             </Link>
 
             <div className="flex items-start gap-6">
-              <div className="h-24 w-24 rounded-3xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20 overflow-hidden flex-shrink-0">
+              <div className="h-24 w-24  bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20 overflow-hidden flex-shrink-0">
                 {avatarUrl ? (
                   <Image
                     src={avatarUrl}
@@ -342,7 +342,7 @@ export function PageContent() {
             transition={{ delay: 0.05 }}
             className="mb-8 grid grid-cols-2 gap-4"
           >
-            <div className="rounded-2xl glass-card border border-white/10 p-4">
+            <div className="border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-2xl font-bold text-white">{user.stats.eventsCreated}</div>
@@ -352,7 +352,7 @@ export function PageContent() {
               </div>
             </div>
 
-            <div className="rounded-2xl glass-card border border-white/10 p-4">
+            <div className="border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-2xl font-bold text-white">{user.stats.bookingsTotal}</div>
@@ -368,7 +368,7 @@ export function PageContent() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="mb-8 rounded-3xl glass-card border border-white/10 p-6"
+              className="mb-8 border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
             >
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                 <iconRegistry.heart className="w-5 h-5 text-[var(--color-accent-strong)]" />
@@ -392,7 +392,7 @@ export function PageContent() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 }}
-              className="mb-8 rounded-3xl glass-card border border-white/10 p-6"
+              className="mb-8 border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
             >
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                 <iconRegistry.link className="w-5 h-5 text-[var(--color-accent)]" />
@@ -432,10 +432,10 @@ export function PageContent() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="rounded-2xl glass-card border border-white/10 p-12 text-center"
+              className="border border-[var(--color-border)] bg-[var(--color-surface)] p-12 text-center"
             >
               <iconRegistry.sparkles className="w-12 h-12 text-white/20 mx-auto mb-4" />
-              <p className="text-white/60">
+              <p className="text-[var(--color-text-muted)]">
                 {user.displayName} hasn&apos;t created any events yet.
               </p>
             </motion.div>

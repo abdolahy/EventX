@@ -45,7 +45,7 @@ export default function FloatingChat() {
       {open && (
         <div
           className={cn(
-            "fixed z-[8999] rounded-2xl overflow-hidden shadow-2xl border border-white/10 bg-[var(--color-bg)] flex flex-col",
+            "fixed z-[8999]  overflow-hidden shadow-2xl border border-white/10 bg-[var(--color-bg)] flex flex-col",
             maximized
               ? "inset-4"
               : "bottom-20 right-4 w-[min(380px,calc(100vw-2rem))] h-[min(560px,calc(100vh-6rem))]"

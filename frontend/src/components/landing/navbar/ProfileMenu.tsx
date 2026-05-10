@@ -26,7 +26,7 @@ export function ProfileMenu({ user, open, onToggle, onClose, onSignOut }: Props)
     <div ref={ref} className="relative">
       <button
         onClick={onToggle}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] transition-colors text-sm font-medium"
+        className="flex items-center gap-2 px-3 py-1.5 rounded-sm border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] transition-colors text-sm font-medium"
       >
         <div className="h-6 w-6 rounded-full bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center text-xs font-bold text-[var(--color-accent-contrast)]">
           {user?.avatarUrl ? (
@@ -47,7 +47,7 @@ export function ProfileMenu({ user, open, onToggle, onClose, onSignOut }: Props)
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-48 surface rounded-2xl shadow-lg overflow-hidden">
+        <div className="absolute right-0 mt-2 w-48 surface  shadow-lg overflow-hidden">
           <Link
             href="/profile"
             className="flex items-center gap-3 px-4 py-3 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] transition-colors"

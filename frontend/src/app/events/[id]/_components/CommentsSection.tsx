@@ -307,7 +307,7 @@ export function CommentsSection({ eventId }: Props) {
   }), [user, deletingId, editingId, editText, editSubmitting, startEdit, cancelEdit, handleEdit, handleDelete, replyingToId, replyText, replySubmitting, openReplyEditor, closeReplyEditor, handleReplySubmit, expandedThreads, toggleThread, votingIds, handleVote, reportingIds, handleReport, goToUserProfile]);
 
   return (
-    <div className="rounded-3xl glass-card border border-white/10 p-6 sm:p-8">
+    <div className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
       <h3 className="text-lg font-bold text-white mb-5 flex items-center gap-2">
         <iconRegistry.message className="w-5 h-5 text-[var(--color-accent)]" />
         Comments

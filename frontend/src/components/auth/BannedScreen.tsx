@@ -31,7 +31,7 @@ export function BannedScreen({ onSignOut, userName }: BannedScreenProps) {
           className="w-full max-w-lg"
         >
           {/* Main Card */}
-          <div className="rounded-3xl glass-card border border-red-500/20 p-8 md:p-10 text-center relative overflow-hidden">
+          <div className=" bg-[var(--color-surface)] border border-[var(--color-border)] border border-red-500/20 p-8 md:p-10 text-center relative overflow-hidden">
             {/* Background glow */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-red-500/10 rounded-full blur-[100px]" />
             
@@ -63,7 +63,7 @@ export function BannedScreen({ onSignOut, userName }: BannedScreenProps) {
               </p>
               
               {/* Why banned section */}
-              <div className="rounded-2xl bg-white/5 border border-white/10 p-5 mb-6 text-left">
+              <div className=" bg-white/5 border border-white/10 p-5 mb-6 text-left">
                 <div className="flex items-center gap-2 mb-4">
                   <div className="h-8 w-8 rounded-lg bg-red-500/20 flex items-center justify-center">
                     <AlertTriangleIcon className="w-4 h-4 text-red-500" />

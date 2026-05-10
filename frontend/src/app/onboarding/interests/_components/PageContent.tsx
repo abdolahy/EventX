@@ -215,7 +215,7 @@ export function PageContent() {
               <Input
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
-                className="pl-12 pr-4 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl h-14 text-lg"
+                className="pl-12 pr-4 bg-white/5 border-white/10 text-white placeholder:text-white/30  h-14 text-lg"
                 placeholder="Search interests..."
               />
             </div>
@@ -235,7 +235,7 @@ export function PageContent() {
                     key={interest.id}
                     type="button"
                     onClick={() => toggleSelection(interest.id)}
-                    className={`group relative p-6 rounded-2xl transition-all duration-300 ${
+                    className={`group relative p-6  transition-all duration-300 ${
                       selected
                         ? "bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] scale-105 shadow-lg shadow-[var(--color-accent)]/20"
                         : "bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20"
@@ -278,7 +278,7 @@ export function PageContent() {
         style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0px)" }}
       >
         <div className="mx-auto max-w-5xl px-4 pb-4">
-          <div className="rounded-2xl border border-white/15 bg-[var(--color-surface)]/85 backdrop-blur-xl p-3 shadow-xl shadow-black/30">
+          <div className=" border border-white/15 bg-[var(--color-surface)]/85 backdrop-blur-xl p-3 shadow-xl shadow-black/30">
             <Button
               type="button"
               disabled={saving || !canContinue}

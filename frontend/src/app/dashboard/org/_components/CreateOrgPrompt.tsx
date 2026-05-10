@@ -10,7 +10,7 @@ export function CreateOrgPrompt() {
   const router = useProgressRouter();
   return (
     <main className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
-      <div className="rounded-3xl glass-card p-12 text-center">
+      <div className=" bg-[var(--color-surface)] border border-[var(--color-border)] p-12 text-center">
         <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mx-auto mb-6">
           <iconRegistry.building className="h-10 w-10 text-[var(--color-accent)]" />
         </div>

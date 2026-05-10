@@ -43,11 +43,11 @@ export function OrgDetailHeader({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="glass-card rounded-3xl border border-white/10 p-8 mb-8"
+      className="bg-[var(--color-surface)] border border-[var(--color-border)] border border-[var(--color-border)] p-8 mb-8"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-4">
-          <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
+          <div className="h-16 w-16  bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
             <iconRegistry.building className="w-8 h-8 text-[var(--color-accent)]" />
           </div>
           <div>

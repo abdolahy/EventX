@@ -28,7 +28,7 @@ export function EventsTab({ upcoming, past, actionLoading, onPublish, onCancel, 
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -10 }}
-        className="rounded-3xl glass-card p-16 text-center"
+        className=" bg-[var(--color-surface)] border border-[var(--color-border)] p-16 text-center"
       >
         <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mx-auto mb-6">
           <iconRegistry.calendar className="h-10 w-10 text-[var(--color-accent)]" />
@@ -37,7 +37,7 @@ export function EventsTab({ upcoming, past, actionLoading, onPublish, onCancel, 
         <p className="text-white/60 mb-6">Create your first event to get started</p>
         <Button
           onClick={() => router.push("/dashboard/events/create")}
-          className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full px-8"
+          className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-sm px-8"
         >
           <iconRegistry.plusCircle className="w-4 h-4 mr-2" />
           Create Event

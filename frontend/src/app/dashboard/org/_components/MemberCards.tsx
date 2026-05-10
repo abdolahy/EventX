@@ -44,7 +44,7 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
-      className="rounded-2xl glass-card border border-white/10 p-5 flex items-center justify-between"
+      className="border border-[var(--color-border)] bg-[var(--color-surface)] p-5 flex items-center justify-between"
     >
       <div className="flex items-center gap-3">
         <button 
@@ -127,7 +127,7 @@ export function MemberCard({ member, index, actionLoading, onRemove, canRemove }
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.03 }}
-      className="rounded-2xl glass-card border border-white/10 p-4 flex items-center gap-4"
+      className="border border-[var(--color-border)] bg-[var(--color-surface)] p-4 flex items-center gap-4"
     >
       <button 
         onClick={handleViewProfile}
@@ -192,12 +192,12 @@ export function MemberCard({ member, index, actionLoading, onRemove, canRemove }
 
 export function EmptyMembersState() {
   return (
-    <div className="rounded-3xl glass-card p-16 text-center border-dashed border-white/20">
+    <div className=" bg-[var(--color-surface)] border border-[var(--color-border)] p-16 text-center border-dashed border-white/20">
       <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mx-auto mb-6">
         <iconRegistry.users className="h-10 w-10 text-[var(--color-accent)]" />
       </div>
       <h3 className="text-xl font-bold text-white mb-2">No members yet</h3>
-      <p className="text-white/60">Members will appear here once they join your organization</p>
+      <p className="text-[var(--color-text-muted)]">Members will appear here once they join your organization</p>
     </div>
   );
 }

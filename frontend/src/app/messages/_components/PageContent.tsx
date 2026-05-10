@@ -67,7 +67,7 @@ export function PageContent() {
         <main className="flex-1 pt-32 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
             <iconRegistry.loader className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
-            <p className="text-white/60">Loading conversations...</p>
+            <p className="text-[var(--color-text-muted)]">Loading conversations...</p>
           </div>
         </main>
         {!embed && <Footer />}
@@ -90,7 +90,7 @@ export function PageContent() {
           >
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div className="flex items-start gap-4">
-                <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20">
+                <div className="h-14 w-14  bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20">
                   <iconRegistry.message className="h-7 w-7 text-[var(--color-accent-contrast)]" />
                 </div>
                 <div>
@@ -104,7 +104,7 @@ export function PageContent() {
               <Button 
                 variant="outline" 
                 onClick={() => router.back()}
-                className="border-white/20 text-white hover:bg-white/10 rounded-full px-6"
+                className="border-white/20 text-white hover:bg-white/10 rounded-sm px-6"
               >
                 <iconRegistry.arrowLeft className="w-4 h-4 mr-2" />
                 Back
@@ -115,7 +115,7 @@ export function PageContent() {
           {/* Messages Layout */}
           <div className="grid grid-cols-1 md:grid-cols-[360px_1fr] gap-6">
             {/* Conversations Sidebar */}
-            <aside className="rounded-3xl glass-card border border-white/10 overflow-hidden">
+            <aside className="border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden">
               {/* Tab Switcher */}
               <div className="flex border-b border-white/10 overflow-x-auto">
                   {friends.length > 0 && (
@@ -347,7 +347,7 @@ export function PageContent() {
             </aside>
 
             {/* Chat Area */}
-            <section className="rounded-3xl glass-card border border-white/10 flex flex-col min-h-[60vh]">
+            <section className="border border-[var(--color-border)] bg-[var(--color-surface)] flex flex-col min-h-[60vh]">
               {activeTab === "org" && org.activeOrg ? (
                 <OrgChatPanel
                   org={org.activeOrg}

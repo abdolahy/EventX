@@ -31,7 +31,7 @@ export function PublicEventCard({ event }: { event: Event }) {
       initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      className="rounded-2xl glass-card border border-white/10 overflow-hidden hover:border-[var(--color-accent)]/30 transition-colors group"
+      className="border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden hover:border-[var(--color-accent)]/30 transition-colors group"
     >
       {event.imageUrl && (
         <div className="relative h-40 bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 overflow-hidden">

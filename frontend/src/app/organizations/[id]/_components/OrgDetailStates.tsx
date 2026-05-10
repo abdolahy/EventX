@@ -33,7 +33,7 @@ export function OrgDetailNotFound() {
   return (
     <Shell>
       <div className="text-center">
-        <p className="text-white/60">Organization not found</p>
+        <p className="text-[var(--color-text-muted)]">Organization not found</p>
         <Button onClick={() => router.push("/organizations")} className="mt-4">
           Back to Organizations
         </Button>

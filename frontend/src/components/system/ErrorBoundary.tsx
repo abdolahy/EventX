@@ -54,7 +54,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[100px]" />
           
           {/* Error Card */}
-          <div className="relative z-10 glass-card rounded-3xl border border-white/10 p-8 max-w-md text-center">
+          <div className="relative z-10 bg-[var(--color-surface)] border border-[var(--color-border)] border border-[var(--color-border)] p-8 max-w-md text-center">
             <div className="w-16 h-16 rounded-full bg-red-500/20 border border-red-500/30 flex items-center justify-center mx-auto mb-6">
               <AlertTriangleIcon className="w-8 h-8 text-red-400" />
             </div>
@@ -70,14 +70,14 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="flex gap-3 justify-center">
               <button
                 onClick={() => window.location.reload()}
-                className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[#0A0F1C] font-bold rounded-full px-6 py-3"
+                className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[#0A0F1C] font-bold rounded-sm px-6 py-3"
               >
                 Reload Page
               </button>
               
               <button
                 onClick={() => window.location.href = '/'}
-                className="border border-white/20 text-white hover:bg-white/10 rounded-full px-6 py-3"
+                className="border border-white/20 text-white hover:bg-white/10 rounded-sm px-6 py-3"
               >
                 Go Home
               </button>

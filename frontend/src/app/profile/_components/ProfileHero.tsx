@@ -29,7 +29,7 @@ export function ProfileHero({ avatarUrl, uploading, fileInputRef, onAvatarUpload
         variant="outline"
         size="sm"
         onClick={() => router.back()}
-        className="mb-6 border-white/20 text-white hover:bg-white/10 rounded-full px-4"
+        className="mb-6 border-white/20 text-white hover:bg-white/10 rounded-sm px-4"
       >
         <iconRegistry.arrowLeft className="w-4 h-4 mr-2" /> Back
       </Button>
@@ -40,7 +40,7 @@ export function ProfileHero({ avatarUrl, uploading, fileInputRef, onAvatarUpload
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="group relative h-20 w-20 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20 overflow-hidden focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+            className="group relative h-20 w-20  bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20 overflow-hidden focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
             aria-label="Change profile picture"
           >
             {hasCustomAvatar(avatarUrl) ? (

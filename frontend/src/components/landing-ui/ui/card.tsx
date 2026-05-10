@@ -1,7 +1,7 @@
 // "Humble" card — the marketing-landing counterpart to the generic
 // shadcn card. Exported as a compound component (Card, CardHeader,
 // CardTitle, CardDescription) so pages can compose the same spacing
-// without each one re-implementing the glass-card look.
+// without each one re-implementing the bg-[var(--color-surface)] border border-[var(--color-border)] look.
 
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ type CardTitleProps = HTMLAttributes<HTMLHeadingElement>;
 type CardDescriptionProps = HTMLAttributes<HTMLParagraphElement>;
 
 export function HumbleCard({ className, ...props }: CardProps) {
-  return <section className={cn("rounded-2xl", className)} {...props} />;
+  return <section className={cn("", className)} {...props} />;
 }
 
 export function HumbleCardHeader({ className, ...props }: CardHeaderProps) {

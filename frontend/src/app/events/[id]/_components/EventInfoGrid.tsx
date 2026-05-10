@@ -1,26 +1,28 @@
 "use client";
 
-// The date/location/capacity/privacy info card + capacity progress bar +
-// description + tag chips. All purely presentational.
-
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import type { EventDetail } from "./types";
 
-type Props = {
-  event: EventDetail;
-  rsvpCount: number;
-};
+type Props = { event: EventDetail; rsvpCount: number };
 
 const formatDate = (s: string) =>
-  new Date(s).toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-
+  new Date(s).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 const formatTime = (s: string) =>
   new Date(s).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
+function InfoRow({ icon, label, sub }: { icon: React.ReactNode; label: React.ReactNode; sub?: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-4 py-4 border-b border-[var(--color-border)] last:border-0">
+      <div className="w-8 h-8 border border-[var(--color-border)] flex items-center justify-center shrink-0 text-[var(--color-accent)]">
+        {icon}
+      </div>
+      <div>
+        <p className="text-sm font-semibold text-[var(--color-text)]">{label}</p>
+        {sub && <p className="text-xs text-[var(--color-text-muted)] mt-0.5">{sub}</p>}
+      </div>
+    </div>
+  );
+}
 
 export function EventInfoGrid({ event, rsvpCount }: Props) {
   const isFull = event.max_attendees ? rsvpCount >= event.max_attendees : false;
@@ -28,91 +30,81 @@ export function EventInfoGrid({ event, rsvpCount }: Props) {
 
   return (
     <>
-      <div className="rounded-3xl glass-card border border-white/10 p-6 sm:p-8 mb-6">
-        <div className="grid sm:grid-cols-2 gap-5">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-accent)]/10 border border-[var(--color-accent)]/20 flex items-center justify-center shrink-0">
-              <iconRegistry.calendar className="w-5 h-5 text-[var(--color-accent)]" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-white">{formatDate(event.event_date)}</p>
-              <p className="text-xs text-white/60">
-                {formatTime(event.event_date)}
-                {event.end_date ? ` – ${formatTime(event.end_date)}` : ""}
-              </p>
-            </div>
-          </div>
-          {event.location && (
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[var(--color-accent-strong)]/10 border border-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
-                <iconRegistry.mapPin className="w-5 h-5 text-[var(--color-accent-strong)]" />
-              </div>
-              <p className="text-sm font-semibold text-white mt-1.5">{event.location}</p>
-            </div>
-          )}
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-accent)]/10 border border-[var(--color-accent)]/20 flex items-center justify-center shrink-0">
-              <iconRegistry.users className="w-5 h-5 text-[var(--color-accent)]" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-white">
-                {rsvpCount} attending
-                {event.max_attendees && (
-                  <span className="text-white/50 font-normal"> / {event.max_attendees}</span>
-                )}
-              </p>
-              {spotsLeft !== null && (
-                <p className={`text-xs ${isFull ? "text-red-400" : "text-white/60"}`}>
-                  {isFull ? "Event is full" : `${spotsLeft} spot${spotsLeft !== 1 ? "s" : ""} left`}
-                </p>
+      {/* Info grid */}
+      <div className="border border-[var(--color-border)] bg-[var(--color-surface)] mb-6 px-6">
+        <InfoRow
+          icon={<iconRegistry.calendar className="w-4 h-4" />}
+          label={formatDate(event.event_date)}
+          sub={`${formatTime(event.event_date)}${event.end_date ? ` – ${formatTime(event.end_date)}` : ""}`}
+        />
+        {event.location && (
+          <InfoRow
+            icon={<iconRegistry.mapPin className="w-4 h-4" />}
+            label={event.location}
+          />
+        )}
+        <InfoRow
+          icon={<iconRegistry.users className="w-4 h-4" />}
+          label={
+            <>
+              {rsvpCount} attending
+              {event.max_attendees && (
+                <span className="text-[var(--color-text-muted)] font-normal"> / {event.max_attendees}</span>
               )}
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-accent-strong)]/10 border border-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
-              {event.is_private ? (
-                <iconRegistry.lock className="w-5 h-5 text-[var(--color-accent-strong)]" />
-              ) : (
-                <iconRegistry.globe className="w-5 h-5 text-[var(--color-accent-strong)]" />
-              )}
-            </div>
-            <p className="text-sm font-semibold text-white mt-1.5">
-              {event.is_private ? "Private event" : "Public event"}
-            </p>
-          </div>
-        </div>
+            </>
+          }
+          sub={
+            spotsLeft !== null
+              ? isFull
+                ? "Event is full"
+                : `${spotsLeft} spot${spotsLeft !== 1 ? "s" : ""} left`
+              : undefined
+          }
+        />
+        <InfoRow
+          icon={event.is_private
+            ? <iconRegistry.lock className="w-4 h-4" />
+            : <iconRegistry.globe className="w-4 h-4" />}
+          label={event.is_private ? "Private event" : "Public event"}
+        />
       </div>
 
-      {spotsLeft !== null && (
-        <div className="mb-8">
-          <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden border border-white/10">
+      {/* Capacity bar */}
+      {spotsLeft !== null && event.max_attendees && (
+        <div className="mb-6">
+          <div className="flex justify-between text-[9px] uppercase tracking-widest text-[var(--color-text-muted)] mb-2">
+            <span>Capacity</span>
+            <span>{Math.round((rsvpCount / event.max_attendees) * 100)}%</span>
+          </div>
+          <div className="w-full h-[3px] bg-[var(--color-border)]">
             <div
-              className={`h-full rounded-full transition-all duration-700 ${
-                isFull ? "bg-red-500" : "bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)]"
-              }`}
+              className="h-full transition-all duration-700"
               style={{
-                width: `${Math.min((rsvpCount / event.max_attendees!) * 100, 100)}%`,
+                width: `${Math.min((rsvpCount / event.max_attendees) * 100, 100)}%`,
+                background: isFull ? "#f87171" : "linear-gradient(to right, #c9993a, #e07840)",
               }}
             />
           </div>
         </div>
       )}
 
+      {/* Description */}
       {event.description && (
-        <div className="mb-8 rounded-3xl glass-card border border-white/10 p-6 sm:p-8">
-          <h3 className="text-lg font-bold text-white mb-3">About this event</h3>
-          <p className="text-sm text-white/70 leading-relaxed whitespace-pre-wrap">
+        <div className="mb-6 border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
+          <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[var(--color-accent)] mb-4">About</p>
+          <p className="text-sm text-[var(--color-text-muted)] leading-relaxed whitespace-pre-wrap">
             {event.description}
           </p>
         </div>
       )}
 
+      {/* Tags */}
       {event.tags && event.tags.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-8">
+        <div className="flex flex-wrap gap-2 mb-6">
           {event.tags.map((tag) => (
             <span
               key={tag}
-              className="text-xs font-semibold px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-white/80"
+              className="text-[9px] font-bold uppercase tracking-widest px-3 py-1 border border-[var(--color-border)] text-[var(--color-text-muted)]"
             >
               #{tag}
             </span>

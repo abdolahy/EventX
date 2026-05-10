@@ -109,7 +109,7 @@ export function OrgChatPanel({
                   )}
                   <div
                     className={cn(
-                      "max-w-[75%] rounded-2xl px-4 py-3 relative",
+                      "max-w-[75%]  px-4 py-3 relative",
                       isMine
                         ? "bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)]"
                         : isAdmin
@@ -129,7 +129,7 @@ export function OrgChatPanel({
                     )}
                     <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
                     <div className="mt-1">
-                      <span className={cn("text-[10px]", isMine ? "text-[var(--color-accent-contrast)]/70" : "text-white/50")}>
+                      <span className={cn("text-[10px]", isMine ? "text-[var(--color-accent-contrast)]/70" : "text-[var(--color-text-muted)]")}>
                         {new Date(message.createdAt).toLocaleString("en-US", {
                           hour: "numeric", minute: "2-digit",
                         })}
@@ -153,7 +153,7 @@ export function OrgChatPanel({
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Type a message to your organization..."
             maxLength={2000}
-            className="flex-1 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-full h-12 px-5 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
+            className="flex-1 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-sm h-12 px-5 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();

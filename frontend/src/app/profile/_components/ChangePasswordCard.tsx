@@ -56,7 +56,7 @@ export function ChangePasswordCard() {
     <motion.section
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]/80 p-6 backdrop-blur"
+      className=" border border-[var(--color-border)] bg-[var(--color-surface)]/80 p-6 backdrop-blur"
     >
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">

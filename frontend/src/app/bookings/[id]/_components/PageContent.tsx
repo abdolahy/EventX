@@ -226,7 +226,7 @@ export function PageContent() {
                     </Button>
                   </>
                 ) : (
-                  <p className="text-white/60">Generating QR code...</p>
+                  <p className="text-[var(--color-text-muted)]">Generating QR code...</p>
                 )}
               </div>
             </CardContent>
@@ -313,17 +313,17 @@ export function PageContent() {
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex justify-between">
-                <span className="text-white/60">Booking ID:</span>
+                <span className="text-[var(--color-text-muted)]">Booking ID:</span>
                 <span className="text-white font-mono">{booking.id}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-white/60">Status:</span>
+                <span className="text-[var(--color-text-muted)]">Status:</span>
                 <span className={`font-semibold ${isConfirmed ? "text-green-400" : isCancelled ? "text-red-400" : "text-yellow-400"}`}>
                   {booking.status}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-white/60">Booked on:</span>
+                <span className="text-[var(--color-text-muted)]">Booked on:</span>
                 <span className="text-white font-semibold">
                   {new Date(booking.createdAt).toLocaleString()}
                 </span>

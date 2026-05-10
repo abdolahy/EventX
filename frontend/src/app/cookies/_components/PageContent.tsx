@@ -47,7 +47,7 @@ export function PageContent() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="glass-card rounded-3xl border border-white/10 p-8 md:p-10 space-y-8"
+            className="bg-[var(--color-surface)] border border-[var(--color-border)] border border-[var(--color-border)] p-8 md:p-10 space-y-8"
           >
             <section>
               <div className="flex items-center gap-3 mb-4">

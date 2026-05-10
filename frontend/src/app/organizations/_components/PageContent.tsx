@@ -132,7 +132,7 @@ export function PageContent() {
                 placeholder="Search organizations..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-12 pr-4 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl h-14 text-lg"
+                className="pl-12 pr-4 bg-white/5 border-white/10 text-white placeholder:text-white/30  h-14 text-lg"
               />
             </div>
           </div>
@@ -142,7 +142,7 @@ export function PageContent() {
           </p>
 
           {filteredOrgs.length === 0 ? (
-            <div className="text-center py-20 glass-card rounded-3xl border border-white/10">
+            <div className="text-center py-20 bg-[var(--color-surface)] border border-[var(--color-border)] border border-[var(--color-border)]">
               <iconRegistry.building className="w-16 h-16 mx-auto mb-4 text-white/20" />
               <p className="text-white/60 text-lg font-medium">
                 {search ? "No organizations match your search" : "No organizations available yet"}
@@ -157,7 +157,7 @@ export function PageContent() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1, duration: 0.5 }}
                   onClick={() => !user ? setShowSignup(true) : router.push(`/organizations/${org.id}`)}
-                  className="glass-card rounded-3xl border border-white/10 p-6 hover:border-[var(--color-accent)]/30 transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+                  className="bg-[var(--color-surface)] border border-[var(--color-border)] border border-[var(--color-border)] p-6 hover:border-[var(--color-accent)]/30 transition-all duration-300 hover:scale-[1.02] cursor-pointer"
                 >
                   <div className="flex flex-col gap-4">
                     <div className="flex items-start justify-between gap-4">

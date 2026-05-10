@@ -113,7 +113,7 @@ export function PageContent() {
             <div className="flex items-center justify-center py-20">
               <div className="flex flex-col items-center gap-4">
                 <iconRegistry.loader className="h-8 w-8 text-[var(--color-accent)] animate-spin" />
-                <p className="text-white/60">Loading bookings...</p>
+                <p className="text-[var(--color-text-muted)]">Loading bookings...</p>
               </div>
             </div>
           ) : error ? (
@@ -121,7 +121,7 @@ export function PageContent() {
               <div className="p-6 text-center">
                 <iconRegistry.x className="h-12 w-12 text-red-400 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold text-white mb-2">Error Loading Bookings</h3>
-                <p className="text-white/60">{error instanceof Error ? error.message : "Failed to load bookings"}</p>
+                <p className="text-[var(--color-text-muted)]">{error instanceof Error ? error.message : "Failed to load bookings"}</p>
               </div>
             </Card>
           ) : accessibleBookings.length === 0 ? (
@@ -197,7 +197,7 @@ export function PageContent() {
                           }`}>
                             {booking.status}
                           </span>
-                          <span className="text-white/50">
+                          <span className="text-[var(--color-text-muted)]">
                             Booked {new Date(booking.createdAt).toLocaleDateString()}
                           </span>
                         </div>

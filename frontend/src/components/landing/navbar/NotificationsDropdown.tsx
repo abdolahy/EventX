@@ -37,7 +37,7 @@ export function NotificationsDropdown({ open, onToggle, onClose, notifications, 
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto surface rounded-2xl shadow-lg z-50">
+        <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto surface  shadow-lg z-50">
           {notifications.length > 0 ? (
             <div className="divide-y divide-[var(--color-border)]">
               {notifications.map((notification) => (

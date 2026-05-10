@@ -17,7 +17,7 @@ export function PastEventsCard({ events }: Props) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2 }}
-      className="glass-card rounded-3xl border border-white/10 p-6"
+      className="bg-[var(--color-surface)] border border-[var(--color-border)] border border-[var(--color-border)] p-6"
     >
       <div className="flex items-center gap-3 mb-6">
         <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">

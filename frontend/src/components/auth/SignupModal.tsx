@@ -135,7 +135,7 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-md p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full max-w-lg surface rounded-3xl p-8 relative max-h-[90vh] overflow-y-auto bg-[var(--color-surface)]/95 backdrop-blur-xl">
+      <div className="w-full max-w-lg surface  p-8 relative max-h-[90vh] overflow-y-auto bg-[var(--color-surface)]/95 backdrop-blur-xl">
         {/* Close button */}
         <button
           type="button"
@@ -166,7 +166,7 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
           <button
             type="button"
             onClick={() => setAccountType("user")}
-            className={`flex-1 rounded-2xl p-5 transition-all cursor-pointer ${
+            className={`flex-1  p-5 transition-all cursor-pointer ${
               accountType === "user"
                 ? "surface border-2 !border-[var(--color-accent)]"
                 : "bg-[var(--color-bg)]/60 border border-[var(--color-border)] hover:bg-[var(--color-surface-soft)]"
@@ -179,7 +179,7 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
           <button
             type="button"
             onClick={() => setAccountType("org")}
-            className={`flex-1 rounded-2xl p-5 transition-all cursor-pointer ${
+            className={`flex-1  p-5 transition-all cursor-pointer ${
               accountType === "org"
                 ? "surface border-2 !border-[var(--color-accent-strong)]"
                 : "bg-[var(--color-bg)]/60 border border-[var(--color-border)] hover:bg-[var(--color-surface-soft)]"
@@ -308,7 +308,7 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
           <button
             type="submit"
             disabled={loading || !acceptedTerms}
-            className="w-full h-12 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold text-base hover:bg-[var(--color-accent-strong)] transition-all mt-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer group flex items-center justify-center gap-2"
+            className="w-full h-12 rounded-sm bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold text-base hover:bg-[var(--color-accent-strong)] transition-all mt-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer group flex items-center justify-center gap-2"
           >
             {loading ? "Creating account..." : "Create Account"}
             {!loading && <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-1 transition-transform" />}

@@ -37,7 +37,7 @@ export function EventScheduleSection({ register, errors }: Props) {
 
         <div className="space-y-2">
           <Label htmlFor="endTime" className="text-white/80">
-            End Time <span className="text-white/40">(Optional)</span>
+            End Time <span className="text-[var(--color-text-muted)]/60">(Optional)</span>
           </Label>
           <Input
             id="endTime"

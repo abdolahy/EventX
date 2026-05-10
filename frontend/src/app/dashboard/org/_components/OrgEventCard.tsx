@@ -50,7 +50,7 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: index * 0.05 }}
-          className="group rounded-2xl bg-white/5 border border-white/5 p-5 hover:border-white/10 transition-all opacity-70 hover:opacity-100 cursor-pointer"
+          className="group  bg-white/5 border border-white/5 p-5 hover:border-white/10 transition-all opacity-70 hover:opacity-100 cursor-pointer"
         >
         <div className="flex items-start justify-between mb-3">
           <div className="flex gap-2 items-center">
@@ -92,7 +92,7 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: index * 0.05 }}
-        className="group rounded-2xl glass-card border border-white/10 p-5 hover:border-[var(--color-accent)]/30 transition-all cursor-pointer"
+        className="group border border-[var(--color-border)] bg-[var(--color-surface)] p-5 hover:border-[var(--color-accent)]/30 transition-all cursor-pointer"
       >
       <div className="flex items-start justify-between mb-3">
         <div className="flex gap-2">
@@ -159,7 +159,7 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
       <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm">
           <iconRegistry.ticket className="w-4 h-4 text-white/40" />
-          <span className="text-white/60">
+          <span className="text-[var(--color-text-muted)]">
             {(event.max_attendees ?? 0) - event.remaining} / {event.max_attendees ?? "∞"}
           </span>
         </div>

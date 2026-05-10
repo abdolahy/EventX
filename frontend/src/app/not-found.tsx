@@ -14,7 +14,7 @@ export default function NotFound() {
       <div className="absolute inset-0 bg-[var(--color-bg)]" />
 
       {/* Warm glow accents */}
-      <div className="absolute top-[20%] left-[15%] h-[450px] w-[450px] rounded-full bg-[var(--color-accent)]/6 blur-[140px] pointer-events-none" />
+      <div className="absolute top-[20%] left-[15%] h-[450px] w-[450px] rounded-sm bg-[var(--color-accent)]/6 blur-[140px] pointer-events-none" />
       <div className="absolute bottom-[15%] right-[10%] h-[400px] w-[400px] rounded-full bg-[var(--color-accent-strong)]/5 blur-[120px] pointer-events-none" />
 
       {/* Subtle grid pattern */}
@@ -57,7 +57,7 @@ export default function NotFound() {
 
         {/* CTA */}
         <Link href="/" prefetch={true}>
-          <HumbleButton purpose="default" size="lg" className="rounded-full px-8 text-base">
+          <HumbleButton purpose="default" size="lg" className="rounded-sm px-8 text-base">
             <HomeIcon className="h-4 w-4" />
             Back to Home
           </HumbleButton>
