@@ -20,7 +20,6 @@ const Header = () => {
         </div>
         <nav className="hidden md:flex items-center space-x-8">
           <Link href="#about" className="hover:text-gray-300">About</Link>
-          <Link href="#sponsors" className="hover:text-gray-300">Sponsors</Link>
           <Link href="#contact" className="hover:text-gray-300">Contact</Link>
         </nav>
         <div className="hidden md:flex items-center gap-4">
@@ -45,7 +44,6 @@ const Header = () => {
         </div>
         <nav className="flex flex-col items-center space-y-8 mt-16">
           <Link href="#about" onClick={() => setMobileMenuOpen(false)} className="text-2xl hover:text-gray-300">About</Link>
-          <Link href="#sponsors" onClick={() => setMobileMenuOpen(false)} className="text-2xl hover:text-gray-300">Sponsors</Link>
           <Link href="#contact" onClick={() => setMobileMenuOpen(false)} className="text-2xl hover:text-gray-300">Contact</Link>
           <button onClick={() => { setLoginModalOpen(true); setMobileMenuOpen(false); }} className="text-2xl font-semibold hover:text-gray-300">Login</button>
           <button onClick={() => { setSignupModalOpen(true); setMobileMenuOpen(false); }} className="text-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-full">
