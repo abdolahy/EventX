@@ -151,6 +151,26 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
               {loading ? "Logging in..." : "Log In"}
             </button>
           </form>
+          <div className="mt-6 relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-gray-600" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-gray-800 px-2 text-gray-400">Or continue with</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="w-full mt-6 py-3 rounded-md bg-[#00BABC] hover:bg-[#00A4A6] text-white font-bold flex items-center justify-center gap-2"
+            onClick={() => {
+              window.location.href = `${API_URL}/auth/42`;
+            }}
+          >
+            <Logo42 className="w-5 h-5" />
+            Login with 42
+          </button>
+
           <div className="mt-6 text-center text-sm text-gray-400">
             Don't have an account?{" "}
             <button
