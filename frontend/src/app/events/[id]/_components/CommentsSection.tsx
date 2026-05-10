@@ -307,11 +307,8 @@ export function CommentsSection({ eventId }: Props) {
   }), [user, deletingId, editingId, editText, editSubmitting, startEdit, cancelEdit, handleEdit, handleDelete, replyingToId, replyText, replySubmitting, openReplyEditor, closeReplyEditor, handleReplySubmit, expandedThreads, toggleThread, votingIds, handleVote, reportingIds, handleReport, goToUserProfile]);
 
   return (
-    <div className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
-      <h3 className="text-lg font-bold text-white mb-5 flex items-center gap-2">
-        <iconRegistry.message className="w-5 h-5 text-[var(--color-accent)]" />
-        Comments
-      </h3>
+    <div className="bg-gray-800/50 rounded-lg p-6 mt-8">
+      <h2 className="text-2xl font-bold text-white mb-6">Discussion</h2>
 
       <CommentComposer
         value={commentText}
@@ -343,32 +340,23 @@ export function CommentsSection({ eventId }: Props) {
       )}
 
       {loading ? (
-        <div className="py-6 flex items-center justify-center text-white/60">
-          <iconRegistry.loader className="w-4 h-4 animate-spin" />
-        </div>
+        <div className="py-8 text-center text-gray-400">Loading comments...</div>
       ) : comments.length === 0 ? (
-        <p className="text-sm text-white/50 text-center py-6">
-          No comments yet. Be the first to comment.
-        </p>
+        <div className="py-8 text-center text-gray-500">
+          <p>No comments yet. Be the first to share your thoughts!</p>
+        </div>
       ) : (
         <>
-          <div className="space-y-3">
+          <div className="space-y-6">
             {comments.map((c) => (
               <CommentItem key={c.id} comment={c} h={handlers} />
             ))}
           </div>
 
           {hasNextPage && (
-            <div className="mt-4 flex justify-center">
-              <Button size="sm" variant="outline" onClick={handleLoadMore} disabled={loadingMore}>
-                {loadingMore ? (
-                  <>
-                    <iconRegistry.loader className="w-4 h-4 animate-spin" />
-                    Loading...
-                  </>
-                ) : (
-                  "Load More"
-                )}
+            <div className="mt-8 text-center">
+              <Button variant="secondary" onClick={handleLoadMore} disabled={loadingMore}>
+                {loadingMore ? "Loading..." : "Load More Comments"}
               </Button>
             </div>
           )}

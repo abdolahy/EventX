@@ -18,7 +18,6 @@ import PageLoader from "@/components/PageLoader";
 
 import { eventsApi, bookingsApi, type BackendBooking } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
-import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 import type { EventDetail } from "./types";
 import { sharedEventCache } from "@/lib/sharedEventCache";
@@ -45,8 +44,6 @@ export function PageContent() {
   const router = useProgressRouter();
 
   const cached = eventDetailCache.get(id);
-  // sharedEventCache is populated when the events list renders, giving us the
-  // basic event shape immediately so there is no blank spinner on first visit.
   const preloaded = cached?.event ?? sharedEventCache.get(id) ?? null;
   const [event, setEvent] = useState<EventDetail | null>(preloaded);
   const [loading, setLoading] = useState(!preloaded);
@@ -60,7 +57,6 @@ export function PageContent() {
   const [signupModalOpen, setSignupModalOpen] = useState(false);
   const [pendingBooking, setPendingBooking] = useState(false);
 
-  // Load the event + figure out if the viewer already has an active booking.
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
@@ -95,7 +91,6 @@ export function PageContent() {
         setEvent(built);
         eventDetailCache.set(id, { event: built, rsvpCount: 0, bookingId: null });
 
-        // Backend exposes remaining capacity; we want the count of booked seats.
         const bookedCount =
           data.capacity !== null && data.remainingCapacity !== null
             ? Math.max(data.capacity - data.remainingCapacity, 0)
@@ -114,7 +109,6 @@ export function PageContent() {
           }
         }
         if (!cancelled) {
-          // Snapshot what we just rendered so a re-mount shows it instantly.
           const snap = eventDetailCache.get(id);
           eventDetailCache.set(id, {
             event: snap?.event ?? null,
@@ -124,7 +118,6 @@ export function PageContent() {
         }
       } catch (err) {
         if (!cancelled) {
-          // Check if it's a 403 (private event access denied) vs 404 (not found)
           if (err && typeof err === "object" && "status" in err && err.status === 403) {
             setAccessDenied(true)
           } else {
@@ -153,7 +146,6 @@ export function PageContent() {
       setRsvpCount((c) => c + 1);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Booking failed";
-      // Don't show error toast for cancelled events - show friendly message instead
       const isCancelledEvent =
         msg.toLowerCase().includes("cancelled") ||
         msg.toLowerCase().includes("canceled") ||
@@ -177,7 +169,6 @@ export function PageContent() {
     await doBook();
   };
 
-  // After login, if there was a pending booking, execute it
   useEffect(() => {
     if (user && pendingBooking) {
       setPendingBooking(false);
@@ -234,24 +225,23 @@ export function PageContent() {
 
   if (!event) {
     return (
-      <div className="min-h-screen bg-[var(--color-bg)]">
-        <Navbar />
+      <div className="min-h-screen bg-gray-900 text-white">
         <div className="pt-24 text-center px-4">
           <div className="max-w-md mx-auto">
-            <div className="h-20 w-20 rounded-sm bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-6">
-              <iconRegistry.ban className="h-10 w-10 text-[var(--color-accent)]" />
+            <div className="h-20 w-20 rounded-lg bg-purple-600/10 flex items-center justify-center mx-auto mb-6">
+              <iconRegistry.ban className="h-10 w-10 text-purple-400" />
             </div>
             <h1 className="text-2xl font-bold text-white mb-2">
               {accessDenied ? "Private Event" : "Event not found"}
             </h1>
-            <p className="text-white/60 text-sm mb-6">
+            <p className="text-gray-400 text-sm mb-6">
               {accessDenied
                 ? "This event is private. You need to be invited to view it."
                 : "The event you're looking for doesn't exist or has been removed."}
             </p>
             <Button
               variant="outline"
-              className="border-white/20 text-white hover:bg-white/10"
+              className="border-purple-600 text-purple-400 hover:bg-purple-600/10"
               onClick={() => router.push("/events")}
             >
               <iconRegistry.arrowLeft className="w-4 h-4 mr-2" />
@@ -271,47 +261,24 @@ export function PageContent() {
   const isAdmin = user?.role === "SUPER_ADMIN";
   const canAdminCancel = isAdmin && event.status === "PUBLISHED";
 
-  const pageBackground = getBackgroundImage(event);
-
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
-      {/* Tag-based full-page background image */}
-      {pageBackground && (
-        <div
-          className="fixed inset-0 pointer-events-none"
-          style={{
-            backgroundImage: `url("${pageBackground}")`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            filter: "blur(8px) saturate(1)",
-            transform: "scale(1.05)",
-            opacity: 0.7,
-          }}
-        />
-      )}
-      {/* Dark overlay for text readability - lighter when background is present */}
-      <div className={`fixed inset-0 pointer-events-none ${pageBackground ? "bg-[var(--color-bg)]/30" : "bg-[var(--color-bg)]/70"}`} />
-      {/* Decorative gradient accents */}
-      <div className="fixed inset-0 bg-gradient-to-b from-[var(--color-bg)]/50 via-transparent to-[var(--color-surface-soft)]/30 pointer-events-none" />
-      <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] bg-[var(--color-accent)]/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 -right-32 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[120px] pointer-events-none" />
-
-      <Navbar />
-      <main className="flex-1 pt-24 pb-16 relative z-10">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-8">
+    <div className="min-h-screen bg-gray-900 text-white">
+      <main className="pt-12 pb-16">
+        <div className="container mx-auto px-4 max-w-4xl">
+          <div className="mb-8">
             <button
               onClick={() => router.back()}
-              className="flex items-center gap-1.5 text-sm text-white/60 hover:text-[var(--color-accent)] transition-colors"
+              className="flex items-center gap-2 text-sm text-gray-400 hover:text-purple-400 transition-colors"
             >
-              <iconRegistry.arrowLeft className="w-4 h-4" /> Back to events
+              <iconRegistry.arrowLeft className="w-4 h-4" />
+              Back to events
             </button>
-          </motion.div>
+          </div>
 
           <motion.div
-            initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
           >
             <EventHero
               event={event}
@@ -322,49 +289,51 @@ export function PageContent() {
             />
 
             {isAdmin && (
-              <div className="mb-6 flex items-center justify-between gap-3  border border-rose-500/30 bg-rose-500/5 px-4 py-3">
-                <span className="flex items-center gap-2 text-sm text-rose-200">
-                  <iconRegistry.shield className="w-4 h-4" />
-                  Admin tools
-                </span>
+              <div className="my-6 p-4 rounded-lg bg-red-900/20 border border-red-500/30 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <iconRegistry.shield className="w-5 h-5 text-red-400" />
+                  <span className="text-sm font-semibold text-red-300">Admin Tools</span>
+                </div>
                 {canAdminCancel ? (
                   <Button
-                    variant="outline"
+                    variant="destructive"
                     size="sm"
                     onClick={handleAdminCancel}
                     disabled={cancelLoading}
-                    className="border-rose-500/40 text-rose-200 hover:bg-rose-500/10"
                   >
                     {cancelLoading ? (
                       <iconRegistry.loader className="w-4 h-4 animate-spin" />
                     ) : (
-                      <iconRegistry.ban className="w-4 h-4 mr-1.5" />
+                      <iconRegistry.ban className="w-4 h-4 mr-2" />
                     )}
-                    Cancel event
+                    Cancel Event
                   </Button>
                 ) : (
-                  <span className="text-xs text-white/50">
+                  <span className="text-xs text-gray-400">
                     Event is {event.status.toLowerCase()}
                   </span>
                 )}
               </div>
             )}
 
-            <EventInfoGrid event={event} rsvpCount={rsvpCount} />
-
-            <EventBookingCard
-              isBooked={isBooked}
-              isFull={isFull}
-              actionLoading={actionLoading}
-              onBook={handleBook}
-              onCancel={handleCancel}
-            />
-
-            <CommentsSection eventId={id} />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-8">
+              <div className="md:col-span-2">
+                <EventInfoGrid event={event} rsvpCount={rsvpCount} />
+                <CommentsSection eventId={id} />
+              </div>
+              <div>
+                <EventBookingCard
+                  isBooked={isBooked}
+                  isFull={isFull}
+                  actionLoading={actionLoading}
+                  onBook={handleBook}
+                  onCancel={handleCancel}
+                />
+              </div>
+            </div>
           </motion.div>
         </div>
       </main>
-      <Footer />
 
       {loginModalOpen && (
         <LoginModal

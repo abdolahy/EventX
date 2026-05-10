@@ -65,61 +65,46 @@ export function EventHero({ event, isOrganizerViewingDraft, publishLoading, onPu
   const bg = getBackgroundImage(event);
 
   return (
-    <div className="relative mb-6 overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)]">
-      {/* Background image with dark overlay */}
+    <div className="relative rounded-lg overflow-hidden mb-8">
+      <div className="absolute inset-0 bg-black/50 z-10" />
       {bg && (
-        <>
-          <div
-            className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url("${bg}")`, opacity: 0.12 }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-surface)] via-[var(--color-surface)]/80 to-[var(--color-surface)]/60" />
-        </>
+        <img src={bg} alt={event.title} className="absolute inset-0 w-full h-full object-cover" />
       )}
-
-      <div className="relative z-10 p-8 sm:p-10 min-h-[220px] flex flex-col justify-end">
-        {/* Type badge */}
-        <div className="flex items-center gap-3 mb-4">
-          <span
-            className="text-[9px] font-bold uppercase tracking-[0.3em] px-3 py-1 border"
-            style={{ borderColor: "rgba(201,153,58,0.4)", color: "#c9993a", background: "rgba(201,153,58,0.08)" }}
-          >
+      <div className="relative z-20 p-8 md:p-12 flex flex-col justify-between min-h-[400px]">
+        <div>
+          <span className="px-3 py-1 text-sm font-semibold rounded-full bg-purple-600 text-white">
             {TYPE_LABEL[event.event_type] ?? event.event_type}
           </span>
           {isOrganizerViewingDraft && (
-            <span className="text-[9px] font-bold uppercase tracking-[0.3em] px-3 py-1 border border-yellow-500/30 text-yellow-400 bg-yellow-500/8">
+            <span className="ml-2 px-3 py-1 text-sm font-semibold rounded-full bg-yellow-500 text-black">
               Draft
             </span>
           )}
         </div>
-
-        {/* Title */}
-        <h1
-          className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.05] mb-4 text-[var(--color-text)]"
-          style={{ fontFamily: "var(--font-page), sans-serif" }}
-        >
-          {event.title}
-        </h1>
-
-        {/* Organizer */}
-        <p className="text-sm text-[var(--color-text-muted)]">
-          Hosted by{" "}
-          {event.organizer_username ? (
-            <button
-              type="button"
-              className="font-semibold text-[var(--color-accent)] hover:underline transition-colors"
-              onClick={() => onOrganizerClick(event.organizer_username!)}
-            >
-              {event.organizer_name || "Unknown"}
-            </button>
-          ) : (
-            <span className="font-semibold text-[var(--color-text)]">{event.organizer_name || "Unknown"}</span>
-          )}
-        </p>
+        
+        <div className="text-white">
+          <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-tight mb-4">
+            {event.title}
+          </h1>
+          <p className="text-lg text-gray-300">
+            Hosted by{" "}
+            {event.organizer_username ? (
+              <button
+                type="button"
+                className="font-semibold text-purple-400 hover:underline"
+                onClick={() => onOrganizerClick(event.organizer_username!)}
+              >
+                {event.organizer_name || "Unknown"}
+              </button>
+            ) : (
+              <span className="font-semibold">{event.organizer_name || "Unknown"}</span>
+            )}
+          </p>
+        </div>
 
         {isOrganizerViewingDraft && (
-          <div className="mt-5 flex items-center gap-3">
-            <Button onClick={onPublish} disabled={publishLoading} size="sm">
+          <div className="absolute bottom-8 right-8 z-30">
+            <Button onClick={onPublish} disabled={publishLoading} className="bg-green-600 hover:bg-green-700">
               {publishLoading ? <iconRegistry.loader className="w-4 h-4 animate-spin" /> : "Publish Event"}
             </Button>
           </div>
