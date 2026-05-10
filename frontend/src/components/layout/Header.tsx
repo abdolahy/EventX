@@ -8,9 +8,7 @@ const Header = () => {
       </div>
       <nav className="hidden md:flex items-center space-x-8">
         <Link href="#about" className="hover:text-gray-300">About</Link>
-        <Link href="#speakers" className="hover:text-gray-300">Speakers</Link>
-        <Link href="#schedule" className="hover:text-gray-300">Schedule</Link>
-        <Link href="#sponsors" className="hover:text-gray-300">Sponsors</Link>
+                <Link href="#sponsors" className="hover:text-gray-300">Sponsors</Link>
         <Link href="#contact" className="hover:text-gray-300">Contact</Link>
       </nav>
       <div>
