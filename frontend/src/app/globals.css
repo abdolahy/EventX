@@ -1,87 +1,61 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&family=Source+Sans+3:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
 
 @import "tailwindcss";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
-/* ─── Sahara Noir – Warm Dark Luxury ─── */
+/* ─── EventX Redesign Theme ─── */
 :root {
-  /* Warm obsidian palette */
-  --color-bg: #09070a;
-  --color-bg-soft: #0d0b0e;
-  --color-surface: #131019;
-  --color-surface-soft: #1a1622;
-  --color-text: #f0e6d0;
-  --color-text-muted: #9a8870;
-  --color-border: #2a2238;
-  --color-accent: #c9993a;
-  --color-accent-strong: #e07840;
-  --color-accent-contrast: #09070a;
+  /* New color palette */
+  --color-bg: #03010E;
+  --color-bg-soft: #0a0814;
+  --color-surface: #100d20;
+  --color-surface-soft: #18142b;
+  --color-text: #FFFFFF;
+  --color-text-muted: #A9A9A9;
+  --color-border: #2d2a3f;
+  --color-accent-purple: #D427F4;
+  --color-accent-blue: #00F2FE;
+  --color-accent-contrast: #FFFFFF;
   --color-success: #4ade80;
   --color-info: #60a5fa;
-  --color-add: #a78bfa;
   --color-danger: #f87171;
-  --color-focus: #c9993a;
-  --shadow-soft: 0 14px 34px rgba(0, 0, 0, 0.7);
+  --color-focus: #D427F4;
+  --shadow-soft: 0 14px 34px rgba(0, 0, 0, 0.5);
   --font-inter: "Inter";
-  --font-space-grotesk: "Outfit";
-  --font-heading: "Cormorant Garamond";
-  --font-paragraph: "Source Sans 3";
-  --font-page: "Outfit";
+  --font-heading: "Poppins";
 
-  /* Legacy tokens */
-  --bg-dark: #09070a;
-  --bg-gradient-start: #0d0b0e;
-  --bg-gradient-end: #0a0810;
-  --primary-yellow: var(--color-accent);
-  --primary-orange: var(--color-accent-strong);
-  --accent-blue: #60a5fa;
-  --accent-purple: #a78bfa;
-  --background: 270 20% 5%;
-  --foreground: 38 60% 92%;
-  --card: 270 20% 8%;
-  --card-foreground: 38 60% 92%;
-  --popover: 270 20% 8%;
-  --popover-foreground: 38 60% 92%;
-  --primary: 38 60% 50%;
-  --primary-foreground: 270 20% 5%;
-  --secondary: 22 70% 55%;
-  --secondary-foreground: 0 0% 100%;
-  --muted: 270 15% 12%;
-  --muted-foreground: 35 20% 55%;
-  --accent: 22 70% 55%;
+  /* HSL values for Tailwind v4 theme() function */
+  --background: 248 82% 4%;
+  --foreground: 0 0% 100%;
+  --card: 246 41% 9%;
+  --card-foreground: 0 0% 100%;
+  --popover: 246 41% 9%;
+  --popover-foreground: 0 0% 100%;
+  --primary: 293 91% 58%; /* Purple */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 180 100% 50%; /* Blue */
+  --secondary-foreground: 0 0% 0%;
+  --muted: 244 21% 16%;
+  --muted-foreground: 240 4% 68%;
+  --accent: 293 91% 58%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
-  --success: 142 70% 58%;
-  --success-foreground: 0 0% 100%;
-  --warning: 38 92% 60%;
-  --warning-foreground: 0 0% 100%;
-  --info: 210 90% 65%;
-  --info-foreground: 0 0% 100%;
-  --danger: 0 84% 70%;
-  --danger-foreground: 0 0% 100%;
-  --border: 270 20% 15%;
-  --input: 270 20% 15%;
-  --ring: 38 60% 50%;
+  --border: 244 14% 21%;
+  --input: 244 14% 21%;
+  --ring: 293 91% 58%;
   --radius: 0.75rem;
-  --gradient-hero: radial-gradient(ellipse at 20% 30%, rgba(201,153,58,0.08) 0%, transparent 60%), radial-gradient(ellipse at 80% 70%, rgba(224,120,64,0.06) 0%, transparent 55%), linear-gradient(180deg, #09070a 0%, #0d0a12 50%, #09070a 100%);
-  --gradient-primary: linear-gradient(135deg, var(--color-accent), var(--color-accent-strong));
-  --gradient-blue: linear-gradient(135deg, #60a5fa, #a78bfa);
-  --gradient-card: linear-gradient(165deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 45%, rgba(255,255,255,0.005) 100%);
-  --gradient-warm: linear-gradient(180deg, #131019 0%, #1a1622 100%);
-  --gradient-accent: linear-gradient(135deg, #c9993a, #e07840);
-  --shadow-card: 0 1px 3px 0 rgba(0,0,0,0.4), 0 1px 2px -1px rgba(0,0,0,0.3);
-  --shadow-card-hover: 0 12px 32px -8px rgba(201,153,58,0.2);
-  --sidebar-background: 270 20% 6%;
-  --sidebar-foreground: 38 40% 85%;
-  --sidebar-primary: 38 60% 50%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 270 15% 12%;
-  --sidebar-accent-foreground: 38 40% 85%;
-  --sidebar-border: 270 20% 15%;
-  --sidebar-ring: 38 60% 50%;
+
+  /* Gradients */
+  --gradient-hero: radial-gradient(ellipse at 50% 0%, rgba(212, 39, 244, 0.2) 0%, transparent 70%);
+  --gradient-primary: linear-gradient(90deg, var(--color-accent-purple), var(--color-accent-blue));
+  --gradient-card: linear-gradient(165deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+
+  /* Shadows */
+  --shadow-card: 0 4px 12px rgba(0,0,0,0.3);
+  --shadow-card-hover: 0 12px 32px -8px rgba(212, 39, 244, 0.3);
 }
 
 .dark {

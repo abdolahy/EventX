@@ -4,81 +4,44 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="relative mt-20 border-t border-[var(--color-border)]/40">
-      {/* Thin gold accent line */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-[1px]"
-        style={{ background: "linear-gradient(to right, transparent, #c9993a, transparent)" }} />
-
+    <footer className="bg-black border-t border-purple-500/30 mt-20">
       <div className="max-w-7xl mx-auto px-6 sm:px-8 py-14">
-        {/* Top row: logo + nav */}
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-10 mb-12">
-          {/* Brand */}
-          <div className="max-w-xs">
-            <Link href="/" className="inline-flex items-center gap-1 mb-4">
-              <span
-                className="text-2xl font-bold tracking-tight"
-                style={{
-                  fontFamily: "var(--font-page), sans-serif",
-                  background: "linear-gradient(135deg, #c9993a, #f0c870)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  backgroundClip: "text",
-                }}
-              >
-                EventX
-              </span>
-              <span className="text-[10px] font-semibold text-[var(--color-accent)]/60 self-end mb-0.5 tracking-widest">.ma</span>
-            </Link>
-            <p
-              className="text-sm text-[var(--color-text-muted)] leading-relaxed"
-              style={{ fontFamily: "var(--font-paragraph), sans-serif" }}
-            >
-              Morocco&apos;s premium event discovery platform. Find conferences,
-              workshops, and gatherings that matter.
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 text-center md:text-left">
+          <div className="md:col-span-1">
+            <Link href="/" className="text-3xl font-bold text-white">EventX</Link>
+            <p className="text-neutral-400 mt-4 max-w-xs mx-auto md:mx-0">
+              Re-imagining event experiences.
             </p>
           </div>
 
-          {/* Nav columns */}
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-10 text-sm">
+          <div className="grid grid-cols-2 gap-8">
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-[var(--color-accent)] mb-4">Platform</p>
-              <ul className="space-y-3">
-                <li><Link href="/events" className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors" prefetch>Browse Events</Link></li>
-                <li><Link href="/messages" className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors" prefetch>Messages</Link></li>
-                <li><Link href="/dashboard" className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors" prefetch>Dashboard</Link></li>
+              <h3 className="font-semibold text-white">Quick Links</h3>
+              <ul className="space-y-3 mt-4">
+                <li><Link href="/events" className="text-neutral-400 hover:text-white transition-colors">Browse Events</Link></li>
+                <li><Link href="/schedule" className="text-neutral-400 hover:text-white transition-colors">Schedule</Link></li>
+                <li><Link href="/sponsors" className="text-neutral-400 hover:text-white transition-colors">Sponsors</Link></li>
               </ul>
             </div>
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-[var(--color-accent)] mb-4">Organizers</p>
-              <ul className="space-y-3">
-                <li><Link href="/dashboard/events/create" className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors" prefetch>Create Event</Link></li>
-                <li><Link href="/dashboard/org" className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors" prefetch>Organization</Link></li>
+              <h3 className="font-semibold text-white">Legal</h3>
+              <ul className="space-y-3 mt-4">
+                <li><Link href="/privacy-policy" className="text-neutral-400 hover:text-white transition-colors">Privacy Policy</Link></li>
+                <li><Link href="/terms" className="text-neutral-400 hover:text-white transition-colors">Terms of Service</Link></li>
               </ul>
             </div>
-            <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-[var(--color-accent)] mb-4">Legal</p>
-              <ul className="space-y-3">
-                <li><Link href="/privacy-policy" className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors" prefetch>Privacy</Link></li>
-                <li><Link href="/terms" className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors" prefetch>Terms</Link></li>
-              </ul>
+          </div>
+
+          <div className="md:text-right">
+            <h3 className="font-semibold text-white">Follow Us</h3>
+            <div className="flex justify-center md:justify-end gap-4 mt-4">
+              {/* Social media icons would go here */}
             </div>
           </div>
         </div>
 
-        {/* Bottom rule + copyright */}
-        <div className="border-t border-[var(--color-border)]/30 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--color-text-muted)]/50">
-          <span>© {currentYear} EventX.ma — All rights reserved</span>
-          <span>
-            Built by Abdellah Charik &amp;{" "}
-            <a
-              href="https://zaid-elb.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[var(--color-accent)]/70 hover:text-[var(--color-accent)] transition-colors"
-            >
-              Zaid Elb
-            </a>
-          </span>
+        <div className="border-t border-purple-500/30 mt-12 pt-6 text-center text-neutral-500 text-sm">
+          <p>© {currentYear} EventX. All rights reserved.</p>
         </div>
       </div>
     </footer>

@@ -1,12 +1,15 @@
-import { Suspense } from "react";
-import PageLoader from "@/components/PageLoader";
-import { LandingContent } from "./_components/LandingContent";
-
+import Hero from "./_components/Hero";
+import Speakers from "./_components/Speakers";
+import Schedule from "./_components/Schedule";
+import Sponsors from "./_components/Sponsors";
 
 export default function Page() {
   return (
-    <Suspense fallback={<PageLoader />}>
-      <LandingContent />
-    </Suspense>
+    <main>
+      <Hero />
+      <Speakers />
+      <Schedule />
+      <Sponsors />
+    </main>
   );
 }
