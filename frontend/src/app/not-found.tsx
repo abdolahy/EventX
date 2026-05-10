@@ -4,8 +4,8 @@
 // marketing surface rather than the dashboard.
 
 import Link from "next/link";
-import { HumbleButton } from "@/components/landing-ui/ui/button";
-import { HomeIcon } from "@/components/landing-ui/ui/icons";
+import { Button } from "@/components/ui/button";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
 
 export default function NotFound() {
   return (
@@ -57,10 +57,10 @@ export default function NotFound() {
 
         {/* CTA */}
         <Link href="/" prefetch={true}>
-          <HumbleButton purpose="default" size="lg" className="rounded-sm px-8 text-base">
-            <HomeIcon className="h-4 w-4" />
+          <Button size="lg">
+            <iconRegistry.home className="h-4 w-4" />
             Back to Home
-          </HumbleButton>
+          </Button>
         </Link>
 
         {/* Secondary links */}
