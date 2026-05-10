@@ -92,39 +92,16 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
         className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
         onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       >
-        <div className="w-full max-w-lg surface  p-8 relative max-h-[90vh] overflow-y-auto bg-[var(--color-surface)]/95 backdrop-blur-xl text-center">
-          {/* Close button */}
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute top-4 right-4 text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors rounded-xl p-1 hover:bg-[var(--color-surface-soft)]"
-          >
-            <iconRegistry.x className="w-5 h-5" />
-          </button>
-
-          {/* Banned Icon */}
-          <div className="w-20 h-20 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-6">
-            <iconRegistry.ban className="w-10 h-10 text-red-500" />
+        <div className="w-full max-w-md bg-gray-800 rounded-lg p-8 relative">
+            <button type="button" onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-white">
+              <iconRegistry.x className="w-6 h-6" />
+            </button>
+            <div className="text-center">
+              <iconRegistry.ban className="w-16 h-16 text-red-500 mx-auto mb-4" />
+              <h2 className="text-2xl font-bold text-white mb-2">Account Banned</h2>
+              <p className="text-gray-400">Your account has been suspended. Please contact support for assistance.</p>
+            </div>
           </div>
-
-          {/* Banned Message */}
-          <h2 className="text-3xl font-bold text-red-500 mb-4">
-            Account Banned
-          </h2>
-          <p className="text-[var(--color-text-muted)] mb-6" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
-            Your account has been banned from using EventX. You can no longer access the platform.
-          </p>
-          <p className="text-[var(--color-text-muted)] text-sm mb-8">
-            If you believe this is a mistake, please contact support.
-          </p>
-
-          <button
-            onClick={onClose}
-            className="w-full h-12 rounded-sm bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold text-base hover:bg-[var(--color-accent-strong)] transition-all cursor-pointer"
-          >
-            Close
-          </button>
-        </div>
       </div>,
       document.body
     );
@@ -135,106 +112,59 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-md p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full max-w-lg surface  p-8 relative max-h-[90vh] overflow-y-auto bg-[var(--color-surface)]/95 backdrop-blur-xl">
-        {/* Close button */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors rounded-xl p-1 hover:bg-[var(--color-surface-soft)]"
-        >
-          <iconRegistry.x className="w-5 h-5" />
-        </button>
-
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="w-16 h-16  bg-[var(--color-accent)]/15 flex items-center justify-center mx-auto mb-4">
-            <iconRegistry.login className="w-8 h-8 text-[var(--color-accent)]" />
-          </div>
-          <h2
-            className="text-3xl font-bold text-[var(--color-text)] mb-2 tracking-tight"
-            style={{ fontFamily: "var(--font-heading), serif" }}
-          >
-            Welcome to{" "}
-            <span className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] bg-clip-text text-transparent">
-              EventX
-            </span>
-          </h2>
-          <p className="text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
-            Log in to continue
-          </p>
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label className="text-[var(--color-text)] font-semibold text-sm">Email or Username</Label>
-            <Input
-              type="text"
-              placeholder="you@example.com or username"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-11 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
-              required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-[var(--color-text)] font-semibold text-sm">Password</Label>
-            <Input
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="bg-[var(--color-bg)]/60 border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/50 rounded-xl h-11 focus:border-[var(--color-accent)] focus:ring-[var(--color-focus)]"
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full h-12 rounded-sm bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold text-base hover:bg-[var(--color-accent-strong)] transition-all mt-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-          >
-            {loading ? "Logging in..." : "Log In"}
+      <div className="w-full max-w-md bg-gray-800 rounded-lg p-8 relative">
+          <button type="button" onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-white">
+            <iconRegistry.x className="w-6 h-6" />
           </button>
-        </form>
-
-        {/* Divider */}
-        <div className="mt-6 relative">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-[var(--color-border)]" />
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold text-white">Welcome Back</h2>
+            <p className="text-gray-400">Login to access your account.</p>
           </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-[var(--color-surface)] px-3 text-[var(--color-text-muted)]">Or continue with</span>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <Label className="text-gray-300">Email or Username</Label>
+              <Input
+                type="text"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full mt-2 bg-gray-700 border-gray-600 text-white rounded-md"
+                required
+              />
+            </div>
+            <div>
+              <Label className="text-gray-300">Password</Label>
+              <Input
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full mt-2 bg-gray-700 border-gray-600 text-white rounded-md"
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 rounded-md bg-purple-600 text-white font-bold hover:bg-purple-700 disabled:opacity-50"
+            >
+              {loading ? "Logging in..." : "Log In"}
+            </button>
+          </form>
+          <div className="mt-6 text-center text-sm text-gray-400">
+            Don't have an account?{" "}
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onSwitchToSignup?.();
+              }}
+              className="text-purple-400 hover:underline font-semibold"
+            >
+              Sign up
+            </button>
           </div>
         </div>
-
-        {/* 42 Login */}
-        <button
-          type="button"
-          className="w-full mt-4 h-12 rounded-full bg-[#00BABC] hover:bg-[#00A4A6] text-white font-bold text-base transition-all flex items-center justify-center gap-2 cursor-pointer"
-          onClick={() => {
-            window.location.href = `${API_URL}/auth/42`;
-          }}
-        >
-          <Logo42 className="w-5 h-5" />
-          Login
-        </button>
-
-        {/* Switch to signup */}
-        <p className="text-center text-[var(--color-text-muted)] text-sm mt-6">
-          New here?{" "}
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onSwitchToSignup?.();
-            }}
-            className="text-[var(--color-accent)] hover:text-[var(--color-accent-strong)] hover:underline font-semibold cursor-pointer"
-          >
-            Join
-          </button>
-        </p>
-      </div>
     </div>,
     document.body
   );
