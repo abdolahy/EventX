@@ -34,8 +34,8 @@ export function PageContent() {
   const org = useOrgChat(activeTab === "org" ? "org" : "direct");
   const { user: currentUser } = useAuth();
   const { friends, pendingRequests, loading: friendsLoading, acceptFriendRequest, rejectFriendRequest } = useFriendships(undefined, currentUser?.id);
-  const incomingRequests = pendingRequests.filter((r) => r.receiverId === currentUser?.id);
-  const outgoingRequests = pendingRequests.filter((r) => r.requesterId === currentUser?.id);
+  const incomingRequests = useMemo(() => pendingRequests.filter((r) => r.receiverId === currentUser?.id), [pendingRequests, currentUser?.id]);
+  const outgoingRequests = useMemo(() => pendingRequests.filter((r) => r.requesterId === currentUser?.id), [pendingRequests, currentUser?.id]);
   const selectedDirectPeer = useMemo(() => {
     if (dm.activePeer) return dm.activePeer;
     if (!dm.activePeerId) return null;
@@ -201,7 +201,7 @@ export function PageContent() {
                           key={friendship.friend.id}
                           initial={{ opacity: 0, x: -10 }}
                           animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: i * 0.03 }}
+                          transition={{ duration: 0 }}
                           type="button"
                           className={cn(
                             "w-full text-left p-4 transition-all hover:bg-white/5 group",
@@ -271,7 +271,7 @@ export function PageContent() {
                               key={req.id}
                               initial={{ opacity: 0, x: -10 }}
                               animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: i * 0.03 }}
+                              transition={{ duration: 0 }}
                               className="p-4 flex items-center gap-3"
                             >
                               <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0">
@@ -313,7 +313,7 @@ export function PageContent() {
                               key={req.id}
                               initial={{ opacity: 0, x: -10 }}
                               animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: i * 0.03 }}
+                              transition={{ duration: 0 }}
                               className="p-4 flex items-center gap-3"
                             >
                               <div className="h-10 w-10 rounded-full bg-gradient-to-br from-white/10 to-white/5 flex items-center justify-center shrink-0">

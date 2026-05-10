@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import { EventsHeader } from "./EventsHeader";
 import { EventsGrid } from "./EventsGrid";
@@ -22,43 +20,31 @@ interface EventsPageContentProps {
 
 export function EventsPageContent({ initialEvents, initialHasMore }: EventsPageContentProps = {}) {
   const {
-    searchQuery,
-    setSearchQuery,
-    selectedCategory,
-    setSelectedCategory,
-    selectedTag,
-    setSelectedTag,
-    events,
-    loading,
-    loadingMore,
-    error,
-    hasMore,
-    loadMoreRef,
-    clearFilters,
-    hasActiveFilters,
+    searchQuery, setSearchQuery,
+    selectedCategory, setSelectedCategory,
+    selectedTag, setSelectedTag,
+    events, loading, loadingMore, error, hasMore, loadMoreRef,
+    clearFilters, hasActiveFilters,
   } = useEventsList({ initialEvents, initialHasMore });
-
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
-      <div
-        aria-hidden
-        className="fixed inset-0 pointer-events-none bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/images/events-bg.webp')" }}
-      />
-      <div
-        aria-hidden
-        className="fixed inset-0 pointer-events-none bg-[var(--color-bg)]/80 backdrop-blur-sm"
-      />
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-[8%] right-[5%] h-[400px] w-[400px] rounded-full bg-[var(--color-accent)]/4 blur-[140px]" />
-        <div className="absolute bottom-[15%] left-[8%] h-[350px] w-[350px] rounded-full bg-[var(--color-accent-strong)]/3 blur-[120px]" />
+      {/* Subtle ambient blobs — no heavy fixed background image */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden>
+        <div
+          className="absolute top-[5%] right-[8%] w-[500px] h-[500px] rounded-full opacity-[0.06]"
+          style={{ background: "radial-gradient(ellipse at center, #c9993a 0%, transparent 70%)" }}
+        />
+        <div
+          className="absolute bottom-[10%] left-[5%] w-[400px] h-[400px] rounded-full opacity-[0.04]"
+          style={{ background: "radial-gradient(ellipse at center, #e07840 0%, transparent 70%)" }}
+        />
       </div>
 
       <Navbar />
 
-      <main className="pt-20 pb-16 relative z-10">
+      <main className="relative z-10 pt-20 pb-20">
+        {/* Header / filters */}
         <EventsHeader
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
@@ -70,23 +56,8 @@ export function EventsPageContent({ initialEvents, initialHasMore }: EventsPageC
           onClearFilters={clearFilters}
         />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between mb-6">
-            <p className="text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
-              Showing <span className="text-[var(--color-text)] font-semibold">{events.length}</span> events
-            </p>
-          </div>
-
-          <div className="lg:hidden mb-4">
-            <button
-              onClick={() => setShowMobileFilters(!showMobileFilters)}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] text-sm font-semibold hover:bg-[var(--color-surface-soft)] transition-all cursor-pointer"
-            >
-              <iconRegistry.sliders className="h-4 w-4" />
-              {showMobileFilters ? "Hide Filters" : "Show Filters"}
-            </button>
-          </div>
-
+        {/* Content */}
+        <div className="max-w-7xl mx-auto px-6 sm:px-8">
           {loading ? (
             <LoadingState />
           ) : error === "login_required" ? (

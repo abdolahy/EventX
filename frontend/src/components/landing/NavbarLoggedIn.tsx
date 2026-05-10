@@ -67,13 +67,20 @@ const NavbarLoggedIn = () => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
-          <Link href="/" className="flex items-center group">
+          <Link href="/" className="flex items-center gap-1 group">
             <span
-              className="text-xl font-bold text-[var(--color-text)] tracking-tight block"
-              style={{ fontFamily: "var(--font-heading), serif" }}
+              className="text-xl font-bold tracking-tight"
+              style={{
+                fontFamily: "var(--font-page), sans-serif",
+                background: "linear-gradient(135deg, #c9993a, #f0c870)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+              }}
             >
               EventX
             </span>
+            <span className="text-[10px] font-semibold text-[var(--color-accent)]/60 self-end mb-0.5 tracking-widest">.ma</span>
           </Link>
 
           <NavDesktopLinks

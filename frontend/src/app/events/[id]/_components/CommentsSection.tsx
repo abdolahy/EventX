@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { toast } from "sonner";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
@@ -79,13 +79,13 @@ export function CommentsSection({ eventId }: Props) {
     };
   }, [eventId, user]);
 
-  const requireLogin = () => {
+  const requireLogin = useCallback(() => {
     setLoginModalOpen(true);
-  };
+  }, []);
 
-  const goToUserProfile = (username: string | null) => {
+  const goToUserProfile = useCallback((username: string | null) => {
     if (username) router.push(`/public/${username}`);
-  };
+  }, [router]);
 
   const handleSubmit = async () => {
     const content = commentText.trim();
@@ -141,15 +141,15 @@ export function CommentsSection({ eventId }: Props) {
     }
   };
 
-  const startEdit = (comment: BackendComment) => {
+  const startEdit = useCallback((comment: BackendComment) => {
     setEditingId(comment.id);
     setEditText(comment.content);
-  };
+  }, []);
 
-  const cancelEdit = () => {
+  const cancelEdit = useCallback(() => {
     setEditingId(null);
     setEditText("");
-  };
+  }, []);
 
   const handleEdit = async (commentId: string) => {
     const content = editText.trim();
@@ -264,21 +264,21 @@ export function CommentsSection({ eventId }: Props) {
     }
   };
 
-  const toggleThread = (commentId: string) =>
-    setExpandedThreads((prev) => ({ ...prev, [commentId]: !prev[commentId] }));
+  const toggleThread = useCallback((commentId: string) =>
+    setExpandedThreads((prev) => ({ ...prev, [commentId]: !prev[commentId] })), []);
 
-  const openReplyEditor = (commentId: string) => {
+  const openReplyEditor = useCallback((commentId: string) => {
     setReplyingToId((prev) => (prev === commentId ? null : commentId));
     setReplyText("");
     setExpandedThreads((prev) => ({ ...prev, [commentId]: true }));
-  };
+  }, []);
 
-  const closeReplyEditor = () => {
+  const closeReplyEditor = useCallback(() => {
     setReplyingToId(null);
     setReplyText("");
-  };
+  }, []);
 
-  const handlers: CommentItemHandlers = {
+  const handlers: CommentItemHandlers = useMemo(() => ({
     user,
     deletingId,
     editingId,
@@ -303,7 +303,8 @@ export function CommentsSection({ eventId }: Props) {
     reportingIds,
     handleReport,
     goToUserProfile,
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [user, deletingId, editingId, editText, editSubmitting, startEdit, cancelEdit, handleEdit, handleDelete, replyingToId, replyText, replySubmitting, openReplyEditor, closeReplyEditor, handleReplySubmit, expandedThreads, toggleThread, votingIds, handleVote, reportingIds, handleReport, goToUserProfile]);
 
   return (
     <div className="rounded-3xl glass-card border border-white/10 p-6 sm:p-8">

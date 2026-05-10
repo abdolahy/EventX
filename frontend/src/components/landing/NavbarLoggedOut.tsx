@@ -1,10 +1,5 @@
 "use client";
 
-// Public-facing navbar used when no one is signed in. Main purpose is
-// to surface the Login / Sign up modals; both are rendered through a
-// React portal so their fixed-position backdrops escape any
-// `transform` ancestors in the landing page.
-
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -12,117 +7,126 @@ import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import dynamic from "next/dynamic";
 
 const SignupModal = dynamic(() => import("@/components/auth/SignupModal").then((m) => m.SignupModal), { ssr: false });
-const LoginModal = dynamic(() => import("@/components/auth/LoginModal").then((m) => m.LoginModal), { ssr: false });
+const LoginModal  = dynamic(() => import("@/components/auth/LoginModal").then((m) => m.LoginModal),  { ssr: false });
 
 const NavbarLoggedOut = () => {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [showSignup, setShowSignup] = useState(false);
-  const [showLogin, setShowLogin] = useState(false);
+  const [mobileOpen, setMobileOpen]   = useState(false);
+  const [scrolled,   setScrolled]     = useState(false);
+  const [showSignup, setShowSignup]   = useState(false);
+  const [showLogin,  setShowLogin]    = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-[var(--color-bg)]/90 backdrop-blur-xl border-b border-[var(--color-border)]/40"
+          ? "border-b border-[var(--color-border)]/30 bg-[var(--color-bg)]/85 backdrop-blur-xl"
           : "bg-transparent"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+      <div className="max-w-7xl mx-auto px-6 sm:px-8">
+        <div className="flex items-center justify-between h-[72px]">
+
           {/* Logo */}
-          <Link href="/" className="flex items-center group">
+          <Link href="/" className="flex items-center gap-1">
             <span
-              className="text-xl font-bold text-[var(--color-text)] tracking-tight block"
-              style={{ fontFamily: "var(--font-heading), serif" }}
+              className="text-xl font-bold tracking-tight"
+              style={{
+                fontFamily: "var(--font-page), sans-serif",
+                background: "linear-gradient(135deg, #c9993a, #f0c870)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+              }}
             >
               EventX
             </span>
+            <span className="text-[9px] font-semibold text-[var(--color-accent)]/55 self-end mb-0.5 tracking-widest">.ma</span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden items-center gap-6 lg:flex">
+          {/* Desktop centre nav */}
+          <div className="hidden md:flex items-center gap-8">
             <Link
               href="/events"
-              className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors font-medium"
-              prefetch={true}
+              prefetch
+              className="text-[11px] font-semibold uppercase tracking-widest text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
             >
-              Explore Events
+              Explore
             </Link>
           </div>
 
-          {/* Desktop Buttons */}
+          {/* Desktop actions */}
           <div className="hidden md:flex items-center gap-3">
             <button
-              className="h-9 px-5 rounded-full border border-[var(--color-border)] text-[var(--color-text)] text-sm font-semibold hover:bg-[var(--color-surface-soft)] transition-all cursor-pointer"
               onClick={() => setShowLogin(true)}
+              className="h-8 px-5 text-[10px] font-semibold uppercase tracking-widest rounded-sm border border-[var(--color-border)] text-[var(--color-text-muted)] hover:border-[var(--color-accent)]/40 hover:text-[var(--color-accent)] transition-all cursor-pointer"
             >
               Login
             </button>
             <button
-              className="h-9 px-5 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] text-sm font-bold hover:bg-[var(--color-accent-strong)] transition-all cursor-pointer"
               onClick={() => setShowSignup(true)}
+              className="h-8 px-5 text-[10px] font-bold uppercase tracking-widest rounded-sm cursor-pointer transition-all hover:brightness-110 hover:shadow-[0_0_16px_rgba(201,153,58,0.35)]"
+              style={{ background: "linear-gradient(135deg,#c9993a,#e07840)", color: "var(--color-accent-contrast)" }}
             >
-              Join
+              Join Free
             </button>
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile hamburger */}
           <button
-            className="md:hidden p-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors"
-            onClick={() => setMobileOpen(!mobileOpen)}
+            className="md:hidden p-2 text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
+            onClick={() => setMobileOpen(v => !v)}
+            aria-label="Toggle menu"
           >
-            {mobileOpen ? <iconRegistry.x className="h-6 w-6" /> : <iconRegistry.menu className="h-6 w-6" />}
+            {mobileOpen
+              ? <iconRegistry.x className="h-5 w-5" />
+              : <iconRegistry.menu className="h-5 w-5" />}
           </button>
         </div>
 
-        {/* Mobile Navigation */}
+        {/* Mobile drawer */}
         {mobileOpen && (
-          <div className="md:hidden absolute top-full left-0 right-0 bg-[var(--color-bg)]/95 backdrop-blur-xl border-t border-[var(--color-border)]/40">
-            <div className="px-4 py-6 space-y-4">
+          <div className="md:hidden absolute top-full left-0 right-0 bg-[var(--color-bg)]/96 backdrop-blur-xl border-t border-b border-[var(--color-border)]/30">
+            <div className="px-6 py-6 space-y-5">
               <Link
                 href="/events"
-                className="block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium"
+                prefetch
+                className="block text-[11px] font-semibold uppercase tracking-widest text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
                 onClick={() => setMobileOpen(false)}
-                prefetch={true}
               >
                 Explore Events
               </Link>
-              <div className="pt-4 space-y-3 border-t border-[var(--color-border)]/40">
+              <div className="flex flex-col gap-3 pt-4 border-t border-[var(--color-border)]/30">
                 <button
-                  className="w-full h-10 rounded-full border border-[var(--color-border)] text-[var(--color-text)] text-sm font-semibold hover:bg-[var(--color-surface-soft)] transition-all cursor-pointer"
+                  className="w-full h-10 text-[10px] font-semibold uppercase tracking-widest rounded-sm border border-[var(--color-border)] text-[var(--color-text-muted)] hover:border-[var(--color-accent)]/40 hover:text-[var(--color-accent)] transition-all cursor-pointer"
                   onClick={() => { setMobileOpen(false); setShowLogin(true); }}
                 >
                   Login
                 </button>
                 <button
-                  className="w-full h-10 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] text-sm font-bold hover:bg-[var(--color-accent-strong)] transition-all cursor-pointer"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    setShowSignup(true);
-                  }}
+                  className="w-full h-10 text-[10px] font-bold uppercase tracking-widest rounded-sm cursor-pointer transition-all hover:brightness-110"
+                  style={{ background: "linear-gradient(135deg,#c9993a,#e07840)", color: "var(--color-accent-contrast)" }}
+                  onClick={() => { setMobileOpen(false); setShowSignup(true); }}
                 >
-                  Join
+                  Join Free
                 </button>
               </div>
             </div>
           </div>
         )}
       </div>
+
       {showSignup && typeof document !== "undefined" && createPortal(
-        <SignupModal onClose={() => setShowSignup(false)} onSwitchToLogin={() => setShowLogin(true)} />,
+        <SignupModal onClose={() => setShowSignup(false)} onSwitchToLogin={() => { setShowSignup(false); setShowLogin(true); }} />,
         document.body
       )}
       {showLogin && typeof document !== "undefined" && createPortal(
-        <LoginModal onClose={() => setShowLogin(false)} onSwitchToSignup={() => setShowSignup(true)} />,
+        <LoginModal onClose={() => setShowLogin(false)} onSwitchToSignup={() => { setShowLogin(false); setShowSignup(true); }} />,
         document.body
       )}
     </nav>

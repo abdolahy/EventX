@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import Image from "next/image";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import type { BackendComment } from "@/lib/api";
@@ -138,7 +139,7 @@ function ThreadToggle({
   );
 }
 
-export function CommentItem({ comment, depth = 0, h }: Props) {
+export const CommentItem = memo(function CommentItem({ comment, depth = 0, h }: Props) {
   const isDeleted = isDeletedComment(comment);
   const isAuthor = Boolean(h.user && comment.userId === h.user.id);
   const isAdmin = h.user?.role === "SUPER_ADMIN";
@@ -357,4 +358,4 @@ export function CommentItem({ comment, depth = 0, h }: Props) {
       )}
     </div>
   );
-}
+});

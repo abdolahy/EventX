@@ -1,113 +1,84 @@
-// Site-wide footer. Purely static — brand blurb, three link columns,
-// a copyright line with the current year, and legal pages. Rendered
-// at the bottom of most pages via the landing barrel import.
-
 import Link from "next/link";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-[var(--color-border)]/40 bg-[var(--color-bg)]/80 backdrop-blur-sm mt-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+    <footer className="relative mt-20 border-t border-[var(--color-border)]/40">
+      {/* Thin gold accent line */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-[1px]"
+        style={{ background: "linear-gradient(to right, transparent, #c9993a, transparent)" }} />
+
+      <div className="max-w-7xl mx-auto px-6 sm:px-8 py-14">
+        {/* Top row: logo + nav */}
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-10 mb-12">
           {/* Brand */}
-          <div className="col-span-1">
-            <Link href="/" className="flex items-center mb-4" prefetch={true}>
+          <div className="max-w-xs">
+            <Link href="/" className="inline-flex items-center gap-1 mb-4">
               <span
-                className="text-lg font-bold text-[var(--color-text)] tracking-tight"
-                style={{ fontFamily: "var(--font-heading), serif" }}
+                className="text-2xl font-bold tracking-tight"
+                style={{
+                  fontFamily: "var(--font-page), sans-serif",
+                  background: "linear-gradient(135deg, #c9993a, #f0c870)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  backgroundClip: "text",
+                }}
               >
                 EventX
               </span>
+              <span className="text-[10px] font-semibold text-[var(--color-accent)]/60 self-end mb-0.5 tracking-widest">.ma</span>
             </Link>
             <p
               className="text-sm text-[var(--color-text-muted)] leading-relaxed"
               style={{ fontFamily: "var(--font-paragraph), sans-serif" }}
             >
-              Discover and attend amazing events. A warm, premium platform for meaningful connections.
+              Morocco&apos;s premium event discovery platform. Find conferences,
+              workshops, and gatherings that matter.
             </p>
           </div>
 
-          {/* Product */}
-          <div>
-            <h3
-              className="font-semibold text-[var(--color-text)] mb-4 text-sm"
-              style={{ fontFamily: "var(--font-heading), serif" }}
-            >
-              Product
-            </h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  href="/events"
-                  className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
-                  prefetch={true}
-                >
-                  Browse Events
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Legal */}
-          <div>
-            <h3
-              className="font-semibold text-[var(--color-text)] mb-4 text-sm"
-              style={{ fontFamily: "var(--font-heading), serif" }}
-            >
-              Legal
-            </h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  href="/privacy-policy"
-                  className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
-                  prefetch={true}
-                >
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/terms"
-                  className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
-                  prefetch={true}
-                >
-                  Terms &amp; Conditions
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/cookies"
-                  className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
-                  prefetch={true}
-                >
-                  Cookie Policy
-                </Link>
-              </li>
-            </ul>
+          {/* Nav columns */}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-10 text-sm">
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-[var(--color-accent)] mb-4">Platform</p>
+              <ul className="space-y-3">
+                <li><Link href="/events" className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors" prefetch>Browse Events</Link></li>
+                <li><Link href="/messages" className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors" prefetch>Messages</Link></li>
+                <li><Link href="/dashboard" className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors" prefetch>Dashboard</Link></li>
+              </ul>
+            </div>
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-[var(--color-accent)] mb-4">Organizers</p>
+              <ul className="space-y-3">
+                <li><Link href="/dashboard/events/create" className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors" prefetch>Create Event</Link></li>
+                <li><Link href="/dashboard/org" className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors" prefetch>Organization</Link></li>
+              </ul>
+            </div>
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-[var(--color-accent)] mb-4">Legal</p>
+              <ul className="space-y-3">
+                <li><Link href="/privacy-policy" className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors" prefetch>Privacy</Link></li>
+                <li><Link href="/terms" className="text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors" prefetch>Terms</Link></li>
+              </ul>
+            </div>
           </div>
         </div>
 
-        {/* Divider */}
-        <div className="border-t border-[var(--color-border)]/40 pt-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-sm text-[var(--color-text-muted)]/60">
-              © {currentYear} EventX. All rights reserved.
-            </p>
-            <p className="text-sm text-[var(--color-text-muted)]/60">
-              Credit: Abdellah Charik &amp;{" "}
-              <a
-                href="https://zaid-elb.vercel.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--color-accent)] hover:underline"
-              >
-                Zaid Elb
-              </a>
-            </p>
-          </div>
+        {/* Bottom rule + copyright */}
+        <div className="border-t border-[var(--color-border)]/30 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--color-text-muted)]/50">
+          <span>© {currentYear} EventX.ma — All rights reserved</span>
+          <span>
+            Built by Abdellah Charik &amp;{" "}
+            <a
+              href="https://zaid-elb.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[var(--color-accent)]/70 hover:text-[var(--color-accent)] transition-colors"
+            >
+              Zaid Elb
+            </a>
+          </span>
         </div>
       </div>
     </footer>
