@@ -9,7 +9,7 @@
 
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Input } from "@/components/ui/input";
+import { InputWithLabel as Input } from "@/components/ui/InputWithLabel";
 import { Label } from "@/components/ui/label";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import Link from "next/link";

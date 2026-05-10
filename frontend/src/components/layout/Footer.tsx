@@ -32,7 +32,8 @@ const Footer = () => {
         </div>
       </div>
       <div className="text-center text-gray-500 mt-8">
-        &copy; 2024 EVENTX. All rights reserved.
+        &copy; 2024 EVENTX. All rights reserved.<br />
+        Made with ❤️ by <a href="https://github.com/AbdellahCharik" target="_blank" rel="noopener noreferrer" className="text-purple-400 hover:underline">Abdellah Charik</a> and <a href="https://zaid-elb.vercel.app" target="_blank" rel="noopener noreferrer" className="text-purple-400 hover:underline">Zaid El Bakkali</a>
       </div>
     </footer>
   );
