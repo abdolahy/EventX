@@ -33,129 +33,52 @@ export function EventsHeader({
   onClearFilters,
 }: Props) {
   return (
-    <div className="max-w-7xl mx-auto px-6 sm:px-8 pt-10 pb-6">
-      {/* ── Page title row ── */}
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 mb-10">
-        <div>
-          {/* Section label */}
-          <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-[var(--color-accent)] mb-4">
-            Browse &amp; Discover
-          </p>
-
-          <h1
-            className="text-4xl sm:text-5xl font-bold text-[var(--color-text)] tracking-tight leading-tight"
-            style={{ fontFamily: "var(--font-page), sans-serif" }}
-          >
-            Upcoming{" "}
-            <span
-              style={{
-                background: "linear-gradient(135deg, #c9993a, #e07840)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}
-            >
-              Events
-            </span>
-          </h1>
-          <p className="mt-3 text-sm text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
-            Curated conferences, workshops, and gatherings across Morocco
-          </p>
+    <div className="bg-gray-900 text-white py-10">
+      <div className="container mx-auto px-4">
+        <div className="text-center mb-12">
+          <h1 className="text-5xl font-bold">Find Your Next Event</h1>
+          <p className="text-gray-400 mt-2">Discover the best events, workshops, and conferences.</p>
         </div>
 
-        {/* ── Search ── */}
-        <div className="w-full md:w-96">
-          <div className="relative group">
-            <iconRegistry.search className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-text-muted)] group-focus-within:text-[var(--color-accent)] transition-colors" />
+        <div className="max-w-4xl mx-auto bg-gray-800 rounded-lg p-4 flex flex-col md:flex-row items-center gap-4">
+          <div className="relative flex-grow w-full">
+            <iconRegistry.search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
             <input
               type="text"
-              placeholder="Search events, venues…"
+              placeholder="Search for events..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className={cn(
-                "w-full bg-transparent pl-7 pr-0 py-2.5",
-                "text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/40",
-                "border-0 border-b border-[var(--color-border)] outline-none rounded-none",
-                "focus:border-[var(--color-accent)] transition-colors duration-200",
-              )}
+              className="w-full bg-gray-700 text-white placeholder-gray-400 pl-10 pr-4 py-3 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-600"
             />
           </div>
-        </div>
-      </div>
-
-      {/* ── Horizontal rule ── */}
-      <div className="h-px bg-gradient-to-r from-transparent via-[var(--color-border)] to-transparent mb-6" />
-
-      {/* ── Category tabs ── */}
-      <div className="flex items-center gap-0 border-b border-[var(--color-border)] mb-6">
-        {EVENT_CATEGORIES.map((cat) => {
-          const active = selectedCategory === cat;
-          return (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={cn(
-                "relative px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest transition-colors duration-150 cursor-pointer shrink-0",
-                active
-                  ? "text-[var(--color-accent)]"
-                  : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]",
-              )}
+          <div className="flex items-center gap-4 w-full md:w-auto">
+            <select 
+              value={selectedCategory} 
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="w-full md:w-auto bg-gray-700 text-white px-4 py-3 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-600"
             >
-              {CATEGORY_LABELS[cat] ?? cat}
-              {/* Active underline */}
-              {active && (
-                <span
-                  className="absolute bottom-[-1px] left-0 right-0 h-[2px]"
-                  style={{ background: "linear-gradient(to right, #c9993a, #e07840)" }}
-                />
-              )}
-            </button>
-          );
-        })}
-
-        {hasActiveFilters && (
-          <button
-            onClick={onClearFilters}
-            className="ml-auto px-4 py-2.5 text-[10px] font-bold uppercase tracking-widest text-red-400/70 hover:text-red-400 transition-colors cursor-pointer shrink-0"
-          >
-            Clear all ×
-          </button>
-        )}
-      </div>
-
-      {/* ── Tag chips ── */}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[9px] font-bold uppercase tracking-[0.25em] text-[var(--color-text-muted)]/60 mr-1">
-          Tags:
-        </span>
-
-        {/* All-tags chip */}
-        <button
-          onClick={() => setSelectedTag("")}
-          className={cn(
-            "h-6 px-3 text-[9px] font-bold uppercase tracking-widest rounded-sm transition-all duration-150 cursor-pointer",
-            selectedTag === ""
-              ? "bg-[var(--color-accent)] text-[var(--color-accent-contrast)]"
-              : "border border-[var(--color-border)] text-[var(--color-text-muted)] hover:border-[var(--color-accent)]/40 hover:text-[var(--color-accent)]",
-          )}
-        >
-          All
-        </button>
-
-        {EVENT_TAGS.map((tag) => (
-          <button
-            key={tag}
-            onClick={() => setSelectedTag(tag)}
-            className={cn(
-              "h-6 px-3 text-[9px] font-bold uppercase tracking-widest rounded-sm transition-all duration-150 cursor-pointer",
-              selectedTag === tag
-                ? "bg-[var(--color-accent)] text-[var(--color-accent-contrast)]"
-                : "border border-[var(--color-border)] text-[var(--color-text-muted)] hover:border-[var(--color-accent)]/40 hover:text-[var(--color-accent)]",
+              {EVENT_CATEGORIES.map(cat => (
+                <option key={cat} value={cat}>{CATEGORY_LABELS[cat] ?? cat}</option>
+              ))}
+            </select>
+            {hasActiveFilters && (
+              <button onClick={onClearFilters} className="text-gray-400 hover:text-white">Clear</button>
             )}
-          >
-            #{tag}
-          </button>
-        ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap justify-center items-center gap-2 mt-8">
+          <span className="text-sm text-gray-400 mr-2">Popular Tags:</span>
+          <button onClick={() => setSelectedTag("")} className={`px-4 py-2 text-sm font-semibold rounded-full ${selectedTag === '' ? 'bg-purple-600 text-white' : 'bg-gray-700 text-gray-300'}`}>All</button>
+          {EVENT_TAGS.map((tag) => (
+            <button
+              key={tag}
+              onClick={() => setSelectedTag(tag)}
+              className={`px-4 py-2 text-sm font-semibold rounded-full ${selectedTag === tag ? 'bg-purple-600 text-white' : 'bg-gray-700 text-gray-300'}`}>
+              #{tag}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

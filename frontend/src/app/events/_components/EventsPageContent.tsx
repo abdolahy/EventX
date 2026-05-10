@@ -1,6 +1,5 @@
 "use client";
 
-import { Navbar, Footer } from "@/components/landing";
 import { EventsHeader } from "./EventsHeader";
 import { EventsGrid } from "./EventsGrid";
 import {
@@ -30,19 +29,7 @@ export function EventsPageContent({ initialEvents, initialHasMore }: EventsPageC
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
       {/* Subtle ambient blobs — no heavy fixed background image */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden>
-        <div
-          className="absolute top-[5%] right-[8%] w-[500px] h-[500px] rounded-full opacity-[0.06]"
-          style={{ background: "radial-gradient(ellipse at center, #c9993a 0%, transparent 70%)" }}
-        />
-        <div
-          className="absolute bottom-[10%] left-[5%] w-[400px] h-[400px] rounded-full opacity-[0.04]"
-          style={{ background: "radial-gradient(ellipse at center, #e07840 0%, transparent 70%)" }}
-        />
-      </div>
-
-      <Navbar />
-
+      
       <main className="relative z-10 pt-20 pb-20">
         {/* Header / filters */}
         <EventsHeader
@@ -80,7 +67,6 @@ export function EventsPageContent({ initialEvents, initialHasMore }: EventsPageC
         </div>
       </main>
 
-      <Footer />
-    </div>
+          </div>
   );
 }
