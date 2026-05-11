@@ -1,5 +1,6 @@
 "use client";
 
+import { Navbar, Footer } from "@/components/landing";
 import { EventsHeader } from "./EventsHeader";
 import { EventsGrid } from "./EventsGrid";
 import {
@@ -27,10 +28,9 @@ export function EventsPageContent({ initialEvents, initialHasMore }: EventsPageC
   } = useEventsList({ initialEvents, initialHasMore });
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)]">
-      {/* Subtle ambient blobs — no heavy fixed background image */}
-      
-      <main className="relative z-10 pt-20 pb-20">
+    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
+      <Navbar />
+      <main className="flex-1 relative z-10 pt-20 pb-20">
         {/* Header / filters */}
         <EventsHeader
           searchQuery={searchQuery}
@@ -66,7 +66,7 @@ export function EventsPageContent({ initialEvents, initialHasMore }: EventsPageC
           )}
         </div>
       </main>
-
-          </div>
+      <Footer />
+    </div>
   );
 }

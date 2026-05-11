@@ -27,10 +27,10 @@ export function NavDesktopLinks({
   const isActive = (href: string) => pathname.startsWith(href);
 
   const linkClass = (href: string) =>
-    `text-sm font-medium transition-colors ${
+    `text-[11px] font-semibold uppercase tracking-widest transition-colors ${
       isActive(href)
-        ? "text-[var(--color-accent)]"
-        : "text-[var(--color-text-muted)] hover:text-[var(--color-accent)]"
+        ? "text-white"
+        : "text-[#8a8fa8] hover:text-white"
     }`;
 
   return (
