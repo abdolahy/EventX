@@ -37,9 +37,6 @@ export function NavMobileDrawer({ user, unreadCount, notifications, onClose, onS
             Dashboard
           </Link>
         )}
-        <Link href="/messages" className={itemClass} onClick={onClose} prefetch={true}>
-          Messages
-        </Link>
 
         {unreadCount > 0 && (
           <div className="bg-[var(--color-danger)]/10 border border-[var(--color-danger)]/20 rounded-xl p-3">

@@ -1,15 +1,13 @@
-import Hero from "./_components/Hero";
+import WanderfulHero from "./_components/WanderfulHero";
 import About from "./_components/About";
-import Contact from "./_components/Contact";
 import { UpcomingEvents } from "./_components/UpcomingEvents";
 
 export default function Page() {
   return (
     <main>
-      <Hero />
+      <WanderfulHero />
       <UpcomingEvents />
-            <About />
-      <Contact />
+      <About />
     </main>
   );
 }

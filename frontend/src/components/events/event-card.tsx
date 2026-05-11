@@ -49,6 +49,7 @@ function EventCardComponent({
       prefetch
       className="group block rounded-lg overflow-hidden bg-gray-800 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
     >
+
       <div className="relative h-48">
         <Image
           src={background}

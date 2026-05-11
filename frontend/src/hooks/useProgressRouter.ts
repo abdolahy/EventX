@@ -18,6 +18,14 @@ export function useProgressRouter() {
         window.dispatchEvent(new Event(NAVIGATION_PROGRESS_START_EVENT));
         router.replace(href, options);
       },
+      back() {
+        window.dispatchEvent(new Event(NAVIGATION_PROGRESS_START_EVENT));
+        router.back();
+      },
+      forward() {
+        window.dispatchEvent(new Event(NAVIGATION_PROGRESS_START_EVENT));
+        router.forward();
+      },
     }),
     [router],
   );

@@ -54,14 +54,6 @@ export function NavDesktopLinks({
           )}
         </Link>
       )}
-      <Link href="/messages" className={`${linkClass("/messages")} relative`} prefetch={true}>
-        Messages
-        {unreadMessageCount > 0 && !isOnMessagesPage && (
-          <span className="absolute -top-1.5 -right-2.5 h-4 w-4 bg-[var(--color-accent)] rounded-full flex items-center justify-center text-[10px] font-bold text-[var(--color-accent-contrast)]">
-            {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
-          </span>
-        )}
-      </Link>
     </div>
   );
 }
