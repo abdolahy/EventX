@@ -160,7 +160,7 @@ export function PageContent() {
               {authRequired
                 ? "Please log in to view this user profile."
                 : isPrivateProfile
-                  ? "This user has set their profile to private. Only friends can view their profile."
+                  ? "This user has set their profile to private."
                   : error || "This user profile doesn't exist"}
             </p>
             <Link href="/">

@@ -130,8 +130,8 @@ export function ProfileForm({
               </p>
               <p className="text-xs mt-1" style={{ color: '#8a8fa8' }}>
                 {isPrivate
-                  ? "Only your friends can view your full profile and events"
-                  : "Anyone can view your profile, events, and send you messages"}
+                  ? "Only you can view your full profile and events"
+                  : "Anyone can view your profile and events"}
               </p>
             </div>
             <button

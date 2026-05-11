@@ -34,9 +34,7 @@ const NavbarLoggedIn = () => {
   const {
     notifications,
     unreadCount,
-    unreadMessageCount,
     pendingOrgRequestCount,
-    isOnMessagesPage,
     isOnOrgDashboard,
   } = useNavbarBadges(user);
 
@@ -75,9 +73,7 @@ const NavbarLoggedIn = () => {
           <NavDesktopLinks
             user={user}
             pendingOrgRequestCount={pendingOrgRequestCount}
-            unreadMessageCount={unreadMessageCount}
             isOnOrgDashboard={isOnOrgDashboard}
-            isOnMessagesPage={isOnMessagesPage}
           />
 
           <div className="hidden md:flex items-center gap-3">

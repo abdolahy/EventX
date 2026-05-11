@@ -62,7 +62,7 @@ export function OrgDetailHeader({
               {org.membershipStatus === "APPROVED" && !isOwner && (
                 <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">
                   <iconRegistry.check className="w-3 h-3 mr-1" />
-                  Member
+                  Following
                 </Badge>
               )}
               {org.membershipStatus === "PENDING" && (
@@ -84,7 +84,7 @@ export function OrgDetailHeader({
             <div className="flex items-center gap-4 text-sm text-white/50 mt-4">
               <span className="flex items-center gap-1.5">
                 <iconRegistry.users className="w-4 h-4 text-[var(--color-accent)]" />
-                {org.memberCount || 0} members
+                {org.memberCount || 0} followers
               </span>
               <span>Created {new Date(org.createdAt).toLocaleDateString()}</span>
             </div>
@@ -118,7 +118,7 @@ export function OrgDetailHeader({
             ) : (
               <iconRegistry.logout className="w-4 h-4 mr-2" />
             )}
-            Leave Organization
+            Unfollow
           </Button>
         ) : org.membershipStatus === "PENDING" ? (
           <Button
@@ -139,7 +139,7 @@ export function OrgDetailHeader({
             ) : (
               <iconRegistry.userPlus className="w-4 h-4 mr-2" />
             )}
-            Join Organization
+            Follow
           </Button>
         )}
       </div>

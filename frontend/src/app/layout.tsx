@@ -10,7 +10,6 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "@/providers/Providers";
 import NavigationProgress from "@/components/NavigationProgress";
-import FloatingChat from "@/components/FloatingChat";
 import { Suspense } from "react";
 import Script from "next/script";
 
@@ -90,7 +89,7 @@ export default function RootLayout({
           strategy="afterInteractive"
         />
         <Suspense fallback={null}><NavigationProgress /></Suspense>
-        <Providers>{children}<FloatingChat /></Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

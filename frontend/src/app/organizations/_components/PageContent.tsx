@@ -206,7 +206,7 @@ export function PageContent() {
                               }}
                             >
                               <iconRegistry.check className="w-3 h-3 mr-1" />
-                              Member
+                              Following
                             </Badge>
                           )}
                         </div>
@@ -216,7 +216,7 @@ export function PageContent() {
                         <div className="flex items-center gap-4 text-xs" style={{ color: '#8a8fa8' }}>
                           <span className="flex items-center gap-1.5">
                             <iconRegistry.users className="w-4 h-4" style={{ color: '#1a8cff' }} />
-                            {org.memberCount || 0} members
+                            {org.memberCount || 0} followers
                           </span>
                           <span>Created {new Date(org.createdAt).toLocaleDateString()}</span>
                         </div>
@@ -232,7 +232,7 @@ export function PageContent() {
                           style={{ background: '#1a8cff', borderRadius: 2 }}
                         >
                           <iconRegistry.userPlus className="w-4 h-4 mr-2" />
-                          Join
+                          Follow
                         </Button>
                       ) : org.userId === user.id ? (
                         <Badge

@@ -1,9 +1,5 @@
 "use client";
 
-// Desktop link strip inside the logged-in navbar. The Dashboard entry
-// is only shown to organizers; badges for pending org requests and
-// unread DMs float above their respective links.
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { BackendUser } from "@/lib/api";
@@ -11,26 +7,16 @@ import type { BackendUser } from "@/lib/api";
 type Props = {
   user: BackendUser | null;
   pendingOrgRequestCount: number;
-  unreadMessageCount: number;
   isOnOrgDashboard: boolean;
-  isOnMessagesPage: boolean;
 };
 
-export function NavDesktopLinks({
-  user,
-  pendingOrgRequestCount,
-  unreadMessageCount,
-  isOnOrgDashboard,
-  isOnMessagesPage,
-}: Props) {
+export function NavDesktopLinks({ user, pendingOrgRequestCount, isOnOrgDashboard }: Props) {
   const pathname = usePathname();
   const isActive = (href: string) => pathname.startsWith(href);
 
   const linkClass = (href: string) =>
     `text-[11px] font-semibold uppercase tracking-widest transition-colors ${
-      isActive(href)
-        ? "text-white"
-        : "text-[#8a8fa8] hover:text-white"
+      isActive(href) ? "text-white" : "text-[#8a8fa8] hover:text-white"
     }`;
 
   return (

@@ -19,7 +19,7 @@ export function OrgStats({ events, upcomingCount, memberCount }: Props) {
     { icon: iconRegistry.calendar, label: "Total Events", value: events.length },
     { icon: iconRegistry.trendingUp, label: "Upcoming", value: upcomingCount },
     { icon: iconRegistry.ticket, label: "Total Bookings", value: totalAttendees },
-    { icon: iconRegistry.users, label: "Members", value: memberCount },
+    { icon: iconRegistry.users, label: "Followers", value: memberCount },
   ];
 
   return (

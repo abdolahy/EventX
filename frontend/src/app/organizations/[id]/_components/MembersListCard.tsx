@@ -29,14 +29,14 @@ export function MembersListCard({ members }: Props) {
           <iconRegistry.users className="w-5 h-5 text-[var(--color-accent)]" />
         </div>
         <div>
-          <h2 className="text-xl font-bold text-white">Members</h2>
+          <h2 className="text-xl font-bold text-white">Followers</h2>
           <p className="text-sm" style={{ color: '#8a8fa8' }}>{members.length} total</p>
         </div>
       </div>
 
       {members.length === 0 ? (
         <div className="text-center py-8">
-          <p className="text-sm" style={{ color: '#8a8fa8' }}>No members yet</p>
+          <p className="text-sm" style={{ color: '#8a8fa8' }}>No followers yet</p>
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
