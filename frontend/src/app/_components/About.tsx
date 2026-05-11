@@ -30,17 +30,20 @@ export default function About() {
   const [current, setCurrent] = useState(0);
   const [loading, setLoading] = useState(true);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const countRef = useRef(0);
 
   useEffect(() => {
     eventsApi.list({ limit: 6 }).then(r => setEvents(r.data)).catch(() => {}).finally(() => setLoading(false));
   }, []);
 
   const count = events.length;
+  countRef.current = count;
 
   const startTimer = () => {
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
-      setCurrent(c => (c + 1) % count);
+      const n = countRef.current;
+      if (n > 1) setCurrent(c => (c + 1) % n);
     }, 4000);
   };
 
@@ -51,7 +54,9 @@ export default function About() {
   }, [count]);
 
   const go = (dir: 1 | -1) => {
-    setCurrent(c => (c + dir + count) % count);
+    const n = countRef.current;
+    if (n < 2) return;
+    setCurrent(c => (c + dir + n) % n);
     startTimer();
   };
 
@@ -128,25 +133,28 @@ export default function About() {
                 {count > 1 && (
                   <>
                     <button
+                      type="button"
                       onClick={() => go(-1)}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center transition-all hover:brightness-125 cursor-pointer z-10"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center transition-all hover:brightness-125 cursor-pointer z-20"
                       style={{ background: 'rgba(8,9,15,0.7)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 2 }}
                     >
                       <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
                     </button>
                     <button
+                      type="button"
                       onClick={() => go(1)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center transition-all hover:brightness-125 cursor-pointer z-10"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center transition-all hover:brightness-125 cursor-pointer z-20"
                       style={{ background: 'rgba(8,9,15,0.7)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 2 }}
                     >
                       <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 2l5 5-5 5" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
                     </button>
 
                     {/* Dot indicators */}
-                    <div className="absolute bottom-24 right-6 flex gap-1.5 z-10">
+                    <div className="absolute bottom-24 right-6 flex gap-1.5 z-20">
                       {events.map((_, i) => (
                         <button
                           key={i}
+                          type="button"
                           onClick={() => { setCurrent(i); startTimer(); }}
                           className="transition-all cursor-pointer"
                           style={{
