@@ -161,8 +161,6 @@ export default function About() {
                   </>
                 )}
 
-                {/* Blue corner accent */}
-                <div className="absolute -bottom-4 -right-4 w-24 h-24 pointer-events-none" style={{ border: '2px solid #1a8cff', borderRadius: 2, opacity: 0.3 }} />
               </>
             )}
           </motion.div>
