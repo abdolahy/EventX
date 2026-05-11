@@ -10,8 +10,8 @@ export default function Page() {
       <Navbar />
       <main>
         <Hero />
-        <About />
         <HowItWorks />
+        <About />
       </main>
       <Footer />
     </>
