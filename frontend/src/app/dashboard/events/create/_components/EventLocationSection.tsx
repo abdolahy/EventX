@@ -47,7 +47,7 @@ export function EventLocationSection({ locationType, onLocationTypeChange, regis
       <div className="space-y-2 pt-2">
         <Label htmlFor="location" className="text-white/80">
           {locationType === "ONLINE" ? "Meeting Link / Platform" : "Venue / Address"}
-          <span className="text-white/40 ml-1">(Optional)</span>
+          <span className="text-[#8a8fa8] ml-1">(Optional)</span>
         </Label>
         <Input
           id="location"
@@ -57,7 +57,8 @@ export function EventLocationSection({ locationType, onLocationTypeChange, regis
               : "e.g., Conference Hall B, 123 Main Street"
           }
           {...register("location")}
-          className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
+          className="text-white placeholder:text-[#8a8fa8] h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
+          style={{ background: 'var(--color-surface-soft)', border: '1px solid var(--color-border)', borderRadius: 2 }}
         />
       </div>
     </section>

@@ -30,7 +30,8 @@ export function EventBasicsSection({ register, errors }: Props) {
           id="title"
           placeholder="Give your event a catchy name"
           {...register("title")}
-          className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
+          className="text-white placeholder:text-[#8a8fa8] h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
+          style={{ background: 'var(--color-surface-soft)', border: '1px solid var(--color-border)', borderRadius: 2 }}
         />
         {errors.title && <p className="text-sm text-red-400">{String(errors.title.message)}</p>}
       </div>
@@ -44,7 +45,8 @@ export function EventBasicsSection({ register, errors }: Props) {
           placeholder="Tell people what your event is about..."
           rows={4}
           {...register("description")}
-          className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20 resize-none"
+          className="text-white placeholder:text-[#8a8fa8] focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20 resize-none"
+          style={{ background: 'var(--color-surface-soft)', border: '1px solid var(--color-border)', borderRadius: 2 }}
         />
       </div>
     </section>

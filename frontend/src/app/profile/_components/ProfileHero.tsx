@@ -26,10 +26,10 @@ export function ProfileHero({ avatarUrl, uploading, fileInputRef, onAvatarUpload
       className="mb-8"
     >
       <Button
-        variant="outline"
         size="sm"
         onClick={() => router.back()}
-        className="mb-6 border-white/20 text-white hover:bg-white/10 rounded-sm px-4"
+        style={{ border: '1px solid rgba(255,255,255,0.15)', borderRadius: 2, background: 'transparent', color: '#8a8fa8' }}
+        className="mb-6 px-4"
       >
         <iconRegistry.arrowLeft className="w-4 h-4 mr-2" /> Back
       </Button>
@@ -40,7 +40,8 @@ export function ProfileHero({ avatarUrl, uploading, fileInputRef, onAvatarUpload
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="group relative h-20 w-20  bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20 overflow-hidden focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+            style={{ background: '#1a8cff', borderRadius: 2 }}
+            className="group relative h-20 w-20 flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20 overflow-hidden focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
             aria-label="Change profile picture"
           >
             {hasCustomAvatar(avatarUrl) ? (
@@ -59,11 +60,11 @@ export function ProfileHero({ avatarUrl, uploading, fileInputRef, onAvatarUpload
           </button>
           <Button
             type="button"
-            variant="outline"
             size="sm"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="border-white/20 text-white hover:bg-white/10 text-xs"
+            style={{ border: '1px solid rgba(255,255,255,0.15)', borderRadius: 2, background: 'transparent', color: '#8a8fa8' }}
+            className="text-xs"
           >
             {uploading ? (
               <>
@@ -87,7 +88,7 @@ export function ProfileHero({ avatarUrl, uploading, fileInputRef, onAvatarUpload
         </div>
         <div>
           <h1 className="text-3xl font-bold text-white">My Profile</h1>
-          <p className="text-white/60 mt-1">Manage your account details and public information</p>
+          <p className="text-[#8a8fa8] mt-1">Manage your account details and public information</p>
         </div>
       </div>
     </motion.div>

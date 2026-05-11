@@ -18,28 +18,38 @@ export function MembersListCard({ members }: Props) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3 }}
-      className="bg-[var(--color-surface)] border border-[var(--color-border)] border border-[var(--color-border)] p-6 mt-6"
+      className="bg-[var(--color-surface)] border border-[var(--color-border)] p-6 mt-6"
+      style={{ borderRadius: 2 }}
     >
       <div className="flex items-center gap-3 mb-6">
-        <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
+        <div
+          className="h-10 w-10 flex items-center justify-center"
+          style={{ background: 'rgba(26,140,255,0.2)', borderRadius: 2 }}
+        >
           <iconRegistry.users className="w-5 h-5 text-[var(--color-accent)]" />
         </div>
         <div>
           <h2 className="text-xl font-bold text-white">Members</h2>
-          <p className="text-sm text-white/50">{members.length} total</p>
+          <p className="text-sm" style={{ color: '#8a8fa8' }}>{members.length} total</p>
         </div>
       </div>
 
       {members.length === 0 ? (
         <div className="text-center py-8">
-          <p className="text-sm text-white/50">No members yet</p>
+          <p className="text-sm" style={{ color: '#8a8fa8' }}>No members yet</p>
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           {members.map((m) => {
             const content = (
               <>
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0 overflow-hidden">
+                <div
+                  className="w-10 h-10 flex items-center justify-center shrink-0 overflow-hidden"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(26,140,255,0.2), rgba(74,168,255,0.2))',
+                    borderRadius: 2,
+                  }}
+                >
                   {m.avatarUrl ? (
                     <Image
                       src={m.avatarUrl}
@@ -47,7 +57,7 @@ export function MembersListCard({ members }: Props) {
                       width={40}
                       height={40}
                       unoptimized
-                      className="h-full w-full rounded-full object-cover"
+                      className="h-full w-full object-cover"
                     />
                   ) : (
                     <span className="text-sm font-bold text-[var(--color-accent)]">
@@ -59,7 +69,7 @@ export function MembersListCard({ members }: Props) {
                   <p className="text-sm font-medium text-white truncate">
                     {m.firstName} {m.lastName}
                   </p>
-                  <p className="text-xs text-white/50 truncate">
+                  <p className="text-xs truncate" style={{ color: '#8a8fa8' }}>
                     @{m.username || m.id.slice(0, 8)}
                   </p>
                 </div>
@@ -71,7 +81,12 @@ export function MembersListCard({ members }: Props) {
               return (
                 <div
                   key={m.id}
-                  className="bg-white/5 rounded-xl p-3 flex items-center gap-3 opacity-60 cursor-not-allowed"
+                  className="p-3 flex items-center gap-3 opacity-60 cursor-not-allowed"
+                  style={{
+                    background: 'var(--color-surface-soft)',
+                    border: '1px solid var(--color-border)',
+                    borderRadius: 2,
+                  }}
                   title="User profile unavailable - username not set"
                 >
                   {content}
@@ -83,8 +98,23 @@ export function MembersListCard({ members }: Props) {
               <Link
                 key={m.id}
                 href={`/public/${m.username}`}
-                className="bg-white/5 rounded-xl p-3 flex items-center gap-3 hover:bg-white/10 hover:ring-1 hover:ring-[var(--color-accent)]/30 transition-all"
+                className="p-3 flex items-center gap-3 transition-all"
+                style={{
+                  background: 'var(--color-surface-soft)',
+                  border: '1px solid var(--color-border)',
+                  borderRadius: 2,
+                }}
                 prefetch={true}
+                onMouseEnter={(e) => {
+                  const el = e.currentTarget as HTMLAnchorElement;
+                  el.style.borderColor = 'rgba(26,140,255,0.4)';
+                  el.style.background = 'rgba(26,140,255,0.05)';
+                }}
+                onMouseLeave={(e) => {
+                  const el = e.currentTarget as HTMLAnchorElement;
+                  el.style.borderColor = 'var(--color-border)';
+                  el.style.background = 'var(--color-surface-soft)';
+                }}
               >
                 {content}
               </Link>

@@ -25,8 +25,12 @@ export function OrgStats({ events, upcomingCount, memberCount }: Props) {
   return (
     <div className="relative z-10 mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
       {stats.map(({ icon: Icon, label, value }) => (
-        <div key={label} className=" bg-white/5 border border-white/10 p-4">
-          <div className="flex items-center gap-2 text-white/60 text-sm mb-1">
+        <div
+          key={label}
+          style={{ background: 'var(--color-surface-soft)', border: '1px solid var(--color-border)', borderRadius: 2 }}
+          className="p-4"
+        >
+          <div className="flex items-center gap-2 text-[#8a8fa8] text-sm mb-1">
             <Icon className="w-4 h-4" />
             {label}
           </div>

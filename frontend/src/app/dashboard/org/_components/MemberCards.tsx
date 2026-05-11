@@ -29,7 +29,7 @@ type RequestProps = {
 export function JoinRequestCard({ request, index, actionLoading, onAction }: RequestProps) {
   const isLoading = actionLoading === request.id;
   const router = useProgressRouter();
-  
+
   const handleViewProfile = () => {
     const username = request.user.username;
     if (username) {
@@ -46,12 +46,14 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
-      className="border border-[var(--color-border)] bg-[var(--color-surface)] p-5 flex items-center justify-between"
+      style={{ border: '1px solid var(--color-border)', background: 'var(--color-surface)', borderRadius: 2 }}
+      className="p-5 flex items-center justify-between"
     >
       <div className="flex items-center gap-3">
-        <button 
+        <button
           onClick={handleViewProfile}
-          className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center hover:ring-2 hover:ring-[var(--color-accent)]/50 transition-all"
+          style={{ background: 'var(--color-surface-soft)', borderRadius: 2 }}
+          className="w-12 h-12 flex items-center justify-center hover:ring-2 hover:ring-[var(--color-accent)]/50 transition-all overflow-hidden"
         >
           {request.user.avatarUrl ? (
             <Image
@@ -60,7 +62,7 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
               width={48}
               height={48}
               unoptimized
-              className="h-full w-full rounded-full object-cover"
+              className="h-full w-full object-cover"
             />
           ) : (
             <span className="text-lg font-bold text-[var(--color-accent)]">
@@ -69,13 +71,13 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
           )}
         </button>
         <div>
-          <button 
+          <button
             onClick={handleViewProfile}
             className="font-medium text-white hover:text-[var(--color-accent)] transition-colors text-left"
           >
             {request.user.firstName} {request.user.lastName}
           </button>
-          <p className="text-sm text-white/50">@{request.user.username || request.user.id.slice(0, 8)}</p>
+          <p className="text-sm text-[#8a8fa8]">@{request.user.username || request.user.id.slice(0, 8)}</p>
         </div>
       </div>
       <div className="flex gap-2">
@@ -83,16 +85,15 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
           size="sm"
           onClick={() => onAction(request.id, "approve")}
           disabled={isLoading}
-          className="bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border-0"
+          style={{ background: 'rgba(16,185,129,0.2)', borderRadius: 2, border: 'none', color: '#34d399' }}
         >
           {isLoading ? <iconRegistry.loader className="w-4 h-4 animate-spin" /> : <iconRegistry.check className="w-4 h-4" />}
         </Button>
         <Button
           size="sm"
-          variant="outline"
           onClick={() => onAction(request.id, "reject")}
           disabled={isLoading}
-          className="border-white/10 text-white/60 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30"
+          style={{ border: '1px solid var(--color-border)', borderRadius: 2, background: 'transparent', color: '#8a8fa8' }}
         >
           <iconRegistry.x className="w-4 h-4" />
         </Button>
@@ -113,7 +114,7 @@ type MemberProps = {
 
 export function MemberCard({ member, index, actionLoading, onRemove, canRemove }: MemberProps) {
   const router = useProgressRouter();
-  
+
   const handleViewProfile = () => {
     const username = member.user.username;
     if (username) {
@@ -130,11 +131,13 @@ export function MemberCard({ member, index, actionLoading, onRemove, canRemove }
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.03 }}
-      className="border border-[var(--color-border)] bg-[var(--color-surface)] p-4 flex items-center gap-4"
+      style={{ border: '1px solid var(--color-border)', background: 'var(--color-surface)', borderRadius: 2 }}
+      className="p-4 flex items-center gap-4"
     >
-      <button 
+      <button
         onClick={handleViewProfile}
-        className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center shrink-0 hover:ring-2 hover:ring-[var(--color-accent)]/50 transition-all"
+        style={{ background: 'var(--color-surface-soft)', borderRadius: 2 }}
+        className="w-12 h-12 flex items-center justify-center shrink-0 hover:ring-2 hover:ring-[var(--color-accent)]/50 transition-all overflow-hidden"
       >
         {member.user.avatarUrl ? (
           <Image
@@ -143,7 +146,7 @@ export function MemberCard({ member, index, actionLoading, onRemove, canRemove }
             width={48}
             height={48}
             unoptimized
-            className="h-full w-full rounded-full object-cover"
+            className="h-full w-full object-cover"
           />
         ) : (
           <span className="text-lg font-bold text-[var(--color-accent)]">
@@ -152,37 +155,37 @@ export function MemberCard({ member, index, actionLoading, onRemove, canRemove }
         )}
       </button>
       <div className="flex-1 min-w-0">
-        <button 
+        <button
           onClick={handleViewProfile}
           className="font-medium text-white truncate hover:text-[var(--color-accent)] transition-colors block text-left"
         >
           {member.user.firstName} {member.user.lastName}
         </button>
-        <p className="text-sm text-white/50 truncate">@{member.user.username || member.user.id.slice(0, 8)}</p>
+        <p className="text-sm text-[#8a8fa8] truncate">@{member.user.username || member.user.id.slice(0, 8)}</p>
       </div>
       <div className="flex items-center gap-2">
         <Badge className={cn(
           "text-[10px] font-bold",
           member.role === "OWNER"
             ? "bg-[var(--color-accent)]/20 text-[var(--color-accent)] border-[var(--color-accent)]/30"
-            : "bg-white/10 text-white/60 border-white/20"
-        )}>
+            : "text-[#8a8fa8]"
+        )}
+          style={member.role !== "OWNER" ? { background: 'var(--color-surface-soft)', border: '1px solid var(--color-border)' } : undefined}
+        >
           {member.role}
         </Badge>
         {canRemove && onRemove && member.role !== "OWNER" && (
           <Button
             size="sm"
-            variant="outline"
             onClick={() => onRemove(member.id)}
             disabled={actionLoading === member.id}
-            className="border-white/10 text-white/60 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30 h-8 w-8 p-0"
+            style={{ border: '1px solid var(--color-border)', borderRadius: 2, background: 'transparent', color: '#8a8fa8' }}
+            className="h-8 w-8 p-0 hover:border-red-500/30 hover:text-red-400"
           >
             {actionLoading === member.id ? (
-              // <Loader2 className="w-4 h-4 animate-spin" />
               <iconRegistry.loader className="w-4 h-4 animate-spin" />
             ) : (
-              // <Trash2 className="w-4 h-4" />
-              <iconRegistry.trash className="w-4 h-4 "/>
+              <iconRegistry.trash className="w-4 h-4" />
             )}
           </Button>
         )}
@@ -195,8 +198,14 @@ export function MemberCard({ member, index, actionLoading, onRemove, canRemove }
 
 export function EmptyMembersState() {
   return (
-    <div className=" bg-[var(--color-surface)] border border-[var(--color-border)] p-16 text-center border-dashed border-white/20">
-      <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center mx-auto mb-6">
+    <div
+      style={{ background: 'var(--color-surface)', border: '1px dashed var(--color-border)', borderRadius: 2 }}
+      className="p-16 text-center"
+    >
+      <div
+        style={{ background: 'var(--color-surface-soft)', borderRadius: 2 }}
+        className="h-20 w-20 flex items-center justify-center mx-auto mb-6"
+      >
         <iconRegistry.users className="h-10 w-10 text-[var(--color-accent)]" />
       </div>
       <h3 className="text-xl font-bold text-white mb-2">No members yet</h3>

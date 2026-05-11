@@ -14,13 +14,20 @@ import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { bookingsApi, eventsApi, type BackendBooking, type BackendEvent } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
+import { motion } from "framer-motion";
 import QRCode from "qrcode";
 
 import PageLoader from "@/components/PageLoader";
+
+const cardStyle = {
+  background: 'var(--color-surface)',
+  border: '1px solid var(--color-border)',
+  borderRadius: 2,
+};
+
 export function PageContent() {
   const params = useParams();
   const bookingId = params.id as string;
@@ -124,27 +131,30 @@ export function PageContent() {
             <Button
               variant="outline"
               onClick={() => router.back()}
-              className="mb-6 border-white/20 text-white hover:bg-white/10"
+              className="mb-6 text-white"
+              style={{ border: '1px solid rgba(255,255,255,0.15)', borderRadius: 2 }}
             >
               <iconRegistry.arrowLeft className="h-4 w-4 mr-2" />
               Back
             </Button>
 
-            <Card className="bg-white/5 border-red-500/20">
-              <CardContent className="pt-6">
-                <div className="text-center py-20">
-                  <iconRegistry.x className="h-12 w-12 text-red-400 mx-auto mb-4" />
-                  <h1 className="text-2xl font-bold text-white mb-2">Error Loading Booking</h1>
-                  <p className="text-white/60 mb-6">{error || "Booking not found"}</p>
-                  <Button
-                    onClick={() => router.push("/dashboard")}
-                    className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold"
-                  >
-                    Go to Dashboard
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            <div
+              className="p-6"
+              style={{ background: 'var(--color-surface)', border: '1px solid rgba(248,113,113,0.2)', borderRadius: 2 }}
+            >
+              <div className="text-center py-20">
+                <iconRegistry.x className="h-12 w-12 mx-auto mb-4" style={{ color: '#f87171' }} />
+                <h1 className="text-2xl font-bold text-white mb-2">Error Loading Booking</h1>
+                <p className="mb-6" style={{ color: '#8a8fa8' }}>{error || "Booking not found"}</p>
+                <Button
+                  onClick={() => router.push("/dashboard")}
+                  className="font-bold text-white"
+                  style={{ background: '#1a8cff', borderRadius: 2 }}
+                >
+                  Go to Dashboard
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
         <Footer />
@@ -163,86 +173,97 @@ export function PageContent() {
 
       <div className="pt-24 pb-16">
         <div className="container mx-auto px-4 max-w-2xl">
-          <Button
-            variant="outline"
-            onClick={() => router.back()}
-            className="mb-6 border-white/20 text-white hover:bg-white/10"
-          >
-            <iconRegistry.arrowLeft className="h-4 w-4 mr-2" />
-            Back
-          </Button>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <Button
+              variant="outline"
+              onClick={() => router.back()}
+              className="mb-6 text-white"
+              style={{ border: '1px solid rgba(255,255,255,0.15)', borderRadius: 2 }}
+            >
+              <iconRegistry.arrowLeft className="h-4 w-4 mr-2" />
+              Back
+            </Button>
 
-          {/* Booking Status Header */}
-          <div className="mb-6">
-            <div className="flex items-center justify-between">
-              <h1 className="text-3xl font-bold text-white">Booking Details</h1>
-              <div className="flex items-center gap-2">
-                {isConfirmed ? (
-                  <>
-                    <iconRegistry.check className="h-6 w-6 text-green-400" />
-                    <span className="text-green-400 font-semibold">Confirmed</span>
-                  </>
-                ) : isCancelled ? (
-                  <>
-                    <iconRegistry.x className="h-6 w-6 text-red-400" />
-                    <span className="text-red-400 font-semibold">Cancelled</span>
-                  </>
-                ) : (
-                  <>
-                    <div className="h-6 w-6 rounded-full bg-yellow-400/20 border border-yellow-400" />
-                    <span className="text-yellow-400 font-semibold">Pending</span>
-                  </>
-                )}
+            {/* Booking Status Header */}
+            <div className="mb-6">
+              <div className="flex items-center justify-between">
+                <h1 className="text-3xl font-bold text-white">Booking Details</h1>
+                <div className="flex items-center gap-2">
+                  {isConfirmed ? (
+                    <>
+                      <iconRegistry.check className="h-6 w-6" style={{ color: '#4ade80' }} />
+                      <span className="font-semibold" style={{ color: '#4ade80' }}>Confirmed</span>
+                    </>
+                  ) : isCancelled ? (
+                    <>
+                      <iconRegistry.x className="h-6 w-6" style={{ color: '#f87171' }} />
+                      <span className="font-semibold" style={{ color: '#f87171' }}>Cancelled</span>
+                    </>
+                  ) : (
+                    <>
+                      <div className="h-6 w-6 bg-yellow-400/20 border border-yellow-400" style={{ borderRadius: 999 }} />
+                      <span className="font-semibold text-yellow-400">Pending</span>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* QR Code Card */}
-          <Card className="mb-6 bg-white/5 border-white/10">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-white">
-                <iconRegistry.qrCode className="h-5 w-5" />
-                Event Entry QR Code
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col items-center gap-4">
-                {qrDataUrl ? (
-                  <>
-                    <Image
-                      src={qrDataUrl}
-                      alt="QR Code"
-                      width={256}
-                      height={256}
-                      unoptimized
-                      className="w-64 h-64 bg-white p-2 rounded-lg"
-                    />
-                    <Button
-                      onClick={downloadQRCode}
-                      className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold"
-                    >
-                      <iconRegistry.download className="h-4 w-4 mr-2" />
-                      Download QR Code
-                    </Button>
-                  </>
-                ) : (
-                  <p className="text-[var(--color-text-muted)]">Generating QR code...</p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="mb-6 p-6"
+            style={cardStyle}
+          >
+            <div className="flex items-center gap-2 text-white mb-4">
+              <iconRegistry.qrCode className="h-5 w-5" style={{ color: '#1a8cff' }} />
+              <h2 className="text-lg font-bold">Event Entry QR Code</h2>
+            </div>
+            <div className="flex flex-col items-center gap-4">
+              {qrDataUrl ? (
+                <>
+                  <Image
+                    src={qrDataUrl}
+                    alt="QR Code"
+                    width={256}
+                    height={256}
+                    unoptimized
+                    className="w-64 h-64 bg-white p-2"
+                    style={{ borderRadius: 2 }}
+                  />
+                  <Button
+                    onClick={downloadQRCode}
+                    className="font-bold text-white"
+                    style={{ background: '#1a8cff', borderRadius: 2 }}
+                  >
+                    <iconRegistry.download className="h-4 w-4 mr-2" />
+                    Download QR Code
+                  </Button>
+                </>
+              ) : (
+                <p style={{ color: '#8a8fa8' }}>Generating QR code...</p>
+              )}
+            </div>
+          </motion.div>
 
           {/* Event Details Card */}
-          <Card className="mb-6 bg-white/5 border-white/10">
-            <CardHeader>
-              <CardTitle className="text-white">{event.title}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+            className="mb-6 p-6"
+            style={cardStyle}
+          >
+            <h2 className="text-lg font-bold text-white mb-4">{event.title}</h2>
+            <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex items-start gap-3">
-                  <iconRegistry.calendar className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
+                  <iconRegistry.calendar className="h-5 w-5 mt-0.5 shrink-0" style={{ color: '#1a8cff' }} />
                   <div>
-                    <p className="text-white/60 text-sm">Date</p>
+                    <p className="text-sm" style={{ color: '#8a8fa8' }}>Date</p>
                     <p className="text-white font-semibold">
                       {startTime.toLocaleDateString(undefined, {
                         weekday: "long",
@@ -255,9 +276,9 @@ export function PageContent() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <iconRegistry.clock className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
+                  <iconRegistry.clock className="h-5 w-5 mt-0.5 shrink-0" style={{ color: '#1a8cff' }} />
                   <div>
-                    <p className="text-white/60 text-sm">Time</p>
+                    <p className="text-sm" style={{ color: '#8a8fa8' }}>Time</p>
                     <p className="text-white font-semibold">
                       {startTime.toLocaleTimeString(undefined, {
                         hour: "2-digit",
@@ -279,9 +300,9 @@ export function PageContent() {
 
               {event.location && (
                 <div className="flex items-start gap-3">
-                  <iconRegistry.mapPin className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
+                  <iconRegistry.mapPin className="h-5 w-5 mt-0.5 shrink-0" style={{ color: '#1a8cff' }} />
                   <div>
-                    <p className="text-white/60 text-sm">Location</p>
+                    <p className="text-sm" style={{ color: '#8a8fa8' }}>Location</p>
                     <p className="text-white font-semibold">{event.location}</p>
                   </div>
                 </div>
@@ -289,65 +310,85 @@ export function PageContent() {
 
               {event.locationType && (
                 <div className="flex items-start gap-3">
-                  <iconRegistry.users className="h-5 w-5 text-[var(--color-accent)] mt-0.5 shrink-0" />
+                  <iconRegistry.users className="h-5 w-5 mt-0.5 shrink-0" style={{ color: '#1a8cff' }} />
                   <div>
-                    <p className="text-white/60 text-sm">Event Type</p>
+                    <p className="text-sm" style={{ color: '#8a8fa8' }}>Event Type</p>
                     <p className="text-white font-semibold capitalize">{event.locationType}</p>
                   </div>
                 </div>
               )}
 
               {event.description && (
-                <div className="pt-4 border-t border-white/10">
-                  <p className="text-white/60 text-sm mb-2">Description</p>
-                  <p className="text-white/80">{event.description}</p>
+                <div className="pt-4" style={{ borderTop: '1px solid var(--color-border)' }}>
+                  <p className="text-sm mb-2" style={{ color: '#8a8fa8' }}>Description</p>
+                  <p style={{ color: 'rgba(255,255,255,0.8)' }}>{event.description}</p>
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </motion.div>
 
           {/* Booking Information Card */}
-          <Card className="mb-6 bg-white/5 border-white/10">
-            <CardHeader>
-              <CardTitle className="text-white">Booking Information</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="mb-6 p-6"
+            style={cardStyle}
+          >
+            <h2 className="text-lg font-bold text-white mb-4">Booking Information</h2>
+            <div className="space-y-3">
               <div className="flex justify-between">
-                <span className="text-[var(--color-text-muted)]">Booking ID:</span>
+                <span style={{ color: '#8a8fa8' }}>Booking ID:</span>
                 <span className="text-white font-mono">{booking.id}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[var(--color-text-muted)]">Status:</span>
-                <span className={`font-semibold ${isConfirmed ? "text-green-400" : isCancelled ? "text-red-400" : "text-yellow-400"}`}>
+                <span style={{ color: '#8a8fa8' }}>Status:</span>
+                <span
+                  className="font-semibold"
+                  style={{
+                    color: isConfirmed ? '#4ade80' : isCancelled ? '#f87171' : '#fbbf24',
+                  }}
+                >
                   {booking.status}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[var(--color-text-muted)]">Booked on:</span>
+                <span style={{ color: '#8a8fa8' }}>Booked on:</span>
                 <span className="text-white font-semibold">
                   {new Date(booking.createdAt).toLocaleString()}
                 </span>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </motion.div>
 
           {/* Actions */}
           {!isCancelled && (
-            <div className="flex gap-4">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25 }}
+              className="flex gap-4"
+            >
               <Button
                 onClick={() => router.push(`/events/${event.id}`)}
-                className="flex-1 bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold"
+                className="flex-1 font-bold text-white"
+                style={{ background: '#1a8cff', borderRadius: 2 }}
               >
                 View Event
               </Button>
               <Button
                 onClick={cancelBooking}
                 variant="outline"
-                className="flex-1 border-red-500/30 text-red-400 hover:bg-red-500/10"
+                className="flex-1"
+                style={{
+                  border: '1px solid rgba(248,113,113,0.3)',
+                  color: '#f87171',
+                  borderRadius: 2,
+                }}
               >
                 Cancel Booking
               </Button>
-            </div>
+            </motion.div>
           )}
         </div>
       </div>

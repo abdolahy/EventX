@@ -29,83 +29,106 @@ export function ProfileForm({
   saving,
   onSave,
 }: Props) {
+  const inputStyle = {
+    background: 'var(--color-surface-soft)',
+    border: '1px solid var(--color-border)',
+    borderRadius: 2,
+    color: '#fff',
+  };
+
   return (
     <motion.section
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1 }}
       className="border border-[var(--color-border)] bg-[var(--color-surface)] p-8"
+      style={{ borderRadius: 2 }}
     >
-      <div className="flex items-center gap-2 text-[var(--color-accent)] mb-6">
+      <div className="flex items-center gap-2 mb-6" style={{ color: '#1a8cff' }}>
         <iconRegistry.sparkles className="w-5 h-5" />
-        <span className="text-sm font-semibold uppercase tracking-wide">Personal Information</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.3em]">Personal Information</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div className="sm:col-span-2">
-          <label className="text-sm font-medium text-white/80 flex items-center gap-2 mb-2">
-            <iconRegistry.mail className="w-4 h-4 text-[var(--color-accent)]" />
+          <label className="text-sm font-medium flex items-center gap-2 mb-2" style={{ color: 'rgba(255,255,255,0.8)' }}>
+            <iconRegistry.mail className="w-4 h-4" style={{ color: '#1a8cff' }} />
             Email Address
           </label>
-          <Input value={email} disabled className="bg-white/5 border-white/10 text-white/50 rounded-xl h-12" />
-          <p className="text-xs text-white/40 mt-1">Email cannot be changed</p>
+          <Input
+            value={email}
+            disabled
+            className="h-12 border-0"
+            style={{ ...inputStyle, color: 'rgba(255,255,255,0.5)' }}
+          />
+          <p className="text-xs mt-1" style={{ color: 'rgba(255,255,255,0.4)' }}>Email cannot be changed</p>
         </div>
 
         <div>
-          <label className="text-sm font-medium text-white/80 mb-2 block">
-            First Name <span className="text-[var(--color-accent-strong)]">*</span>
+          <label className="text-sm font-medium mb-2 block" style={{ color: 'rgba(255,255,255,0.8)' }}>
+            First Name <span style={{ color: '#4aa8ff' }}>*</span>
           </label>
           <Input
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
-            className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
+            className="h-12 border-0 placeholder:text-white/30"
+            style={inputStyle}
             maxLength={100}
             placeholder="Your first name"
           />
         </div>
 
         <div>
-          <label className="text-sm font-medium text-white/80 mb-2 block">
-            Last Name <span className="text-[var(--color-accent-strong)]">*</span>
+          <label className="text-sm font-medium mb-2 block" style={{ color: 'rgba(255,255,255,0.8)' }}>
+            Last Name <span style={{ color: '#4aa8ff' }}>*</span>
           </label>
           <Input
             value={lastName}
             onChange={(e) => setLastName(e.target.value)}
-            className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
+            className="h-12 border-0 placeholder:text-white/30"
+            style={inputStyle}
             maxLength={100}
             placeholder="Your last name"
           />
         </div>
 
         <div className="sm:col-span-2">
-          <label className="text-sm font-medium text-white/80 flex items-center gap-2 mb-2">
-            <iconRegistry.atSign className="w-4 h-4 text-[var(--color-accent)]" />
+          <label className="text-sm font-medium flex items-center gap-2 mb-2" style={{ color: 'rgba(255,255,255,0.8)' }}>
+            <iconRegistry.atSign className="w-4 h-4" style={{ color: '#1a8cff' }} />
             Username
           </label>
           <div className="relative">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40">@</span>
+            <span className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: 'rgba(255,255,255,0.4)' }}>@</span>
             <Input
               value={username}
               disabled
-              className="bg-white/5 border-white/10 text-white/60 placeholder:text-white/30 rounded-xl h-12 pl-10"
+              className="h-12 border-0 placeholder:text-white/30 pl-10"
+              style={{ ...inputStyle, color: 'rgba(255,255,255,0.6)' }}
               maxLength={30}
               placeholder="username"
             />
           </div>
-          <p className="text-xs text-white/40 mt-1">Your public handle is assigned once and cannot be changed.</p>
+          <p className="text-xs mt-1" style={{ color: 'rgba(255,255,255,0.4)' }}>Your public handle is assigned once and cannot be changed.</p>
         </div>
 
         <div className="sm:col-span-2 mt-4">
-          <label className="text-sm font-medium text-white/80 flex items-center gap-2 mb-3">
-            <iconRegistry.shield className="w-4 h-4 text-[var(--color-accent)]" />
+          <label className="text-sm font-medium flex items-center gap-2 mb-3" style={{ color: 'rgba(255,255,255,0.8)' }}>
+            <iconRegistry.shield className="w-4 h-4" style={{ color: '#1a8cff' }} />
             Profile Privacy
           </label>
-          <div className="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/10">
+          <div
+            className="flex items-center gap-4 p-4"
+            style={{
+              background: 'var(--color-surface-soft)',
+              border: '1px solid var(--color-border)',
+              borderRadius: 2,
+            }}
+          >
             <div className="flex-1">
               <p className="text-sm text-white font-medium">
                 {isPrivate ? "Private Profile" : "Public Profile"}
               </p>
-              <p className="text-xs text-white/50 mt-1">
+              <p className="text-xs mt-1" style={{ color: '#8a8fa8' }}>
                 {isPrivate
                   ? "Only your friends can view your full profile and events"
                   : "Anyone can view your profile, events, and send you messages"}
@@ -114,29 +137,37 @@ export function ProfileForm({
             <button
               type="button"
               onClick={() => setIsPrivate(!isPrivate)}
-              className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${
-                isPrivate ? "bg-[var(--color-accent)]" : "bg-white/20"
-              }`}
+              className="relative inline-flex h-7 w-12 items-center transition-colors"
+              style={{
+                background: isPrivate ? '#1a8cff' : 'rgba(255,255,255,0.2)',
+                borderRadius: 999,
+              }}
             >
               <span
-                className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
-                  isPrivate ? "translate-x-6" : "translate-x-1"
-                }`}
+                className="inline-block h-5 w-5 transform bg-white transition-transform"
+                style={{
+                  borderRadius: 999,
+                  transform: isPrivate ? 'translateX(24px)' : 'translateX(4px)',
+                }}
               />
             </button>
           </div>
         </div>
       </div>
 
-      <div className="mt-8 pt-6 border-t border-white/10 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm text-white/50">
+      <div
+        className="mt-8 pt-6 flex items-center justify-between"
+        style={{ borderTop: '1px solid var(--color-border)' }}
+      >
+        <div className="flex items-center gap-2 text-sm" style={{ color: '#8a8fa8' }}>
           <iconRegistry.shield className="w-4 h-4" />
           <span>Your information is securely stored</span>
         </div>
         <Button
           onClick={onSave}
           disabled={saving}
-          className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-sm px-8 h-12 group"
+          className="font-bold px-8 h-12 group text-white"
+          style={{ background: '#1a8cff', borderRadius: 2 }}
         >
           {saving ? (
             <iconRegistry.loader className="w-5 h-5 animate-spin" />

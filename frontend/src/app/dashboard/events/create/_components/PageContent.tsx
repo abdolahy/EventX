@@ -133,7 +133,7 @@ export function PageContent() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
           <Link
             href="/dashboard/org"
-            className="inline-flex items-center text-sm text-white/50 hover:text-[var(--color-accent)] transition-colors mb-6"
+            className="inline-flex items-center text-sm text-[#8a8fa8] hover:text-[var(--color-accent)] transition-colors mb-6"
           >
             <iconRegistry.arrowLeft className="w-4 h-4 mr-2" />
             Back to Organization
@@ -141,12 +141,15 @@ export function PageContent() {
 
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex items-start gap-4">
-              <div className="h-16 w-16  bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20">
+              <div
+                style={{ background: '#1a8cff', borderRadius: 2 }}
+                className="h-16 w-16 flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20"
+              >
                 <iconRegistry.sparkles className="h-8 w-8 text-[var(--color-accent-contrast)]" />
               </div>
               <div>
                 <h1 className="text-3xl md:text-4xl font-bold text-white">Create New Event</h1>
-                <p className="text-white/60 mt-1">Host an amazing experience for your community</p>
+                <p className="text-[#8a8fa8] mt-1">Host an amazing experience for your community</p>
               </div>
             </div>
           </div>
@@ -156,27 +159,28 @@ export function PageContent() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-10"
+          style={{ border: '1px solid var(--color-border)', background: 'var(--color-surface)', borderRadius: 2 }}
+          className="p-6 md:p-10"
         >
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             <EventBasicsSection register={register} errors={errors} />
-            <div className="border-t border-white/10" />
+            <div style={{ borderTop: '1px solid var(--color-border)' }} />
 
             <EventVisibilitySection
               value={visibility}
               onChange={(v) => setValue("type", v)}
             />
-            <div className="border-t border-white/10" />
+            <div style={{ borderTop: '1px solid var(--color-border)' }} />
 
             <EventScheduleSection register={register} errors={errors} />
-            <div className="border-t border-white/10" />
+            <div style={{ borderTop: '1px solid var(--color-border)' }} />
 
             <EventLocationSection
               locationType={locationType}
               onLocationTypeChange={(v) => setValue("locationType", v)}
               register={register}
             />
-            <div className="border-t border-white/10" />
+            <div style={{ borderTop: '1px solid var(--color-border)' }} />
 
             <EventCapacityTagsSection
               register={register}
@@ -188,13 +192,14 @@ export function PageContent() {
               interests={interests}
               onAddInterestTag={addInterestTag}
             />
-            <div className="border-t border-white/10" />
+            <div style={{ borderTop: '1px solid var(--color-border)' }} />
 
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full py-6 text-lg group"
+                style={{ background: '#1a8cff', borderRadius: 2 }}
+                className="flex-1 font-bold py-6 text-lg text-white group"
               >
                 {isSubmitting ? (
                   <>
@@ -211,10 +216,10 @@ export function PageContent() {
               </Button>
               <Button
                 type="button"
-                variant="outline"
                 onClick={() => router.push("/dashboard/org")}
                 disabled={isSubmitting}
-                className="border-white/20 text-white hover:bg-white/10 rounded-sm py-6 px-8"
+                style={{ border: '1px solid rgba(255,255,255,0.15)', borderRadius: 2, background: 'transparent', color: '#8a8fa8' }}
+                className="py-6 px-8"
               >
                 Cancel
               </Button>

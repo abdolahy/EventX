@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { logDebug } from "@/lib/logger";
 import { getInterestEmoji } from "@/lib/interests";
+import { motion } from "framer-motion";
 
 const MAX_SELECTIONS = 5;
 const MIN_SELECTIONS = 3;
@@ -173,97 +174,126 @@ export function PageContent() {
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
       {/* Background Effects */}
       <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)] to-[var(--color-surface-soft)]" />
-      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
-      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[100px]" />
-      
+      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 blur-[120px]" />
+      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 blur-[100px]" />
+
       <Navbar />
       <main className="flex-1 pt-24 pb-28 px-4 relative z-10">
         <div className="container mx-auto max-w-5xl">
           {/* Hero Header */}
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6">
-              <iconRegistry.sparkles className="h-4 w-4 text-[var(--color-accent)] animate-pulse" />
-              <span className="text-sm text-white/80">Personalize Your Experience</span>
-            </div>
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
-              What Are You
-              <br />
-              <span className="gradient-text">Interested In?</span>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-12"
+          >
+            <p className="text-[11px] font-bold uppercase tracking-[0.3em] mb-4" style={{ color: '#1a8cff' }}>
+              PERSONALIZE YOUR EXPERIENCE
+            </p>
+            <h1 className="text-4xl sm:text-5xl font-bold text-white mb-6">
+              What Are You<br />Interested In?
             </h1>
-            <p className="text-xl text-white/60 max-w-2xl mx-auto mb-4">
+            <p className="text-xl max-w-2xl mx-auto mb-4" style={{ color: '#8a8fa8' }}>
               Select 3-5 topics that excite you. We&apos;ll use this to recommend
               events you&apos;ll love.
             </p>
             <div className="flex items-center justify-center gap-3">
-              <Badge 
-                className={selectedInterestIds.length >= MIN_SELECTIONS
-                  ? "bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] border-0 text-base px-4 py-2" 
-                  : "bg-white/5 text-white/60 border-white/10 text-base px-4 py-2"}
+              <Badge
+                className="text-base px-4 py-2 font-semibold"
+                style={
+                  selectedInterestIds.length >= MIN_SELECTIONS
+                    ? { background: '#1a8cff', color: '#fff', border: 'none', borderRadius: 2 }
+                    : { background: 'var(--color-surface-soft)', color: '#8a8fa8', border: '1px solid var(--color-border)', borderRadius: 2 }
+                }
               >
                 {selectedInterestIds.length}/{MAX_SELECTIONS} selected
               </Badge>
               {selectedInterestIds.length >= MIN_SELECTIONS && (
-                <span className="text-sm text-[var(--color-accent)]">✓ Ready to continue</span>
+                <span className="text-sm" style={{ color: '#1a8cff' }}>✓ Ready to continue</span>
               )}
             </div>
-          </div>
+          </motion.div>
 
           {/* Search Bar */}
-          <div className="max-w-xl mx-auto mb-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="max-w-xl mx-auto mb-10"
+          >
             <div className="relative">
-              <iconRegistry.search className="h-5 w-5 text-white/40 absolute left-4 top-1/2 -translate-y-1/2" />
+              <iconRegistry.search className="h-5 w-5 absolute left-4 top-1/2 -translate-y-1/2" style={{ color: '#8a8fa8' }} />
               <Input
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
-                className="pl-12 pr-4 bg-white/5 border-white/10 text-white placeholder:text-white/30  h-14 text-lg"
+                className="pl-12 pr-4 text-white placeholder:text-white/30 h-14 text-lg border-0"
+                style={{
+                  background: 'var(--color-surface)',
+                  border: '1px solid var(--color-border)',
+                  borderRadius: 2,
+                }}
                 placeholder="Search interests..."
               />
             </div>
-          </div>
+          </motion.div>
 
           {/* Interests Grid */}
           {filteredInterests.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-lg text-white/60">No interests found. Try a different search.</p>
+              <p className="text-lg" style={{ color: '#8a8fa8' }}>No interests found. Try a different search.</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-12">
-              {filteredInterests.map((interest) => {
+              {filteredInterests.map((interest, i) => {
                 const selected = selectedInterestIds.includes(interest.id);
                 return (
-                  <button
+                  <motion.button
                     key={interest.id}
                     type="button"
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.03 }}
                     onClick={() => toggleSelection(interest.id)}
-                    className={`group relative p-6  transition-all duration-300 ${
+                    className="group relative p-6 transition-all duration-300"
+                    style={
                       selected
-                        ? "bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] scale-105 shadow-lg shadow-[var(--color-accent)]/20"
-                        : "bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20"
-                    }`}
+                        ? {
+                            background: '#1a8cff',
+                            borderRadius: 2,
+                            transform: 'scale(1.05)',
+                            boxShadow: '0 8px 24px rgba(26,140,255,0.25)',
+                          }
+                        : {
+                            background: 'var(--color-surface)',
+                            border: '1px solid var(--color-border)',
+                            borderRadius: 2,
+                          }
+                    }
                   >
                     <div className="flex flex-col items-center gap-3">
                       {selected && (
                         <div className="absolute top-2 right-2">
-                          <iconRegistry.check className="h-5 w-5 text-[var(--color-accent-contrast)]" />
+                          <iconRegistry.check className="h-5 w-5 text-white" />
                         </div>
                       )}
                       <div className={`text-3xl transition-transform group-hover:scale-110 ${selected ? "" : "grayscale"}`}>
                         {getInterestEmoji(interest.name)}
                       </div>
-                      <span className={`font-semibold text-center ${
-                        selected ? "text-[var(--color-accent-contrast)]" : "text-white"
-                      }`}>
+                      <span
+                        className="font-semibold text-center"
+                        style={{ color: selected ? '#fff' : '#fff' }}
+                      >
                         {interest.name}
                       </span>
                     </div>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
           )}
 
           {!canContinue && (
-            <p className="text-center text-white/50 text-sm">
+            <p className="text-center text-sm" style={{ color: '#8a8fa8' }}>
               Pick at least {MIN_SELECTIONS} interests to continue.
             </p>
           )}
@@ -278,12 +308,22 @@ export function PageContent() {
         style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0px)" }}
       >
         <div className="mx-auto max-w-5xl px-4 pb-4">
-          <div className=" border border-white/15 bg-[var(--color-surface)]/85 backdrop-blur-xl p-3 shadow-xl shadow-black/30">
+          <div
+            className="p-3 shadow-xl"
+            style={{
+              background: 'rgba(17,20,32,0.9)',
+              border: '1px solid var(--color-border)',
+              borderRadius: 2,
+              backdropFilter: 'blur(16px)',
+              boxShadow: '0 -4px 30px rgba(0,0,0,0.3)',
+            }}
+          >
             <Button
               type="button"
               disabled={saving || !canContinue}
               onClick={() => void submitInterests(selectedInterestIds)}
-              className="w-full h-12 bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full h-12 font-bold text-white disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{ background: '#1a8cff', borderRadius: 2 }}
             >
               {saving ? (
                 <>

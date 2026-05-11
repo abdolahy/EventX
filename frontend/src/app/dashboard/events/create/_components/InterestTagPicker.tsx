@@ -17,12 +17,15 @@ export function InterestTagPicker({ interests, tags, onAdd }: Props) {
   return (
     <div className="pt-4">
       <div className="flex items-center gap-2 mb-4">
-        <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-[var(--color-accent)]/20 to-[var(--color-accent-strong)]/20 flex items-center justify-center">
+        <div
+          style={{ background: 'var(--color-surface-soft)', border: '1px solid var(--color-border)', borderRadius: 2 }}
+          className="h-8 w-8 flex items-center justify-center"
+        >
           <iconRegistry.tag className="w-4 h-4 text-[var(--color-accent)]" />
         </div>
         <div>
           <p className="text-sm font-semibold text-white">Popular Categories</p>
-          <p className="text-xs text-white/50">Click to add relevant tags</p>
+          <p className="text-xs text-[#8a8fa8]">Click to add relevant tags</p>
         </div>
       </div>
 
@@ -35,7 +38,8 @@ export function InterestTagPicker({ interests, tags, onAdd }: Props) {
               type="button"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="group flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-accent)]/10 transition-all text-left"
+              style={{ background: 'var(--color-surface-soft)', border: '1px solid var(--color-border)', borderRadius: 2 }}
+              className="group flex items-center gap-3 p-3 hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-accent)]/10 transition-all text-left"
               onClick={() => onAdd(interest.name)}
             >
               <span className="text-xl group-hover:scale-110 transition-transform">{emoji}</span>

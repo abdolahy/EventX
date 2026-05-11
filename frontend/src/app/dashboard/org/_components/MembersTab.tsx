@@ -33,7 +33,10 @@ export function MembersTab({ requests, members, actionLoading, onAction, onRemov
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-white flex items-center gap-2">
               Join Requests
-              <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 text-xs font-bold">
+              <span
+                style={{ background: 'rgba(239,68,68,0.2)', borderRadius: 2 }}
+                className="px-2 py-0.5 text-red-400 text-xs font-bold"
+              >
                 {requests.length}
               </span>
             </h3>
@@ -55,7 +58,10 @@ export function MembersTab({ requests, members, actionLoading, onAction, onRemov
       <section>
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-white">Current Members</h3>
-          <Badge variant="outline" className="border-[var(--color-accent)]/50 text-[var(--color-accent)]">
+          <Badge
+            variant="outline"
+            style={{ border: '1px solid rgba(26,140,255,0.5)', color: '#1a8cff', borderRadius: 2 }}
+          >
             {members.length} members
           </Badge>
         </div>

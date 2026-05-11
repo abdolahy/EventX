@@ -35,18 +35,17 @@ export function PageContent() {
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
       {/* Background glow */}
       <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)]/50 to-[var(--color-surface-soft)]/30" />
-      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
-      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[100px]" />
+      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 blur-[120px]" />
+      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 blur-[100px]" />
 
       <Navbar />
       <main className="flex-1 pt-20 pb-16 relative z-10">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="mb-6">
             <Button
-              variant="outline"
               size="sm"
               onClick={() => { showNavProgress(); router.push("/organizations"); }}
-              className="border-white/20 text-white/70 hover:bg-white/10"
+              style={{ border: '1px solid rgba(255,255,255,0.15)', borderRadius: 2, background: 'transparent', color: '#8a8fa8' }}
             >
               <iconRegistry.arrowLeft className="w-4 h-4 mr-2" />
               Back to Organizations

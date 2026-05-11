@@ -18,15 +18,18 @@ export function OptionCard({ icon: Icon, iconColor, title, description, selected
     <button
       type="button"
       onClick={onClick}
-      className={cn(
-        "relative flex items-start gap-4 p-5  border-2 transition-all text-left",
+      style={
         selected
-          ? "border-[var(--color-accent)] bg-[var(--color-accent)]/10 ring-2 ring-[var(--color-accent)]/30 shadow-lg shadow-[var(--color-accent)]/10"
-          : "border-white/10 bg-white/5 hover:border-white/20"
-      )}
+          ? { border: '2px solid #1a8cff', background: 'rgba(26,140,255,0.1)', borderRadius: 2 }
+          : { border: '2px solid var(--color-border)', background: 'var(--color-surface-soft)', borderRadius: 2 }
+      }
+      className="relative flex items-start gap-4 p-5 transition-all text-left hover:border-[var(--color-accent)]/40"
     >
       {selected && (
-        <div className="absolute top-3 right-3 h-6 w-6 rounded-sm bg-[var(--color-accent)] flex items-center justify-center">
+        <div
+          style={{ background: '#1a8cff', borderRadius: 2 }}
+          className="absolute top-3 right-3 h-6 w-6 flex items-center justify-center"
+        >
           <iconRegistry.check className="h-4 w-4 text-[var(--color-accent-contrast)]" />
         </div>
       )}
@@ -35,7 +38,7 @@ export function OptionCard({ icon: Icon, iconColor, title, description, selected
       </div>
       <div>
         <h4 className={cn("font-semibold", selected ? "text-[var(--color-accent)]" : "text-white")}>{title}</h4>
-        <p className="text-sm text-white/50 mt-1">{description}</p>
+        <p className="text-sm text-[#8a8fa8] mt-1">{description}</p>
       </div>
     </button>
   );

@@ -30,7 +30,8 @@ export function EventScheduleSection({ register, errors }: Props) {
             id="startTime"
             type="datetime-local"
             {...register("startTime")}
-            className="bg-white/5 border-white/10 text-white rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20 [color-scheme:dark]"
+            className="text-white h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20 [color-scheme:dark]"
+            style={{ background: 'var(--color-surface-soft)', border: '1px solid var(--color-border)', borderRadius: 2 }}
           />
           {errors.startTime && <p className="text-sm text-red-400">{String(errors.startTime.message)}</p>}
         </div>
@@ -43,7 +44,8 @@ export function EventScheduleSection({ register, errors }: Props) {
             id="endTime"
             type="datetime-local"
             {...register("endTime")}
-            className="bg-white/5 border-white/10 text-white rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20 [color-scheme:dark]"
+            className="text-white h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20 [color-scheme:dark]"
+            style={{ background: 'var(--color-surface-soft)', border: '1px solid var(--color-border)', borderRadius: 2 }}
           />
         </div>
       </div>

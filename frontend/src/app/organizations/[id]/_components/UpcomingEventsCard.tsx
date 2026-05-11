@@ -31,21 +31,25 @@ export function UpcomingEventsCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1 }}
-      className="bg-[var(--color-surface)] border border-[var(--color-border)] border border-[var(--color-border)] p-6"
+      className="bg-[var(--color-surface)] border border-[var(--color-border)] p-6"
+      style={{ borderRadius: 2 }}
     >
       <div className="flex items-center gap-3 mb-6">
-        <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/20 flex items-center justify-center">
+        <div
+          className="h-10 w-10 flex items-center justify-center"
+          style={{ background: 'rgba(26,140,255,0.2)', borderRadius: 2 }}
+        >
           <iconRegistry.calendar className="w-5 h-5 text-[var(--color-accent)]" />
         </div>
         <div>
           <h2 className="text-xl font-bold text-white">Upcoming Events</h2>
-          <p className="text-sm text-white/50">{events.length} events</p>
+          <p className="text-sm" style={{ color: '#8a8fa8' }}>{events.length} events</p>
         </div>
       </div>
 
       {events.length === 0 ? (
         <div className="text-center py-8">
-          <p className="text-sm text-white/50">No upcoming events</p>
+          <p className="text-sm" style={{ color: '#8a8fa8' }}>No upcoming events</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -55,18 +59,31 @@ export function UpcomingEventsCard({
             return (
               <div
                 key={event.id}
-                className={`bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-colors ${cancelled ? "opacity-60" : ""}`}
+                className={`p-4 transition-colors ${cancelled ? "opacity-60" : ""}`}
+                style={{
+                  background: 'var(--color-surface-soft)',
+                  border: '1px solid var(--color-border)',
+                  borderRadius: 2,
+                }}
               >
                 <Link href={`/events/${event.id}`} prefetch={true}>
                   <h3 className="text-sm font-medium text-white mb-1 flex items-center gap-2">
                     {event.title}
                     {cancelled && (
-                      <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/30">
+                      <span
+                        className="text-[10px] uppercase tracking-wide px-1.5 py-0.5"
+                        style={{
+                          background: 'rgba(248,113,113,0.1)',
+                          color: '#f87171',
+                          border: '1px solid rgba(248,113,113,0.3)',
+                          borderRadius: 2,
+                        }}
+                      >
                         Cancelled
                       </span>
                     )}
                   </h3>
-                  <div className="flex items-center gap-3 text-xs text-white/50">
+                  <div className="flex items-center gap-3 text-xs" style={{ color: '#8a8fa8' }}>
                     <span className="flex items-center gap-1">
                       <iconRegistry.calendar className="w-3 h-3" />
                       {new Date(event.startTime).toLocaleDateString()}
@@ -89,7 +106,12 @@ export function UpcomingEventsCard({
                         onAdminCancel(event.id, event.title);
                       }}
                       disabled={cancellingEventId === event.id}
-                      className="h-7 px-2 text-xs border-rose-500/40 text-rose-200 hover:bg-rose-500/10"
+                      className="h-7 px-2 text-xs"
+                      style={{
+                        border: '1px solid rgba(248,113,113,0.4)',
+                        color: '#f87171',
+                        borderRadius: 2,
+                      }}
                       title="Cancel as admin"
                     >
                       {cancellingEventId === event.id ? (

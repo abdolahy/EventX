@@ -85,7 +85,7 @@ export function PageContent() {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)]/50 to-[var(--color-surface-soft)]/30" />
-        <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
+        <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 blur-[120px]" />
         <Navbar />
         <div className="relative z-10 pt-24 flex items-center justify-center">
           <iconRegistry.loader className="w-8 h-8 animate-spin text-[var(--color-accent)]" />
@@ -98,9 +98,9 @@ export function PageContent() {
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col relative overflow-hidden">
       {/* Background Effects */}
       <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)] via-[var(--color-bg-soft)]/50 to-[var(--color-surface-soft)]/30" />
-      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 rounded-full blur-[120px]" />
-      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[100px]" />
-      
+      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[var(--color-accent)]/10 blur-[120px]" />
+      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 blur-[100px]" />
+
       <Navbar />
       <main className="flex-1 pt-20 pb-16 relative z-10">
         <div className="container mx-auto px-4 max-w-5xl">
@@ -111,16 +111,13 @@ export function PageContent() {
             transition={{ duration: 0.5 }}
             className="text-center mb-12"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6">
-              <iconRegistry.building className="h-4 w-4 text-[var(--color-accent)]" />
-              <span className="text-sm text-white/80">Discover Communities</span>
-            </div>
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
-              Join Amazing
-              <br />
-              <span className="gradient-text">Organizations</span>
+            <p className="text-[11px] font-bold uppercase tracking-[0.3em] mb-4" style={{ color: '#1a8cff' }}>
+              ORGANIZATIONS
+            </p>
+            <h1 className="text-4xl sm:text-5xl font-bold text-white mb-6">
+              Join Amazing<br />Organizations.
             </h1>
-            <p className="text-xl text-white/60 max-w-2xl mx-auto">
+            <p className="text-xl max-w-2xl mx-auto" style={{ color: '#8a8fa8' }}>
               Connect with communities and access exclusive events
             </p>
           </motion.div>
@@ -128,24 +125,36 @@ export function PageContent() {
           {/* Search Bar */}
           <div className="max-w-2xl mx-auto mb-10">
             <div className="relative">
-              <iconRegistry.search className="h-5 w-5 text-white/40 absolute left-4 top-1/2 -translate-y-1/2" />
+              <iconRegistry.search className="h-5 w-5 absolute left-4 top-1/2 -translate-y-1/2" style={{ color: '#8a8fa8' }} />
               <Input
                 placeholder="Search organizations..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-12 pr-4 bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-2xl h-14 text-lg"
+                className="pl-12 pr-4 text-white placeholder:text-white/30 h-14 text-lg border-0"
+                style={{
+                  background: 'var(--color-surface)',
+                  border: '1px solid var(--color-border)',
+                  borderRadius: 2,
+                }}
               />
             </div>
           </div>
 
-          <p className="text-sm text-white/60 mb-6 text-center">
+          <p className="text-sm mb-6 text-center" style={{ color: '#8a8fa8' }}>
             {filteredOrgs.length} organization{filteredOrgs.length !== 1 ? "s" : ""} found
           </p>
 
           {filteredOrgs.length === 0 ? (
-            <div className="text-center py-20 glass-card rounded-3xl border border-white/10">
-              <iconRegistry.building className="w-16 h-16 mx-auto mb-4 text-white/20" />
-              <p className="text-white/60 text-lg font-medium">
+            <div
+              className="text-center py-20"
+              style={{
+                background: 'var(--color-surface)',
+                border: '1px solid var(--color-border)',
+                borderRadius: 2,
+              }}
+            >
+              <iconRegistry.building className="w-16 h-16 mx-auto mb-4" style={{ color: '#8a8fa8' }} />
+              <p className="text-lg font-medium" style={{ color: '#8a8fa8' }}>
                 {search ? "No organizations match your search" : "No organizations available yet"}
               </p>
             </div>
@@ -156,9 +165,16 @@ export function PageContent() {
                   key={org.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.1, duration: 0.5 }}
+                  transition={{ delay: i * 0.08, duration: 0.4 }}
                   onClick={() => !user ? setShowSignup(true) : (() => { showNavProgress(); router.push(`/organizations/${org.id}`); })()}
-                  className="glass-card rounded-3xl border border-white/10 p-6 hover:border-[var(--color-accent)]/30 transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+                  className="p-6 cursor-pointer transition-all duration-300 hover:scale-[1.02]"
+                  style={{
+                    background: 'var(--color-surface)',
+                    border: '1px solid var(--color-border)',
+                    borderRadius: 2,
+                  }}
+                  onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.borderColor = '#1a8cff'; }}
+                  onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.borderColor = 'var(--color-border)'; }}
                 >
                   <div className="flex flex-col gap-4">
                     <div className="flex items-start justify-between gap-4">
@@ -166,24 +182,40 @@ export function PageContent() {
                         <div className="flex items-center gap-2 mb-2">
                           <h3 className="text-xl font-bold text-white">{org.name}</h3>
                           {org.membershipStatus === "PENDING" && (
-                            <Badge className="bg-[var(--color-accent)]/15 text-[var(--color-accent)] border border-[var(--color-accent)]/30 text-xs">
+                            <Badge
+                              className="text-xs"
+                              style={{
+                                background: 'rgba(26,140,255,0.15)',
+                                color: '#1a8cff',
+                                border: '1px solid rgba(26,140,255,0.3)',
+                                borderRadius: 2,
+                              }}
+                            >
                               <iconRegistry.clock className="w-3 h-3 mr-1" />
                               Pending
                             </Badge>
                           )}
                           {org.membershipStatus === "APPROVED" && (
-                            <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 text-xs">
+                            <Badge
+                              className="text-xs"
+                              style={{
+                                background: 'rgba(74,222,128,0.15)',
+                                color: '#4ade80',
+                                border: '1px solid rgba(74,222,128,0.3)',
+                                borderRadius: 2,
+                              }}
+                            >
                               <iconRegistry.check className="w-3 h-3 mr-1" />
                               Member
                             </Badge>
                           )}
                         </div>
-                        <p className="text-sm text-white/60 line-clamp-2 mb-4">
+                        <p className="text-sm line-clamp-2 mb-4" style={{ color: '#8a8fa8' }}>
                           {org.description || "No description"}
                         </p>
-                        <div className="flex items-center gap-4 text-xs text-white/50">
+                        <div className="flex items-center gap-4 text-xs" style={{ color: '#8a8fa8' }}>
                           <span className="flex items-center gap-1.5">
-                            <iconRegistry.users className="w-4 h-4 text-[var(--color-accent)]" />
+                            <iconRegistry.users className="w-4 h-4" style={{ color: '#1a8cff' }} />
                             {org.memberCount || 0} members
                           </span>
                           <span>Created {new Date(org.createdAt).toLocaleDateString()}</span>
@@ -193,22 +225,49 @@ export function PageContent() {
 
                     <div className="flex justify-end">
                       {!user ? (
-                        <Button size="sm" onClick={(e) => { e.stopPropagation(); setShowSignup(true); }} className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold rounded-full">
+                        <Button
+                          size="sm"
+                          onClick={(e) => { e.stopPropagation(); setShowSignup(true); }}
+                          className="font-bold text-white"
+                          style={{ background: '#1a8cff', borderRadius: 2 }}
+                        >
                           <iconRegistry.userPlus className="w-4 h-4 mr-2" />
                           Join
                         </Button>
                       ) : org.userId === user.id ? (
-                        <Badge className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] border-0">Owner</Badge>
+                        <Badge
+                          style={{
+                            background: '#1a8cff',
+                            color: '#fff',
+                            border: 'none',
+                            borderRadius: 2,
+                          }}
+                        >
+                          Owner
+                        </Badge>
                       ) : org.membershipStatus === "APPROVED" ? (
-                        <Button 
-                          size="sm" 
+                        <Button
+                          size="sm"
                           onClick={(e) => { e.stopPropagation(); showNavProgress(); router.push(`/organizations/${org.id}`); }}
-                          className="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 rounded-full"
+                          className="font-medium"
+                          style={{
+                            background: 'rgba(74,222,128,0.15)',
+                            color: '#4ade80',
+                            border: '1px solid rgba(74,222,128,0.3)',
+                            borderRadius: 2,
+                          }}
                         >
                           View
                         </Button>
                       ) : org.membershipStatus === "PENDING" ? (
-                        <Badge className="bg-[var(--color-accent)]/15 text-[var(--color-accent)] border border-[var(--color-accent)]/30">
+                        <Badge
+                          style={{
+                            background: 'rgba(26,140,255,0.15)',
+                            color: '#1a8cff',
+                            border: '1px solid rgba(26,140,255,0.3)',
+                            borderRadius: 2,
+                          }}
+                        >
                           <iconRegistry.clock className="w-3 h-3 mr-1" />
                           Pending
                         </Badge>

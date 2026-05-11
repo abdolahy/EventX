@@ -15,7 +15,6 @@ import { showNavProgress } from "@/lib/showNavProgress";
 import { bookingsApi, eventsApi, type BackendEvent } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import Link from "next/link";
@@ -93,18 +92,18 @@ export function PageContent() {
           <div className="flex items-center justify-between mb-8">
             <div>
               <Button
-                variant="outline"
                 onClick={() => { showNavProgress(); router.push("/dashboard"); }}
-                className="mb-4 border-white/20 text-white hover:bg-white/10"
+                style={{ border: '1px solid rgba(255,255,255,0.15)', borderRadius: 2, background: 'transparent', color: '#8a8fa8' }}
+                className="mb-4"
               >
                 <iconRegistry.arrowLeft className="h-4 w-4 mr-2" />
                 Back to Dashboard
               </Button>
               <h1 className="text-3xl font-bold text-white">My Bookings</h1>
-              <p className="text-white/60 mt-1">Manage and view your event bookings</p>
+              <p className="text-[#8a8fa8] mt-1">Manage and view your event bookings</p>
             </div>
             <Link href="/events" prefetch={true}>
-              <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold">
+              <Button style={{ background: '#1a8cff', borderRadius: 2 }} className="font-bold text-white">
                 <iconRegistry.plus className="h-4 w-4 mr-2" />
                 Browse Events
               </Button>
@@ -119,29 +118,31 @@ export function PageContent() {
               </div>
             </div>
           ) : error ? (
-            <Card className="bg-white/5 border-red-500/20">
-              <div className="p-6 text-center">
-                <iconRegistry.x className="h-12 w-12 text-red-400 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-white mb-2">Error Loading Bookings</h3>
-                <p className="text-[var(--color-text-muted)]">{error instanceof Error ? error.message : "Failed to load bookings"}</p>
-              </div>
-            </Card>
+            <div
+              style={{ background: 'var(--color-surface)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 2 }}
+              className="p-6 text-center"
+            >
+              <iconRegistry.x className="h-12 w-12 text-red-400 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">Error Loading Bookings</h3>
+              <p className="text-[var(--color-text-muted)]">{error instanceof Error ? error.message : "Failed to load bookings"}</p>
+            </div>
           ) : accessibleBookings.length === 0 ? (
-            <Card className="bg-white/5 border-white/10">
-              <div className="p-12 text-center">
-                <iconRegistry.ticket className="h-12 w-12 text-white/30 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-white mb-2">No Bookings Yet</h3>
-                <p className="text-white/60 mb-6">
-                  You haven&apos;t booked any events yet. Explore and book your first
-                  event!
-                </p>
-                <Link href="/events" prefetch={true}>
-                  <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold">
-                    Browse Events
-                  </Button>
-                </Link>
-              </div>
-            </Card>
+            <div
+              style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 2 }}
+              className="p-12 text-center"
+            >
+              <iconRegistry.ticket className="h-12 w-12 text-[#8a8fa8] mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">No Bookings Yet</h3>
+              <p className="text-[#8a8fa8] mb-6">
+                You haven&apos;t booked any events yet. Explore and book your first
+                event!
+              </p>
+              <Link href="/events" prefetch={true}>
+                <Button style={{ background: '#1a8cff', borderRadius: 2 }} className="font-bold text-white">
+                  Browse Events
+                </Button>
+              </Link>
+            </div>
           ) : (
             <div className="space-y-4">
               {accessibleBookings.map((booking) => {
@@ -151,9 +152,10 @@ export function PageContent() {
                 const isCancelled = booking.status === "CANCELLED";
 
                 return (
-                  <Card
+                  <div
                     key={booking.id}
-                    className="bg-white/5 border-white/10 hover:border-[var(--color-accent)]/30 transition-colors overflow-hidden"
+                    style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 2 }}
+                    className="overflow-hidden hover:border-[var(--color-accent)]/30 transition-colors"
                   >
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between p-6 gap-4">
                       <div className="flex-1">
@@ -164,25 +166,25 @@ export function PageContent() {
                           ) : isCancelled ? (
                             <iconRegistry.x className="h-5 w-5 text-red-400 shrink-0" />
                           ) : (
-                            <div className="h-5 w-5 rounded-full bg-yellow-400/20 border border-yellow-400 shrink-0" />
+                            <div className="h-5 w-5 bg-yellow-400/20 border border-yellow-400 shrink-0" style={{ borderRadius: 2 }} />
                           )}
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                           {startTime && (
-                            <div className="flex items-center gap-2 text-white/70">
+                            <div className="flex items-center gap-2 text-[#8a8fa8]">
                               <iconRegistry.calendar className="h-4 w-4 text-[var(--color-accent)]" />
                               {startTime.toLocaleDateString()}
                             </div>
                           )}
                           {startTime && (
-                            <div className="flex items-center gap-2 text-white/70">
+                            <div className="flex items-center gap-2 text-[#8a8fa8]">
                               <iconRegistry.clock className="h-4 w-4 text-[var(--color-accent)]" />
                               {startTime.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
                             </div>
                           )}
                           {event?.location && (
-                            <div className="flex items-center gap-2 text-white/70">
+                            <div className="flex items-center gap-2 text-[#8a8fa8]">
                               <iconRegistry.mapPin className="h-4 w-4 text-[var(--color-accent)]" />
                               {event.location}
                             </div>
@@ -190,13 +192,16 @@ export function PageContent() {
                         </div>
 
                         <div className="mt-3 flex items-center gap-4 text-xs">
-                          <span className={`px-2 py-1 rounded-full font-semibold ${
-                            isConfirmed
-                              ? "bg-green-400/20 text-green-400"
-                              : isCancelled
-                              ? "bg-red-400/20 text-red-400"
-                              : "bg-yellow-400/20 text-yellow-400"
-                          }`}>
+                          <span
+                            style={{ borderRadius: 2 }}
+                            className={`px-2 py-1 font-semibold ${
+                              isConfirmed
+                                ? "bg-green-400/20 text-green-400"
+                                : isCancelled
+                                ? "bg-red-400/20 text-red-400"
+                                : "bg-yellow-400/20 text-yellow-400"
+                            }`}
+                          >
                             {booking.status}
                           </span>
                           <span className="text-[var(--color-text-muted)]">
@@ -207,15 +212,14 @@ export function PageContent() {
 
                       <div className="flex gap-2">
                         <Link href={`/bookings/${booking.id}`} prefetch={true}>
-                          <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-bold">
+                          <Button style={{ background: '#1a8cff', borderRadius: 2 }} className="font-bold text-white">
                             View Details
                           </Button>
                         </Link>
                         {!isCancelled && event && (
                           <Link href={`/events/${event.id}`} prefetch={true}>
                             <Button
-                              variant="outline"
-                              className="border-white/20 text-white hover:bg-white/10"
+                              style={{ border: '1px solid rgba(255,255,255,0.15)', borderRadius: 2, background: 'transparent', color: '#8a8fa8' }}
                             >
                               Event
                             </Button>
@@ -223,7 +227,7 @@ export function PageContent() {
                         )}
                       </div>
                     </div>
-                  </Card>
+                  </div>
                 );
               })}
             </div>

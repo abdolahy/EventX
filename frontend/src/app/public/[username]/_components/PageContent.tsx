@@ -53,6 +53,12 @@ interface PublicUserProfile {
   }>;
 }
 
+const cardStyle = {
+  background: 'var(--color-surface)',
+  border: '1px solid var(--color-border)',
+  borderRadius: 2,
+};
+
 export function PageContent() {
   const params = useParams();
   const username = params.username as string;
@@ -137,7 +143,10 @@ export function PageContent() {
         <Navbar />
         <main className="flex-1 pt-24 flex items-center justify-center px-4">
           <div className="text-center">
-            <div className="h-20 w-20 rounded-sm bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-6">
+            <div
+              className="h-20 w-20 flex items-center justify-center mx-auto mb-6"
+              style={{ background: 'rgba(26,140,255,0.1)', borderRadius: 2 }}
+            >
               <iconRegistry.user className="h-10 w-10 text-[var(--color-accent)]" />
             </div>
             <h1 className="text-3xl font-bold text-white mb-4">
@@ -147,7 +156,7 @@ export function PageContent() {
                   ? "Private Profile"
                   : "User Not Found"}
             </h1>
-            <p className="text-white/60 mb-8 max-w-md mx-auto">
+            <p className="mb-8 max-w-md mx-auto" style={{ color: '#8a8fa8' }}>
               {authRequired
                 ? "Please log in to view this user profile."
                 : isPrivateProfile
@@ -155,7 +164,10 @@ export function PageContent() {
                   : error || "This user profile doesn't exist"}
             </p>
             <Link href="/">
-              <Button className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold">
+              <Button
+                className="font-bold text-white"
+                style={{ background: '#1a8cff', borderRadius: 2 }}
+              >
                 <iconRegistry.arrowLeft className="w-4 h-4 mr-2" />
                 Back to Home
               </Button>
@@ -209,14 +221,25 @@ export function PageContent() {
               <Button
                 variant="outline"
                 size="sm"
-                className="mb-6 border-white/20 text-white hover:bg-white/10 rounded-sm px-4"
+                className="mb-6 text-white px-4"
+                style={{
+                  border: '1px solid rgba(255,255,255,0.15)',
+                  borderRadius: 2,
+                }}
               >
                 <iconRegistry.arrowLeft className="w-4 h-4 mr-2" /> Back
               </Button>
             </Link>
 
             <div className="flex items-start gap-6">
-              <div className="h-24 w-24  bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-strong)] flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/20 overflow-hidden flex-shrink-0">
+              <div
+                className="h-24 w-24 flex items-center justify-center shadow-lg overflow-hidden flex-shrink-0"
+                style={{
+                  background: 'linear-gradient(135deg, #1a8cff, #4aa8ff)',
+                  borderRadius: 2,
+                  boxShadow: '0 8px 24px rgba(26,140,255,0.2)',
+                }}
+              >
                 {avatarUrl ? (
                   <Image
                     src={avatarUrl}
@@ -230,7 +253,7 @@ export function PageContent() {
                     }}
                   />
                 ) : (
-                  <iconRegistry.user className="h-12 w-12 text-[var(--color-accent-contrast)]" />
+                  <iconRegistry.user className="h-12 w-12 text-white" />
                 )}
               </div>
 
@@ -238,7 +261,7 @@ export function PageContent() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <h1 className="text-4xl font-bold text-white">{user.displayName}</h1>
-                    <p className="text-white/60 mt-1">
+                    <p className="mt-1" style={{ color: '#8a8fa8' }}>
                       {roleLabel} • Member since{" "}
                       {new Date(user.createdAt).toLocaleDateString("en-US", {
                         month: "short",
@@ -246,12 +269,20 @@ export function PageContent() {
                       })}
                     </p>
                     {user.username && (
-                      <p className="text-[var(--color-accent)] mt-2 flex items-center gap-1">
+                      <p className="mt-2 flex items-center gap-1" style={{ color: '#1a8cff' }}>
                         <span>@{user.username}</span>
                       </p>
                     )}
                     {user.isBanned && (
-                      <Badge className="mt-2 bg-red-500/20 text-red-400 border-red-500/30">
+                      <Badge
+                        className="mt-2"
+                        style={{
+                          background: 'rgba(248,113,113,0.15)',
+                          color: '#f87171',
+                          border: '1px solid rgba(248,113,113,0.3)',
+                          borderRadius: 2,
+                        }}
+                      >
                         <iconRegistry.ban className="w-3 h-3 mr-1" /> Banned
                       </Badge>
                     )}
@@ -276,7 +307,11 @@ export function PageContent() {
                           }}
                           disabled={banLoading}
                           variant="outline"
-                          className="border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10"
+                          style={{
+                            border: '1px solid rgba(74,222,128,0.5)',
+                            color: '#4ade80',
+                            borderRadius: 2,
+                          }}
                         >
                           <iconRegistry.check className="w-4 h-4 mr-2" />
                           {banLoading ? "Processing..." : "Unban User"}
@@ -298,7 +333,11 @@ export function PageContent() {
                           }}
                           disabled={banLoading}
                           variant="outline"
-                          className="border-red-500/50 text-red-400 hover:bg-red-500/10"
+                          style={{
+                            border: '1px solid rgba(248,113,113,0.5)',
+                            color: '#f87171',
+                            borderRadius: 2,
+                          }}
                         >
                           <iconRegistry.ban className="w-4 h-4 mr-2" />
                           {banLoading ? "Processing..." : "Ban User"}
@@ -317,23 +356,23 @@ export function PageContent() {
             transition={{ delay: 0.05 }}
             className="mb-8 grid grid-cols-2 gap-4"
           >
-            <div className="border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+            <div className="p-4" style={cardStyle}>
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-2xl font-bold text-white">{user.stats.eventsCreated}</div>
-                  <div className="text-xs text-white/50">Events Created</div>
+                  <div className="text-xs" style={{ color: '#8a8fa8' }}>Events Created</div>
                 </div>
                 <iconRegistry.sparkles className="w-6 h-6 text-[var(--color-accent)]" />
               </div>
             </div>
 
-            <div className="border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+            <div className="p-4" style={cardStyle}>
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-2xl font-bold text-white">{user.stats.bookingsTotal}</div>
-                  <div className="text-xs text-white/50">Bookings</div>
+                  <div className="text-xs" style={{ color: '#8a8fa8' }}>Bookings</div>
                 </div>
-                <iconRegistry.bookOpen className="w-6 h-6 text-emerald-400" />
+                <iconRegistry.bookOpen className="w-6 h-6" style={{ color: '#4ade80' }} />
               </div>
             </div>
           </motion.div>
@@ -343,17 +382,24 @@ export function PageContent() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="mb-8 border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
+              className="mb-8 p-6"
+              style={cardStyle}
             >
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <iconRegistry.heart className="w-5 h-5 text-[var(--color-accent-strong)]" />
+                <iconRegistry.heart className="w-5 h-5" style={{ color: '#4aa8ff' }} />
                 Interests
               </h2>
               <div className="flex flex-wrap gap-2">
                 {user.interests.map((ui) => (
                   <Badge
                     key={ui.id}
-                    className="bg-[var(--color-accent)]/10 text-[var(--color-accent)] border-[var(--color-accent)]/30 hover:bg-[var(--color-accent)]/20"
+                    className="font-medium"
+                    style={{
+                      background: 'rgba(26,140,255,0.1)',
+                      color: '#1a8cff',
+                      border: '1px solid rgba(26,140,255,0.3)',
+                      borderRadius: 2,
+                    }}
                   >
                     {ui.interest.name}
                   </Badge>
@@ -367,7 +413,8 @@ export function PageContent() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 }}
-              className="mb-8 border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
+              className="mb-8 p-6"
+              style={cardStyle}
             >
               <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                 <iconRegistry.link className="w-5 h-5 text-[var(--color-accent)]" />
@@ -376,10 +423,18 @@ export function PageContent() {
               <h3 className="text-xl font-semibold text-white mb-2">
                 {user.organizationProfile.name}
               </h3>
-              <p className="text-white/70 mb-3">
+              <p className="mb-3" style={{ color: 'rgba(255,255,255,0.7)' }}>
                 {user.organizationProfile.description || "No description"}
               </p>
-              <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">
+              <Badge
+                className="font-medium"
+                style={{
+                  background: 'rgba(74,222,128,0.15)',
+                  color: '#4ade80',
+                  border: '1px solid rgba(74,222,128,0.3)',
+                  borderRadius: 2,
+                }}
+              >
                 Organization
               </Badge>
             </motion.section>
@@ -407,10 +462,11 @@ export function PageContent() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="border border-[var(--color-border)] bg-[var(--color-surface)] p-12 text-center"
+              className="p-12 text-center"
+              style={cardStyle}
             >
-              <iconRegistry.sparkles className="w-12 h-12 text-white/20 mx-auto mb-4" />
-              <p className="text-[var(--color-text-muted)]">
+              <iconRegistry.sparkles className="w-12 h-12 mx-auto mb-4" style={{ color: 'rgba(255,255,255,0.2)' }} />
+              <p style={{ color: '#8a8fa8' }}>
                 {user.displayName} hasn&apos;t created any events yet.
               </p>
             </motion.div>

@@ -17,21 +17,25 @@ export function PastEventsCard({ events }: Props) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2 }}
-      className="bg-[var(--color-surface)] border border-[var(--color-border)] border border-[var(--color-border)] p-6"
+      className="bg-[var(--color-surface)] border border-[var(--color-border)] p-6"
+      style={{ borderRadius: 2 }}
     >
       <div className="flex items-center gap-3 mb-6">
-        <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
-          <iconRegistry.calendar className="w-5 h-5 text-white/60" />
+        <div
+          className="h-10 w-10 flex items-center justify-center"
+          style={{ background: 'rgba(255,255,255,0.08)', borderRadius: 2 }}
+        >
+          <iconRegistry.calendar className="w-5 h-5" style={{ color: '#8a8fa8' }} />
         </div>
         <div>
           <h2 className="text-xl font-bold text-white">Past Events</h2>
-          <p className="text-sm text-white/50">{events.length} events</p>
+          <p className="text-sm" style={{ color: '#8a8fa8' }}>{events.length} events</p>
         </div>
       </div>
 
       {events.length === 0 ? (
         <div className="text-center py-8">
-          <p className="text-sm text-white/50">No past events</p>
+          <p className="text-sm" style={{ color: '#8a8fa8' }}>No past events</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -40,10 +44,15 @@ export function PastEventsCard({ events }: Props) {
               key={event.id}
               href={`/events/${event.id}`}
               prefetch={true}
-              className="bg-white/5 rounded-xl p-4 hover:bg-white/10 transition-colors cursor-pointer opacity-60 block"
+              className="p-4 block opacity-60 transition-colors"
+              style={{
+                background: 'var(--color-surface-soft)',
+                border: '1px solid var(--color-border)',
+                borderRadius: 2,
+              }}
             >
               <h3 className="text-sm font-medium text-white mb-1">{event.title}</h3>
-              <p className="text-xs text-white/40">
+              <p className="text-xs" style={{ color: '#8a8fa8' }}>
                 {new Date(event.startTime).toLocaleDateString()}
               </p>
             </Link>

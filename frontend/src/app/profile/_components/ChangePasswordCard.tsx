@@ -52,27 +52,42 @@ export function ChangePasswordCard() {
     }
   };
 
+  const inputStyle = {
+    background: 'var(--color-surface-soft)',
+    border: '1px solid var(--color-border)',
+    borderRadius: 2,
+    color: '#fff',
+  };
+
   return (
     <motion.section
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className=" border border-[var(--color-border)] bg-[var(--color-surface)]/80 p-6 backdrop-blur"
+      className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
+      style={{ borderRadius: 2 }}
     >
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-[var(--color-accent)]/10 flex items-center justify-center">
+          <div
+            className="h-10 w-10 flex items-center justify-center"
+            style={{ background: 'rgba(26,140,255,0.1)', borderRadius: 2 }}
+          >
             <iconRegistry.lock className="h-5 w-5 text-[var(--color-accent)]" />
           </div>
           <div>
             <h3 className="text-base font-semibold text-white">Password</h3>
-            <p className="text-xs text-white/60">Change the password used to sign in</p>
+            <p className="text-xs" style={{ color: '#8a8fa8' }}>Change the password used to sign in</p>
           </div>
         </div>
         {!open && (
           <Button
             variant="outline"
             size="sm"
-            className="border-white/20 text-white hover:bg-white/10"
+            className="text-white"
+            style={{
+              border: '1px solid rgba(255,255,255,0.15)',
+              borderRadius: 2,
+            }}
             onClick={() => setOpen(true)}
           >
             Change
@@ -83,18 +98,29 @@ export function ChangePasswordCard() {
       {open && (
         <form onSubmit={submit} className="mt-5 grid gap-3">
           <div>
-            <label className="text-xs uppercase tracking-wide text-white/60">Current password</label>
+            <label
+              className="text-xs uppercase tracking-wide"
+              style={{ color: '#8a8fa8' }}
+            >
+              Current password
+            </label>
             <Input
               type="password"
               autoComplete="current-password"
               value={current}
               onChange={(e) => setCurrent(e.target.value)}
               required
-              className="mt-1"
+              className="mt-1 border-0"
+              style={inputStyle}
             />
           </div>
           <div>
-            <label className="text-xs uppercase tracking-wide text-white/60">New password</label>
+            <label
+              className="text-xs uppercase tracking-wide"
+              style={{ color: '#8a8fa8' }}
+            >
+              New password
+            </label>
             <Input
               type="password"
               autoComplete="new-password"
@@ -102,11 +128,17 @@ export function ChangePasswordCard() {
               onChange={(e) => setNext(e.target.value)}
               required
               minLength={8}
-              className="mt-1"
+              className="mt-1 border-0"
+              style={inputStyle}
             />
           </div>
           <div>
-            <label className="text-xs uppercase tracking-wide text-white/60">Confirm new password</label>
+            <label
+              className="text-xs uppercase tracking-wide"
+              style={{ color: '#8a8fa8' }}
+            >
+              Confirm new password
+            </label>
             <Input
               type="password"
               autoComplete="new-password"
@@ -114,14 +146,16 @@ export function ChangePasswordCard() {
               onChange={(e) => setConfirm(e.target.value)}
               required
               minLength={8}
-              className="mt-1"
+              className="mt-1 border-0"
+              style={inputStyle}
             />
           </div>
           <div className="flex items-center gap-2 pt-2">
             <Button
               type="submit"
               disabled={submitting}
-              className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] text-[var(--color-accent-contrast)] font-semibold"
+              className="font-semibold text-white"
+              style={{ background: '#1a8cff', borderRadius: 2 }}
             >
               {submitting ? "Updating..." : "Update password"}
             </Button>
@@ -133,7 +167,8 @@ export function ChangePasswordCard() {
                 reset();
               }}
               disabled={submitting}
-              className="text-white/70 hover:text-white"
+              className="hover:text-white"
+              style={{ color: '#8a8fa8', borderRadius: 2 }}
             >
               Cancel
             </Button>

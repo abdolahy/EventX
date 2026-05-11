@@ -43,7 +43,7 @@ export function EventCapacityTagsSection({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="capacity" className="text-white/80">
-            Capacity <span className="text-[var(--color-text-muted)]/60">(Optional)</span>
+            Capacity <span className="text-[#8a8fa8]">(Optional)</span>
           </Label>
           <Input
             id="capacity"
@@ -51,7 +51,8 @@ export function EventCapacityTagsSection({
             min={1}
             placeholder="Leave empty for unlimited"
             {...register("capacity")}
-            className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
+            className="text-white placeholder:text-[#8a8fa8] h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
+            style={{ background: 'var(--color-surface-soft)', border: '1px solid var(--color-border)', borderRadius: 2 }}
           />
         </div>
 
@@ -71,13 +72,14 @@ export function EventCapacityTagsSection({
                   onAddTag();
                 }
               }}
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/30 rounded-xl h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
+              className="text-white placeholder:text-[#8a8fa8] h-12 focus:border-[var(--color-accent)] focus:ring-[var(--color-accent)]/20"
+              style={{ background: 'var(--color-surface-soft)', border: '1px solid var(--color-border)', borderRadius: 2 }}
             />
             <Button
               type="button"
-              variant="outline"
               onClick={onAddTag}
-              className="border-white/20 text-white hover:bg-white/10 rounded-xl h-12 px-4"
+              style={{ border: '1px solid rgba(255,255,255,0.15)', borderRadius: 2, background: 'transparent', color: '#8a8fa8' }}
+              className="h-12 px-4"
             >
               <iconRegistry.plus className="w-4 h-4" />
             </Button>
@@ -90,7 +92,8 @@ export function EventCapacityTagsSection({
           {tags.map((tag) => (
             <Badge
               key={tag}
-              className="bg-[var(--color-accent)]/20 text-[var(--color-accent)] border-[var(--color-accent)]/30 hover:bg-[var(--color-accent)]/30 cursor-pointer px-3 py-1"
+              style={{ background: 'rgba(26,140,255,0.2)', color: '#1a8cff', border: '1px solid rgba(26,140,255,0.3)', borderRadius: 2, cursor: 'pointer' }}
+              className="px-3 py-1 hover:bg-[var(--color-accent)]/30"
               onClick={() => onRemoveTag(tag)}
             >
               {tag} <iconRegistry.x className="w-3 h-3 ml-1 inline" />
