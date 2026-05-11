@@ -35,13 +35,13 @@ export function EventsGrid({ events, selectedCategory, loadingMore, hasMore, loa
       {selectedCategory !== "For You" && (
         <div ref={loadMoreRef} className="py-16 flex justify-center">
           {loadingMore && (
-            <div className="text-center text-gray-400">
-              <p>Loading more events...</p>
+            <div className="text-center" style={{ color: '#8a8fa8' }}>
+              <p className="text-sm">Loading more events...</p>
             </div>
           )}
           {!loadingMore && !hasMore && events.length > 0 && (
-            <div className="text-center text-gray-500">
-              <p>You've reached the end of the list.</p>
+            <div className="text-center" style={{ color: '#8a8fa8' }}>
+              <p className="text-sm">You've reached the end of the list.</p>
             </div>
           )}
         </div>

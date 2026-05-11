@@ -65,51 +65,70 @@ export function EventHero({ event, isOrganizerViewingDraft, publishLoading, onPu
   const bg = getBackgroundImage(event);
 
   return (
-    <div className="relative rounded-lg overflow-hidden mb-8">
-      <div className="absolute inset-0 bg-black/50 z-10" />
-      {bg && (
+    <div className="relative overflow-hidden mb-8" style={{ borderRadius: 2 }}>
+      {bg ? (
         <img src={bg} alt={event.title} className="absolute inset-0 w-full h-full object-cover" />
+      ) : (
+        <div className="absolute inset-0" style={{ background: 'var(--color-surface)' }} />
       )}
-      <div className="relative z-20 p-8 md:p-12 flex flex-col justify-between min-h-[400px]">
-        <div>
-          <span className="px-3 py-1 text-sm font-semibold rounded-full bg-purple-600 text-white">
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(8,9,15,0.95) 0%, rgba(8,9,15,0.5) 60%, rgba(8,9,15,0.2) 100%)' }} />
+
+      <div className="relative z-10 p-8 md:p-14 flex flex-col justify-between min-h-[420px]">
+        {/* Badges */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span
+            className="h-6 px-3 flex items-center text-[10px] font-bold uppercase tracking-widest text-white"
+            style={{ background: '#1a8cff', borderRadius: 1 }}
+          >
             {TYPE_LABEL[event.event_type] ?? event.event_type}
           </span>
           {isOrganizerViewingDraft && (
-            <span className="ml-2 px-3 py-1 text-sm font-semibold rounded-full bg-yellow-500 text-black">
+            <span
+              className="h-6 px-3 flex items-center text-[10px] font-bold uppercase tracking-widest"
+              style={{ background: 'rgba(251,191,36,0.15)', border: '1px solid rgba(251,191,36,0.4)', color: '#fbbf24', borderRadius: 1 }}
+            >
               Draft
             </span>
           )}
         </div>
-        
-        <div className="text-white">
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-tight mb-4">
+
+        {/* Title + organizer */}
+        <div>
+          <h1 className="text-4xl md:text-6xl font-bold text-white tracking-tight leading-tight mb-4">
             {event.title}
           </h1>
-          <p className="text-lg text-gray-300">
+          <p className="text-base" style={{ color: '#8a8fa8' }}>
             Hosted by{" "}
             {event.organizer_username ? (
               <button
                 type="button"
-                className="font-semibold text-purple-400 hover:underline"
+                className="font-semibold transition-colors cursor-pointer"
+                style={{ color: '#4aa8ff' }}
+                onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
+                onMouseLeave={e => (e.currentTarget.style.color = '#4aa8ff')}
                 onClick={() => onOrganizerClick(event.organizer_username!)}
               >
                 {event.organizer_name || "Unknown"}
               </button>
             ) : (
-              <span className="font-semibold">{event.organizer_name || "Unknown"}</span>
+              <span className="font-semibold text-white">{event.organizer_name || "Unknown"}</span>
             )}
           </p>
         </div>
-
-        {isOrganizerViewingDraft && (
-          <div className="absolute bottom-8 right-8 z-30">
-            <Button onClick={onPublish} disabled={publishLoading} className="bg-green-600 hover:bg-green-700">
-              {publishLoading ? <iconRegistry.loader className="w-4 h-4 animate-spin" /> : "Publish Event"}
-            </Button>
-          </div>
-        )}
       </div>
+
+      {isOrganizerViewingDraft && (
+        <div className="absolute bottom-8 right-8 z-20">
+          <Button
+            onClick={onPublish}
+            disabled={publishLoading}
+            className="h-10 px-6 text-[11px] font-bold uppercase tracking-widest"
+            style={{ background: '#4ade80', color: '#08090f', borderRadius: 2 }}
+          >
+            {publishLoading ? <iconRegistry.loader className="w-4 h-4 animate-spin" /> : "Publish Event"}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

@@ -29,7 +29,7 @@ export function EventVisibilitySection({ value, onChange }: Props) {
         />
         <OptionCard
           icon={iconRegistry.lock}
-          iconColor="bg-purple-500/20 text-purple-400"
+          iconColor="bg-[rgba(26,140,255,0.15)] text-[#4aa8ff]"
           title="Private Event"
           description="Invite-only, hidden from public"
           selected={value === "PRIVATE"}

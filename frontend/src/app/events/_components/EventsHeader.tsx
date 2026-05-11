@@ -1,7 +1,6 @@
 "use client";
 
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
-import { cn } from "@/lib/utils";
 import { EVENT_CATEGORIES, EVENT_TAGS } from "../_hooks/useEventsList";
 
 type Props = {
@@ -33,49 +32,87 @@ export function EventsHeader({
   onClearFilters,
 }: Props) {
   return (
-    <div className="bg-gray-900 text-white py-10">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold">Find Your Next Event</h1>
-          <p className="text-gray-400 mt-2">Discover the best events, workshops, and conferences.</p>
+    <div className="py-20" style={{ background: 'var(--color-bg)' }}>
+      <div className="max-w-7xl mx-auto px-6 sm:px-10">
+        <div className="mb-12">
+          <p className="text-[11px] font-bold uppercase tracking-[0.3em] mb-4" style={{ color: '#1a8cff' }}>EXPLORE</p>
+          <h1 className="text-4xl sm:text-5xl font-bold text-white">Find your next event.</h1>
         </div>
 
-        <div className="max-w-4xl mx-auto bg-gray-800 rounded-lg p-4 flex flex-col md:flex-row items-center gap-4">
-          <div className="relative flex-grow w-full">
-            <iconRegistry.search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+        {/* Search + category row */}
+        <div className="flex flex-col md:flex-row gap-3 mb-8">
+          <div className="relative flex-1">
+            <iconRegistry.search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: '#8a8fa8' }} />
             <input
               type="text"
-              placeholder="Search for events..."
+              placeholder="Search events..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-gray-700 text-white placeholder-gray-400 pl-10 pr-4 py-3 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-600"
+              className="w-full h-11 pl-11 pr-4 text-sm text-white placeholder-[#8a8fa8] outline-none transition-all"
+              style={{
+                background: 'var(--color-surface)',
+                border: '1px solid var(--color-border)',
+                borderRadius: 2,
+              }}
+              onFocus={e => (e.currentTarget.style.borderColor = '#1a8cff')}
+              onBlur={e => (e.currentTarget.style.borderColor = 'var(--color-border)')}
             />
           </div>
-          <div className="flex items-center gap-4 w-full md:w-auto">
-            <select 
-              value={selectedCategory} 
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full md:w-auto bg-gray-700 text-white px-4 py-3 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-600"
+          <select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            className="h-11 px-4 text-sm text-white outline-none cursor-pointer"
+            style={{
+              background: 'var(--color-surface)',
+              border: '1px solid var(--color-border)',
+              borderRadius: 2,
+              color: selectedCategory === 'All' ? '#8a8fa8' : '#fff',
+            }}
+          >
+            {EVENT_CATEGORIES.map(cat => (
+              <option key={cat} value={cat} style={{ background: '#111420' }}>{CATEGORY_LABELS[cat] ?? cat}</option>
+            ))}
+          </select>
+          {hasActiveFilters && (
+            <button
+              onClick={onClearFilters}
+              className="h-11 px-5 text-[10px] font-semibold uppercase tracking-widest transition-all cursor-pointer"
+              style={{ border: '1px solid rgba(255,255,255,0.15)', borderRadius: 2, color: '#8a8fa8', background: 'transparent' }}
+              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = '#fff'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = '#8a8fa8'; }}
             >
-              {EVENT_CATEGORIES.map(cat => (
-                <option key={cat} value={cat}>{CATEGORY_LABELS[cat] ?? cat}</option>
-              ))}
-            </select>
-            {hasActiveFilters && (
-              <button onClick={onClearFilters} className="text-gray-400 hover:text-white">Clear</button>
-            )}
-          </div>
+              Clear
+            </button>
+          )}
         </div>
 
-        <div className="flex flex-wrap justify-center items-center gap-2 mt-8">
-          <span className="text-sm text-gray-400 mr-2">Popular Tags:</span>
-          <button onClick={() => setSelectedTag("")} className={`px-4 py-2 text-sm font-semibold rounded-full ${selectedTag === '' ? 'bg-purple-600 text-white' : 'bg-gray-700 text-gray-300'}`}>All</button>
+        {/* Tag pills */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setSelectedTag("")}
+            className="h-7 px-4 text-[10px] font-bold uppercase tracking-widest transition-all cursor-pointer"
+            style={{
+              borderRadius: 1,
+              background: selectedTag === '' ? '#1a8cff' : 'transparent',
+              border: selectedTag === '' ? 'none' : '1px solid var(--color-border)',
+              color: selectedTag === '' ? '#fff' : '#8a8fa8',
+            }}
+          >
+            All
+          </button>
           {EVENT_TAGS.map((tag) => (
             <button
               key={tag}
               onClick={() => setSelectedTag(tag)}
-              className={`px-4 py-2 text-sm font-semibold rounded-full ${selectedTag === tag ? 'bg-purple-600 text-white' : 'bg-gray-700 text-gray-300'}`}>
-              #{tag}
+              className="h-7 px-4 text-[10px] font-bold uppercase tracking-widest transition-all cursor-pointer"
+              style={{
+                borderRadius: 1,
+                background: selectedTag === tag ? '#1a8cff' : 'transparent',
+                border: selectedTag === tag ? 'none' : '1px solid var(--color-border)',
+                color: selectedTag === tag ? '#fff' : '#8a8fa8',
+              }}
+            >
+              {tag}
             </button>
           ))}
         </div>

@@ -100,7 +100,7 @@ export function OrgEventCard({ event, index, actionLoading, variant, onPublish, 
             "text-[10px] font-bold",
             event.event_type === "PUBLIC"
               ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
-              : "bg-purple-500/20 text-purple-400 border-purple-500/30"
+              : "bg-[rgba(26,140,255,0.15)] text-[#4aa8ff] border-[rgba(26,140,255,0.3)]"
           )}>
             {event.event_type}
           </Badge>
