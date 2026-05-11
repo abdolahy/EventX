@@ -9,6 +9,8 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
+export const NAVIGATION_PROGRESS_START_EVENT = "__np_start";
+
 declare global {
   interface Window {
     __npInit?: boolean;
@@ -22,6 +24,12 @@ export default function NavigationProgress() {
   const pathname = usePathname();
   const search = useSearchParams();
   const firstRender = useRef(true);
+
+  useEffect(() => {
+    const onStart = () => window.__npShow?.();
+    window.addEventListener(NAVIGATION_PROGRESS_START_EVENT, onStart);
+    return () => window.removeEventListener(NAVIGATION_PROGRESS_START_EVENT, onStart);
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
