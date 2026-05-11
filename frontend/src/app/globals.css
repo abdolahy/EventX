@@ -311,82 +311,107 @@
 
 /* Wanderful Hero Styles */
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-h1, h2 {
-  font-family: var(--heading);
+#center h1, #center h2 {
+  font-family: var(--wh-heading);
   font-weight: 500;
-  color: var(--text-h);
+  color: var(--wh-text-h);
 }
 
-h1 {
+#center h1 {
   font-size: 56px;
   letter-spacing: -1.68px;
   margin: 32px 0;
 }
 
 @media (max-width: 1024px) {
-  h1 {
+  #center h1 {
     font-size: 36px;
     margin: 20px 0;
   }
-  h2 {
+  #center h2 {
     font-size: 20px;
   }
 }
 
-h2 {
+#center h2 {
   font-size: 24px;
   line-height: 118%;
   letter-spacing: -0.24px;
   margin: 0 0 8px;
 }
 
-p {
+#center p {
   margin: 0;
 }
 
-code, .counter {
-  font-family: var(--mono);
+#center code, .counter {
+  font-family: var(--wh-mono);
   display: inline-flex;
   border-radius: 4px;
-  color: var(--text-h);
+  color: var(--wh-text-h);
 }
 
-code {
+#center code {
   font-size: 15px;
   line-height: 135%;
   padding: 4px 8px;
-  background: var(--code-bg);
+  background: var(--wh-code-bg);
+}
+
+:root {
+  --wh-text: #6b6375;
+  --wh-text-h: #08060d;
+  --wh-bg: #fff;
+  --wh-border: #e5e4e7;
+  --wh-code-bg: #f4f3ec;
+  --wh-accent: #aa3bff;
+  --wh-accent-bg: rgba(170, 59, 255, 0.1);
+  --wh-accent-border: rgba(170, 59, 255, 0.5);
+  --wh-social-bg: rgba(244, 243, 236, 0.5);
+  --wh-shadow:
+    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --wh-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --wh-heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --wh-mono: ui-monospace, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wh-text: #9ca3af;
+    --wh-text-h: #f3f4f6;
+    --wh-bg: #16171d;
+    --wh-border: #2e303a;
+    --wh-code-bg: #1f2028;
+    --wh-accent: #c084fc;
+    --wh-accent-bg: rgba(192, 132, 252, 0.15);
+    --wh-accent-border: rgba(192, 132, 252, 0.5);
+    --wh-social-bg: rgba(47, 48, 58, 0.5);
+    --wh-shadow:
+      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  }
+
+  #social .button-icon {
+    filter: invert(1) brightness(2);
+  }
 }
 
 .counter {
   font-size: 16px;
   padding: 5px 10px;
   border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
+  color: var(--wh-accent);
+  background: var(--wh-accent-bg);
   border: 2px solid transparent;
   transition: border-color 0.3s;
   margin-bottom: 24px;
 }
 
 .counter:hover {
-  border-color: var(--accent-border);
+  border-color: var(--wh-accent-border);
 }
 
 .counter:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--wh-accent);
   outline-offset: 2px;
 }
 
@@ -442,7 +467,7 @@ code {
 
 #next-steps {
   display: flex;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--wh-border);
   text-align: left;
 }
 
@@ -471,13 +496,13 @@ code {
 }
 
 #docs {
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--wh-border);
 }
 
 @media (max-width: 1024px) {
   #docs {
     border-right: none;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--wh-border);
   }
 }
 
@@ -494,10 +519,10 @@ code {
 }
 
 #next-steps ul a {
-  color: var(--text-h);
+  color: var(--wh-text-h);
   font-size: 16px;
   border-radius: 6px;
-  background: var(--social-bg);
+  background: var(--wh-social-bg);
   display: flex;
   padding: 6px 12px;
   align-items: center;
@@ -507,7 +532,7 @@ code {
 }
 
 #next-steps ul a:hover {
-  box-shadow: var(--shadow);
+  box-shadow: var(--wh-shadow);
 }
 
 #next-steps ul a .button-icon {
@@ -533,7 +558,7 @@ code {
 
 #spacer {
   height: 88px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--wh-border);
 }
 
 @media (max-width: 1024px) {
@@ -556,11 +581,11 @@ code {
 
 .ticks::before {
   left: 0;
-  border-left-color: var(--border);
+  border-left-color: var(--wh-border);
 }
 
 .ticks::after {
   right: 0;
-  border-right-color: var(--border);
+  border-right-color: var(--wh-border);
 }
 
