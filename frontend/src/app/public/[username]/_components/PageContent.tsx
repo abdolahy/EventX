@@ -12,8 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { usersApi, getImageUrl, ApiError, adminApi } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
-import { useFriendships } from "@/hooks/useFriendships";
-import { FriendActionButton } from "./FriendActionButton";
 import { PublicEventCard } from "./PublicEventCard";
 import PageLoader from "@/components/PageLoader";
 
@@ -70,16 +68,6 @@ export function PageContent() {
 
   const isAdmin = currentUser?.role === "SUPER_ADMIN";
   const canBan = isAdmin && user && currentUser.id !== user.id && user.role !== "SUPER_ADMIN";
-
-  const {
-    pendingRequests,
-    friends,
-    loading: friendsLoading,
-    sendFriendRequest,
-    acceptFriendRequest,
-    rejectFriendRequest,
-    removeFriend,
-  } = useFriendships(user?.id, currentUser?.id);
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -268,19 +256,6 @@ export function PageContent() {
                       </Badge>
                     )}
                   </div>
-
-                  {currentUser && currentUser.id !== user.id && (
-                    <FriendActionButton
-                      targetUserId={user.id}
-                      pendingRequests={pendingRequests}
-                      friends={friends}
-                      loading={friendsLoading}
-                      onSendRequest={() => sendFriendRequest(user.id)}
-                      onAcceptRequest={acceptFriendRequest}
-                      onRejectRequest={rejectFriendRequest}
-                      onRemoveFriend={() => removeFriend(user.id)}
-                    />
-                  )}
 
                   {/* Admin Ban/Unban Buttons */}
                   {canBan && (

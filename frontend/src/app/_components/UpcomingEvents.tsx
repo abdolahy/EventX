@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { eventsApi, type BackendEvent } from '@/lib/api';
 import { EventCard } from '@/components/events/event-card';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 
 export function UpcomingEvents() {
   const [events, setEvents] = useState<BackendEvent[]>([]);
@@ -23,32 +24,58 @@ export function UpcomingEvents() {
     fetchEvents();
   }, []);
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.2,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: { y: 0, opacity: 1, transition: { duration: 0.5 } },
+  };
+
   return (
-    <section className="py-20 bg-gray-900">
+    <motion.section 
+      className="relative z-10 py-20 bg-gray-900 -mt-20"
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.2 }}
+      variants={containerVariants}
+    >
       <div className="container mx-auto px-4">
-        <div className="text-center mb-12">
+        <motion.div variants={itemVariants} className="text-center mb-12">
           <h2 className="text-4xl font-bold text-white">Upcoming Events</h2>
           <p className="text-gray-400 mt-2">Don't miss out on these exciting events.</p>
-        </div>
+        </motion.div>
 
         {loading ? (
           <div className="text-center text-gray-400">Loading events...</div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <motion.div 
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            variants={containerVariants}
+          >
             {events.map(event => (
-              <EventCard key={event.id} {...event} />
+              <motion.div key={event.id} variants={itemVariants}>
+                <EventCard {...event} />
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         )}
 
-        <div className="text-center mt-12">
+        <motion.div variants={itemVariants} className="text-center mt-12">
           <Link href="/events">
             <span className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-full transition-all duration-300">
               View All Events
             </span>
           </Link>
-        </div>
+        </motion.div>
       </div>
-    </section>
+    </motion.section>
   );
 }

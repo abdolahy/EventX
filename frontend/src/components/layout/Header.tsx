@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 
@@ -11,6 +12,7 @@ const Header = () => {
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [signupModalOpen, setSignupModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, loading, signOut } = useAuth();
 
   return (
     <>
@@ -19,14 +21,28 @@ const Header = () => {
           <Link href="/">EVENTX</Link>
         </div>
         <nav className="hidden md:flex items-center space-x-8">
-          <Link href="#about" className="hover:text-gray-300">About</Link>
-          <Link href="#contact" className="hover:text-gray-300">Contact</Link>
+          <Link href="/events" className="hover:text-gray-300">Explore Events</Link>
         </nav>
         <div className="hidden md:flex items-center gap-4">
-          <button onClick={() => setLoginModalOpen(true)} className="font-semibold hover:text-gray-300">Login</button>
-          <button onClick={() => setSignupModalOpen(true)} className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-full">
-            Sign Up
-          </button>
+          {loading ? (
+            <div className="h-8 w-24 bg-gray-700 rounded-full animate-pulse" />
+          ) : user ? (
+            <>
+              <Link href={user.isOrganizer ? "/dashboard/org" : "/dashboard"}>
+                <span className="font-semibold hover:text-gray-300">Go to Dashboard</span>
+              </Link>
+              <button onClick={signOut} className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-full">
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <button onClick={() => setLoginModalOpen(true)} className="font-semibold hover:text-gray-300">Login</button>
+              <button onClick={() => setSignupModalOpen(true)} className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-full">
+                Sign Up
+              </button>
+            </>
+          )}
         </div>
         <div className="md:hidden">
           <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
@@ -43,12 +59,24 @@ const Header = () => {
           </button>
         </div>
         <nav className="flex flex-col items-center space-y-8 mt-16">
-          <Link href="#about" onClick={() => setMobileMenuOpen(false)} className="text-2xl hover:text-gray-300">About</Link>
-          <Link href="#contact" onClick={() => setMobileMenuOpen(false)} className="text-2xl hover:text-gray-300">Contact</Link>
-          <button onClick={() => { setLoginModalOpen(true); setMobileMenuOpen(false); }} className="text-2xl font-semibold hover:text-gray-300">Login</button>
-          <button onClick={() => { setSignupModalOpen(true); setMobileMenuOpen(false); }} className="text-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-full">
-            Sign Up
-          </button>
+          <Link href="/events" onClick={() => setMobileMenuOpen(false)} className="text-2xl hover:text-gray-300">Explore Events</Link>
+          {loading ? (
+            <div className="h-12 w-32 bg-gray-700 rounded-full animate-pulse" />
+          ) : user ? (
+            <>
+              <Link href={user.isOrganizer ? "/dashboard/org" : "/dashboard"} onClick={() => setMobileMenuOpen(false)} className="text-2xl font-semibold hover:text-gray-300">Dashboard</Link>
+              <button onClick={() => { signOut(); setMobileMenuOpen(false); }} className="text-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-full">
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <button onClick={() => { setLoginModalOpen(true); setMobileMenuOpen(false); }} className="text-2xl font-semibold hover:text-gray-300">Login</button>
+              <button onClick={() => { setSignupModalOpen(true); setMobileMenuOpen(false); }} className="text-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-full">
+                Sign Up
+              </button>
+            </>
+          )}
         </nav>
       </div>
 

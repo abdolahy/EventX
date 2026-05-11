@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { notificationsApi, type BackendNotification } from "@/lib/api";
 import { messagesApi, type DirectConversationSummary } from "@/lib/api/messages";
 import { organizationsApi } from "@/lib/api/organizations";
-import { useFriendships } from "@/hooks/useFriendships";
 import { logError } from "@/lib/logger";
 import type { BackendUser } from "@/lib/api";
 
@@ -65,9 +64,6 @@ export function useNavbarBadges(user: BackendUser | null) {
     enabled: !!user?.id && user?.isOrganizer,
   });
 
-  const { pendingRequests } = useFriendships(undefined, user?.id);
-  const incomingRequests = pendingRequests.filter((r) => r.receiverId === user?.id);
-
   const isOnMessagesPage = pathname === "/messages" || pathname.startsWith("/messages/");
   const isOnOrgDashboard = pathname === "/dashboard/org" || pathname.startsWith("/dashboard/org/");
 
@@ -76,14 +72,12 @@ export function useNavbarBadges(user: BackendUser | null) {
     ? 0
     : conversationsData.filter((c) => c.lastMessage && c.lastMessage.senderId !== user?.id).length;
   const pendingOrgRequestCount = isOnOrgDashboard ? 0 : orgRequests.length;
-  const incomingFriendRequestCount = incomingRequests.length;
 
   return {
     notifications: notificationsData,
     unreadCount,
     unreadMessageCount,
     pendingOrgRequestCount,
-    incomingFriendRequestCount,
     isOnMessagesPage,
     isOnOrgDashboard,
   };
