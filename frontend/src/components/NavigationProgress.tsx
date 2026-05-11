@@ -7,7 +7,7 @@
 // on, so the spinner duration matches the genuine server-render wait.
 
 import { useEffect, useRef } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 export const NAVIGATION_PROGRESS_START_EVENT = "__np_start";
 
@@ -22,7 +22,6 @@ declare global {
 
 export default function NavigationProgress() {
   const pathname = usePathname();
-  const search = useSearchParams();
   const firstRender = useRef(true);
 
   useEffect(() => {
@@ -44,7 +43,7 @@ export default function NavigationProgress() {
         window.__npHide?.();
       });
     });
-  }, [pathname, search?.toString()]);
+  }, [pathname]);
 
   return null;
 }
