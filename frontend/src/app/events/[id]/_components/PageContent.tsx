@@ -22,7 +22,7 @@ import { showNavProgress } from "@/lib/showNavProgress";
 import { Button } from "@/components/ui/button";
 import type { EventDetail } from "./types";
 import { EventHero, getBackgroundImage } from "./EventHero";
-import { EventInfoGrid } from "./EventInfoGrid";
+import { EventInfoGrid, EventDetailsSidebar } from "./EventInfoGrid";
 import { EventBookingCard } from "./EventBookingCard";
 import { CommentsSection } from "./CommentsSection";
 
@@ -293,21 +293,26 @@ export function PageContent() {
       <div className="absolute bottom-1/4 -right-32 w-[500px] h-[500px] bg-[var(--color-accent-strong)]/10 rounded-full blur-[120px] pointer-events-none" />
 
       <Navbar />
-      <main className="flex-1 pt-24 pb-16 relative z-10">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-8">
+      <main className="flex-1 pb-20 relative z-10">
+
+        {/* Hero — full width up to max-w-6xl */}
+        <div className="max-w-6xl mx-auto px-6 sm:px-10 pt-24">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-6">
             <button
               onClick={() => router.back()}
-              className="flex items-center gap-1.5 text-sm text-white/60 hover:text-[var(--color-accent)] transition-colors"
+              className="flex items-center gap-1.5 text-sm transition-colors"
+              style={{ color: '#8a8fa8' }}
+              onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
+              onMouseLeave={e => (e.currentTarget.style.color = '#8a8fa8')}
             >
               <iconRegistry.arrowLeft className="w-4 h-4" /> Back to events
             </button>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           >
             <EventHero
               event={event}
@@ -316,47 +321,61 @@ export function PageContent() {
               onPublish={handlePublish}
               onOrganizerClick={(organizerUsername) => { showNavProgress(); router.push(`/public/${organizerUsername}`); }}
             />
+          </motion.div>
 
-            {isAdmin && (
-              <div className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 px-4 py-3">
-                <span className="flex items-center gap-2 text-sm text-rose-200">
-                  <iconRegistry.shield className="w-4 h-4" />
-                  Admin tools
-                </span>
-                {canAdminCancel ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleAdminCancel}
-                    disabled={cancelLoading}
-                    className="border-rose-500/40 text-rose-200 hover:bg-rose-500/10"
-                  >
-                    {cancelLoading ? (
-                      <iconRegistry.loader className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <iconRegistry.ban className="w-4 h-4 mr-1.5" />
-                    )}
-                    Cancel event
-                  </Button>
-                ) : (
-                  <span className="text-xs text-white/50">
-                    Event is {event.status.toLowerCase()}
-                  </span>
-                )}
-              </div>
-            )}
+          {isAdmin && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.2 }}
+              className="mb-6 flex items-center justify-between gap-3 px-4 py-3"
+              style={{ border: '1px solid rgba(244,63,94,0.3)', background: 'rgba(244,63,94,0.05)', borderRadius: 2 }}
+            >
+              <span className="flex items-center gap-2 text-sm" style={{ color: '#fda4af' }}>
+                <iconRegistry.shield className="w-4 h-4" />
+                Admin tools
+              </span>
+              {canAdminCancel ? (
+                <button
+                  onClick={handleAdminCancel}
+                  disabled={cancelLoading}
+                  className="h-8 px-4 text-[10px] font-bold uppercase tracking-widest transition-all cursor-pointer disabled:opacity-50"
+                  style={{ border: '1px solid rgba(244,63,94,0.4)', borderRadius: 2, color: '#fda4af', background: 'transparent' }}
+                >
+                  {cancelLoading ? <iconRegistry.loader className="w-4 h-4 animate-spin" /> : "Cancel Event"}
+                </button>
+              ) : (
+                <span className="text-xs" style={{ color: '#8a8fa8' }}>Event is {event.status.toLowerCase()}</span>
+              )}
+            </motion.div>
+          )}
+        </div>
 
-            <EventInfoGrid event={event} rsvpCount={rsvpCount} />
+        {/* Two-column content grid */}
+        <div className="max-w-6xl mx-auto px-6 sm:px-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.15 }}
+            className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start"
+          >
+            {/* Left: main content */}
+            <div className="lg:col-span-2 space-y-6">
+              <EventInfoGrid event={event} rsvpCount={rsvpCount} />
+              <CommentsSection eventId={id} />
+            </div>
 
-            <EventBookingCard
-              isBooked={isBooked}
-              isFull={isFull}
-              actionLoading={actionLoading}
-              onBook={handleBook}
-              onCancel={handleCancel}
-            />
-
-            <CommentsSection eventId={id} />
+            {/* Right: sticky sidebar */}
+            <div className="space-y-4 lg:sticky lg:top-24">
+              <EventBookingCard
+                isBooked={isBooked}
+                isFull={isFull}
+                actionLoading={actionLoading}
+                onBook={handleBook}
+                onCancel={handleCancel}
+              />
+              <EventDetailsSidebar event={event} rsvpCount={rsvpCount} />
+            </div>
           </motion.div>
         </div>
       </main>
