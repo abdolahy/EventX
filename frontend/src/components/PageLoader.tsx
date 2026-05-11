@@ -5,8 +5,8 @@
 
 export default function PageLoader() {
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900/80 backdrop-blur-sm">
-      <div className="w-12 h-12 rounded-full border-4 border-gray-600 border-t-purple-500 animate-spin" />
+    <div className="fixed inset-0 z-[100] flex items-center justify-center" style={{ background: 'rgba(8,9,15,0.92)' }}>
+      <div className="w-10 h-10 border-2 border-t-transparent animate-spin" style={{ borderColor: '#1e2235', borderTopColor: '#1a8cff', borderRadius: '50%' }} />
     </div>
   );
 }

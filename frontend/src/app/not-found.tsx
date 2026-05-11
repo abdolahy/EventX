@@ -15,12 +15,12 @@ export default function NotFound() {
 
       {/* Blue glow accents */}
       <div
-        className="absolute top-[20%] left-[15%] h-[450px] w-[450px] pointer-events-none"
-        style={{ background: 'rgba(26,140,255,0.06)', filter: 'blur(140px)' }}
+        className="absolute top-[20%] left-[15%] h-[300px] w-[300px] pointer-events-none"
+        style={{ background: 'rgba(26,140,255,0.08)', filter: 'blur(60px)' }}
       />
       <div
-        className="absolute bottom-[15%] right-[10%] h-[400px] w-[400px] pointer-events-none"
-        style={{ background: 'rgba(74,168,255,0.05)', filter: 'blur(120px)' }}
+        className="absolute bottom-[15%] right-[10%] h-[250px] w-[250px] pointer-events-none"
+        style={{ background: 'rgba(74,168,255,0.06)', filter: 'blur(50px)' }}
       />
 
       {/* Subtle grid pattern */}

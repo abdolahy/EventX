@@ -13,7 +13,7 @@ const Navbar = () => {
 
   if (loading && user === null) {
     return (
-      <div className="fixed top-0 left-0 right-0 z-50 h-16 border-b border-white/5 bg-[var(--color-bg)]/80 backdrop-blur-md flex items-center px-6 gap-4">
+      <div className="fixed top-0 left-0 right-0 z-50 h-16 flex items-center px-6 gap-4" style={{ background: 'rgba(8,9,15,0.97)', borderBottom: '1px solid #1e2235' }}>
         <div className="h-7 w-24 rounded-lg bg-white/10 animate-pulse" />
         <div className="flex-1" />
         <div className="h-8 w-20 rounded-full bg-white/10 animate-pulse" />

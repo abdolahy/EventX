@@ -31,7 +31,7 @@ const NavbarLoggedOut = () => {
       className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
       style={{
         background: scrolled ? 'rgba(8,9,15,0.92)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(16px)' : 'none',
+        backdropFilter: scrolled ? 'blur(6px)' : 'none',
         borderBottom: scrolled ? '1px solid rgba(30,34,53,0.8)' : 'none',
       }}
     >
@@ -96,7 +96,7 @@ const NavbarLoggedOut = () => {
         {mobileOpen && (
           <div
             className="md:hidden absolute top-full left-0 right-0"
-            style={{ background: 'rgba(8,9,15,0.97)', backdropFilter: 'blur(16px)', borderBottom: '1px solid var(--color-border)' }}
+            style={{ background: 'rgba(8,9,15,0.99)', borderBottom: '1px solid var(--color-border)' }}
           >
             <div className="px-6 py-6 space-y-5">
               {links.map(l => (

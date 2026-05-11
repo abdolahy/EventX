@@ -42,8 +42,8 @@ export default function Hero() {
         />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(8,9,15,0.75) 0%, rgba(8,9,15,0.60) 50%, rgba(8,9,15,0.92) 100%)' }} />
 
-        {/* Blue radial glow */}
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full opacity-10 blur-[120px]" style={{ background: 'radial-gradient(circle, #1a8cff 0%, transparent 70%)' }} />
+        {/* Blue radial glow — kept small to avoid GPU pressure */}
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(26,140,255,0.12) 0%, transparent 70%)', filter: 'blur(60px)' }} />
 
         {/* Content */}
         <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-10 pt-32 pb-20">

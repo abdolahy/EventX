@@ -21,7 +21,7 @@ export function NavMobileDrawer({ user, unreadCount, notifications, onClose, onS
     "block px-3 py-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-soft)] rounded-xl transition-colors font-medium";
 
   return (
-    <div className="md:hidden absolute top-full left-0 right-0 bg-[var(--color-bg)]/95 backdrop-blur-xl border-t border-[var(--color-border)]/40">
+    <div className="md:hidden absolute top-full left-0 right-0 border-t" style={{ background: 'rgba(8,9,15,0.99)', borderColor: 'var(--color-border)' }}>
       <div className="px-4 py-6 space-y-4">
         <Link href="/events" className={itemClass} onClick={onClose} prefetch={true}>
           Events

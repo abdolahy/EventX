@@ -307,7 +307,7 @@ export function CommentsSection({ eventId }: Props) {
   };
 
   return (
-    <div className="rounded-3xl glass-card border border-white/10 p-6 sm:p-8">
+    <div className="p-6 sm:p-8" style={{ background: '#111420', border: '1px solid #1e2235', borderRadius: 2 }}>
       <h3 className="text-lg font-bold text-white mb-5 flex items-center gap-2">
         <iconRegistry.message className="w-5 h-5 text-[var(--color-accent)]" />
         Comments

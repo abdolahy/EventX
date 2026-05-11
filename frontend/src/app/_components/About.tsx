@@ -81,9 +81,9 @@ export default function About() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.5 }}
+                    transition={{ duration: 0.4 }}
                     className="absolute inset-0"
-                    style={{ borderRadius: 2, overflow: 'hidden' }}
+                    style={{ borderRadius: 2, overflow: 'hidden', willChange: 'opacity' }}
                   >
                     <img
                       src={getEventBg(event)}

@@ -186,11 +186,15 @@ export const CommentItem = memo(function CommentItem({ comment, depth = 0, h }: 
   const isAdminComment = comment.role === "SUPER_ADMIN";
 
   return (
-    <div className={`${depth > 0 ? "mt-3" : ""} rounded-xl border p-4 ${
-      isAdminComment 
-        ? "border-yellow-400/30 bg-yellow-500/10 shadow-[0_0_20px_rgba(250,204,21,0.1)]" 
-        : "border-white/10 bg-white/5"
-    }`}>
+    <div
+      className={`${depth > 0 ? "mt-3" : ""} p-4`}
+      style={{
+        border: isAdminComment ? '1px solid rgba(250,204,21,0.3)' : '1px solid #1e2235',
+        background: isAdminComment ? 'rgba(250,204,21,0.06)' : '#111420',
+        borderRadius: 2,
+        boxShadow: isAdminComment ? '0 0 20px rgba(250,204,21,0.08)' : 'none',
+      }}
+    >
       <div className="flex items-start justify-between gap-3">
         <CommentHeader comment={comment} goToUserProfile={h.goToUserProfile} />
         <div className="flex items-center gap-1">
@@ -247,11 +251,12 @@ export const CommentItem = memo(function CommentItem({ comment, depth = 0, h }: 
           <textarea
             value={h.editText}
             onChange={(e) => h.setEditText(e.target.value)}
-            className={`w-full min-h-20 rounded-xl border px-3 py-2 text-sm outline-none focus:ring-2 ${
-              isAdminComment
-                ? "border-yellow-400/30 bg-yellow-500/5 text-white placeholder:text-white/30 focus:ring-yellow-400/40"
-                : "border-white/10 bg-white/5 text-white placeholder:text-white/30 focus:ring-[var(--color-accent)]/40"
-            }`}
+            className="w-full min-h-20 px-3 py-2 text-sm outline-none text-white"
+            style={{
+              border: isAdminComment ? '1px solid rgba(250,204,21,0.3)' : '1px solid #1e2235',
+              background: '#0d0f1a',
+              borderRadius: 2,
+            }}
             maxLength={1000}
             disabled={h.editSubmitting}
           />
