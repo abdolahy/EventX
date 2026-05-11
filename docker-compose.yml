@@ -89,7 +89,6 @@ services:
       - MODERATION_TIMEOUT_MS=20000
       - RECOMMENDATION_SERVICE_URL=http://recommendation:8000
       - RECOMMENDATION_TAGS_FILE=/app/recommendation-tags.json
-      - CHAT_SERVICE_URL=http://chat:4001
       - BACKEND_MS_HOST=0.0.0.0
       - BACKEND_MS_PORT=4010
     healthcheck:
@@ -120,36 +119,6 @@ services:
       start_period: 20s
     depends_on:
       backend:
-        condition: service_healthy
-
-  # ── Chat (WebSocket) ─────────────────────────────────
-  chat:
-    build:
-      context: ./chat
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    expose:
-      - "4001"
-    env_file:
-      - .env
-    environment:
-      - CHAT_PORT=4001
-      - MODERATION_URL=http://moderation:5000
-      - CHAT_MS_HOST=0.0.0.0
-      - CHAT_MS_PORT=4011
-    volumes:
-      - ./chat/src:/app/src
-      - ./chat/prisma:/app/prisma
-    healthcheck:
-      test: [ "CMD-SHELL", "wget -qO- http://chat:4001 || exit 1" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-    depends_on:
-      postgres:
-        condition: service_healthy
-      moderation:
         condition: service_healthy
 
   # ── Nginx reverse proxy (TLS termination) ──────────────

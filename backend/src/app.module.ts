@@ -16,7 +16,6 @@ import { CommentsModule } from './comments/comments.module';
 import { ReportsModule } from './reports/reports.module';
 import { RecommendationsModule } from './recommendations/recommendations.module';
 import { MetricsModule } from './metrics/metrics.module';
-import { FriendsModule } from './friends/friends.module';
 import { ProfileModule } from './profile/profile.module';
 
 @Module({
@@ -47,7 +46,6 @@ import { ProfileModule } from './profile/profile.module';
     RecommendationsModule,
     UploadsModule,
     ProfileModule,
-    FriendsModule,
     MetricsModule,
   ],
 })
