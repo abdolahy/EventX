@@ -9,6 +9,7 @@
 
 import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { useState } from "react";
+import { showNavProgress } from "@/lib/showNavProgress";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,7 @@ export function PageContent() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => router.push("/organizations")}
+              onClick={() => { showNavProgress(); router.push("/organizations"); }}
               className="border-white/20 text-white/70 hover:bg-white/10"
             >
               <iconRegistry.arrowLeft className="w-4 h-4 mr-2" />

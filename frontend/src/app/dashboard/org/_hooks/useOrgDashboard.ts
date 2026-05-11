@@ -18,6 +18,7 @@ import {
 } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { logError } from "@/lib/logger";
+import { showNavProgress } from "@/lib/showNavProgress";
 import type { OrgEvent } from "../_components/OrgEventCard";
 import type { MemberRequest } from "../_components/MemberCards";
 
@@ -48,11 +49,13 @@ export function useOrgDashboard() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
+      showNavProgress();
       router.push("/login");
       return;
     }
     // Admins and non-organizers don't belong here.
     if (user.role === "SUPER_ADMIN" || !user.isOrganizer) {
+      showNavProgress();
       router.push("/dashboard");
       return;
     }

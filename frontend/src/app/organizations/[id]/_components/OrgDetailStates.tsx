@@ -4,8 +4,9 @@
 // Both include the shared background + navbar so the layout doesn't
 // jump when the real content arrives.
 
-import { useProgressRouter } from "@/hooks/useProgressRouter";
+import { useRouter } from "next/navigation";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
+import { showNavProgress } from "@/lib/showNavProgress";
 import { Navbar } from "@/components/landing";
 import { Button } from "@/components/ui/button";
 
@@ -29,12 +30,12 @@ export function OrgDetailLoading() {
 }
 
 export function OrgDetailNotFound() {
-  const router = useProgressRouter();
+  const router = useRouter();
   return (
     <Shell>
       <div className="text-center">
-        <p className="text-[var(--color-text-muted)]">Organization not found</p>
-        <Button onClick={() => router.push("/organizations")} className="mt-4">
+        <p className="text-white/60">Organization not found</p>
+        <Button onClick={() => { showNavProgress(); router.push("/organizations"); }} className="mt-4">
           Back to Organizations
         </Button>
       </div>

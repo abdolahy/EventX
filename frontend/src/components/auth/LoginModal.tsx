@@ -16,6 +16,7 @@ import { API_URL, authApi, clearTokens, setTokens } from "@/lib/api";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { Logo42 } from "@/components/brand/Logo42";
+import { showNavProgress } from "@/lib/showNavProgress";
 
 interface LoginModalProps {
   onClose: () => void;
@@ -60,6 +61,7 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
       setTokens(data.accessToken, data.refreshToken);
       await refreshUser();
 
+      showNavProgress();
       if (!data.user.onboardingCompleted) {
         toast.success("Welcome back! Pick your interests to continue.");
         router.push("/onboarding/interests");

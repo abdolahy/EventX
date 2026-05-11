@@ -10,6 +10,7 @@
 import { useEffect, useState } from "react";
 import { useProgressRouter } from "@/hooks/useProgressRouter";
 import Link from "next/link";
+import { showNavProgress } from "@/lib/showNavProgress";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
@@ -101,6 +102,7 @@ export function PageContent() {
     try {
       const event = await eventsApi.create({ ...data, organizerId: user.id, tags });
       toast.success("Event created successfully!");
+      showNavProgress();
       router.push(`/events/${event.id}`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to create event");

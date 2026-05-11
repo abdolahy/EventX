@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useProgressRouter } from "@/hooks/useProgressRouter";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { showNavProgress } from "@/lib/showNavProgress";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { commentsApi, reportsApi, type BackendComment } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
@@ -26,7 +27,7 @@ type Props = { eventId: string };
 
 export function CommentsSection({ eventId }: Props) {
   const { user } = useAuth();
-  const router = useProgressRouter();
+  const router = useRouter();
 
   const [comments, setComments] = useState<BackendComment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -79,13 +80,13 @@ export function CommentsSection({ eventId }: Props) {
     };
   }, [eventId, user]);
 
-  const requireLogin = useCallback(() => {
+  const requireLogin = () => {
     setLoginModalOpen(true);
-  }, []);
+  };
 
-  const goToUserProfile = useCallback((username: string | null) => {
-    if (username) router.push(`/public/${username}`);
-  }, [router]);
+  const goToUserProfile = (username: string | null) => {
+    if (username) { showNavProgress(); router.push(`/public/${username}`); }
+  };
 
   const handleSubmit = async () => {
     const content = commentText.trim();
@@ -141,15 +142,15 @@ export function CommentsSection({ eventId }: Props) {
     }
   };
 
-  const startEdit = useCallback((comment: BackendComment) => {
+  const startEdit = (comment: BackendComment) => {
     setEditingId(comment.id);
     setEditText(comment.content);
-  }, []);
+  };
 
-  const cancelEdit = useCallback(() => {
+  const cancelEdit = () => {
     setEditingId(null);
     setEditText("");
-  }, []);
+  };
 
   const handleEdit = async (commentId: string) => {
     const content = editText.trim();
@@ -264,21 +265,21 @@ export function CommentsSection({ eventId }: Props) {
     }
   };
 
-  const toggleThread = useCallback((commentId: string) =>
-    setExpandedThreads((prev) => ({ ...prev, [commentId]: !prev[commentId] })), []);
+  const toggleThread = (commentId: string) =>
+    setExpandedThreads((prev) => ({ ...prev, [commentId]: !prev[commentId] }));
 
-  const openReplyEditor = useCallback((commentId: string) => {
+  const openReplyEditor = (commentId: string) => {
     setReplyingToId((prev) => (prev === commentId ? null : commentId));
     setReplyText("");
     setExpandedThreads((prev) => ({ ...prev, [commentId]: true }));
-  }, []);
+  };
 
-  const closeReplyEditor = useCallback(() => {
+  const closeReplyEditor = () => {
     setReplyingToId(null);
     setReplyText("");
-  }, []);
+  };
 
-  const handlers: CommentItemHandlers = useMemo(() => ({
+  const handlers: CommentItemHandlers = {
     user,
     deletingId,
     editingId,
@@ -303,12 +304,14 @@ export function CommentsSection({ eventId }: Props) {
     reportingIds,
     handleReport,
     goToUserProfile,
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [user, deletingId, editingId, editText, editSubmitting, startEdit, cancelEdit, handleEdit, handleDelete, replyingToId, replyText, replySubmitting, openReplyEditor, closeReplyEditor, handleReplySubmit, expandedThreads, toggleThread, votingIds, handleVote, reportingIds, handleReport, goToUserProfile]);
+  };
 
   return (
-    <div className="bg-gray-800/50 rounded-lg p-6 mt-8">
-      <h2 className="text-2xl font-bold text-white mb-6">Discussion</h2>
+    <div className="rounded-3xl glass-card border border-white/10 p-6 sm:p-8">
+      <h3 className="text-lg font-bold text-white mb-5 flex items-center gap-2">
+        <iconRegistry.message className="w-5 h-5 text-[var(--color-accent)]" />
+        Comments
+      </h3>
 
       <CommentComposer
         value={commentText}
@@ -340,23 +343,32 @@ export function CommentsSection({ eventId }: Props) {
       )}
 
       {loading ? (
-        <div className="py-8 text-center text-gray-400">Loading comments...</div>
-      ) : comments.length === 0 ? (
-        <div className="py-8 text-center text-gray-500">
-          <p>No comments yet. Be the first to share your thoughts!</p>
+        <div className="py-6 flex items-center justify-center text-white/60">
+          <iconRegistry.loader className="w-4 h-4 animate-spin" />
         </div>
+      ) : comments.length === 0 ? (
+        <p className="text-sm text-white/50 text-center py-6">
+          No comments yet. Be the first to comment.
+        </p>
       ) : (
         <>
-          <div className="space-y-6">
+          <div className="space-y-3">
             {comments.map((c) => (
               <CommentItem key={c.id} comment={c} h={handlers} />
             ))}
           </div>
 
           {hasNextPage && (
-            <div className="mt-8 text-center">
-              <Button variant="secondary" onClick={handleLoadMore} disabled={loadingMore}>
-                {loadingMore ? "Loading..." : "Load More Comments"}
+            <div className="mt-4 flex justify-center">
+              <Button size="sm" variant="outline" onClick={handleLoadMore} disabled={loadingMore}>
+                {loadingMore ? (
+                  <>
+                    <iconRegistry.loader className="w-4 h-4 animate-spin" />
+                    Loading...
+                  </>
+                ) : (
+                  "Load More"
+                )}
               </Button>
             </div>
           )}

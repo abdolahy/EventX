@@ -1,106 +1,110 @@
 "use client";
 
-import { useProgressRouter } from "@/hooks/useProgressRouter";
-import { iconRegistry } from "@/design-system/icons/iconRegistry";
+// The several "no events" / error / login-required states the events
+// page can be in. Kept together so the parent page has a thin switch.
 
-function StateShell({ children }: { children: React.ReactNode }) {
+import { useRouter } from "next/navigation";
+import { iconRegistry } from "@/design-system/icons/iconRegistry";
+import { showNavProgress } from "@/lib/showNavProgress";
+
+export function LoadingState() {
   return (
-    <div className="flex flex-col items-center justify-center py-28 text-center">
-      {children}
+    <div className="flex items-center justify-center py-20">
+      <div className="flex flex-col items-center gap-4">
+        <div className="relative h-12 w-12">
+          <div className="absolute inset-0 rounded-full border-2 border-[var(--color-border)]" />
+          <div
+            className="absolute inset-0 rounded-full border-2 border-[var(--color-accent)] border-t-transparent animate-spin"
+            style={{ animationDuration: "0.6s" }}
+          />
+        </div>
+        <p className="text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+          Loading events...
+        </p>
+      </div>
     </div>
   );
 }
 
-export function LoadingState() {
-  return (
-    <StateShell>
-      <div className="w-8 h-8 border border-[var(--color-border)] border-t-[var(--color-accent)] rounded-full animate-spin mb-6" />
-      <p className="text-[9px] uppercase tracking-[0.3em] text-[var(--color-text-muted)]">
-        Loading events
-      </p>
-    </StateShell>
-  );
-}
-
 export function LoginRequiredState() {
-  const router = useProgressRouter();
+  const router = useRouter();
   return (
-    <StateShell>
-      <div className="w-14 h-14 border border-[var(--color-accent)]/30 flex items-center justify-center mb-6">
-        <iconRegistry.sparkles className="h-6 w-6 text-[var(--color-accent)]" />
+    <div className="text-center py-20">
+      <div className="h-20 w-20 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center mx-auto mb-4">
+        <iconRegistry.sparkles className="h-8 w-8 text-[var(--color-accent)]" />
       </div>
-      <p className="text-[9px] uppercase tracking-[0.3em] text-[var(--color-accent)] mb-3">Personalised picks</p>
-      <h3 className="text-xl font-bold text-[var(--color-text)] mb-2">
-        Log in to see your recommendations
+      <h3 className="text-xl font-bold text-[var(--color-text)] mb-2" style={{ fontFamily: "var(--font-heading), serif" }}>
+        Log in for personalised picks
       </h3>
-      <p className="text-sm text-[var(--color-text-muted)] mb-8 max-w-xs">
-        We use your interests to find events made for you.
+      <p className="text-[var(--color-text-muted)] mb-6" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+        We use your interests to recommend events made for you.
       </p>
       <button
-        onClick={() => router.push("/")}
-        className="h-9 px-6 text-[10px] font-bold uppercase tracking-widest rounded-sm cursor-pointer transition-all hover:brightness-110"
-        style={{ background: "linear-gradient(135deg,#c9993a,#e07840)", color: "var(--color-accent-contrast)" }}
+        onClick={() => { showNavProgress(); router.push("/"); }}
+        className="h-10 px-6 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold hover:bg-[var(--color-accent-strong)] transition-all cursor-pointer"
       >
         Go Home
       </button>
-    </StateShell>
+    </div>
   );
 }
 
 export function RecommendationUnavailableState({ onBrowseAll }: { onBrowseAll: () => void }) {
   return (
-    <StateShell>
-      <div className="w-14 h-14 border border-[var(--color-accent)]/20 flex items-center justify-center mb-6">
-        <iconRegistry.alertTriangle className="h-6 w-6 text-[var(--color-accent)]/60" />
+    <div className="text-center py-20">
+      <div className="h-20 w-20 rounded-full bg-[var(--color-warning,var(--color-accent))]/10 flex items-center justify-center mx-auto mb-4">
+        <iconRegistry.alertTriangle className="h-8 w-8 text-[var(--color-warning,var(--color-accent))]" />
       </div>
-      <p className="text-[9px] uppercase tracking-[0.3em] text-[var(--color-accent)] mb-3">Unavailable</p>
-      <h3 className="text-xl font-bold text-[var(--color-text)] mb-2">
-        Couldn&apos;t load recommendations
+      <h3 className="text-xl font-bold text-[var(--color-text)] mb-2" style={{ fontFamily: "var(--font-heading), serif" }}>
+        Something went wrong
       </h3>
-      <p className="text-sm text-[var(--color-text-muted)] mb-8 max-w-xs">
-        Something went wrong. Try browsing all events instead.
+      <p className="text-[var(--color-text-muted)] mb-6" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+        We couldn&apos;t load your personalised recommendations right now. Please try again later.
       </p>
       <button
         onClick={onBrowseAll}
-        className="h-9 px-6 text-[10px] font-bold uppercase tracking-widest rounded-sm cursor-pointer transition-all hover:brightness-110"
-        style={{ background: "linear-gradient(135deg,#c9993a,#e07840)", color: "var(--color-accent-contrast)" }}
+        className="h-10 px-6 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold hover:bg-[var(--color-accent-strong)] transition-all cursor-pointer"
       >
-        Browse All
+        Browse All Events
       </button>
-    </StateShell>
+    </div>
   );
 }
 
 export function GenericErrorState({ message }: { message: string }) {
   return (
-    <StateShell>
-      <div className="w-14 h-14 border border-red-500/30 flex items-center justify-center mb-6">
-        <iconRegistry.ban className="h-6 w-6 text-red-400/70" />
+    <div className="text-center py-20">
+      <div className="h-20 w-20 rounded-full bg-[var(--color-danger)]/10 flex items-center justify-center mx-auto mb-4">
+        <iconRegistry.sparkles className="h-8 w-8 text-[var(--color-danger)]" />
       </div>
-      <p className="text-[9px] uppercase tracking-[0.3em] text-red-400/70 mb-3">Error</p>
-      <h3 className="text-xl font-bold text-[var(--color-text)] mb-2">Failed to load events</h3>
-      <p className="text-sm text-[var(--color-text-muted)] max-w-xs">{message}</p>
-    </StateShell>
+      <h3 className="text-xl font-bold text-[var(--color-text)] mb-2" style={{ fontFamily: "var(--font-heading), serif" }}>
+        Error loading events
+      </h3>
+      <p className="text-[var(--color-text-muted)] mb-6" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+        {message}
+      </p>
+    </div>
   );
 }
 
 export function EmptyState({ onClear }: { onClear: () => void }) {
   return (
-    <StateShell>
-      <div className="w-14 h-14 border border-[var(--color-border)] flex items-center justify-center mb-6">
-        <iconRegistry.search className="h-6 w-6 text-[var(--color-text-muted)]/40" />
+    <div className="text-center py-20">
+      <div className="h-20 w-20 rounded-full bg-[var(--color-surface-soft)] flex items-center justify-center mx-auto mb-4">
+        <iconRegistry.sparkles className="h-8 w-8 text-[var(--color-text-muted)]/40" />
       </div>
-      <p className="text-[9px] uppercase tracking-[0.3em] text-[var(--color-text-muted)] mb-3">No results</p>
-      <h3 className="text-xl font-bold text-[var(--color-text)] mb-2">No events found</h3>
-      <p className="text-sm text-[var(--color-text-muted)] mb-8 max-w-xs">
-        Try adjusting your filters or search query.
+      <h3 className="text-xl font-bold text-[var(--color-text)] mb-2" style={{ fontFamily: "var(--font-heading), serif" }}>
+        No events found
+      </h3>
+      <p className="text-[var(--color-text-muted)] mb-6" style={{ fontFamily: "var(--font-paragraph), sans-serif" }}>
+        Try adjusting your filters or search query
       </p>
       <button
         onClick={onClear}
-        className="h-9 px-6 text-[10px] font-bold uppercase tracking-widest rounded-sm border border-[var(--color-accent)]/50 text-[var(--color-accent)] hover:bg-[var(--color-accent)]/8 transition-all cursor-pointer"
+        className="h-10 px-6 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-contrast)] font-bold hover:bg-[var(--color-accent-strong)] transition-all cursor-pointer"
       >
         Clear Filters
       </button>
-    </StateShell>
+    </div>
   );
 }

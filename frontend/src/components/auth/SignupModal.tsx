@@ -18,6 +18,7 @@ import { authApi, setTokens } from "@/lib/api";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { logDebug } from "@/lib/logger";
+import { showNavProgress } from "@/lib/showNavProgress";
 
 interface SignupModalProps {
   onClose: () => void;
@@ -115,6 +116,7 @@ export function SignupModal({ onClose, onSwitchToLogin }: SignupModalProps) {
       await refreshUser();
       logDebug("[SignupModal] After refreshUser, redirecting to interests page");
 
+      showNavProgress();
       if (accountType === "org") {
         toast.success("Organization registered! Awaiting admin approval.");
         router.push("/dashboard/org");

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { toast } from "sonner";
+import { showNavProgress } from "@/lib/showNavProgress";
 
 export interface MemberRequest {
   id: string;
@@ -32,6 +33,7 @@ export function JoinRequestCard({ request, index, actionLoading, onAction }: Req
   const handleViewProfile = () => {
     const username = request.user.username;
     if (username) {
+      showNavProgress();
       router.push(`/public/${username}`);
     } else {
       toast.error("User has not set a username yet");
@@ -115,6 +117,7 @@ export function MemberCard({ member, index, actionLoading, onRemove, canRemove }
   const handleViewProfile = () => {
     const username = member.user.username;
     if (username) {
+      showNavProgress();
       router.push(`/public/${username}`);
     } else {
       toast.error("User has not set a username yet");

@@ -4,6 +4,7 @@
 
 import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
+import { showNavProgress } from "@/lib/showNavProgress";
 import { Button } from "@/components/ui/button";
 
 export function CreateOrgPrompt() {
@@ -21,13 +22,13 @@ export function CreateOrgPrompt() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Button
             variant="outline"
-            onClick={() => router.push("/")}
+            onClick={() => { showNavProgress(); router.push("/"); }}
             className="border-white/20 text-white hover:bg-white/10"
           >
             Back to Home
           </Button>
           <Button
-            onClick={() => router.push("/signup/organization")}
+            onClick={() => { showNavProgress(); router.push("/signup/organization"); }}
             className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
           >
             Create Organization

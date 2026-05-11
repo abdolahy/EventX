@@ -9,30 +9,35 @@
 // the wrong route.
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useProgressRouter } from "@/hooks/useProgressRouter";
+import { useRouter } from "next/navigation";
+import { showNavProgress } from "@/lib/showNavProgress";
 import { useEffect } from "react";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Navbar, Footer } from "@/components/landing";
 
 export function PageContent() {
   const { user, loading } = useAuth();
-  const router = useProgressRouter();
+  const router = useRouter();
 
   useEffect(() => {
     if (!loading && !user) {
+      showNavProgress();
       router.push("/");
       return;
     }
     // SUPER_ADMINs go to /events (not org dashboard, they manage via inline affordances)
     if (!loading && user?.role === "SUPER_ADMIN") {
+      showNavProgress();
       router.push("/events");
       return;
     }
     if (!loading && user?.isOrganizer) {
+      showNavProgress();
       router.push("/dashboard/org");
       return;
     }
     if (!loading && user && !user.isOrganizer) {
+      showNavProgress();
       router.push("/events");
     }
   }, [user, loading, router]);
@@ -43,7 +48,7 @@ export function PageContent() {
       <main className="flex-1 pt-32 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <iconRegistry.loader className="w-10 h-10 text-[var(--color-accent)] animate-spin" />
-          <p className="text-[var(--color-text-muted)]">Loading...</p>
+          <p className="text-white/60">Loading...</p>
         </div>
       </main>
       <Footer />

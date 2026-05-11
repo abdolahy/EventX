@@ -9,6 +9,7 @@
 
 import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { motion } from "framer-motion";
+import { showNavProgress } from "@/lib/showNavProgress";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -100,7 +101,7 @@ export function OrgDetailHeader({
           </Button>
         ) : isOwner ? (
           <Button
-            onClick={() => router.push("/dashboard/org")}
+            onClick={() => { showNavProgress(); router.push("/dashboard/org"); }}
             className="bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-strong)] hover:opacity-90 text-[var(--color-accent-contrast)] font-bold"
           >
             Manage Organization

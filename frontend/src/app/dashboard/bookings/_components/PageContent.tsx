@@ -11,6 +11,7 @@
 import { useEffect, useState } from "react";
 import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { useQuery } from "@tanstack/react-query";
+import { showNavProgress } from "@/lib/showNavProgress";
 import { bookingsApi, eventsApi, type BackendEvent } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -78,6 +79,7 @@ export function PageContent() {
   }
 
   if (!user) {
+    showNavProgress();
     router.push("/");
     return null;
   }
@@ -92,7 +94,7 @@ export function PageContent() {
             <div>
               <Button
                 variant="outline"
-                onClick={() => router.push("/dashboard")}
+                onClick={() => { showNavProgress(); router.push("/dashboard"); }}
                 className="mb-4 border-white/20 text-white hover:bg-white/10"
               >
                 <iconRegistry.arrowLeft className="h-4 w-4 mr-2" />
