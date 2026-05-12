@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { io, Socket } from "socket.io-client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
@@ -34,9 +34,10 @@ function nameColor(role: string | null, username: string): string {
 function Avatar({ msg }: { msg: ChatMsg }) {
   const src = getImageUrl(msg.avatarUrl ?? null);
   const color = nameColor(msg.role, msg.username);
-  if (src) {
+  const [imgFailed, setImgFailed] = React.useState(false);
+  if (src && !imgFailed) {
     return (
-      <img src={src} alt={msg.username} className="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5" />
+      <img src={src} alt={msg.username} className="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5" onError={() => setImgFailed(true)} />
     );
   }
   return (
@@ -82,11 +83,20 @@ export function GlobalChat() {
     const sock = io(`${base}/global-chat`, {
       auth: token ? { token } : {},
       transports: ["websocket", "polling"],
-      reconnectionAttempts: 10,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 2000,
+      reconnectionDelayMax: 30000,
     });
     socketRef.current = sock;
-    sock.on("connect", () => setConnected(true));
+    sock.on("connect", () => {
+      setConnected(true);
+      const fresh = localStorage.getItem("accessToken");
+      if (fresh) (sock as unknown as { auth: Record<string, unknown> }).auth = { token: fresh };
+    });
     sock.on("disconnect", () => setConnected(false));
+    sock.on("chat:error", ({ message }: { message: string }) => {
+      import("sonner").then(({ toast }) => toast.error("Chat: " + message));
+    });
     sock.on("chat:history", (h: ChatMsg[]) => {
       setMsgs(h);
       setTimeout(() => bottomRef.current?.scrollIntoView(), 50);
@@ -182,9 +192,12 @@ export function GlobalChat() {
             {/* header */}
             <div className="flex items-center justify-between px-4 py-3 shrink-0" style={{ borderBottom: "1px solid #1e2235" }}>
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full" style={{ background: connected ? "#22c55e" : "#6b7280" }} />
+                <span className="w-2 h-2 rounded-full" style={{ background: connected ? "#22c55e" : "#ef4444" }} />
                 <span className="text-sm font-bold text-white">Live Chat</span>
-                <span className="text-xs" style={{ color: "#8a8fa8" }}>everyone</span>
+                {connected
+                  ? <span className="text-xs" style={{ color: "#8a8fa8" }}>everyone</span>
+                  : <span className="text-xs animate-pulse" style={{ color: "#ef4444" }}>reconnecting…</span>
+                }
               </div>
               <button type="button" onClick={() => setOpen(false)} className="text-white/40 hover:text-white p-1">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">

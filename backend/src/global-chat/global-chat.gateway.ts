@@ -5,12 +5,14 @@ import {
   MessageBody,
   ConnectedSocket,
   OnGatewayConnection,
+  OnGatewayInit,
 } from '@nestjs/websockets';
 import { Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { Server, Socket } from 'socket.io';
 import { PrismaService } from '../prisma/prisma.service';
+import Redis from 'ioredis';
 
 interface ChatMessage {
   id: string;
@@ -24,11 +26,13 @@ interface ChatMessage {
 }
 
 const MAX_HISTORY = 200;
+const REDIS_KEY = 'global-chat:history';
 
 @WebSocketGateway({ namespace: '/global-chat', cors: { origin: '*' } })
-export class GlobalChatGateway implements OnGatewayConnection {
+export class GlobalChatGateway implements OnGatewayInit, OnGatewayConnection {
   private readonly logger = new Logger(GlobalChatGateway.name);
-  private readonly history: ChatMessage[] = [];
+  private readonly memory: ChatMessage[] = [];
+  private redis: Redis;
 
   @WebSocketServer()
   server: Server;
@@ -38,6 +42,32 @@ export class GlobalChatGateway implements OnGatewayConnection {
     private readonly configService: ConfigService,
     private readonly prisma: PrismaService,
   ) {}
+
+  afterInit() {
+    const redisUrl = this.configService.get<string>('REDIS_URL') ?? 'redis://redis:6379';
+    this.redis = new Redis(redisUrl, { lazyConnect: false });
+    this.redis.on('error', (err) => this.logger.warn(`Redis error: ${err.message}`));
+  }
+
+  private async loadHistory(): Promise<ChatMessage[]> {
+    try {
+      const raw = await this.redis.lrange(REDIS_KEY, 0, -1);
+      return raw.map(s => JSON.parse(s) as ChatMessage);
+    } catch {
+      return this.memory;
+    }
+  }
+
+  private async persistMessage(msg: ChatMessage) {
+    try {
+      await this.redis.rpush(REDIS_KEY, JSON.stringify(msg));
+      await this.redis.ltrim(REDIS_KEY, -MAX_HISTORY, -1);
+    } catch {
+      // Redis unavailable — fall back to in-memory only
+      this.memory.push(msg);
+      if (this.memory.length > MAX_HISTORY) this.memory.shift();
+    }
+  }
 
   private extractToken(client: Socket): string | null {
     const auth = (client.handshake.auth as Record<string, unknown> | undefined)?.token;
@@ -76,10 +106,11 @@ export class GlobalChatGateway implements OnGatewayConnection {
           await this.loadUserData(payload.sub, client);
         }
       } catch {
-        // anonymous — can view but not send
+        // anonymous
       }
     }
-    client.emit('chat:history', this.history);
+    const history = await this.loadHistory();
+    client.emit('chat:history', history);
   }
 
   @SubscribeMessage('profile:update')
@@ -94,21 +125,25 @@ export class GlobalChatGateway implements OnGatewayConnection {
     if (!user) return;
 
     const newAvatarUrl = user.avatarUrl ?? null;
-    const oldAvatarUrl = client.data.avatarUrl as string | null;
-
     client.data.avatarUrl = newAvatarUrl;
     client.data.displayName = (user.firstName && user.lastName)
       ? `${user.firstName} ${user.lastName}`
       : (user.username ?? 'user');
 
-    // Update avatarUrl in history messages for this user so existing messages show new avatar
-    if (oldAvatarUrl !== newAvatarUrl) {
-      for (const msg of this.history) {
-        if (msg.userId === userId) {
-          msg.avatarUrl = newAvatarUrl;
-          msg.displayName = client.data.displayName as string;
-        }
+    // Update avatarUrl in Redis history for this user
+    try {
+      const raw = await this.redis.lrange(REDIS_KEY, 0, -1);
+      const updated = raw.map(s => {
+        const m = JSON.parse(s) as ChatMessage;
+        if (m.userId === userId) m.avatarUrl = newAvatarUrl;
+        return JSON.stringify(m);
+      });
+      if (updated.length > 0) {
+        await this.redis.del(REDIS_KEY);
+        await this.redis.rpush(REDIS_KEY, ...updated);
       }
+    } catch {
+      // Redis unavailable
     }
 
     client.emit('profile:updated', { avatarUrl: newAvatarUrl });
@@ -138,9 +173,7 @@ export class GlobalChatGateway implements OnGatewayConnection {
       timestamp: new Date().toISOString(),
     };
 
-    this.history.push(msg);
-    if (this.history.length > MAX_HISTORY) this.history.shift();
-
+    await this.persistMessage(msg);
     this.server.emit('chat:message', msg);
     this.logger.log(`[chat] ${msg.username}: ${content.slice(0, 60)}`);
   }
