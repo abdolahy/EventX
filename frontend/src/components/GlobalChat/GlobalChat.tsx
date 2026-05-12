@@ -25,6 +25,7 @@ function getWsBase(): string {
 
 function nameColor(role: string | null, username: string): string {
   if (role === "SUPER_ADMIN") return "#facc15";
+  if (role === "ADMIN") return "#60a5fa";
   const palette = ["#60a5fa", "#34d399", "#f472b6", "#a78bfa", "#fb923c", "#38bdf8", "#4ade80", "#f87171"];
   let h = 0;
   for (let i = 0; i < username.length; i++) h = (h * 31 + username.charCodeAt(i)) >>> 0;
@@ -218,6 +219,9 @@ export function GlobalChat() {
                     <span className="inline-flex items-center gap-1 flex-wrap">
                       {m.role === "SUPER_ADMIN" && (
                         <span className="text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: "rgba(250,204,21,0.25)", color: "#facc15", border: "1px solid rgba(250,204,21,0.5)" }}>⭐ MOD</span>
+                      )}
+                      {m.role === "ADMIN" && (
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: "rgba(96,165,250,0.2)", color: "#60a5fa", border: "1px solid rgba(96,165,250,0.5)" }}>🛡 ADMIN</span>
                       )}
                       <span className="font-bold" style={{ color: nameColor(m.role, m.username) }}>{m.username}:</span>
                     </span>
