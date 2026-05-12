@@ -1,11 +1,5 @@
 "use client";
 
-// Signed-in user's own profile page.
-//
-// Editable: first/last name, privacy, avatar.
-// Read-only: username, email, account type, recent events/bookings.
-// Organization accounts belong on /dashboard/org — route guard handled elsewhere.
-
 import { useEffect } from "react";
 import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
@@ -44,7 +38,9 @@ export function PageContent() {
     <div className="min-h-screen bg-[var(--color-bg)] flex flex-col">
       <Navbar />
       <main className="flex-1 pt-24 pb-16 px-4">
-        <div className="container mx-auto max-w-3xl">
+        <div className="container mx-auto max-w-5xl space-y-6">
+
+          {/* Top hero — avatar + name */}
           <ProfileHero
             avatarUrl={p.avatarUrl}
             uploading={p.uploading}
@@ -52,27 +48,32 @@ export function PageContent() {
             onAvatarUpload={p.handleAvatarUpload}
           />
 
-          <ProfileForm
-            firstName={p.firstName}
-            setFirstName={p.setFirstName}
-            lastName={p.lastName}
-            setLastName={p.setLastName}
-            username={p.username}
-            email={p.email}
-            isPrivate={p.isPrivate}
-            setIsPrivate={p.setIsPrivate}
-            saving={p.saving}
-            onSave={() => void p.handleSave()}
-          />
+          {/* Two-column layout: form left, account info right */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-6">
+              <ProfileForm
+                firstName={p.firstName}
+                setFirstName={p.setFirstName}
+                lastName={p.lastName}
+                setLastName={p.setLastName}
+                username={p.username}
+                email={p.email}
+                saving={p.saving}
+                onSave={() => void p.handleSave()}
+              />
+              <ChangePasswordCard />
+            </div>
 
-          <AccountInfoCard
-            createdAt={p.user?.createdAt}
-            role={p.user?.role}
-            isOrganizer={p.user?.isOrganizer}
-          />
+            <div className="space-y-6">
+              <AccountInfoCard
+                createdAt={p.user?.createdAt}
+                role={p.user?.role}
+                isOrganizer={p.user?.isOrganizer}
+              />
+            </div>
+          </div>
 
-          <ChangePasswordCard />
-
+          {/* Events/bookings full width */}
           {p.user?.isOrganizer ? (
             <UserEventsCard variant="organizer" loading={p.eventsLoading} events={p.hostedEvents} />
           ) : (

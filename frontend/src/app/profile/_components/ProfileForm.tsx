@@ -1,7 +1,5 @@
 "use client";
 
-// Editable profile fields + privacy toggle + Save button.
-
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -14,8 +12,6 @@ type Props = {
   setLastName: (v: string) => void;
   username: string;
   email: string;
-  isPrivate: boolean;
-  setIsPrivate: (v: boolean) => void;
   saving: boolean;
   onSave: () => void;
 };
@@ -25,7 +21,6 @@ export function ProfileForm({
   lastName, setLastName,
   username,
   email,
-  isPrivate, setIsPrivate,
   saving,
   onSave,
 }: Props) {
@@ -109,49 +104,6 @@ export function ProfileForm({
             />
           </div>
           <p className="text-xs mt-1" style={{ color: 'rgba(255,255,255,0.4)' }}>Your public handle is assigned once and cannot be changed.</p>
-        </div>
-
-        <div className="sm:col-span-2 mt-4">
-          <label className="text-sm font-medium flex items-center gap-2 mb-3" style={{ color: 'rgba(255,255,255,0.8)' }}>
-            <iconRegistry.shield className="w-4 h-4" style={{ color: '#1a8cff' }} />
-            Profile Privacy
-          </label>
-          <div
-            className="flex items-center gap-4 p-4"
-            style={{
-              background: 'var(--color-surface-soft)',
-              border: '1px solid var(--color-border)',
-              borderRadius: 2,
-            }}
-          >
-            <div className="flex-1">
-              <p className="text-sm text-white font-medium">
-                {isPrivate ? "Private Profile" : "Public Profile"}
-              </p>
-              <p className="text-xs mt-1" style={{ color: '#8a8fa8' }}>
-                {isPrivate
-                  ? "Only you can view your full profile and events"
-                  : "Anyone can view your profile and events"}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsPrivate(!isPrivate)}
-              className="relative inline-flex h-7 w-12 items-center transition-colors"
-              style={{
-                background: isPrivate ? '#1a8cff' : 'rgba(255,255,255,0.2)',
-                borderRadius: 999,
-              }}
-            >
-              <span
-                className="inline-block h-5 w-5 transform bg-white transition-transform"
-                style={{
-                  borderRadius: 999,
-                  transform: isPrivate ? 'translateX(24px)' : 'translateX(4px)',
-                }}
-              />
-            </button>
-          </div>
         </div>
       </div>
 

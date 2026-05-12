@@ -94,6 +94,7 @@ export class EventsService {
         capacity: eventData.capacity ?? null,
         remainingCapacity: eventData.capacity ?? null,
         organizerId: eventData.organizerId,
+        imageUrl: eventData.imageUrl ?? null,
         tags: tags?.length
           ? { create: tags.map((tag) => ({ tag })) }
           : undefined,
@@ -478,5 +479,15 @@ export class EventsService {
 
     await this.prisma.event.delete({ where: { id } });
     return { message: `Event "${event.title}" deleted successfully` };
+  }
+
+  async getPlatformStats(): Promise<{ events: number; bookings: number; organizers: number; users: number }> {
+    const [events, bookings, organizers, users] = await Promise.all([
+      this.prisma.event.count({ where: { status: 'PUBLISHED' } }),
+      this.prisma.booking.count(),
+      this.prisma.organizationProfile.count({ where: { approvalStatus: 'APPROVED' } }),
+      this.prisma.user.count({ where: { isBanned: false } }),
+    ]);
+    return { events, bookings, organizers, users };
   }
 }

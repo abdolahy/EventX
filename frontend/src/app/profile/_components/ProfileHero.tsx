@@ -7,7 +7,7 @@ import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { hasCustomAvatar } from "@/lib/api";
+import { hasCustomAvatar, getImageUrl } from "@/lib/api";
 
 type Props = {
   avatarUrl: string | null;
@@ -46,7 +46,7 @@ export function ProfileHero({ avatarUrl, uploading, fileInputRef, onAvatarUpload
           >
             {hasCustomAvatar(avatarUrl) ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={avatarUrl ?? undefined} alt="avatar" className="h-full w-full object-cover" />
+              <img src={getImageUrl(avatarUrl) ?? undefined} alt="avatar" className="h-full w-full object-cover" />
             ) : (
               <iconRegistry.user className="h-10 w-10 text-[var(--color-accent-contrast)]" />
             )}

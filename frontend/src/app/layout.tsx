@@ -12,6 +12,7 @@ import { Providers } from "@/providers/Providers";
 import NavigationProgress from "@/components/NavigationProgress";
 import { Suspense } from "react";
 import Script from "next/script";
+import { GlobalChat } from "@/components/GlobalChat/GlobalChat";
 
 export const metadata: Metadata = {
   title: "EventX — Book Your Events",
@@ -30,8 +31,6 @@ var _ht=null;
 window.__npShow=function(){var el=document.getElementById('__nav_progress_root');if(!el)return;if(_ht){clearTimeout(_ht);_ht=null;}el.style.transition='none';void el.offsetHeight;el.style.opacity='1';window.__npStartedAt=Date.now();};
 window.__npHide=function(){var el=document.getElementById('__nav_progress_root');if(!el||!window.__npStartedAt)return;var elapsed=Date.now()-window.__npStartedAt;var MIN=180;function run(){el.style.transition='opacity 120ms ease';el.style.opacity='0';window.__npStartedAt=null;_ht=null;}if(elapsed<MIN){_ht=setTimeout(run,MIN-elapsed);}else{run();}};
 function trig(e){if(e.defaultPrevented)return;if('button' in e&&e.button!==0)return;if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var t=e.target;var a=t&&t.closest?t.closest('a'):null;if(!a)return;var h=a.getAttribute('href');if(!h||h.charAt(0)==='#'||h.indexOf('mailto:')===0||h.indexOf('tel:')===0)return;if(a.target&&a.target!==''&&a.target!=='_self')return;var u;try{u=new URL(h,window.location.href);}catch(_){return;}if(u.origin!==window.location.origin)return;if(u.pathname===window.location.pathname&&u.search===window.location.search)return;window.__npShow();}
-document.addEventListener('pointerdown',trig,true);
-document.addEventListener('touchstart',trig,true);
 document.addEventListener('click',trig,true);
 // Safety net: never let the spinner stick longer than 8s.
 setInterval(function(){if(window.__npStartedAt&&Date.now()-window.__npStartedAt>8000){var el=document.getElementById('__nav_progress_root');if(el){el.style.transition='opacity 120ms ease';el.style.opacity='0';}window.__npStartedAt=null;if(_ht){clearTimeout(_ht);_ht=null;}}},1000);
@@ -89,7 +88,7 @@ export default function RootLayout({
           strategy="afterInteractive"
         />
         <Suspense fallback={null}><NavigationProgress /></Suspense>
-        <Providers>{children}</Providers>
+        <Providers>{children}<GlobalChat /></Providers>
       </body>
     </html>
   );

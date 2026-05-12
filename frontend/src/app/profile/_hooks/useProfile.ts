@@ -35,7 +35,6 @@ export function useProfile() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-  const [isPrivate, setIsPrivate] = useState(false);
 
   const [hostedEvents, setHostedEvents] = useState<BackendEvent[]>([]);
   const [attendedEvents, setAttendedEvents] = useState<BackendBooking[]>([]);
@@ -55,7 +54,6 @@ export function useProfile() {
         setUsername(me.username ?? "");
         setEmail(me.email ?? "");
         setAvatarUrl(getImageUrl(me.avatarUrl ?? null));
-        setIsPrivate(me.isPrivate ?? false);
       } catch (err) {
         if (!cancelled) {
           toast.error(err instanceof Error ? err.message : "Failed to load profile");
@@ -95,7 +93,6 @@ export function useProfile() {
     const payload = {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
-      isPrivate,
     };
     if (!payload.firstName || !payload.lastName) {
       toast.error("First and last name are required");
@@ -156,8 +153,6 @@ export function useProfile() {
     setUsername,
     email,
     avatarUrl,
-    isPrivate,
-    setIsPrivate,
     hostedEvents,
     attendedEvents,
     eventsLoading,

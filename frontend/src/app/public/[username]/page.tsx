@@ -1,12 +1,5 @@
-import { Suspense } from "react";
-import PageLoader from "@/components/PageLoader";
-import { PageContent } from "./_components/PageContent";
-
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return (
-    <Suspense fallback={<PageLoader />}>
-      <PageContent />
-    </Suspense>
-  );
+  redirect("/events");
 }

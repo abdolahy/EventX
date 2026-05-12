@@ -65,12 +65,7 @@ export function OrgDetailHeader({
                   Following
                 </Badge>
               )}
-              {org.membershipStatus === "PENDING" && (
-                <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30">
-                  <iconRegistry.clock className="w-3 h-3 mr-1" />
-                  Pending
-                </Badge>
-              )}
+
               {isAdmin && !isOwner && (
                 <Badge className="bg-rose-500/20 text-rose-200 border-rose-500/30">
                   <iconRegistry.shield className="w-3 h-3 mr-1" />
@@ -82,10 +77,7 @@ export function OrgDetailHeader({
               {org.description || "No description available"}
             </p>
             <div className="flex items-center gap-4 text-sm text-white/50 mt-4">
-              <span className="flex items-center gap-1.5">
-                <iconRegistry.users className="w-4 h-4 text-[var(--color-accent)]" />
-                {org.memberCount || 0} followers
-              </span>
+
               <span>Created {new Date(org.createdAt).toLocaleDateString()}</span>
             </div>
           </div>
@@ -120,14 +112,7 @@ export function OrgDetailHeader({
             )}
             Unfollow
           </Button>
-        ) : org.membershipStatus === "PENDING" ? (
-          <Button
-            disabled
-            className="bg-[var(--color-surface)]/80 border border-[var(--color-accent)]/40 text-[var(--color-accent)] opacity-100"
-          >
-            <iconRegistry.clock className="w-4 h-4 mr-2" />
-            Pending Approval
-          </Button>
+
         ) : (
           <Button
             onClick={onJoin}

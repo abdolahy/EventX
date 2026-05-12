@@ -1,28 +1,32 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProgressRouter } from '@/hooks/useProgressRouter';
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
+import { API_URL } from '@/lib/api';
 
 const LoginModal  = dynamic(() => import('@/components/auth/LoginModal').then(m => m.LoginModal),  { ssr: false });
 const SignupModal = dynamic(() => import('@/components/auth/SignupModal').then(m => m.SignupModal), { ssr: false });
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=2070&auto=format&fit=crop';
 
-const stats = [
-  { value: '10k+', label: 'Events Booked' },
-  { value: '500+', label: 'Verified Organizers' },
-  { value: '4.9★', label: 'Average Rating' },
-  { value: '50+', label: 'Cities' },
-];
+type PlatformStats = { events: number; bookings: number; organizers: number; users: number };
 
 export default function Hero() {
   const { user } = useAuth();
   const router = useProgressRouter();
   const [showLogin,  setShowLogin]  = useState(false);
   const [showSignup, setShowSignup] = useState(false);
+  const [stats, setStats] = useState<PlatformStats | null>(null);
+
+  useEffect(() => {
+    fetch(`${API_URL}/events/platform-stats`)
+      .then((r) => r.json())
+      .then((d: PlatformStats) => setStats(d))
+      .catch(() => null);
+  }, []);
 
   const handleCTA = () => {
     if (user) router.push('/events');
@@ -42,7 +46,7 @@ export default function Hero() {
         />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(8,9,15,0.75) 0%, rgba(8,9,15,0.60) 50%, rgba(8,9,15,0.92) 100%)' }} />
 
-        {/* Blue radial glow — kept small to avoid GPU pressure */}
+        {/* Blue radial glow */}
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(26,140,255,0.12) 0%, transparent 70%)', filter: 'blur(60px)' }} />
 
         {/* Content */}
@@ -60,8 +64,8 @@ export default function Hero() {
 
             {/* Heading */}
             <h1 className="text-5xl sm:text-6xl md:text-7xl font-bold leading-[1.05] tracking-tight text-white mb-6">
-              Discover Events<br />
-              <span style={{ color: '#1a8cff' }}>Worth Attending.</span>
+              Host Events,<br />
+              <span style={{ color: '#1a8cff' }}>Discover Events.</span>
             </h1>
 
             {/* Subtitle */}
@@ -87,20 +91,32 @@ export default function Hero() {
               </button>
             </div>
 
-            {/* Stats */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5, duration: 0.6 }}
-              className="flex flex-wrap gap-8"
-            >
-              {stats.map(({ value, label }) => (
-                <div key={label}>
-                  <p className="text-xl font-bold text-white">{value}</p>
-                  <p className="text-[11px] uppercase tracking-widest mt-0.5" style={{ color: '#8a8fa8' }}>{label}</p>
+            {/* Real stats */}
+            {stats && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.5, duration: 0.6 }}
+                className="flex flex-wrap gap-8"
+              >
+                <div>
+                  <p className="text-xl font-bold text-white">{stats.events}</p>
+                  <p className="text-[11px] uppercase tracking-widest mt-0.5" style={{ color: '#8a8fa8' }}>Events</p>
                 </div>
-              ))}
-            </motion.div>
+                <div>
+                  <p className="text-xl font-bold text-white">{stats.bookings}</p>
+                  <p className="text-[11px] uppercase tracking-widest mt-0.5" style={{ color: '#8a8fa8' }}>Bookings</p>
+                </div>
+                <div>
+                  <p className="text-xl font-bold text-white">{stats.organizers}</p>
+                  <p className="text-[11px] uppercase tracking-widest mt-0.5" style={{ color: '#8a8fa8' }}>Organizers</p>
+                </div>
+                <div>
+                  <p className="text-xl font-bold text-white">{stats.users}</p>
+                  <p className="text-[11px] uppercase tracking-widest mt-0.5" style={{ color: '#8a8fa8' }}>Members</p>
+                </div>
+              </motion.div>
+            )}
           </motion.div>
         </div>
       </section>

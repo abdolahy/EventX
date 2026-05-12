@@ -34,7 +34,13 @@ export class EventsController {
     return this.eventsService.create(dto);
   }
 
-  @Get()
+  @Get('platform-stats')
+  @ApiOperation({ summary: 'Get public platform statistics' })
+  getPlatformStats() {
+    return this.eventsService.getPlatformStats();
+  }
+
+    @Get()
   @UseGuards(OptionalJwtAuthGuard)
   @ApiOperation({ summary: 'List published events (with optional filters). Private events only visible to organization members.' })
   @ApiQuery({ name: 'tag', required: false, description: 'Filter by tag' })

@@ -132,7 +132,8 @@ export class OrganizationsController {
         throw new ConflictException('You are already a member');
       }
       if (existing.status === 'PENDING') {
-        throw new ConflictException('Request already pending');
+        await this.prisma.organizationMembership.update({ where: { id: existing.id }, data: { status: 'APPROVED' } });
+        return { id: existing.id, status: 'APPROVED', message: 'Now following' };
       }
     }
 
@@ -140,12 +141,12 @@ export class OrganizationsController {
       data: {
         organizationId: id,
         userId: user.id,
-        status: 'PENDING',
+        status: 'APPROVED',
         role: 'MEMBER',
       },
     });
 
-    return { id: membership.id, status: membership.status, message: 'Request sent' };
+    return { id: membership.id, status: membership.status, message: 'Now following' };
   }
 
   @Post(':id/leave')

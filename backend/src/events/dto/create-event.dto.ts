@@ -67,4 +67,9 @@ export class CreateEventDto {
   @IsArray()
   @IsString({ each: true })
   tags?: string[];
+
+  @ApiPropertyOptional({ example: '/uploads/event-cover.jpg', description: 'Event background/cover image URL' })
+  @IsOptional()
+  @IsString()
+  imageUrl?: string;
 }

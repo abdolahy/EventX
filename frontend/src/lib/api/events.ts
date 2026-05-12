@@ -56,6 +56,7 @@ export const eventsApi = {
     capacity?: number;
     organizerId: string;
     tags?: string[];
+    imageUrl?: string;
   }) {
     return apiFetch<BackendEvent>("/events", {
       method: "POST",

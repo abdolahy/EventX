@@ -33,6 +33,10 @@ export const bookingsApi = {
     });
   },
 
+  getById(bookingId: string) {
+    return apiFetch<BackendBooking>(`/bookings/${bookingId}`);
+  },
+
   cancel(bookingId: string) {
     return apiFetch<BackendBooking>(`/bookings/${bookingId}/cancel`, {
       method: "PATCH",

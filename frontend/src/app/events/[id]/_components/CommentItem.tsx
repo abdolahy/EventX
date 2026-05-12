@@ -94,29 +94,14 @@ function CommentHeader({
     <div className="flex items-center gap-3">
       <Avatar comment={comment} muted={muted} />
       <div>
-        {comment.userId ? (
-          <button
-            type="button"
-            className={`text-sm font-semibold ${isAdmin ? "text-yellow-400" : nameColor} hover:text-[var(--color-accent)] transition-colors flex items-center gap-1.5`}
-            onClick={() => goToUserProfile(comment.username)}
-          >
+        <p className={`text-sm font-semibold ${isAdmin ? "text-yellow-400" : nameColor} flex items-center gap-1.5`}>
             {displayName}
             {isAdmin && (
               <span className="px-1.5 py-0.5 text-[10px] font-bold bg-yellow-500/20 text-yellow-400 rounded border border-yellow-400/30">
                 ADMIN
               </span>
             )}
-          </button>
-        ) : (
-          <p className={`text-sm font-semibold ${isAdmin ? "text-yellow-400" : nameColor}`}>
-            {displayName}
-            {isAdmin && (
-              <span className="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold bg-yellow-500/20 text-yellow-400 rounded border border-yellow-400/30">
-                ADMIN
-              </span>
-            )}
           </p>
-        )}
         <p className="text-xs text-white/40">{formatCommentDate(comment.createdAt)}</p>
       </div>
     </div>
@@ -155,32 +140,7 @@ export const CommentItem = memo(function CommentItem({ comment, depth = 0, h }: 
   const reportLoading = Boolean(h.reportingIds[comment.id]);
 
   if (isDeleted) {
-    return (
-      <div className={`${depth > 0 ? "mt-3" : ""} border border-[var(--color-border)] bg-white/5 p-4`}>
-        <div className="flex items-start justify-between gap-3">
-          <CommentHeader comment={comment} muted goToUserProfile={h.goToUserProfile} />
-        </div>
-        <p className="mt-2 text-sm text-white/40 italic">{DELETED_MESSAGE_TEXT}</p>
-        {hasReplies && (
-          <>
-            <div className="mt-2">
-              <ThreadToggle
-                count={replies.length}
-                expanded={threadExpanded}
-                onToggle={() => h.toggleThread(comment.id)}
-              />
-            </div>
-            {threadExpanded && (
-              <div className="mt-3 pl-4 border-l border-border">
-                {replies.map((r) => (
-                  <CommentItem key={r.id} comment={r} depth={depth + 1} h={h} />
-                ))}
-              </div>
-            )}
-          </>
-        )}
-      </div>
-    );
+    return null;
   }
 
   const isAdminComment = comment.role === "SUPER_ADMIN";

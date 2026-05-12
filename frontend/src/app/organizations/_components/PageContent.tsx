@@ -181,20 +181,7 @@ export function PageContent() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-2">
                           <h3 className="text-xl font-bold text-white">{org.name}</h3>
-                          {org.membershipStatus === "PENDING" && (
-                            <Badge
-                              className="text-xs"
-                              style={{
-                                background: 'rgba(26,140,255,0.15)',
-                                color: '#1a8cff',
-                                border: '1px solid rgba(26,140,255,0.3)',
-                                borderRadius: 2,
-                              }}
-                            >
-                              <iconRegistry.clock className="w-3 h-3 mr-1" />
-                              Pending
-                            </Badge>
-                          )}
+                          
                           {org.membershipStatus === "APPROVED" && (
                             <Badge
                               className="text-xs"
@@ -214,10 +201,7 @@ export function PageContent() {
                           {org.description || "No description"}
                         </p>
                         <div className="flex items-center gap-4 text-xs" style={{ color: '#8a8fa8' }}>
-                          <span className="flex items-center gap-1.5">
-                            <iconRegistry.users className="w-4 h-4" style={{ color: '#1a8cff' }} />
-                            {org.memberCount || 0} followers
-                          </span>
+
                           <span>Created {new Date(org.createdAt).toLocaleDateString()}</span>
                         </div>
                       </div>
@@ -259,18 +243,6 @@ export function PageContent() {
                         >
                           View
                         </Button>
-                      ) : org.membershipStatus === "PENDING" ? (
-                        <Badge
-                          style={{
-                            background: 'rgba(26,140,255,0.15)',
-                            color: '#1a8cff',
-                            border: '1px solid rgba(26,140,255,0.3)',
-                            borderRadius: 2,
-                          }}
-                        >
-                          <iconRegistry.clock className="w-3 h-3 mr-1" />
-                          Pending
-                        </Badge>
                       ) : null}
                     </div>
                   </div>

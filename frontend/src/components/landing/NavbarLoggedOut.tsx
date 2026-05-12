@@ -40,7 +40,7 @@ const NavbarLoggedOut = () => {
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-1">
-            <span className="text-xl font-bold tracking-tight text-white">EventX</span>
+            <span className="text-xl font-bold tracking-tight text-white">Event<span style={{color:"#1a8cff"}}>X</span></span>
             <span className="text-[9px] font-semibold self-end mb-0.5 tracking-widest" style={{ color: '#1a8cff' }}>.ma</span>
           </Link>
 
@@ -63,6 +63,16 @@ const NavbarLoggedOut = () => {
 
           {/* Desktop actions */}
           <div className="hidden md:flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => typeof window !== "undefined" && window.dispatchEvent(new CustomEvent("globalchat:toggle"))}
+              className="p-2 text-[var(--color-text-muted)] hover:text-white transition-colors"
+              aria-label="Global chat"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </button>
             <button
               onClick={() => setShowLogin(true)}
               className="h-9 px-5 text-[10px] font-semibold uppercase tracking-widest transition-all cursor-pointer"

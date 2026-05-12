@@ -29,11 +29,9 @@ export class UsersController {
   }
 
   @Get('public/:username')
-  @ApiOperation({ summary: 'Get public user profile by username with events' })
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
-  getPublicProfileByUsername(@Param('username') username: string, @CurrentUser() user: any) {
-    return this.usersService.getPublicProfileByUsername(username, user?.id);
+  @ApiOperation({ summary: 'Public profiles are disabled' })
+  getPublicProfileByUsername() {
+    return { message: 'Public profiles are not available' };
   }
 
   @Get('me')

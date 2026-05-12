@@ -12,7 +12,6 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useProgressRouter } from "@/hooks/useProgressRouter";
 import { authApi, setTokens, clearTokens } from "@/lib/api";
-import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
 import { iconRegistry } from "@/design-system/icons/iconRegistry";
 import { Button } from "@/components/ui/button";
@@ -29,7 +28,6 @@ export function PageContent() {
 function OAuth42CallbackInner() {
   const router = useProgressRouter();
   const searchParams = useSearchParams();
-  const { refreshUser } = useAuth();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -52,11 +50,7 @@ function OAuth42CallbackInner() {
           return;
         }
 
-        // Store tokens and refresh user state
         setTokens(accessToken, refreshToken);
-        await refreshUser();
-
-        // Pull a fresh user snapshot and route like the normal login flow.
         const me = await authApi.me();
 
         if (!me.onboardingCompleted) {
@@ -83,7 +77,7 @@ function OAuth42CallbackInner() {
     };
 
     authenticate();
-  }, [searchParams, router, refreshUser]);
+  }, [searchParams, router]);
 
   if (error) {
     return (

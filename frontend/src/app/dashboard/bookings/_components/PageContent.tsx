@@ -35,6 +35,8 @@ export function PageContent() {
     },
     enabled: !!user && !authLoading,
     refetchOnMount: true,
+    staleTime: 0,
+    gcTime: 0,
   });
 
   // Fetch event details for each booking

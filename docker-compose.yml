@@ -91,6 +91,8 @@ services:
       - RECOMMENDATION_TAGS_FILE=/app/recommendation-tags.json
       - BACKEND_MS_HOST=0.0.0.0
       - BACKEND_MS_PORT=4010
+    volumes:
+      - uploads_data:/app/public/uploads
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO- http://backend:4000/api/v1/events || exit 1" ]
       interval: 15s
@@ -243,6 +245,7 @@ services:
 
 volumes:
   pgdata:
+  uploads_data:
   recommendation_data:
   recommendation_www:
   prometheus_data:

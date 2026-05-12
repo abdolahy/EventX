@@ -51,9 +51,8 @@ export function PageContent() {
         setLoading(true);
         setError(null);
 
-        // Fetch user's bookings to find this one
-        const bookings = await bookingsApi.listByUser(user.id);
-        const foundBooking = bookings.find((b) => b.id === bookingId);
+        // Fetch this booking directly
+        const foundBooking = await bookingsApi.getById(bookingId);
 
         if (!foundBooking) {
           setError("Booking not found");
@@ -107,14 +106,14 @@ export function PageContent() {
   };
 
   const cancelBooking = async () => {
-    if (!booking || window.confirm("Are you sure you want to cancel this booking?")) {
-      try {
-        await bookingsApi.cancel(bookingId);
-        toast.success("Booking cancelled successfully");
-        router.push("/dashboard");
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to cancel booking");
-      }
+    if (!booking) return;
+    if (!window.confirm("Are you sure you want to cancel this booking?")) return;
+    try {
+      await bookingsApi.cancel(bookingId);
+      toast.success("Booking cancelled successfully");
+      router.push("/dashboard/bookings");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to cancel booking");
     }
   };
 

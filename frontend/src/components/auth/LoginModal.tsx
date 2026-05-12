@@ -114,7 +114,7 @@ export function LoginModal({ onClose, onSwitchToSignup }: LoginModalProps) {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-widest mb-2" style={{ color: '#8a8fa8' }}>
-              Email or Username
+              Email
             </label>
             <input
               type="text"

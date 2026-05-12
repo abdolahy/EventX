@@ -199,6 +199,14 @@ const GlobeIcon: IconComponent = (props) => (
   </svg>
 );
 
+
+const ImageIcon: IconComponent = (props) => (
+  <svg {...base} {...props} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+    <circle cx="8.5" cy="8.5" r="1.5" />
+    <polyline points="21 15 16 10 5 21" />
+  </svg>
+);
 const HomeIcon: IconComponent = (props) => (
   <svg {...base} {...props}>
     <path d="M18,21H6c-1.7,0-3-1.3-3-3V8.8c0-1.1,0.6-2.1,1.5-2.6l6-3.3c0.9-0.5,2-0.5,2.9,0l6,3.3c1,0.5,1.5,1.5,1.5,2.6V18C21,19.7,19.7,21,18,21z" opacity=".35" />
@@ -543,6 +551,7 @@ export const iconRegistry = {
   fileText: FileTextIcon,
   flag: FlagIcon,
   globe: GlobeIcon,
+  image: ImageIcon,
   home: HomeIcon,
   heart: HeartIcon,
   info: InfoIcon,
