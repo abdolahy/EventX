@@ -40,7 +40,7 @@ export function PageContent() {
       <main className="flex-1 pt-24 pb-16 px-4">
         <div className="container mx-auto max-w-5xl space-y-6">
 
-          {/* Top hero — avatar + name */}
+          {/* Avatar + title hero */}
           <ProfileHero
             avatarUrl={p.avatarUrl}
             uploading={p.uploading}
@@ -48,9 +48,10 @@ export function PageContent() {
             onAvatarUpload={p.handleAvatarUpload}
           />
 
-          {/* Two-column layout: form left, account info right */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-6">
+          {/* Two-column: form (left) + sidebar (right) */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            {/* Left: main form */}
+            <div className="lg:col-span-2">
               <ProfileForm
                 firstName={p.firstName}
                 setFirstName={p.setFirstName}
@@ -61,15 +62,16 @@ export function PageContent() {
                 saving={p.saving}
                 onSave={() => void p.handleSave()}
               />
-              <ChangePasswordCard />
             </div>
 
+            {/* Right sidebar: account info + password */}
             <div className="space-y-6">
               <AccountInfoCard
                 createdAt={p.user?.createdAt}
                 role={p.user?.role}
                 isOrganizer={p.user?.isOrganizer}
               />
+              <ChangePasswordCard />
             </div>
           </div>
 

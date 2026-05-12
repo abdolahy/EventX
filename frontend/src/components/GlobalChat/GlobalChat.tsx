@@ -59,8 +59,10 @@ export function GlobalChat() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const openRef = useRef(false);
   const unreadRef = useRef(0);
+  const userIdRef = useRef<string | null>(null);
 
   useEffect(() => { openRef.current = open; }, [open]);
+  useEffect(() => { userIdRef.current = user?.id ?? null; }, [user?.id]);
 
   /* toggle from navbar / mobile button */
   useEffect(() => {
@@ -96,6 +98,12 @@ export function GlobalChat() {
         window.dispatchEvent(new CustomEvent("globalchat:unread", { detail: unreadRef.current }));
       }
     });
+    // Server confirmed avatar update — replace avatarUrl in local message history
+    sock.on("profile:updated", ({ avatarUrl }: { avatarUrl: string | null }) => {
+      const uid = userIdRef.current;
+      if (!uid) return;
+      setMsgs(prev => prev.map(m => m.userId === uid ? { ...m, avatarUrl } : m));
+    });
     return () => { sock.disconnect(); socketRef.current = null; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -120,6 +128,20 @@ export function GlobalChat() {
   const onKey = useCallback((e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
   }, [send]);
+
+  // When the user updates their avatar, notify the server so history messages are updated too
+  const prevAvatarRef = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    const avatarUrl = user?.avatarUrl ?? null;
+    if (prevAvatarRef.current === undefined) {
+      prevAvatarRef.current = avatarUrl;
+      return;
+    }
+    if (prevAvatarRef.current !== avatarUrl && socketRef.current?.connected) {
+      socketRef.current.emit("profile:update");
+      prevAvatarRef.current = avatarUrl;
+    }
+  }, [user?.avatarUrl]);
 
   return (
     <>

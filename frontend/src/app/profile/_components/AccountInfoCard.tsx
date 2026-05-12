@@ -25,7 +25,7 @@ export function AccountInfoCard({ createdAt, role, isOrganizer }: Props) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2 }}
-      className="mt-6 border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
+      className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
       style={{ borderRadius: 2 }}
     >
       <div className="flex items-center gap-3 mb-4">
