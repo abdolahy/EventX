@@ -11,6 +11,8 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { UploadsService } from './uploads.service';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
@@ -88,9 +90,10 @@ export class UploadsController {
   }
 
   @Delete(':filename')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Delete an uploaded file' })
+  @ApiOperation({ summary: 'Delete an uploaded file (SUPER_ADMIN only)' })
   async deleteFile(@Param('filename') filename: string) {
     await this.uploadsService.deleteFile(filename);
     return { message: 'File deleted successfully' };

@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { unlink } from 'fs/promises';
 import { join } from 'path';
 import { PrismaService } from '../prisma/prisma.service';
@@ -17,8 +17,8 @@ export class UploadsService {
     try {
       const filePath = join(this.uploadDir, filename);
       await unlink(filePath);
-    } catch (error) {
-      // File might not exist, ignore error
+    } catch {
+      // File might not exist, ignore
     }
   }
 
@@ -28,29 +28,8 @@ export class UploadsService {
     return match ? match[1] : null;
   }
 
-  validateFile(file: Express.Multer.File): void {
-    if (!file) {
-      throw new BadRequestException('No file uploaded');
-    }
-
-    const allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-    if (!allowedMimes.includes(file.mimetype)) {
-      throw new BadRequestException('Invalid file type');
-    }
-
-    const maxSize = 5 * 1024 * 1024; // 5MB
-    if (file.size > maxSize) {
-      throw new BadRequestException('File too large. Maximum size is 5MB');
-    }
-  }
-
-  async updateUserProfileImage(
-    userId: string,
-    filename: string,
-  ) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-    });
+  async updateUserProfileImage(userId: string, filename: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
 
     if (!user) {
       throw new NotFoundException('User not found');
@@ -63,11 +42,9 @@ export class UploadsService {
       }
     }
 
-    const avatarUrl = this.getFileUrl(filename);
-
-    const updatedUser = await this.prisma.user.update({
+    return this.prisma.user.update({
       where: { id: userId },
-      data: { avatarUrl },
+      data: { avatarUrl: this.getFileUrl(filename) },
       select: {
         id: true,
         email: true,
@@ -82,7 +59,5 @@ export class UploadsService {
         updatedAt: true,
       },
     });
-
-    return updatedUser;
   }
 }

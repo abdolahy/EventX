@@ -54,10 +54,8 @@ export const adminApi = {
   // Fetch every organization (pending, approved, rejected). The admin
   // username travels in a custom header — auth is a simple shared-secret
   // style guard on the backend, not a cookie session.
-  listOrganizations(adminUsername: string) {
-    return apiFetch<AdminOrganization[]>("/admin/organizations", {
-      headers: { "x-admin-username": adminUsername },
-    });
+  listOrganizations() {
+    return apiFetch<AdminOrganization[]>("/admin/organizations");
   },
 
   // Approve or reject a pending organization. The backend treats this as
@@ -66,28 +64,24 @@ export const adminApi = {
   reviewOrganization(
     id: string,
     status: "APPROVED" | "REJECTED",
-    adminUsername: string,
   ) {
     return apiFetch<AdminOrganization>(`/admin/organizations/${id}/review`, {
       method: "PATCH",
-      headers: { "x-admin-username": adminUsername },
       body: JSON.stringify({ status }),
     });
   },
 
   // Ban a user (super admin only)
-  banUser(userId: string, adminUsername: string) {
+  banUser(userId: string) {
     return apiFetch<{ success: boolean; message: string }>(`/admin/users/${userId}/ban`, {
       method: "PATCH",
-      headers: { "x-admin-username": adminUsername },
     });
   },
 
   // Unban a user (super admin only)
-  unbanUser(userId: string, adminUsername: string) {
+  unbanUser(userId: string) {
     return apiFetch<{ success: boolean; message: string }>(`/admin/users/${userId}/unban`, {
       method: "PATCH",
-      headers: { "x-admin-username": adminUsername },
     });
   },
 };

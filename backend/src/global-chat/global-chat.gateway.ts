@@ -28,7 +28,7 @@ interface ChatMessage {
 const MAX_HISTORY = 200;
 const REDIS_KEY = 'global-chat:history';
 
-@WebSocketGateway({ namespace: '/global-chat', cors: { origin: '*' } })
+@WebSocketGateway({ namespace: '/global-chat', cors: { origin: ['https://eventx.ma', 'https://www.eventx.ma', 'http://localhost:3000'] } })
 export class GlobalChatGateway implements OnGatewayInit, OnGatewayConnection {
   private readonly logger = new Logger(GlobalChatGateway.name);
   private readonly memory: ChatMessage[] = [];

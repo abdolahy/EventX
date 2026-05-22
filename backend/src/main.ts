@@ -20,7 +20,7 @@ async function bootstrap() {
   });
 
   app.use(helmet({ contentSecurityPolicy: false }));
-  app.enableCors({ origin: '*', credentials: true });
+  app.enableCors({ origin: ['https://eventx.ma', 'https://www.eventx.ma', 'https://admin.bitrain.online', 'http://localhost:3000'], credentials: true });
 
   app.setGlobalPrefix('api/v1', {
     exclude: ['metrics'],

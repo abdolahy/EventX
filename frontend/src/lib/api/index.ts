@@ -8,7 +8,6 @@ export * from "./auth";
 export * from "./events";
 export * from "./bookings";
 export * from "./users";
-export * from "./messages";
 export * from "./reports";
 export * from "./notifications";
 export * from "./organizations";

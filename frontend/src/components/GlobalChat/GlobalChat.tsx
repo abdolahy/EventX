@@ -32,13 +32,20 @@ function nameColor(role: string | null, username: string): string {
   return palette[h % palette.length];
 }
 
+function displayLabel(msg: ChatMsg): string {
+  if (msg.role === "SUPER_ADMIN") {
+    return msg.displayName?.trim() || msg.username;
+  }
+  return msg.username;
+}
+
 function Avatar({ msg }: { msg: ChatMsg }) {
   const src = getImageUrl(msg.avatarUrl ?? null);
   const color = nameColor(msg.role, msg.username);
   const [imgFailed, setImgFailed] = React.useState(false);
   if (src && !imgFailed) {
     return (
-      <img src={src} alt={msg.username} className="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5" onError={() => setImgFailed(true)} />
+      <img src={src} alt={displayLabel(msg)} className="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5" onError={() => setImgFailed(true)} />
     );
   }
   return (
@@ -46,7 +53,7 @@ function Avatar({ msg }: { msg: ChatMsg }) {
       className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5"
       style={{ background: `${color}22`, color }}
     >
-      {msg.username[0]?.toUpperCase() ?? "?"}
+      {displayLabel(msg)[0]?.toUpperCase() ?? "?"}
     </div>
   );
 }
@@ -217,13 +224,10 @@ export function GlobalChat() {
                   <Avatar msg={m} />
                   <div className="flex-1 min-w-0">
                     <span className="inline-flex items-center gap-1 flex-wrap">
-                      {m.role === "SUPER_ADMIN" && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: "rgba(250,204,21,0.25)", color: "#facc15", border: "1px solid rgba(250,204,21,0.5)" }}>⭐ MOD</span>
-                      )}
                       {m.role === "ADMIN" && (
                         <span className="text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: "rgba(96,165,250,0.2)", color: "#60a5fa", border: "1px solid rgba(96,165,250,0.5)" }}>🛡 ADMIN</span>
                       )}
-                      <span className="font-bold" style={{ color: nameColor(m.role, m.username) }}>{m.username}:</span>
+                      <span className="font-bold" style={{ color: nameColor(m.role, displayLabel(m)) }}>{displayLabel(m)}:</span>
                     </span>
                     {" "}<span style={{ color: "#e2e8f0" }}>{m.content}</span>
                   </div>

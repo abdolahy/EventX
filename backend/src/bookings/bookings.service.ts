@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
   ConflictException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -127,8 +128,18 @@ export class BookingsService {
   }
 
 
-  async confirm(bookingId: string) {
+  async confirm(bookingId: string, requesterId?: string, requesterRole?: string) {
     const booking = await this.findOneOrThrow(bookingId);
+
+    if (requesterId && requesterRole !== 'SUPER_ADMIN') {
+      const event = await this.prisma.event.findUnique({
+        where: { id: booking.eventId },
+        select: { organizerId: true },
+      });
+      if (!event || event.organizerId !== requesterId) {
+        throw new ForbiddenException('Only the event organizer can confirm bookings');
+      }
+    }
 
     if (booking.status !== 'PENDING') {
       throw new BadRequestException(
@@ -166,8 +177,12 @@ export class BookingsService {
   }
 
 
-  async cancel(bookingId: string) {
+  async cancel(bookingId: string, requesterId?: string, requesterRole?: string) {
     const booking = await this.findOneOrThrow(bookingId);
+
+    if (requesterId && requesterRole !== 'SUPER_ADMIN' && booking.userId !== requesterId) {
+      throw new ForbiddenException('You can only cancel your own bookings');
+    }
 
     if (booking.status === 'CANCELLED') {
       throw new BadRequestException('Booking is already cancelled');

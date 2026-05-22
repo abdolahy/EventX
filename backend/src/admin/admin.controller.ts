@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Headers, ParseUUIDPipe, UnauthorizedException, BadRequestException, NotFoundException, Query, Logger } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Headers, ParseUUIDPipe, UnauthorizedException, BadRequestException, NotFoundException, Query, Logger, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AdminService } from './admin.service';
@@ -10,12 +10,17 @@ import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { Public } from '../auth/decorators/public.decorator';
 import { AuthService } from '../auth/auth.service';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
 
 const MODERATION_TIMEOUT_MS_DEFAULT = 5000;
 const LEGACY_DELETED_COMMENT_PLACEHOLDER = 'Delete comment';
 
 @ApiTags('Admin')
 @Controller('admin')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('SUPER_ADMIN')
 export class AdminController {
   private readonly logger = new Logger(AdminController.name);
 
@@ -32,11 +37,9 @@ export class AdminController {
   ) {}
 
   private requireAdmin(adminUsername: string | undefined): string {
-    const username = adminUsername?.trim() ?? '';
-    if (!username || !this.adminService.isAdmin(username)) {
-      throw new UnauthorizedException('Admin access required');
-    }
-    return username;
+    // Auth is enforced by JwtAuthGuard + RolesGuard at class level.
+    // This method only extracts the username for audit logging.
+    return (adminUsername ?? '').trim();
   }
 
   private parsePositiveInt(
@@ -164,7 +167,6 @@ export class AdminController {
     };
   }
 
-  @Public()
   @Get('list')
   @ApiOperation({ summary: 'Get list of admin usernames' })
   getAdminUsernames() {
@@ -173,18 +175,6 @@ export class AdminController {
     };
   }
 
-  @Public()
-  @Post('verify')
-  @ApiOperation({ summary: 'Check if a username is an admin' })
-  verifyAdmin(@Body() body: { username: string }) {
-    const username = body.username?.trim() ?? '';
-    return {
-      isAdmin: this.adminService.isAdmin(username),
-      username,
-    };
-  }
-
-  @Public()
   @Get('stats')
   @ApiOperation({ summary: '[Admin] Get site statistics' })
   async getSiteStats(@Headers('x-admin-username') adminUsername: string) {
@@ -217,7 +207,6 @@ export class AdminController {
     };
   }
 
-  @Public()
   @Get('users')
   @ApiOperation({ summary: '[Admin] List all users' })
   async listAllUsers(@Headers('x-admin-username') adminUsername: string) {
@@ -225,7 +214,6 @@ export class AdminController {
     return this.usersService.findAll({});
   }
 
-  @Public()
   @Get('users/:id')
   @ApiOperation({ summary: '[Admin] Get user details with events and comments' })
   async getUserDetails(
@@ -273,7 +261,6 @@ export class AdminController {
     return user;
   }
 
-  @Public()
   @Get('organizations/approved')
   @ApiOperation({ summary: '[Admin] List all approved organizations' })
   listApprovedOrganizations(@Headers('x-admin-username') adminUsername: string) {
@@ -281,7 +268,6 @@ export class AdminController {
     return this.organizationsService.listApproved();
   }
 
-  @Public()
   @Get('organizations/:id')
   @ApiOperation({ summary: '[Admin] Get organization details with events and comments' })
   async getOrgDetails(
@@ -336,7 +322,6 @@ export class AdminController {
     return { ...org, comments };
   }
 
-  @Public()
   @Get('organizations')
   @ApiOperation({ summary: '[Admin] List all organizations' })
   listAllOrganizations(@Headers('x-admin-username') adminUsername: string) {
@@ -344,7 +329,6 @@ export class AdminController {
     return this.organizationsService.listAll();
   }
 
-  @Public()
   @Patch('organizations/:id/ban')
   @ApiOperation({ summary: '[Admin] Ban an organization and its user' })
   banOrganization(
@@ -355,7 +339,6 @@ export class AdminController {
     return this.organizationsService.ban(id, reviewer);
   }
 
-  @Public()
   @Patch('organizations/:id/review')
   @ApiOperation({ summary: '[Admin] Approve or reject an organization' })
   reviewOrganization(
@@ -370,7 +353,6 @@ export class AdminController {
     return this.organizationsService.review(id, body.status, reviewer);
   }
 
-  @Public()
   @Patch('organizations/:id/unban')
   @ApiOperation({ summary: '[Admin] Unban an organization and its user' })
   unbanOrganization(
@@ -381,7 +363,6 @@ export class AdminController {
     return this.organizationsService.unban(id, reviewer);
   }
 
-  @Public()
   @Patch('users/:id/ban')
   @ApiOperation({ summary: '[Admin] Ban a user' })
   async banUser(
@@ -399,7 +380,6 @@ export class AdminController {
     return { success: true, user, message: 'User has been banned' };
   }
 
-  @Public()
   @Patch('users/:id/unban')
   @ApiOperation({ summary: '[Admin] Unban a user' })
   async unbanUser(
@@ -417,7 +397,6 @@ export class AdminController {
     return { success: true, user, message: 'User has been unbanned' };
   }
 
-  @Public()
   @Get('moderation/users')
   @ApiOperation({ summary: '[Admin] List users for moderation actions' })
   async listModerationUsers(
@@ -460,7 +439,6 @@ export class AdminController {
     });
   }
 
-  @Public()
   @Get('moderation/deleted-comments')
   @ApiOperation({ summary: '[Admin] List deleted comments for moderation review' })
   async listDeletedComments(
@@ -523,7 +501,6 @@ export class AdminController {
     };
   }
 
-  @Public()
   @Get('moderation/flagged-comments')
   @ApiOperation({ summary: '[Admin] List comments flagged by moderation system' })
   async listFlaggedComments(
@@ -649,7 +626,6 @@ export class AdminController {
     return { data };
   }
 
-  @Public()
   @Get('moderation/reports')
   @ApiOperation({ summary: '[Admin] List user reports with target details' })
   async listReports(
@@ -826,7 +802,6 @@ export class AdminController {
     };
   }
 
-  @Public()
   @Patch('moderation/reports/:id/status')
   @ApiOperation({ summary: '[Admin] Update report review status' })
   async updateReportStatus(
@@ -855,7 +830,6 @@ export class AdminController {
     });
   }
 
-  @Public()
   @Patch('moderation/users/:id/revert')
   @ApiOperation({ summary: '[Admin] Revert moderation actions for a user' })
   async revertUserModeration(
@@ -927,7 +901,6 @@ export class AdminController {
     };
   }
 
-  @Public()
   @Patch('moderation/comments/:id/restore')
   @ApiOperation({ summary: '[Admin] Restore a deleted comment' })
   async restoreDeletedComment(
@@ -1031,7 +1004,6 @@ export class AdminController {
     };
   }
 
-  @Public()
   @Delete('comments/:id')
   @ApiOperation({ summary: '[Admin] Delete a comment' })
   async deleteComment(

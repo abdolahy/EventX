@@ -44,7 +44,6 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly configService: ConfigService,
     private readonly jwtService: JwtService,
-    private readonly config: ConfigService,
   ) {}
 
   async register(dto: RegisterDto): Promise<TokenResponse> {
@@ -133,7 +132,7 @@ export class AuthService {
   async refreshTokens(refreshToken: string): Promise<TokenResponse> {
     try {
       const payload = this.jwtService.verify<JwtPayload>(refreshToken, {
-        secret: this.config.get<string>('JWT_REFRESH_SECRET'),
+        secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
       });
 
       if (payload.tokenType !== 'refresh') {
@@ -229,8 +228,8 @@ export class AuthService {
         tokenType: 'refresh',
       },
       {
-      secret: this.config.get<string>('JWT_REFRESH_SECRET'),
-      expiresIn: this.config.get<string>('JWT_REFRESH_EXPIRY', '7d'),
+      secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
+      expiresIn: this.configService.get<string>('JWT_REFRESH_EXPIRY', '7d'),
       },
     );
 

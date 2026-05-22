@@ -296,7 +296,7 @@ export function PageContent() {
                           onClick={async () => {
                             setBanLoading(true);
                             try {
-                              await adminApi.unbanUser(user.id, currentUser?.username || "");
+                              await adminApi.unbanUser(user.id);
                               setUser({ ...user, isBanned: false });
                               toast.success("User has been unbanned");
                             } catch (err) {
@@ -322,7 +322,7 @@ export function PageContent() {
                             if (!window.confirm(`Are you sure you want to ban ${user.displayName}?`)) return;
                             setBanLoading(true);
                             try {
-                              await adminApi.banUser(user.id, currentUser?.username || "");
+                              await adminApi.banUser(user.id);
                               setUser({ ...user, isBanned: true });
                               toast.success("User has been banned");
                             } catch (err) {

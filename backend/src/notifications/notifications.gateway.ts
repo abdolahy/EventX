@@ -11,7 +11,7 @@ import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway({
   namespace: '/notifications',
-  cors: { origin: '*' },
+  cors: { origin: ['https://eventx.ma', 'https://www.eventx.ma', 'http://localhost:3000'] },
 })
 export class NotificationsGateway
   implements OnGatewayConnection, OnGatewayDisconnect
