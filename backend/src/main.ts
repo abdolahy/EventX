@@ -36,8 +36,8 @@ async function bootstrap() {
   );
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('Evento API')
-    .setDescription('Evento — Multi-user event platform')
+    .setTitle('EventX API')
+    .setDescription('EventX — Multi-user event platform')
     .setVersion('0.1.0')
     .addBearerAuth()
     .build();

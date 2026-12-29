@@ -1,4 +1,4 @@
-# Evento Backend Deep Dive
+# EventX Backend Deep Dive
 
 This document explains how the backend in this repository actually works, using the current source code in:
 
@@ -967,18 +967,9 @@ So admin authorization depends on two layers:
 
 ### Important implementation note
 
-Most admin routes are marked `@Public()` and rely on the custom header:
+`AdminController` is protected at class level by `JwtAuthGuard` and `RolesGuard` with `@Roles('SUPER_ADMIN')`. The public exceptions are marked `@Public()`, such as `/admin/login`, which returns the JWTs used by the other routes.
 
-`x-admin-username`
-
-to authorize actions through `requireAdmin(...)`.
-
-That means:
-
-- the admin module does not consistently use `JwtAuthGuard`
-- `/admin/login` returns JWTs, but most admin routes do not consume them
-
-This is one of the most important architectural quirks in the repo and should be understood before extending the admin area.
+The `x-admin-username` header is only used for audit logging and does not grant access.
 
 ### Moderation feedback loop
 
@@ -1032,7 +1023,6 @@ These are not guesses. They come directly from the current code.
 
 - event creation currently publishes immediately even though the model still supports drafts
 - booking creation currently confirms immediately even though some route docs mention pending approval
-- admin routes mostly use `@Public()` plus `x-admin-username` instead of JWT guard enforcement
 - notification list currently drops pagination metadata before returning
 - online presence is in-memory only, so it is not shared across instances and disappears on restart
 - organization chat lives in the main backend while event chat and DMs live in the chat service, so messaging is split across two patterns
@@ -1066,4 +1056,4 @@ If you want to read the backend in the right order, this is a good path:
 
 If you need one compact way to explain the backend:
 
-Evento uses a modular NestJS backend where controllers expose HTTP routes, services hold business rules, guards protect routes, Prisma handles PostgreSQL access, and WebSocket gateways deliver real-time notifications and chat. The main backend owns platform rules like auth, events, comments, organizations, moderation, and notifications, while a second NestJS chat service handles event-room chat and direct-message persistence. Recommendation and moderation are integrated as external services, but the backend keeps enough local state to continue working when those services are unavailable.
+EventX uses a modular NestJS backend where controllers expose HTTP routes, services hold business rules, guards protect routes, Prisma handles PostgreSQL access, and WebSocket gateways deliver real-time notifications and chat. The main backend owns platform rules like auth, events, comments, organizations, moderation, and notifications, while a second NestJS chat service handles event-room chat and direct-message persistence. Recommendation and moderation are integrated as external services, but the backend keeps enough local state to continue working when those services are unavailable.

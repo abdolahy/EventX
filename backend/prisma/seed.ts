@@ -1,7 +1,12 @@
+import { randomBytes } from 'crypto';
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
+
+// Never hardcode demo passwords here: this repository is public.
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || randomBytes(24).toString('hex');
+const USER_PASSWORD = process.env.SEED_USER_PASSWORD || randomBytes(24).toString('hex');
 
 async function hashPassword(plain: string) {
   return bcrypt.hash(plain, 12);
@@ -44,7 +49,7 @@ async function main() {
 
   const adminMap: Record<string, string> = {};
   for (const a of admins) {
-    const pw = await hashPassword('Admin1234!');
+    const pw = await hashPassword(ADMIN_PASSWORD);
     const user = await prisma.user.upsert({
       where: { email: a.email },
       update: { role: 'SUPER_ADMIN', onboardingCompleted: true, username: a.username },
@@ -61,7 +66,7 @@ async function main() {
     });
     adminMap[a.username] = user.id;
   }
-  console.log('✔ Super admins seeded (password: Admin1234!)');
+  console.log('✔ Super admins seeded');
 
   // ─────────────────────────────────────────────────────────
   // REGULAR USERS  (organizers + regular members)
@@ -85,7 +90,7 @@ async function main() {
   const orgMap: Record<string, string> = {};   // orgName → org profile id
 
   for (const u of regularUsers) {
-    const pw = await hashPassword('User1234!');
+    const pw = await hashPassword(USER_PASSWORD);
     const existing = await prisma.user.findUnique({ where: { email: u.email } });
 
     let user: any;
@@ -136,7 +141,7 @@ async function main() {
       }
     }
   }
-  console.log('✔ Regular users seeded (password: User1234!)');
+  console.log('✔ Regular users seeded');
 
   // ─────────────────────────────────────────────────────────
   // USER INTERESTS
@@ -766,9 +771,9 @@ async function main() {
   console.log('✔ Notifications seeded');
 
   console.log('\n✅ Seed complete!');
-  console.log('   Super admin login: username=mrbit (or prizmo/ayoub/ahmed/jotaro), password=Admin1234!');
-  console.log('   Regular user login: username=alex_m (or sara_k/leo_g/maya_r/daniel_t/nina_b), password=User1234!');
-  console.log('   Organizer login:    username=techwave_org (or beatflow_org/artspace_org/sportzone_org), password=User1234!');
+  console.log('   Super admin login: username=mrbit (or prizmo/ayoub/ahmed/jotaro) (password: SEED_ADMIN_PASSWORD)');
+  console.log('   Regular user login: username=alex_m (or sara_k/leo_g/maya_r/daniel_t/nina_b) (password: SEED_USER_PASSWORD)');
+  console.log('   Organizer login:    username=techwave_org (or beatflow_org/artspace_org/sportzone_org) (password: SEED_USER_PASSWORD)');
 }
 
 main()

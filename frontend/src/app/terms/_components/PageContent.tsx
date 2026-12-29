@@ -145,7 +145,7 @@ export function PageContent() {
 
             <section className="pt-4 border-t border-white/10">
               <p className="text-white/50 text-sm">
-                If you have any questions about these Terms & Conditions, please contact us at legal@evento.com
+                If you have any questions about these Terms & Conditions, please contact us at legal@eventx.ma
               </p>
             </section>
           </motion.div>

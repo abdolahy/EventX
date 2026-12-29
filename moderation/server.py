@@ -18,7 +18,7 @@ from prometheus_fastapi_instrumentator import Instrumentator
 from logic.check import check_text, save_feedback
 
 app = FastAPI(
-    title="UBook Moderation Service",
+    title="EventX Moderation Service",
     version="1.0.0",
     description="ML-based content moderation microservice",
 )
