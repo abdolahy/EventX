@@ -1,10 +1,10 @@
 *This project has been created as part of the 42 curriculum by mel-bouh, aanmazir, zelbassa, acharik, ael-aiss.*
 
-# Evento
+# EventX
 
 ## Description
 
-**Evento** is a web platform for discovering and managing events.  
+**EventX** is a web platform for discovering and managing events.  
 It allows users to find events that match their interests, connect with other users, and engage through chat and social features.  
 It also allows organizations to publish public or private events, gather attendees, and grow their audience.
 
@@ -150,7 +150,7 @@ make re       # full reset: clean + build + up
 
 ## Database Schema
 
-Evento uses Prisma with PostgreSQL. Core domains: identity, organizations, events, social, moderation, recommendations.
+EventX uses Prisma with PostgreSQL. Core domains: identity, organizations, events, social, moderation, recommendations.
 
 ### High-Level Structure
 - **Users** own profiles and may become organizers.
