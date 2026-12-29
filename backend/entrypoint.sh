@@ -10,8 +10,12 @@ npx prisma migrate deploy
 echo "Resetting TypeScript incremental cache..."
 rm -f ./*.tsbuildinfo
 
-echo "🌱 Running database seed..."
-npx ts-node prisma/seed.ts
+if [ "$RUN_SEED" = "true" ]; then
+  echo "🌱 Running database seed..."
+  npx ts-node prisma/seed.ts
+else
+  echo "Skipping database seed (RUN_SEED is not \"true\")."
+fi
 
 echo "Starting NestJS application..."
 exec npm run dev

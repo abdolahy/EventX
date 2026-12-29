@@ -62,7 +62,7 @@ services:
         condition: service_healthy
     environment:
       - DJANGO_SETTINGS_MODULE=recommendation.settings
-      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-django-insecure-change-me-in-production}
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-}
       - DJANGO_DEBUG=${DJANGO_DEBUG:-False}
     volumes:
       - recommendation_data:/app/data
@@ -182,8 +182,6 @@ services:
     env_file:
       - .env
     environment:
-      - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER:-admin}
-      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:-admin}
       - GF_USERS_ALLOW_SIGN_UP=false
       - GF_AUTH_ANONYMOUS_ENABLED=false
     volumes:
@@ -200,7 +198,7 @@ services:
     expose:
       - "9187"
     environment:
-      DATA_SOURCE_NAME: "postgresql://${POSTGRES_USER:-ubook}:${POSTGRES_PASSWORD:-ubookDev2024SecurePass}@postgres:5432/${POSTGRES_DB:-ubook}?sslmode=disable"
+      DATA_SOURCE_NAME: "postgresql://${POSTGRES_USER:-ubook}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-ubook}?sslmode=disable"
     depends_on:
       postgres:
         condition: service_healthy

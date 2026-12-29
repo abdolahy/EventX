@@ -1,12 +1,12 @@
-# Evento — Complete Project Explanation Guide
+# EventX — Complete Project Explanation Guide
 
-This document explains **everything** about the Evento project: how it works, what each part does, and how to explain it to anyone (evaluators, teammates, etc.).
+This document explains **everything** about the EventX project: how it works and what each part does.
 
 ---
 
-## 1. What Is Evento?
+## 1. What Is EventX?
 
-Evento is an **event management platform** for university students. Think of it like Eventbrite but for campus events.
+EventX is an **event management platform** for university students. Think of it like Eventbrite but for campus events.
 
 - **Students** can browse events, book spots, comment, and chat
 - **Organizers** can create and manage events, approve bookings
@@ -327,7 +327,7 @@ The backend **proxies these calls over HTTP** to the Django recommendation servi
 | `PATCH /organizations/:id/review` | Approve or reject an org |
 | `PATCH /organizations/:id/ban` | Ban an org + the user |
 
-**Admin auth is separate from user auth.** Admins are defined in the `SUPER_ADMINS` env var (`Mr.Bit:password123,Prizmo:password123`). They access `/admin` on the frontend. This is NOT JWT-based — it uses a custom header `x-admin-username`.
+**Admin auth is separate from user auth.** Admins are defined in the `SUPER_ADMINS` env var (`username:password` pairs). They access `/admin` on the frontend. Logging in returns a JWT, and every other admin route requires a `SUPER_ADMIN` token. The `x-admin-username` header is only used for audit logging.
 
 ---
 
@@ -545,15 +545,9 @@ Backend ──HTTP GET/POST──► Recommendation (recommendation:8000/api/*)
 
 ## 15. Seeded Test Accounts
 
-| Email | Password | Role |
-|-------|----------|------|
-| `admin@evento.com` | `Admin@1234` | Super Admin |
-| `alice@evento.com` | `User@1234` | Organizer (approved) |
-| `bob@evento.com` | `User@1234` | Regular User |
+When `RUN_SEED=true`, the seed creates demo admins, organizers and members. Set their passwords with `SEED_ADMIN_PASSWORD` and `SEED_USER_PASSWORD` in `.env` before the first start. If they are empty, random passwords are used. Usernames are listed in `backend/prisma/seed.ts`.
 
-**Admin Panel:** `https://localhost:8443/admin`
-- Username: `Mr.Bit`, Password: `password123`
-- Username: `Prizmo`, Password: `password123`
+**Admin Panel:** `https://localhost:8443/admin`, using an account from `SUPER_ADMINS`.
 
 ---
 
@@ -561,11 +555,11 @@ Backend ──HTTP GET/POST──► Recommendation (recommendation:8000/api/*)
 
 1. **Start:** `docker compose up -d` → wait 30s → all services healthy
 2. **Access:** `https://localhost:8443` (accept self-signed cert warning)
-3. **Login as admin:** `admin@evento.com` / `Admin@1234`
+3. **Login as admin:** an admin from `SUPER_ADMINS` at `/admin`
 4. **Create an event:** Go to dashboard → "Create Event" → fill form → Publish
-5. **Book an event:** Login as bob → browse events → click "Book"
+5. **Book an event:** Log in as a seeded member such as `alex_m` → browse events → click "Book"
 6. **Test moderation:** Post a comment with offensive text → auto-deleted
 7. **Test chat:** Open an event → join chat → send a message
 8. **Test DMs:** Go to a user's profile → click "Message"
-9. **Admin panel:** `https://localhost:8443/admin` → login as Mr.Bit
+9. **Admin panel:** `https://localhost:8443/admin` → log in with your admin account
 10. **Swagger docs:** `https://localhost:8443/api/docs`

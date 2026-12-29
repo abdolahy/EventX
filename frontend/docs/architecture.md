@@ -1,9 +1,8 @@
-# Evento Frontend Documentation
+# EventX Frontend Documentation
 
 > **Project**: ft_transcendence (Event Management Platform)  
 > **Framework**: Next.js 16 + React 19 + TypeScript  
 > **Styling**: Tailwind CSS v4 + Custom Design System  
-> **Evaluation Context**: 42 School Final Project
 
 ---
 
@@ -19,7 +18,7 @@
 8. [Key Features Explained](#8-key-features-explained)
 9. [Routing Structure](#9-routing-structure)
 10. [Component Architecture](#10-component-architecture)
-11. [Evaluation Talking Points](#11-evaluation-talking-points)
+11. [Design Notes](#11-design-notes)
 
 ---
 
@@ -463,7 +462,7 @@ const buttonVariants = cva(
 
 ---
 
-## 11. Evaluation Talking Points
+## 11. Design Notes
 
 ### Architecture Decisions
 
@@ -534,4 +533,3 @@ npm run smoke:console               # Console smoke tests
 
 ---
 
-*Documentation generated for 42 evaluation. Understand the architecture, don't just memorize paths.*

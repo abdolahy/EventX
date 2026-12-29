@@ -313,7 +313,7 @@
   "time": { "from": "now-1h", "to": "now" },
   "timepicker": {},
   "timezone": "browser",
-  "title": "Evento — Platform Overview",
+  "title": "EventX — Platform Overview",
   "uid": "evento-overview",
   "version": 1
 }
